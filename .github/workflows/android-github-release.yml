@@ -77,17 +77,26 @@ jobs:
         run: |
           set -euo pipefail
           tag="mobile-v$VERSION"
-          if gh release view "$tag" --json isDraft > existing.json 2>/dev/null; then
-            jq -e '.isDraft == true' existing.json >/dev/null
-            gh api "repos/$GH_REPO/releases/tags/$tag" |
-              jq -e --arg sha "$BUILD_SHA" '.target_commitish == $sha and (.assets | length) == 0' >/dev/null
+          release_id="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq ".[] | select(.tag_name == \"$tag\") | .id")"
+          if [[ -n "$release_id" ]]; then
+            gh api "repos/$GH_REPO/releases/$release_id" |
+              jq -e --arg sha "$BUILD_SHA" '.draft == true and .target_commitish == $sha' >/dev/null
           else
             gh release create "$tag" --draft --target "$BUILD_SHA" \
               --title "Mobile v$VERSION" \
               --notes "Signed Android APK and Google Play AAB, version $VERSION (version code $VERSION_CODE). Built from $BUILD_SHA. Store uploads and device testing are separate from this GitHub release."
+            release_id="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+              --jq ".[] | select(.tag_name == \"$tag\") | .id")"
           fi
-          gh release upload "$tag" release-assets/*
-          gh api "repos/$GH_REPO/releases/tags/$tag" > uploaded.json
+          [[ "$release_id" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GH_REPO/releases/$release_id" > existing.json
+          for file in release-assets/*; do
+            if ! jq -e --arg name "$(basename "$file")" '.assets | any(.name == $name)' existing.json >/dev/null; then
+              gh release upload "$tag" "$file"
+            fi
+          done
+          gh api "repos/$GH_REPO/releases/$release_id" > uploaded.json
           python3 - <<'PY'
           import hashlib, json
           from pathlib import Path
@@ -97,5 +106,6 @@ jobs:
               assert asset["state"] == "uploaded" and asset["size"] == file.stat().st_size
               assert asset["digest"] == "sha256:" + hashlib.sha256(file.read_bytes()).hexdigest()
           PY
-          gh release edit "$tag" --draft=false --latest
-          gh release view "$tag" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
+          gh api --method PATCH "repos/$GH_REPO/releases/$release_id" \
+            -F draft=false -f make_latest=true > published.json
+          jq -r .html_url published.json >> "$GITHUB_STEP_SUMMARY"

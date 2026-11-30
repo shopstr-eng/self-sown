@@ -160,3 +160,13 @@ setup; never commit it or paste its contents into chat.
 The workflow validates the keystore and the signatures on both outputs. Download
 the AAB for Play Console and the APK for Zapstore from the completed workflow's
 artifacts. A failed workflow does not publish anything.
+
+To publish those files on GitHub, run `Publish Android GitHub release` from
+`main`, entering the successful artifact-build run ID, app version, and Android
+version code. It rechecks the APK identity and both signatures, uploads the APK,
+AAB, and checksums to a draft release, verifies GitHub's asset hashes, and only
+then publishes. It can resume a matching draft without overwriting uploaded
+assets; published releases and mismatched hashes fail closed. This does not
+submit to any app store.
+
+Release-workflow checks: `node --test scripts/mobile/github-release-workflow.test.cjs`.
