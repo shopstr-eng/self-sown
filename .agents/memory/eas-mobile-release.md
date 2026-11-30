@@ -27,6 +27,12 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
 
 ## Store submission notes (Oct 2026)
 
+- Expo build signing credentials and store-upload credentials are separate. A finished production build does not imply that the Expo submission tool has the Apple API key or Google Play service account it needs. Configure submission credentials on the production app record, without replacing build signing, staging, or Firebase credentials.
+  **Why:** both production upload-key associations were absent despite successful signed builds and existing project secrets. Reuse the approved existing credentials; do not create replacement Apple or Google keys.
+- A submission-only Expo Workflow must explicitly provide the production app variant, project ID, and API URL; it does not inherit the corresponding build profile's environment.
+  **Why:** this app omits its Expo project association when the project ID is absent, causing the submission worker's credential-resolution step to fail despite a valid stored upload key. Exercise the actual app config under the submission environment, not only YAML validation.
+- The Android MCP submission callback can fail before creating a submission with the mutually exclusive `googleServiceAccountKeyId`/`googleServiceAccountKeyJson` conflict. Keep that failure distinct from Google Play rejecting an upload, and use the connected Expo Workflow submission path rather than rebuilding a verified artifact.
+  **Why:** the conflict is in the submission request, not the AAB or its signature.
 - Play Console no longer has "Setup → API access" (page removed). Grant the service account via Play Console → Users & permissions → Invite new users (service account email as the address; no acceptance needed). Permissions: "View app information (read-only)" + "Release apps to testing tracks" (+ "Manage production releases" if automating prod).
 - The GCP project must ALSO have the Google Play Developer API enabled (console.cloud.google.com/apis/library/androidpublisher.googleapis.com) or fastlane supply fails PERMISSION_DENIED.
 - `eas submit` iOS requires ascAppId in eas.json once the ASC app record exists; look it up with GET /v1/apps?filter[bundleId]=... via the ASC API key (script pattern in scripts/provision-ios-credentials.mjs).
@@ -59,6 +65,8 @@ Use the existing verified App Store certificate and Tap to Pay profile stored in
 
 ## Remote app version source (appVersionSource: "remote")
 
+- Remote Expo counters do not include build numbers issued by GitHub Actions. Before an Expo build, reconcile the counter against every distribution channel, including GitHub/Zapstore, then let auto-increment issue the next unused code.
+  **Why:** GitHub had issued a newer Android code than Expo knew about; blindly incrementing Expo's counter would have reused that code for a different artifact.
 - The store semver shown on a build comes from the `version` field in app.config.ts **at upload time** — bumping it locally and recommitting is what re-labels a release. `eas build:version:set` only sets the remote **build number** (iOS buildNumber / Android versionCode), NOT the semver, and for Android its prompt expects a plain integer.
 - `build:version:set` is interactive-only: `--version` is not a flag, stdin pipes are rejected ("stdin is not readable"), and piping through `script -qec` mangles input ("0.3.2" arrived as "32", silently bumping Android versionCode 19→32). Cosmetic only (versionCode just needs to increase), but avoid the prompt entirely unless driving a real TTY.
 - `eas build:list`/`build:view` need `EAS_PROJECT_ID` exported in non-interactive shells, same as `eas submit`.
