@@ -1,3 +1,4 @@
+- [GitHub Actions policy retries](github-actions-policy-retry.md) — local-only policy updates require ordering; a startup-failed rerun may stay queued without jobs, requiring a fresh dispatch.
 - [Adding a marketing/footer page](adding-marketing-page-surfaces.md) — new info page touches ~10 surfaces (footer, nav, meta, sitemap, proxy, PAGE_CONTENT, llms.txt, tests); each fails silently.
 - [Live shipping quote staleness](live-shipping-quote-staleness.md) — input-key each Shippo quote and re-validate at the consumption site, or a stale rate can be charged mid-debounce…
 - [Cashu rules hub](cashu-hub.md) — wallet, escrow, API-drift guardrail, v4 live-only reqs, test harness, staging mint; one-line hooks live in the hub.

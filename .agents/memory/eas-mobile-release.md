@@ -47,6 +47,14 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
 - EAS keystore fetch: GraphQL app.byId → androidAppCredentials(filter:{applicationIdentifier}) → androidAppBuildCredentialsArray → androidKeystore {keystore(base64), keystorePassword, keyAlias, keyPassword}.
 - Relay publishing can appear to hang/lose the shell in this sandbox — verify by QUERYING the relay (SimplePool querySync kinds 30509/32267/30063 by pubkey), never by exit code or log.
 
+## GitHub-sourced iOS signing
+
+Use the existing verified App Store certificate and Tap to Pay profile stored in Expo for GitHub-sourced production builds. Keep development signing separate; do not regenerate or replace the production profile merely to make cloud builds work.
+
+**Why:** GitHub clones omit ignored local signing files, so local credential selection fails before compilation. The release operator approved persistent Expo storage of the existing distribution credentials. A newly generated profile may silently lose Tap to Pay.
+
+**How to apply:** production builds should reuse the approved remote App Store credential pair; keep capability synchronization disabled. Compare uploaded signing material against the verified originals and still inspect the finished IPA before submission.
+
 ## Remote app version source (appVersionSource: "remote")
 
 - The store semver shown on a build comes from the `version` field in app.config.ts **at upload time** — bumping it locally and recommitting is what re-labels a release. `eas build:version:set` only sets the remote **build number** (iOS buildNumber / Android versionCode), NOT the semver, and for Android its prompt expects a plain integer.
