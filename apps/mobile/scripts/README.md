@@ -177,3 +177,5 @@ rebuilding it. Its `internal-testing` profile is restricted to the internal
 track and uses the production app's Expo-stored Google Play submission key,
 not an ignored local credential file. The workflow deliberately pins the
 verified build ID and has no push trigger.
+It explicitly supplies the production project, variant, and API URL because
+submission jobs do not inherit a build profile's environment variables.
