@@ -32,9 +32,11 @@ as part of this preparation. This change is not evidence that Apple's SDK
 requirement has been met. After merge, and once the existing release hold is
 cleared, the release operator must:
 
-1. Build with `eas build --platform ios --profile production` from this
-   directory, using the existing local distribution credentials. Do not use the
-   development-certificate swap script.
+1. Trigger the production iOS build through the connected Expo build integration.
+   Production uses the existing distribution certificate and Tap to Pay profile
+   stored in Expo, so GitHub-sourced builds do not need local signing files.
+   Development builds still use local credentials; do not use the
+   development-certificate swap script for production.
 2. Record the EAS build ID and confirm the build logs show Xcode 27.2.
    Inspect the IPA's `DTXcode`, `DTSDKName`, and `MinimumOSVersion` to confirm
    the actual artifact uses Xcode 27+, the iOS 27+ SDK, and the expected minimum.

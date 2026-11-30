@@ -49,7 +49,7 @@
       "environment": "production",
       "ios": {
         "image": "macos-tahoe-26.6-xcode-27.2",
-        "credentialsSource": "local"
+        "credentialsSource": "remote"
       },
       "env": {
         "MOBILE_APP_VARIANT": "production",
