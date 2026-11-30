@@ -170,3 +170,10 @@ assets; published releases and mismatched hashes fail closed. This does not
 submit to any app store.
 
 Release-workflow checks: `node --test scripts/mobile/github-release-workflow.test.cjs`.
+
+For the verified Expo Android 0.4.2 build 56, the manually triggered Expo
+workflow `submit-android-internal.yml` submits the existing build without
+rebuilding it. Its `internal-testing` profile is restricted to the internal
+track and uses the production app's Expo-stored Google Play submission key,
+not an ignored local credential file. The workflow deliberately pins the
+verified build ID and has no push trigger.

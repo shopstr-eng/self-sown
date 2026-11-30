@@ -61,6 +61,12 @@
     }
   },
   "submit": {
+    "internal-testing": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "completed"
+      }
+    },
     "production": {
       "android": {
         "serviceAccountKeyPath": "./keys/play-service-account.json",
