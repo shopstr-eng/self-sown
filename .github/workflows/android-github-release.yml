@@ -1,0 +1,101 @@
+name: Publish Android GitHub release
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful Android release artifacts run
+        required: true
+        type: string
+      version:
+        description: App version embedded in the artifacts
+        required: true
+        default: "0.4.2"
+        type: string
+      version_code:
+        description: Android version code embedded in the artifacts
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-github-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN_ID: ${{ inputs.build_run_id }}
+      VERSION: ${{ inputs.version }}
+      VERSION_CODE: ${{ inputs.version_code }}
+    steps:
+      - name: Validate and download the successful signed build
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID" > run.json
+          jq -e '.conclusion == "success" and .head_branch == "main" and .path == ".github/workflows/android-release-artifacts.yml"' run.json >/dev/null
+          echo "BUILD_SHA=$(jq -r .head_sha run.json)" >> "$GITHUB_ENV"
+          gh run download "$BUILD_RUN_ID" \
+            --name "self-sown-android-$VERSION_CODE" --dir downloaded
+
+      - name: Verify the APK identity and both signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find downloaded -type f -name '*.apk')
+          mapfile -t aabs < <(find downloaded -type f -name '*.aab')
+          [[ "${#apks[@]}" == 1 && "${#aabs[@]}" == 1 ]]
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -x "$tools/aapt"
+          test -x "$tools/apksigner"
+          "$tools/aapt" dump badging "${apks[0]}" > badging.txt
+          grep "^package: name='com.selfsown.mobile' " badging.txt |
+            grep -F "versionCode='$VERSION_CODE' " |
+            grep -F "versionName='$VERSION'" >/dev/null
+          "$tools/apksigner" verify --verbose --print-certs "${apks[0]}"
+          jarsigner -verify "${aabs[0]}" >/dev/null
+          mkdir release-assets
+          cp "${apks[0]}" "release-assets/self-sown-v$VERSION.apk"
+          cp "${aabs[0]}" "release-assets/self-sown-v$VERSION.aab"
+          (cd release-assets && sha256sum *.apk *.aab > SHA256SUMS)
+
+      - name: Upload the assets before publishing the immutable release
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="mobile-v$VERSION"
+          if gh release view "$tag" --json isDraft > existing.json 2>/dev/null; then
+            jq -e '.isDraft == true' existing.json >/dev/null
+            gh api "repos/$GH_REPO/releases/tags/$tag" |
+              jq -e --arg sha "$BUILD_SHA" '.target_commitish == $sha and (.assets | length) == 0' >/dev/null
+          else
+            gh release create "$tag" --draft --target "$BUILD_SHA" \
+              --title "Mobile v$VERSION" \
+              --notes "Signed Android APK and Google Play AAB, version $VERSION (version code $VERSION_CODE). Built from $BUILD_SHA. Store uploads and device testing are separate from this GitHub release."
+          fi
+          gh release upload "$tag" release-assets/*
+          gh api "repos/$GH_REPO/releases/tags/$tag" > uploaded.json
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          assets = {a["name"]: a for a in json.loads(Path("uploaded.json").read_text())["assets"]}
+          for file in Path("release-assets").iterdir():
+              asset = assets[file.name]
+              assert asset["state"] == "uploaded" and asset["size"] == file.stat().st_size
+              assert asset["digest"] == "sha256:" + hashlib.sha256(file.read_bytes()).hexdigest()
+          PY
+          gh release edit "$tag" --draft=false --latest
+          gh release view "$tag" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
