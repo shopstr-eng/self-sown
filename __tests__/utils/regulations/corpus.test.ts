@@ -14,7 +14,7 @@ import {
   corpusRuleSchema,
 } from "@/utils/regulations/schema";
 
-const TODAY = "2026-11-08";
+const TODAY = new Date().toISOString().slice(0, 10);
 
 describe("wedge corpus schema validation", () => {
   test("every rule row validates (citation, excerpt, effective, last-verified)", () => {

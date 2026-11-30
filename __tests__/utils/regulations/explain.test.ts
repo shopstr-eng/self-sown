@@ -176,6 +176,72 @@ describe("explainEngineResult", () => {
     expect(text).toContain("on-farm sales by the producer qualify");
   });
 
+  it("FAIL-CLOSED: a figure absent from the cited sources drops the model body", async () => {
+    mockGetClient.mockResolvedValueOnce({
+      messages: { create: mockCreate },
+    });
+    modelSaying(
+      "The statute says on-farm sales are capped at $50,000 a year. https://leg.colorado.gov/statutes/raw-milk"
+    );
+    const result = engineResult({
+      rules: [rule({ conditions: ["Annual sales under $25,000"] })],
+    });
+    const text = await explainEngineResult({ question: "q", result });
+    expect(text).toBe(renderDeterministicExplanation(result));
+    expect(text).not.toContain("50,000");
+  });
+
+  it("treats a conditional body calling the sale prohibited as a contradiction", async () => {
+    mockGetClient.mockResolvedValueOnce({
+      messages: { create: mockCreate },
+    });
+    modelSaying(
+      "The statute says selling jam here is effectively prohibited. https://leg.colorado.gov/statutes/raw-milk"
+    );
+    const result = engineResult({ decision: "conditional" });
+    const text = await explainEngineResult({ question: "q", result });
+    expect(text).toBe(renderDeterministicExplanation(result));
+  });
+
+  it("does not treat an agency being 'prohibited from regulating' as a contradiction", async () => {
+    mockGetClient.mockResolvedValueOnce({
+      messages: { create: mockCreate },
+    });
+    modelSaying(
+      "The statute says local health departments are expressly prohibited from regulating the operation. https://leg.colorado.gov/statutes/raw-milk"
+    );
+    const text = await explainEngineResult({
+      question: "q",
+      result: engineResult({ decision: "conditional" }),
+    });
+    expect(text).toContain("expressly prohibited from regulating");
+  });
+
+  it("accepts figures that appear in the cited sources", async () => {
+    mockGetClient.mockResolvedValueOnce({
+      messages: { create: mockCreate },
+    });
+    modelSaying(
+      "The statute says on-farm sales are capped at $25,000 a year. https://leg.colorado.gov/statutes/raw-milk"
+    );
+    const text = await explainEngineResult({
+      question: "q",
+      result: engineResult({
+        rules: [rule({ conditions: ["Annual sales under $25,000"] })],
+      }),
+    });
+    expect(text).toContain("capped at $25,000");
+  });
+
+  it("scopes an answer without a named channel to the covered channels", () => {
+    const text = renderDeterministicExplanation(
+      engineResult({ evaluatedChannels: ["farmers_market", "on_farm"] })
+    );
+    expect(text).toContain(
+      "This applies only to these sales channels covered by the cited sources: farmers markets, on-farm sales. Other channels are not covered."
+    );
+  });
+
   it("renderDeterministicExplanation lists conditions for conditional decisions", () => {
     const conditionalRule: CorpusRule = rule({
       decision: "conditional",

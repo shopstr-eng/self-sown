@@ -12,8 +12,43 @@ import {
   GOLDEN_CASES,
   runGoldenCase,
 } from "@/utils/regulations/golden-answers";
-import { WEDGE_CORPUS } from "@/utils/regulations/corpus";
+import {
+  WEDGE_CATEGORIES,
+  WEDGE_CORPUS,
+  WEDGE_STATES,
+} from "@/utils/regulations/corpus";
+import { parseQuestionSlots } from "@/utils/regulations/question-parser";
 import type { CorpusRule } from "@/utils/regulations/schema";
+
+describe("golden Q&A coverage", () => {
+  it("covers every encoded state × category slot with at least one answered case", () => {
+    const covered = new Set(
+      GOLDEN_CASES.filter(
+        (goldenCase) => goldenCase.expect.status === "answered"
+      ).map((goldenCase) => {
+        const slots = parseQuestionSlots(goldenCase.question);
+        return `${slots.state}/${slots.category}`;
+      })
+    );
+    const missing = WEDGE_STATES.flatMap((state) =>
+      WEDGE_CATEGORIES.map((category) => `${state}/${category}`)
+    ).filter((slot) => !covered.has(slot));
+    expect(missing).toEqual([]);
+  });
+
+  it("keeps golden case ids unique", () => {
+    const ids = GOLDEN_CASES.map((goldenCase) => goldenCase.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("keeps every source excerpt on one line so quote exemptions stay exact", () => {
+    expect(
+      WEDGE_CORPUS.filter((rule) => /\n/.test(rule.statute_excerpt)).map(
+        (rule) => rule.id
+      )
+    ).toEqual([]);
+  });
+});
 
 describe("golden Q&A eval over the wedge corpus", () => {
   it.each(

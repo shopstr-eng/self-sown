@@ -563,7 +563,10 @@ export const GOLDEN_CASES: GoldenCase[] = [
       status: "answered",
       decision: "conditional",
       tier: "statute_verified",
-      messageIncludes: ["is allowed only under conditions", "Permit to sell raw milk"],
+      messageIncludes: [
+        "is allowed only under conditions",
+        "Permit to sell raw milk",
+      ],
       citationUrlIncludes: ["raw-milk-sales-regulations"],
     },
     sourceMatrix:
@@ -580,8 +583,7 @@ export const GOLDEN_CASES: GoldenCase[] = [
       messageIncludes: ["is allowed only under conditions", "45°F"],
       citationUrlIncludes: ["shelleggs_regulationsandlabelingrequirements"],
     },
-    sourceMatrix:
-      "NY eggs matrix — NYS Ag & Markets shell-egg rules",
+    sourceMatrix: "NY eggs matrix — NYS Ag & Markets shell-egg rules",
     review: PENDING,
   },
   {
@@ -591,7 +593,10 @@ export const GOLDEN_CASES: GoldenCase[] = [
       status: "answered",
       decision: "conditional",
       tier: "agency_guidance",
-      messageIncludes: ["is allowed only under conditions", "Limited Food Establishment"],
+      messageIncludes: [
+        "is allowed only under conditions",
+        "Limited Food Establishment",
+      ],
       citationUrlIncludes: ["limited%20food%20establishment"],
     },
     sourceMatrix:
@@ -619,11 +624,13 @@ export const GOLDEN_CASES: GoldenCase[] = [
       status: "answered",
       decision: "conditional",
       tier: "agency_guidance",
-      messageIncludes: ["is allowed only under conditions", "3,000 laying hens"],
+      messageIncludes: [
+        "is allowed only under conditions",
+        "3,000 laying hens",
+      ],
       citationUrlIncludes: ["eggs%20from%20small%20flock%20producers"],
     },
-    sourceMatrix:
-      "PA eggs matrix — PDA small-flock exemption",
+    sourceMatrix: "PA eggs matrix — PDA small-flock exemption",
     review: PENDING,
   },
   {
@@ -647,7 +654,10 @@ export const GOLDEN_CASES: GoldenCase[] = [
       status: "answered",
       decision: "conditional",
       tier: "statute_verified",
-      messageIncludes: ["is allowed only under conditions", "500 or fewer birds"],
+      messageIncludes: [
+        "is allowed only under conditions",
+        "500 or fewer birds",
+      ],
       citationUrlIncludes: ["section-3715.021", "section-925.021"],
     },
     sourceMatrix:
@@ -689,7 +699,11 @@ export const GOLDEN_CASES: GoldenCase[] = [
       status: "answered",
       decision: "prohibited",
       tier: "statute_verified",
-      messageIncludes: ["is prohibited", "applies only to these sales channels", "Other channels are not covered"],
+      messageIncludes: [
+        "is prohibited",
+        "applies only to these sales channels",
+        "Other channels are not covered",
+      ],
       citationUrlIncludes: ["section-917.04"],
     },
     sourceMatrix:

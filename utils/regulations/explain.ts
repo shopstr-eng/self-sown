@@ -141,7 +141,11 @@ function extractUrls(text: string): string[] {
 const CONTRADICTIONS: Record<string, RegExp> = {
   allowed:
     /\b(prohibited|illegal|not allowed|banned|against the law|not permitted|can(?:not|'t) sell)\b/,
-  conditional: /\b(prohibited|illegal|banned|against the law)\b/,
+  // A conditional answer contradicts itself when the body calls the sale
+  // itself forbidden. The bare word "prohibited" is not enough: statutes
+  // routinely say an AGENCY is "prohibited from regulating" the seller.
+  conditional:
+    /\b(?:is|are|be|remains?) (?:\w+ )?(?:prohibited|illegal|banned)\b(?! from)|\bagainst the law\b/,
   prohibited:
     /\bis (legal|allowed|permitted)\b|\byou can (sell|offer|ship)\b|\bfeel free\b|\bgo ahead\b/,
 };

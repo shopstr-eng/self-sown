@@ -16,7 +16,7 @@ const STATE = "PA";
 const VERIFIED = "2026-11-08";
 
 const PA_LIMITED_FOOD =
-  "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/consumer_protection/foodsafety/documents/limited%20food%20establishment%20application%20packet%20_%20rev.%2010.24.pdf";
+  "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/consumer_protection/foodsafety/documents/limited%20food%20establishment%20application%20packet.pdf";
 const PA_RAW_MILK =
   "https://www.pacodeandbulletin.gov/Display/pacode?d&file=%2Fsecure%2Fpacode%2Fdata%2F007%2Fchapter59a%2Fs59a.402.html";
 const PA_EGGS =
@@ -70,17 +70,20 @@ const cottageFood: CorpusRule[] = [
     slug: "interstate-fda-registration",
     decision: "conditional",
     summary:
-      "PDA directs limited food establishments that want to sell interstate — which it notes includes internet sales — to contact their local FDA office and register with FDA before doing so.",
+      "PDA's current packet says limited-food-establishment products sold interstate must meet federal nutritional-labeling requirements and fall under US Food and Drug Administration jurisdiction.",
     citation_url: PA_LIMITED_FOOD,
     citation_title:
       "PDA Bureau of Food Safety & Laboratory Services — Limited Food Establishment Application Packet",
     statute_excerpt:
-      "Processors wishing to sell their products interstate, which included internet sales, should contact their local FDA (Food and Drug Administration) office and become registered to do so.",
+      "Any food products being sold interstate must meet requirements for Nutritional Labeling and will additionally be under the jurisdiction of the US Food and Drug Administration.",
     conditions: [
-      "FDA food facility registration is required for interstate (including internet) sales; the destination state's law also applies",
+      "Products sold interstate must meet federal Nutritional Labeling requirements (or a small-business exemption)",
+      "Interstate sales fall under US Food and Drug Administration jurisdiction; the destination state's law also applies",
     ],
     effective_date: null,
-    last_verified_at: VERIFIED,
+    // Re-encoded 2026-11-30: PDA replaced the rev. 10.24 packet, and its
+    // earlier "become registered" wording is no longer in the current one.
+    last_verified_at: "2026-11-30",
     tier: "agency_guidance",
   }),
 ];

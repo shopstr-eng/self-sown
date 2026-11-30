@@ -70,7 +70,7 @@ export const wedgeAgencyContacts: AgencyContact[] = [
     state: "CO",
     category: "eggs",
     agency_name: "Colorado Department of Agriculture — Egg Program",
-    contact_url: "https://ag.colorado.gov/markets/marketing/eggs",
+    contact_url: "https://ag.colorado.gov/ics/eggs",
     phone: null,
     email: null,
   },
@@ -106,7 +106,7 @@ export const wedgeAgencyContacts: AgencyContact[] = [
     category: "eggs",
     agency_name: "ODA Food Safety — Egg Handler Licensing",
     contact_url:
-      "https://www.oregon.gov/oda/food-safety/fs-licensing/Pages/egg.aspx",
+      "https://www.oregon.gov/oda/food-safety/fs-licensing/Pages/eggs.aspx",
     phone: null,
     email: null,
   },
@@ -262,7 +262,7 @@ export const wedgeAgencyContacts: AgencyContact[] = [
     category: "cottage_food",
     agency_name: "PDA — Limited Food Establishment Registration",
     contact_url:
-      "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/consumer_protection/foodsafety/documents/limited%20food%20establishment%20application%20packet%20_%20rev.%2010.24.pdf",
+      "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/consumer_protection/foodsafety/documents/limited%20food%20establishment%20application%20packet.pdf",
     phone: null,
     email: null,
   },
@@ -337,9 +337,8 @@ export const wedgeAgencyContacts: AgencyContact[] = [
   {
     state: "WI",
     category: "raw_milk",
-    agency_name: "DATCP — Dairy Farm Licensing",
-    contact_url:
-      "https://datcp.wi.gov/Pages/Programs_Services/DairyFarmLicensing.aspx",
+    agency_name: "DATCP — Raw Milk (Dairy Farm Licensing)",
+    contact_url: "https://datcp.wi.gov/Pages/Programs_Services/RawMilk.aspx",
     phone: null,
     email: null,
   },
