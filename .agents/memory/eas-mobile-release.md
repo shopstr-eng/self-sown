@@ -40,12 +40,14 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
 
 ## Zapstore (Nostr app store) publishing (Oct 2026)
 
-- zsp binary: install from the `zapstore/zsp` repo's GitHub releases (linux-amd64; NOT zapstore/zapstore-cli — that repo 404s); `zsp publish <config.yaml>` for non-interactive. The binary does not survive sandbox restarts — re-download each fresh container. v2.0.1 CLI DRIFT (Nov 2026): the APK positional arg is gone — publish reads the yaml and rejects without `release_source: <apk path>` in it; use a /tmp copy of zapstore.yaml with that field added rather than dirtying the repo file. Needs zapstore.yaml at REPO ROOT (repository + npub) committed+pushed BEFORE first publish — the relay fetches it for auto-whitelisting.
+- zsp binary: use official `zapstore/zsp` releases (linux-amd64; NOT zapstore/zapstore-cli). CLI behavior is version-specific: v2.0.1 required an explicit `release_source`, but v2.1.0 successfully discovers the published GitHub APK from `repository` alone. `publish` takes a YAML config, not an APK positional argument. Keep local paths out of the committed root config. Verify an official binary's GitHub asset digest before executing it.
 - zapstore.yaml pubkey is npub (bech32); env has hex — convert (NIP-19) when generating the file.
 - Signing: SIGN_WITH env = self-sown nsec (secret SELF_SOWN_NSEC; ENCRYPTION_NSEC is a DIFFERENT key — verified by deriving pubkey and comparing to NEXT_PUBLIC_SELF_SOWN_PK).
 - Cert linking (NIP-C1): `zsp identity --link-key` chokes on JKS ("invalid digest") — convert to PKCS12 with keytool first (`-importkeystore -deststoretype PKCS12`); PKCS12 uses ONE password (store pass). KEYSTORE_PASSWORD env avoids prompts.
 - EAS keystore fetch: GraphQL app.byId → androidAppCredentials(filter:{applicationIdentifier}) → androidAppBuildCredentialsArray → androidKeystore {keystore(base64), keystorePassword, keyAlias, keyPassword}.
 - Relay publishing can appear to hang/lose the shell in this sandbox — verify by QUERYING the relay (SimplePool querySync kinds 30509/32267/30063 by pubkey), never by exit code or log.
+- **zsp v2.1 release verification:** use `check --json` before publishing to confirm APK hash/version/certificate, existing C1 proof, signer, authorization, and currently published version code. Pin publishing to the expected APK hash. A successful `publish` can report `pending`; a subsequent read-only `check` reporting the expected `published_version_code` with no next step confirms the live listing advanced.
+  **Why:** relay acceptance is not the same as listing publication, and the latest GitHub asset can change independently of a previous binary check.
 
 ## GitHub-sourced iOS signing
 
