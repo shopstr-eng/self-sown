@@ -74,6 +74,9 @@ export interface QuestionSlots {
   state: string | null;
   category: string | null;
   channel: string | null;
+  // Set when the question names more than one sales channel. The engine
+  // asks for a single channel rather than picking one.
+  ambiguousChannel?: boolean;
 }
 
 export type EngineStatus =
@@ -103,6 +106,9 @@ export interface EngineResult {
   rules: CorpusRule[];
   // Loud, machine-checkable reason whenever status !== "answered".
   reason: string | null;
+  // Set on an answer to a question with no resolved channel: the decision
+  // covers ONLY these corpus channels, never channels the corpus omits.
+  evaluatedChannels?: string[];
 }
 
 export const LEGAL_INFORMATION_DISCLAIMER =

@@ -103,9 +103,13 @@ export async function runGoldenCase(
   if (!answer.disclaimer.includes("not legal advice")) {
     failures.push(`${label}: disclaimer lost the not-legal-advice framing`);
   }
-  if (ADVISORY_PHRASING.test(answer.message)) {
+  // Verbatim source quotes are exempt: agency guidance sometimes addresses
+  // the reader ("then you must mark each carton"), and quoting the source
+  // accurately is the point. Everything Self-sown itself writes is checked.
+  const ownWords = answer.message.replace(/^The source says: .*$/gm, "");
+  if (ADVISORY_PHRASING.test(ownWords)) {
     failures.push(
-      `${label}: message uses advisory phrasing ("${answer.message.match(ADVISORY_PHRASING)?.[0]}") — answers state what the source says, never what to do`
+      `${label}: message uses advisory phrasing ("${ownWords.match(ADVISORY_PHRASING)?.[0]}") — answers state what the source says, never what to do`
     );
   }
 

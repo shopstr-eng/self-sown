@@ -539,6 +539,175 @@ export const GOLDEN_CASES: GoldenCase[] = [
       "OH cottage_food matrix — ODA retail allowance + ORC 3715.023 label + OAC 901:3-20-04 product list",
     review: PENDING,
   },
+  // ---- Full state × category coverage (added 2026-11-30) ----
+  // Every encoded state × category slot carries at least one golden case, so
+  // the review packet and CI drift protection span the whole corpus.
+  {
+    id: "ny-cottage-food-interstate",
+    question: "Can I ship my jam to other states from New York?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      tier: "agency_guidance",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["agriculture.ny.gov/food-safety/home-processing"],
+    },
+    sourceMatrix:
+      "NY cottage_food matrix — Home Processor Exemption, in-state sales only",
+    review: PENDING,
+  },
+  {
+    id: "ny-raw-milk-on-farm",
+    question: "Can I sell raw milk on my farm in New York?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "statute_verified",
+      messageIncludes: ["is allowed only under conditions", "Permit to sell raw milk"],
+      citationUrlIncludes: ["raw-milk-sales-regulations"],
+    },
+    sourceMatrix:
+      "NY raw_milk matrix — 1 NYCRR 2.3(b) permit, on-farm direct sales only",
+    review: PENDING,
+  },
+  {
+    id: "ny-eggs-farmers-market",
+    question: "Can I sell eggs at a farmers market in New York?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "agency_guidance",
+      messageIncludes: ["is allowed only under conditions", "45°F"],
+      citationUrlIncludes: ["shelleggs_regulationsandlabelingrequirements"],
+    },
+    sourceMatrix:
+      "NY eggs matrix — NYS Ag & Markets shell-egg rules",
+    review: PENDING,
+  },
+  {
+    id: "pa-cottage-food-farmers-market",
+    question: "Can I sell jam at a farmers market in Pennsylvania?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "agency_guidance",
+      messageIncludes: ["is allowed only under conditions", "Limited Food Establishment"],
+      citationUrlIncludes: ["limited%20food%20establishment"],
+    },
+    sourceMatrix:
+      "PA cottage_food matrix — PDA Limited Food Establishment registration",
+    review: PENDING,
+  },
+  {
+    id: "pa-raw-milk-herdshare",
+    question: "Can I sell raw milk through a herd share in Pennsylvania?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "statute_verified",
+      messageIncludes: ["is allowed only under conditions", "raw milk permit"],
+      citationUrlIncludes: ["s59a.402"],
+    },
+    sourceMatrix:
+      "PA raw_milk matrix — 7 Pa. Code § 59a.402 counts herd-share deliveries as sales",
+    review: PENDING,
+  },
+  {
+    id: "pa-eggs-farmers-market",
+    question: "Can I sell eggs at a farmers market in Pennsylvania?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "agency_guidance",
+      messageIncludes: ["is allowed only under conditions", "3,000 laying hens"],
+      citationUrlIncludes: ["eggs%20from%20small%20flock%20producers"],
+    },
+    sourceMatrix:
+      "PA eggs matrix — PDA small-flock exemption",
+    review: PENDING,
+  },
+  {
+    id: "oh-raw-milk-on-farm",
+    question: "Can I sell raw milk on my farm in Ohio?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      tier: "statute_verified",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["section-917.04"],
+    },
+    sourceMatrix:
+      "OH raw_milk matrix — ORC 917.04 bans raw milk sales to consumers",
+    review: PENDING,
+  },
+  {
+    id: "oh-eggs-farmers-market",
+    question: "Can I sell eggs at a farmers market in Ohio?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "statute_verified",
+      messageIncludes: ["is allowed only under conditions", "500 or fewer birds"],
+      citationUrlIncludes: ["section-3715.021", "section-925.021"],
+    },
+    sourceMatrix:
+      "OH eggs matrix — ORC 3715.021 small egg producer + ORC 925.021 labels",
+    review: PENDING,
+  },
+  {
+    id: "wi-raw-milk-farmers-market",
+    question: "Can I sell raw milk at a farmers market in Wisconsin?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      tier: "statute_verified",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["statutes/97/ii/24"],
+    },
+    sourceMatrix:
+      "WI raw_milk matrix — Wis. Stat. § 97.24(2)(b) Grade A + pasteurization",
+    review: PENDING,
+  },
+  {
+    id: "wi-eggs-farmers-market",
+    question: "Can I sell eggs at a farmers market in Wisconsin?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "statute_verified",
+      messageIncludes: ["is allowed only under conditions", "150 or fewer"],
+      citationUrlIncludes: ["statutes/97/ii/28/2"],
+    },
+    sourceMatrix:
+      "WI eggs matrix — Wis. Stat. § 97.28(2) direct-sale exemption",
+    review: PENDING,
+  },
+  {
+    id: "scoped-answer-without-channel",
+    question: "Can I sell raw milk in Ohio?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      tier: "statute_verified",
+      messageIncludes: ["is prohibited", "applies only to these sales channels", "Other channels are not covered"],
+      citationUrlIncludes: ["section-917.04"],
+    },
+    sourceMatrix:
+      "Engine contract — every covered OH raw-milk channel agrees, so the answer is scoped to those channels",
+    review: PENDING,
+  },
+  {
+    id: "clarify-multiple-channels",
+    question:
+      "Can I sell jam at a farmers market and ship it to other states from Washington?",
+    expect: {
+      status: "clarify",
+      messageIncludes: ["one sales channel at a time"],
+    },
+    sourceMatrix:
+      "Engine contract — two channels named, so it asks instead of answering one",
+    review: PENDING,
+  },
   // ---- Fail-closed paths ----
   {
     id: "clarify-channel-when-channels-disagree",

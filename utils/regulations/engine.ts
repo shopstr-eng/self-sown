@@ -85,6 +85,19 @@ export function evaluateMatrix(
     return unknown("no_corpus_for_state_category", slots);
   }
 
+  if (slots.ambiguousChannel) {
+    // The question named several channels whose decisions may differ;
+    // answering one of them would silently misstate the others.
+    return {
+      status: "clarify",
+      missing: ["channel"],
+      decision: null,
+      tier: null,
+      rules: [],
+      reason: "multiple_channels",
+    };
+  }
+
   let matching = rules;
   if (slots.channel) {
     matching = rules.filter((rule) => rule.channel === slots.channel);
@@ -129,5 +142,12 @@ export function evaluateMatrix(
     tier: minTier(matching),
     rules: matching,
     reason: null,
+    ...(slots.channel
+      ? {}
+      : {
+          evaluatedChannels: [
+            ...new Set(matching.map((rule) => rule.channel)),
+          ].sort(),
+        }),
   };
 }
