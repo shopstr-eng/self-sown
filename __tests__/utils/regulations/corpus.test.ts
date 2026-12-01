@@ -42,9 +42,7 @@ describe("wedge corpus schema validation", () => {
       "www.ecfr.gov", // federal regulations
       "agr.wa.gov", // WSDA guidance
       "cms.agr.wa.gov", // WSDA guidance PDFs
-      "law.justia.com", // C.R.S. text (official portal is not deep-linkable; see decision doc)
-      "cdphe.colorado.gov",
-      "ag.colorado.gov",
+      "law.justia.com", // Wyoming Statutes (official wyoleg.gov copy is a whole-title PDF)
       "www.oregonlegislature.gov", // ORS chapter pages
       "www.oregon.gov", // ODA guidance PDFs
       "legislature.idaho.gov", // Idaho Statutes
@@ -58,10 +56,13 @@ describe("wedge corpus schema validation", () => {
       "agriculture.ny.gov", // NY Ag & Markets program pages + rule reproductions
       "www.pa.gov", // PDA guidance + application packets
       "www.pacodeandbulletin.gov", // 7 Pa. Code
-      "codes.ohio.gov", // ORC + OAC
-      "agri.ohio.gov", // ODA cottage food guidance
-      "docs.legis.wisconsin.gov", // Wisconsin Statutes
-      "datcp.wi.gov", // DATCP home-bakers guidance
+      "mca.legmt.gov", // Montana Code Annotated
+      "dphhs.mt.gov", // Montana DPHHS cottage food + farm egg guidance
+      "liv.mt.gov", // Montana Department of Livestock milk + egg guidance
+      "agriculture.wy.gov", // Wyoming Dept. of Agriculture Food Freedom Act FAQ
+      "www.leg.state.nv.us", // Nevada Revised Statutes
+      "www.southernnevadahealthdistrict.org", // SNHD cottage food FAQ
+      "agri.nv.gov", // Nevada Dept. of Agriculture egg guidance
     ];
     for (const rule of WEDGE_CORPUS) {
       const url = new URL(rule.citation_url);

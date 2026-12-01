@@ -1,7 +1,7 @@
 // Wedge agency contacts — REVIEW STATUS: PENDING ATTORNEY REVIEW.
 // These are where "unknown" answers send the user. Category-specific contacts
 // win over the state default (category null) in the store lookup. Verified
-// against the agencies' own pages on 2026-11-07.
+// against the agencies' own pages on 2026-11-07 (MT, WY, NV on 2026-11-30).
 
 import type { AgencyContact } from "../schema";
 
@@ -39,40 +39,6 @@ export const wedgeAgencyContacts: AgencyContact[] = [
     contact_url: "https://agr.wa.gov/departments/food-safety/food-safety/eggs",
     phone: "360-902-1876",
     email: "foodsafety@agr.wa.gov",
-  },
-  {
-    state: "CO",
-    category: null,
-    agency_name:
-      "Colorado Department of Public Health & Environment — Division of Environmental Health & Sustainability",
-    contact_url: "https://cdphe.colorado.gov/dehs",
-    phone: null,
-    email: "cdphe_mfgfd@state.co.us",
-  },
-  {
-    state: "CO",
-    category: "cottage_food",
-    agency_name: "CDPHE — Cottage Foods Program",
-    contact_url: "https://cdphe.colorado.gov/dehs/cottage-foods",
-    phone: null,
-    email: "cdphe_mfgfd@state.co.us",
-  },
-  {
-    state: "CO",
-    category: "raw_milk",
-    agency_name:
-      "CDPHE — Division of Environmental Health & Sustainability (herdshare registration per C.R.S. § 25-5.5-117(2))",
-    contact_url: "https://cdphe.colorado.gov/dehs",
-    phone: null,
-    email: null,
-  },
-  {
-    state: "CO",
-    category: "eggs",
-    agency_name: "Colorado Department of Agriculture — Egg Program",
-    contact_url: "https://ag.colorado.gov/ics/eggs",
-    phone: null,
-    email: null,
   },
   {
     state: "OR",
@@ -145,6 +111,78 @@ export const wedgeAgencyContacts: AgencyContact[] = [
     email: null,
   },
   {
+    state: "MT",
+    category: null,
+    agency_name:
+      "Montana DPHHS — Food & Consumer Safety (cottage food and farmers markets)",
+    contact_url:
+      "https://dphhs.mt.gov/PUBLICHEALTH/EHFS/cottagefoodfarmersmarkets",
+    phone: null,
+    email: null,
+  },
+  {
+    state: "MT",
+    category: "cottage_food",
+    agency_name:
+      "Montana DPHHS — Cottage Food Program (register with your county health authority)",
+    contact_url:
+      "https://dphhs.mt.gov/PUBLICHEALTH/EHFS/cottagefoodfarmersmarkets",
+    phone: null,
+    email: null,
+  },
+  {
+    state: "MT",
+    category: "raw_milk",
+    agency_name: "Montana Department of Livestock — Milk and Egg Bureau",
+    contact_url:
+      "https://liv.mt.gov/Meat-Milk-Inspection/Milk-and-Egg-Bureau/FAQ",
+    phone: "406-444-5202",
+    email: "MMEIOffice@mt.gov",
+  },
+  {
+    state: "MT",
+    category: "eggs",
+    agency_name: "Montana Department of Livestock — Egg Section",
+    contact_url:
+      "https://liv.mt.gov/Meat-Milk-Inspection/Milk-and-Egg-Bureau/Egg-Section",
+    phone: "406-444-5202",
+    email: "MMEIOffice@mt.gov",
+  },
+  {
+    state: "WY",
+    category: null,
+    agency_name: "Wyoming Department of Agriculture — Consumer Health Services",
+    contact_url: "https://agriculture.wy.gov/consumer-health-services",
+    phone: null,
+    email: null,
+  },
+  {
+    state: "WY",
+    category: "cottage_food",
+    agency_name: "Wyoming Department of Agriculture — Wyoming Food Freedom Act",
+    contact_url: "https://agriculture.wy.gov/consumer-health-services",
+    phone: null,
+    email: null,
+  },
+  {
+    state: "WY",
+    category: "raw_milk",
+    agency_name:
+      "Wyoming Department of Agriculture — Consumer Health Services (Food Freedom Act)",
+    contact_url: "https://agriculture.wy.gov/consumer-health-services",
+    phone: null,
+    email: null,
+  },
+  {
+    state: "WY",
+    category: "eggs",
+    agency_name:
+      "Wyoming Department of Agriculture — Consumer Health Services (eggs)",
+    contact_url: "https://agriculture.wy.gov/consumer-health-services",
+    phone: null,
+    email: null,
+  },
+  {
     state: "CA",
     category: null,
     agency_name:
@@ -178,6 +216,42 @@ export const wedgeAgencyContacts: AgencyContact[] = [
     agency_name: "CDFA — Egg Safety and Quality Management (ESQM)",
     contact_url: "https://www.cdfa.ca.gov/AHFSS/MPES/esqm.html",
     phone: null,
+    email: null,
+  },
+  {
+    state: "NV",
+    category: null,
+    agency_name: "Nevada Department of Agriculture — Food Safety Program",
+    contact_url: "https://agri.nv.gov/Animals/Food_Safety/Food_Safety_Program",
+    phone: "775-684-5280",
+    email: null,
+  },
+  {
+    state: "NV",
+    category: "cottage_food",
+    agency_name:
+      "Local health authority (Southern Nevada Health District in Clark County) — Cottage Food Registration; moves to NDA on 2027-07-01",
+    contact_url:
+      "https://www.southernnevadahealthdistrict.org/permits-and-regulations/cottage-food-operations/cottage-food-faq",
+    phone: null,
+    email: null,
+  },
+  {
+    state: "NV",
+    category: "raw_milk",
+    agency_name:
+      "Nevada Department of Agriculture — Food Safety Program (certified raw milk is certified by the county milk commission)",
+    contact_url: "https://agri.nv.gov/Animals/Food_Safety/Food_Safety_Program",
+    phone: "775-684-5280",
+    email: null,
+  },
+  {
+    state: "NV",
+    category: "eggs",
+    agency_name:
+      "Nevada Department of Agriculture — Producer Certification (eggs)",
+    contact_url: "https://agri.nv.gov/Producer_certificate",
+    phone: "775-353-3744",
     email: null,
   },
   {
@@ -283,71 +357,5 @@ export const wedgeAgencyContacts: AgencyContact[] = [
       "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/consumer_protection/foodsafety/eggs/documents/eggs%20from%20small%20flock%20producers.pdf",
     phone: null,
     email: null,
-  },
-  {
-    state: "OH",
-    category: null,
-    agency_name: "Ohio Department of Agriculture — Division of Food Safety",
-    contact_url: "https://agri.ohio.gov/divisions/food-safety",
-    phone: null,
-    email: null,
-  },
-  {
-    state: "OH",
-    category: "cottage_food",
-    agency_name: "ODA Division of Food Safety — Cottage Food Production",
-    contact_url:
-      "https://agri.ohio.gov/divisions/food-safety/resources/cottage-food",
-    phone: null,
-    email: null,
-  },
-  {
-    state: "OH",
-    category: "raw_milk",
-    agency_name: "ODA Division of Food Safety — Dairy Section",
-    contact_url: "https://agri.ohio.gov/divisions/food-safety",
-    phone: null,
-    email: null,
-  },
-  {
-    state: "OH",
-    category: "eggs",
-    agency_name: "ODA Division of Food Safety — Egg Marketing",
-    contact_url: "https://agri.ohio.gov/divisions/food-safety",
-    phone: null,
-    email: null,
-  },
-  {
-    state: "WI",
-    category: null,
-    agency_name:
-      "Wisconsin Department of Agriculture, Trade and Consumer Protection (DATCP)",
-    contact_url: "https://datcp.wi.gov",
-    phone: null,
-    email: null,
-  },
-  {
-    state: "WI",
-    category: "cottage_food",
-    agency_name: "DATCP — Licenses and Homemade Baked Goods",
-    contact_url: "https://datcp.wi.gov/Pages/Licenses_Permits/HomeBakers.aspx",
-    phone: null,
-    email: "datcpdfslicensing@wisconsin.gov",
-  },
-  {
-    state: "WI",
-    category: "raw_milk",
-    agency_name: "DATCP — Raw Milk (Dairy Farm Licensing)",
-    contact_url: "https://datcp.wi.gov/Pages/Programs_Services/RawMilk.aspx",
-    phone: null,
-    email: null,
-  },
-  {
-    state: "WI",
-    category: "eggs",
-    agency_name: "DATCP — Food Safety Licensing (egg producers)",
-    contact_url: "https://datcp.wi.gov",
-    phone: null,
-    email: "datcpdfslicensing@wisconsin.gov",
   },
 ];

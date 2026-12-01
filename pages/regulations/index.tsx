@@ -31,7 +31,7 @@ interface ChatEntry {
 }
 
 const SUGGESTIONS = [
-  "Can I sell raw milk in Colorado?",
+  "Can I sell raw milk in Montana?",
   "Can I sell jam at a farmers market in Texas?",
   "Can I ship cottage food interstate?",
 ];
@@ -276,7 +276,7 @@ export default function RegulationsChatPage() {
             <div className="flex gap-2 border-t-2 border-black p-3">
               <Input
                 aria-label="Ask a food regulation question"
-                placeholder="e.g. Can I sell raw milk in Colorado?"
+                placeholder="e.g. Can I sell raw milk in Montana?"
                 value={input}
                 onValueChange={setInput}
                 onKeyDown={(event) => {

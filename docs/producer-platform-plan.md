@@ -26,7 +26,7 @@ Trust gates before launch (also per the overview): golden-Q&A eval harness in CI
 
 ### P1 — Listing-time compliance
 
-Seller lists "raw milk, ships interstate" → flagged before publish. Jam in Colorado → label requirements + sales cap surfaced in the form. **Plus the cross-over only we can build: cottage-food sales caps tracked from actual on-platform sales** — warn at 80%, act at the cap per state rule. Competitors can publish the cap; only we can enforce it against real numbers.
+Seller lists "raw milk, ships interstate" → flagged before publish. Jam in Montana → label requirements + sales cap surfaced in the form. **Plus the cross-over only we can build: cottage-food sales caps tracked from actual on-platform sales** — warn at 80%, act at the cap per state rule. Competitors can publish the cap; only we can enforce it against real numbers.
 
 ### P2 — Producer operating system
 
@@ -42,7 +42,7 @@ Watch statute/regulation pages, diff on change, push-notify affected sellers ("t
 
 ### P4 — Market intelligence (the data network effect)
 
-Anonymized aggregate benchmarks from real marketplace transactions: what pastured eggs actually sell for in Colorado, by season and channel. Pricing guidance from ground truth, not surveys. Nobody without a marketplace can build this.
+Anonymized aggregate benchmarks from real marketplace transactions: what pastured eggs actually sell for in Montana, by season and channel. Pricing guidance from ground truth, not surveys. Nobody without a marketplace can build this.
 
 ## What we'd need to start (unchanged from the overview)
 

@@ -2,7 +2,15 @@
 
 **Date:** 2026-11-07 · **Status:** ENCODED, **PENDING ATTORNEY REVIEW** — see "Review status" below.
 
-## Expansion (2026-11-08): + New York, Pennsylvania, Ohio, Wisconsin
+## Refocus (2026-11-30): the 10 customer states
+
+The wedge now covers exactly the 10 states where most of our customers will come from: **Washington, Oregon, Idaho, Montana, Wyoming, California, Nevada, Texas, New York, Pennsylvania** (user direction, 2026-11-30). **Colorado, Ohio, and Wisconsin were removed** from the corpus, agency contacts, and golden set (their sections below are kept as history only — nothing for those states is encoded any more, so questions about them answer "unknown" with no agency contact). **Montana, Wyoming, and Nevada were added**, encoded on 2026-11-30 with the same discipline (verbatim excerpts, re-checked against the fetched source text; per-channel rows; all rows **PENDING ATTORNEY REVIEW**). Notes for the reviewer:
+
+- **Montana** (mca.legmt.gov + DPHHS + Department of Livestock + eCFR): two lawful paths for home food. (1) The registered **cottage food operation** (MCA 50-50-116/117): county registration, home-kitchen label, sales must be face to face (DPHHS FAQ: no USPS/UPS/FedEx/courier), and **consignment/retail/wholesale is prohibited**. (2) The **Montana Local Food Choice Act** (MCA 50-49-203): no license, direct to an "informed end consumer", Montana only, never in a retail food establishment. Raw milk is lawful only as a **small dairy** under the MLFCA (≤5 cows/10 goats/10 sheep; tests every 6 months + yearly brucellosis), including farmers markets and in-state delivery routes per DOL guidance; cafés/stores are not allowed. Eggs: ≤3,000 hens direct = no license (DPHHS); retail needs a DOL egg grading license. No herd-share statute — MT herd-share questions answer "unknown" by design. Effective dates were left null (session-law dates not read).
+- **Wyoming** (W.S. 11-49-103 via law.justia.com + WDA Food Freedom Act FAQ + eCFR): the **Wyoming Food Freedom Act** covers all three categories — direct, in-state sales to an informed end consumer are exempt from licensing; internet sales only for delivery within Wyoming; **nothing may be shipped interstate**. Unusually, eggs, dairy, and non-potentially-hazardous foods may also be sold through a third-party retail shop or grocery store (sign + separate shelving + home-kitchen label). WFFA rows carry 2023-07-01 (the current version per WDA). Wholesale and herd shares are deliberately left uncovered (W.S. 11-49-104 animal shares cover meat only). The official wyoleg.gov copy is a whole-title PDF, so rows cite justia's section page; both justia and the WDA site block the automated source checker (403 / no connection), so they show as "check by hand".
+- **Nevada** (NRS 580.600 + NRS 584.207-.208 on leg.state.nv.us, SNHD + NDA guidance, eCFR): cottage food requires registration, an **in-person sale that does not involve telephone or internet selling**, the statutory label, and no resale/consignment/wholesale. **Reviewer decision needed:** SNHD guidance says customers may order by phone/internet for in-person delivery, which reads looser than the statute — the corpus follows the statute (online = prohibited). The gross-sales cap ($100,000 per SNHD) is adjusted yearly from FY 2026-27. **Time-sensitive:** NRS 580.600 is effective only through **2027-06-30**; on 2027-07-01 the program moves to the Nevada Department of Agriculture (AB 352, NRS 585.700-.770) — re-encode before then. Raw milk is legal only as **certified raw milk** (county milk commission certification, NRS 584.208); no herd-share statute, and in-state online/wholesale raw milk is left uncovered. Eggs: annual NDA Producer Certificate with inspection, Grade A minimum, required for farmers markets, retail, and wholesale.
+
+## Expansion (2026-11-08): + New York, Pennsylvania, Ohio, Wisconsin (OH + WI removed 2026-11-30)
 
 Second batch of the P2 50-state expansion: the four largest remaining direct-market producer states (NY, PA, OH, WI). Seller-density check: the production Neon endpoint was still suspended ("endpoint has been disabled"), so the product_events/profile_events distribution could not be re-queried against production — the dev database still confirms only WA, so this batch was picked on public producer density instead. **Re-validate the ordering against production seller data before launch** (same flag as the original wedge decision). Same encoding discipline: verbatim excerpts from primary sources, per-channel rows, `last_verified_at` 2026-11-08 on every row, all rows **PENDING ATTORNEY REVIEW**. Notes for the reviewer:
 
@@ -22,7 +30,7 @@ First batch of the P2 50-state expansion: the rest of the PNW (OR, ID) plus Cali
 - **Texas** (statutes.capitol.texas.gov + 25 TAC): cottage food chapter 437 as amended by **SB 541 (effective 2025-09-01)** — cap raised to $150,000, TCS foods now allowed with extra labeling, wholesale allowed only to registered cottage food vendors. Raw milk requires the Grade A Raw for Retail Permit (25 TAC 217.31): on-farm sales and direct delivery only — farmers-market, retail-store, and wholesale channels are not authorized. Eggs have an own-flock ungraded exemption (Ag. Code § 132.002).
 - `effective_date` for the new states is null except where verified (SB 541 rows: 2025-09-01; federal rules carried over) — filling them from enrolled session laws is reviewer follow-up, as is OR/ID/CA/TX attorney review generally.
 
-## The wedge: Washington + Colorado × cottage food, raw milk, eggs
+## The wedge: Washington + Colorado × cottage food, raw milk, eggs (Colorado removed 2026-11-30)
 
 Chosen from where sellers actually are, per the plan (`docs/producer-platform-plan.md`, P0).
 
@@ -53,16 +61,13 @@ Queried the seller base (Postgres `product_events` / `profile_events` / `authed_
 
 ## Encoded matrices
 
-Source of truth: `utils/regulations/corpus/{washington,colorado,agency-contacts}.ts`, assembled and validated at module load in `utils/regulations/corpus/index.ts`. Load with `pnpm tsx scripts/seed-regulations-corpus.ts --apply` (idempotent; deterministic ids).
+Source of truth: `utils/regulations/corpus/{washington,oregon,idaho,montana,wyoming,california,nevada,texas,new-york,pennsylvania,agency-contacts}.ts`, assembled and validated at module load in `utils/regulations/corpus/index.ts`. Load with `pnpm tsx scripts/seed-regulations-corpus.ts --apply` (idempotent; deterministic ids).
 
 | State | Category     | Channels covered                                                                            | Rows | Key sources                                                                                                     |
 | ----- | ------------ | ------------------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------- |
 | WA    | cottage_food | farmers_market, on_farm, retail, wholesale, online_intrastate, online_interstate            | 12   | RCW 69.22 (.010/.020/.030/.050), WAC 16-149-120/-130                                                            |
 | WA    | raw_milk     | retail, on_farm, farmers_market, online_intrastate, wholesale, herdshare, online_interstate | 12   | RCW 15.36.051/.021, WAC 16-101-800, WSDA Retail Raw Milk guide, WSDA Truth About Raw Milk Sales, 21 CFR 1240.61 |
 | WA    | eggs         | farmers_market, on_farm, retail, wholesale, online_intrastate, online_interstate            | 7    | RCW 69.25.050, 21 CFR 118.1                                                                                     |
-| CO    | cottage_food | farmers_market, on_farm, online_intrastate, online_interstate, wholesale, retail            | 16   | C.R.S. § 25-4-1614                                                                                              |
-| CO    | raw_milk     | herdshare, retail, farmers_market, on_farm, online_intrastate, online_interstate            | 6    | C.R.S. § 25-5.5-117, 21 CFR 1240.61                                                                             |
-| CO    | eggs         | farmers_market, on_farm, retail, wholesale, online_intrastate, online_interstate            | 9    | C.R.S. §§ 35-21-104, 35-21-105, 21 CFR 118.1                                                                    |
 | OR    | cottage_food | farmers_market, on_farm, online_intrastate, online_interstate, retail, wholesale            | 13   | ORS 616.723, ODA Cottage Food FAQ                                                                               |
 | OR    | raw_milk     | on_farm, farmers_market, retail, online_intrastate, wholesale, online_interstate            | 6    | ORS 621.012, ORS 621.116, 21 CFR 1240.61                                                                        |
 | OR    | eggs         | farmers_market, on_farm, online_intrastate, retail, wholesale, online_interstate            | 7    | ORS 632.715/.741, 21 CFR 118.1                                                                                  |
@@ -81,14 +86,18 @@ Source of truth: `utils/regulations/corpus/{washington,colorado,agency-contacts}
 | PA    | cottage_food | farmers_market, on_farm, online_intrastate, retail, wholesale, online_interstate            | 6    | PDA Limited Food Establishment packet (3 Pa.C.S. §§ 5721–5737)                                                  |
 | PA    | raw_milk     | on_farm, farmers_market, retail, online_intrastate, wholesale, herdshare, online_interstate | 7    | 7 Pa. Code § 59a.402 (retail-legal with permit), 21 CFR 1240.61                                                 |
 | PA    | eggs         | farmers_market, on_farm, online_intrastate, retail, wholesale, online_interstate            | 10   | PDA Eggs from Small Flock Producers (<3,000 hens), 21 CFR 118.1                                                 |
-| OH    | cottage_food | farmers_market, on_farm, online_intrastate, retail, wholesale, online_interstate            | 19   | ORC 3715.01(A)(19), 3715.023, OAC 901:3-20-04, ODA guidance                                                     |
-| OH    | raw_milk     | on_farm, farmers_market, retail, wholesale, online_intrastate, online_interstate            | 6    | ORC 917.04 (prohibited), 21 CFR 1240.61                                                                         |
-| OH    | eggs         | farmers_market, on_farm, online_intrastate, retail, wholesale, online_interstate            | 12   | ORC 3715.021(A)(2), 925.01(C), 925.021, 21 CFR 118.1                                                            |
-| WI    | cottage_food | farmers_market, on_farm, online_intrastate, online_interstate, retail, wholesale            | 6    | Wis. Stat. § 97.29(2)(b)2 (pickle bill), DATCP home-bakers ruling                                               |
-| WI    | raw_milk     | on_farm, farmers_market, retail, wholesale, online_intrastate, online_interstate            | 6    | Wis. Stat. § 97.24(2)(b), (2)(d)2 (incidental on-farm only), 21 CFR 1240.61                                     |
-| WI    | eggs         | farmers_market, on_farm, online_intrastate, retail, wholesale, online_interstate            | 10   | Wis. Stat. § 97.28(2) (≤150 birds), 21 CFR 118.1                                                                |
 
-Total: 265 rules + 40 agency contacts (state default + one per category per state). Every lawful direct channel carries the full requirement set (permit/course, product list, cap, labeling) — an intrastate online sale with direct delivery has the same conditions as a farmers-market table.
+| MT | cottage_food | farmers_market, on_farm, online_intrastate, retail, wholesale, online_interstate | 12 | MCA 50-50-116/117, MCA 50-49-203 (Local Food Choice Act), DPHHS Cottage Food FAQ |
+| MT | raw_milk | on_farm, farmers_market, online_intrastate, retail, wholesale, online_interstate | 7 | MCA 50-49-203 (small dairy), DOL Raw Milk/MLFCA FAQ, 21 CFR 1240.61 |
+| MT | eggs | farmers_market, on_farm, retail, wholesale, online_interstate | 6 | DPHHS Farm Egg Guidance (≤3,000 hens), DOL Egg Section, MCA 81-20-201, 21 CFR 118.1 |
+| WY | cottage_food | farmers_market, on_farm, online_intrastate, retail, online_interstate | 5 | W.S. 11-49-103 (Food Freedom Act), WDA WFFA FAQ |
+| WY | raw_milk | farmers_market, on_farm, online_intrastate, retail, online_interstate | 6 | W.S. 11-49-103, WDA WFFA FAQ, 21 CFR 1240.61 |
+| WY | eggs | farmers_market, on_farm, retail, online_intrastate, online_interstate | 9 | W.S. 11-49-103, WDA WFFA FAQ (ungraded eggs), 21 CFR 118.1 |
+| NV | cottage_food | farmers_market, on_farm, online_intrastate, online_interstate, retail, wholesale | 8 | NRS 580.600 (through 2027-06-30), SNHD Cottage Food FAQ |
+| NV | raw_milk | on_farm, farmers_market, retail, online_interstate | 4 | NRS 584.207-.208 (certified raw milk), 21 CFR 1240.61 |
+| NV | eggs | farmers_market, on_farm, retail, wholesale, online_interstate | 8 | NDA Producer Certificate + Off-Farm Sale Guidelines, 21 CFR 118.1 |
+
+Total: 241 rules + 40 agency contacts (state default + one per category per state). Every lawful direct channel carries the full requirement set (permit/course, product list, cap, labeling) — an intrastate online sale with direct delivery has the same conditions as a farmers-market table.
 
 **Engine contract (review-hardened):** when a question resolves state + category but no channel, the engine answers only if every covered channel agrees on the decision; if channels disagree (e.g. direct sales conditional, wholesale prohibited) it asks for the channel instead of aggregating to a most-restrictive verdict that would call a lawful direct sale "prohibited."
 
@@ -97,9 +106,6 @@ Headline decisions the matrices encode (all verbatim-cited in the corpus):
 - **WA cottage food**: conditional — 2-year WSDA permit, $35,000/yr gross cap per residence (RCW 69.22.050), approved non-potentially-hazardous products only (WAC 16-149-120), home-kitchen disclaimer label; **internet/mail-order and out-of-state retail prohibited** (RCW 69.22.020(4)); no wholesale/third-party retail.
 - **WA raw milk**: conditional — legal at retail/on-farm/farmers-market/wholesale only with the $250/yr milk processing plant license (RCW 15.36.051) + statutory warning label (WAC 16-101-800); herdshares are treated as a sale and need the same license (WSDA); **interstate prohibited** (21 CFR 1240.61).
 - **WA eggs**: conditional — egg handler/dealer license required even for producers selling their own eggs (RCW 69.25.050, $30/yr); FDA egg rule at 3,000+ layers for interstate.
-- **CO cottage food**: conditional — broad product list incl. pickled produce (pH ≤ 4.6) and ≤250 doz eggs/mo; food-safety course; **$10,000 net revenue cap per product per year**; label + point-of-sale placard disclaimers; in-state direct delivery only, **no interstate, no resale**.
-- **CO raw milk**: **prohibited at retail/farmers-market/on-farm/online**; lawful only via registered cow/goat shares with written bill-of-sale + boarding contract, warning, and herd-health test results (C.R.S. § 25-5.5-117).
-- **CO eggs**: conditional — <250 dozen/month own-production sales on-farm/farmers-market/CSA are license-exempt with transport + safe-handling labeling (§ 35-21-105); every other channel needs a CDA dealer's license (§ 35-21-104).
 
 ## Review status
 

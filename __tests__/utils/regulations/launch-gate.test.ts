@@ -87,7 +87,7 @@ describe("regulations chat launch gate", () => {
     await handler(
       {
         method: "POST",
-        body: { message: "Can I sell jam in Colorado?" },
+        body: { message: "Can I sell jam in Montana?" },
       } as NextApiRequest,
       res as NextApiResponse
     );

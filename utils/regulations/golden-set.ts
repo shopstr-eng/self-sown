@@ -125,87 +125,272 @@ export const GOLDEN_CASES: GoldenCase[] = [
     sourceMatrix: "WA eggs matrix — RCW 69.25.050 handler/dealer license",
     review: PENDING,
   },
-  // ---- Colorado × cottage food ----
+  // ---- Montana × cottage food (registered operation + Local Food Choice Act) ----
   {
-    id: "co-cottage-food-farmers-market",
-    question: "Can I sell jam at a farmers market in Colorado?",
+    id: "mt-cottage-food-farmers-market",
+    question: "Can I sell jam at a farmers market in Montana?",
     expect: {
       status: "answered",
       decision: "conditional",
       tier: "statute_verified",
-      messageIncludes: ["net revenue"],
-      citationUrlIncludes: ["25-4-1614"],
+      // Both lawful paths must surface: registered cottage food (with the
+      // home-kitchen label) and the Local Food Choice Act direct sale.
+      messageIncludes: [
+        "is allowed only under conditions",
+        "Made in a home kitchen",
+        "informed end consumer",
+      ],
+      citationUrlIncludes: ["0500-0500-0010-0170", "0500-0490-0020-0030"],
     },
     sourceMatrix:
-      "CO cottage_food matrix — C.R.S. § 25-4-1614 (products, course, cap, label)",
+      "MT cottage_food matrix — MCA 50-50-116/117 registration + MCA 50-49-203 Local Food Choice Act",
     review: PENDING,
   },
   {
-    id: "co-cottage-food-online-intrastate",
-    question: "Can I sell jam online within my state in Colorado?",
-    expect: {
-      status: "answered",
-      decision: "conditional",
-      messageIncludes: ["Direct producer-to-consumer delivery"],
-      citationUrlIncludes: ["25-4-1614"],
-    },
-    sourceMatrix:
-      "CO cottage_food matrix — § 25-4-1614 in-state direct delivery only",
-    review: PENDING,
-  },
-  {
-    id: "co-cottage-food-retail",
-    question: "Can I sell my jam in grocery stores in Colorado?",
-    expect: {
-      status: "answered",
-      decision: "prohibited",
-      messageIncludes: ["is prohibited"],
-      citationUrlIncludes: ["25-4-1614"],
-    },
-    sourceMatrix:
-      "CO cottage_food matrix — § 25-4-1614 no resale / third-party retail",
-    review: PENDING,
-  },
-  // ---- Colorado × raw milk ----
-  {
-    id: "co-raw-milk-farmers-market",
-    question: "Can I sell raw milk at a farmers market in Colorado?",
+    id: "mt-cottage-food-retail",
+    question: "Can I sell my jam in grocery stores in Montana?",
     expect: {
       status: "answered",
       decision: "prohibited",
       tier: "statute_verified",
       messageIncludes: ["is prohibited"],
-      citationUrlIncludes: ["25-5-5-117"],
-    },
-    sourceMatrix: "CO raw_milk matrix — C.R.S. § 25-5.5-117 retail-sales ban",
-    review: PENDING,
-  },
-  {
-    id: "co-raw-milk-herdshare",
-    question: "Can I sell raw milk through a herd share in Colorado?",
-    expect: {
-      status: "answered",
-      decision: "conditional",
-      messageIncludes: ["CDPHE", "bill of sale"],
-      citationUrlIncludes: ["25-5-5-117"],
+      citationUrlIncludes: ["0500-0500-0010-0160"],
     },
     sourceMatrix:
-      "CO raw_milk matrix — § 25-5.5-117 registered share conditions",
+      "MT cottage_food matrix — MCA 50-50-116(3) consignment/retail ban + MCA 50-49-203(4)",
     review: PENDING,
   },
-  // ---- Colorado × eggs ----
   {
-    id: "co-eggs-farmers-market",
-    question: "Can I sell eggs at a farmers market in Colorado?",
+    id: "mt-cottage-food-interstate",
+    question: "Can I ship my jam to other states from Montana?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["0500-0490-0020-0030"],
+    },
+    sourceMatrix:
+      "MT cottage_food matrix — MCA 50-49-203 in-state only + DPHHS no-shipping guidance",
+    review: PENDING,
+  },
+  // ---- Montana × raw milk ----
+  {
+    id: "mt-raw-milk-on-farm",
+    question: "Can I sell raw milk on my farm in Montana?",
     expect: {
       status: "answered",
       decision: "conditional",
       tier: "statute_verified",
-      messageIncludes: ["250 dozen"],
-      citationUrlIncludes: ["35-21-105"],
+      messageIncludes: ["is allowed only under conditions", "brucellosis"],
+      citationUrlIncludes: ["0500-0490-0020-0030"],
     },
     sourceMatrix:
-      "CO eggs matrix — C.R.S. § 35-21-105 <250 dozen/month exemption",
+      "MT raw_milk matrix — MCA 50-49-203(8) small-dairy testing under the Local Food Choice Act",
+    review: PENDING,
+  },
+  {
+    id: "mt-raw-milk-retail",
+    question: "Can I sell raw milk in grocery stores in Montana?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      tier: "agency_guidance",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["Raw-Milk-and-Montana-Local-Food-Choice-Act"],
+    },
+    sourceMatrix:
+      "MT raw_milk matrix — DOL FAQ: licensed retail/wholesale establishments are not informed end consumers",
+    review: PENDING,
+  },
+  // ---- Montana × eggs ----
+  {
+    id: "mt-eggs-farmers-market",
+    question: "Can I sell eggs at a farmers market in Montana?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "agency_guidance",
+      messageIncludes: ["3,000 or fewer laying hens", "45°F"],
+      citationUrlIncludes: ["FarmEggGuidance.pdf"],
+    },
+    sourceMatrix:
+      "MT eggs matrix — DPHHS farm egg guidance (≤3,000 hens, no license)",
+    review: PENDING,
+  },
+  {
+    id: "mt-eggs-retail",
+    question: "Can I sell eggs in grocery stores in Montana?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "agency_guidance",
+      messageIncludes: ["egg grading license"],
+      citationUrlIncludes: ["Egg-Section"],
+    },
+    sourceMatrix:
+      "MT eggs matrix — DOL Egg Section: retail needs a grading license",
+    review: PENDING,
+  },
+  // ---- Wyoming × cottage food (Wyoming Food Freedom Act) ----
+  {
+    id: "wy-cottage-food-farmers-market",
+    question: "Can I sell jam at a farmers market in Wyoming?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "statute_verified",
+      messageIncludes: ["is allowed only under conditions", "only in Wyoming"],
+      citationUrlIncludes: ["section-11-49-103"],
+    },
+    sourceMatrix:
+      "WY cottage_food matrix — W.S. 11-49-103 Food Freedom Act direct sale",
+    review: PENDING,
+  },
+  {
+    id: "wy-cottage-food-retail",
+    question: "Can I sell my jam in grocery stores in Wyoming?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "statute_verified",
+      messageIncludes: ["third party vendor", "made in a home kitchen"],
+      citationUrlIncludes: ["section-11-49-103"],
+    },
+    sourceMatrix:
+      "WY cottage_food matrix — W.S. 11-49-103 third-party retail with sign + separate shelving",
+    review: PENDING,
+  },
+  {
+    id: "wy-cottage-food-interstate",
+    question: "Can I ship my jam to other states from Wyoming?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["wffa%209.10_937.pdf"],
+    },
+    sourceMatrix: "WY cottage_food matrix — WDA FAQ: no interstate shipping",
+    review: PENDING,
+  },
+  // ---- Wyoming × raw milk ----
+  {
+    id: "wy-raw-milk-on-farm",
+    question: "Can I sell raw milk on my farm in Wyoming?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      messageIncludes: ["is allowed only under conditions", "raw milk"],
+      citationUrlIncludes: ["section-11-49-103", "wffa%209.10_937.pdf"],
+    },
+    sourceMatrix:
+      "WY raw_milk matrix — W.S. 11-49-103 + WDA FAQ confirming raw milk sales",
+    review: PENDING,
+  },
+  {
+    id: "wy-raw-milk-interstate",
+    question: "Can I ship raw milk to other states from Wyoming?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      tier: "statute_verified",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["ecfr.gov"],
+    },
+    sourceMatrix: "WY raw_milk matrix — 21 CFR 1240.61 federal interstate ban",
+    review: PENDING,
+  },
+  // ---- Wyoming × eggs ----
+  {
+    id: "wy-eggs-farmers-market",
+    question: "Can I sell eggs at a farmers market in Wyoming?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      messageIncludes: ["is allowed only under conditions", "ungraded"],
+      citationUrlIncludes: ["section-11-49-103", "wffa%209.10_937.pdf"],
+    },
+    sourceMatrix:
+      "WY eggs matrix — Food Freedom Act direct sale + WDA ungraded-egg carton rules",
+    review: PENDING,
+  },
+  // ---- Nevada × cottage food ----
+  {
+    id: "nv-cottage-food-farmers-market",
+    question: "Can I sell jam at a farmers market in Nevada?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      messageIncludes: [
+        "is allowed only under conditions",
+        "MADE IN A COTTAGE FOOD OPERATION",
+        "$100,000",
+      ],
+      citationUrlIncludes: ["NRS-580.html", "cottage-food-faq"],
+    },
+    sourceMatrix:
+      "NV cottage_food matrix — NRS 580.600 in-person sale + SNHD gross-sales cap",
+    review: PENDING,
+  },
+  {
+    id: "nv-cottage-food-online-intrastate",
+    question: "Can I sell jam online within my state in Nevada?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      tier: "statute_verified",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["NRS-580.html"],
+    },
+    sourceMatrix:
+      "NV cottage_food matrix — NRS 580.600 excludes telephone/internet sales (reviewer: SNHD guidance reads this more loosely)",
+    review: PENDING,
+  },
+  {
+    id: "nv-cottage-food-retail",
+    question: "Can I sell my jam in grocery stores in Nevada?",
+    expect: {
+      status: "answered",
+      decision: "prohibited",
+      messageIncludes: ["is prohibited"],
+      citationUrlIncludes: ["cottage-food-faq"],
+    },
+    sourceMatrix:
+      "NV cottage_food matrix — SNHD: no consignment, wholesale, or permitted establishments",
+    review: PENDING,
+  },
+  // ---- Nevada × raw milk ----
+  {
+    id: "nv-raw-milk-on-farm",
+    question: "Can I sell raw milk on my farm in Nevada?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "statute_verified",
+      messageIncludes: [
+        "is allowed only under conditions",
+        "county milk commission",
+      ],
+      citationUrlIncludes: ["NRS-584.html"],
+    },
+    sourceMatrix: "NV raw_milk matrix — NRS 584.207-.208 certified raw milk",
+    review: PENDING,
+  },
+  // ---- Nevada × eggs ----
+  {
+    id: "nv-eggs-farmers-market",
+    question: "Can I sell eggs at a farmers market in Nevada?",
+    expect: {
+      status: "answered",
+      decision: "conditional",
+      tier: "agency_guidance",
+      messageIncludes: ["Producer Certificate", "Grade AA or A"],
+      citationUrlIncludes: [
+        "Cage-free_requirements",
+        "Guidelines%20for%20Sale_2015.pdf",
+      ],
+    },
+    sourceMatrix:
+      "NV eggs matrix — NDA annual producer certificate + off-farm sale guidelines",
     review: PENDING,
   },
   // ---- Oregon × cottage food ----
@@ -489,56 +674,6 @@ export const GOLDEN_CASES: GoldenCase[] = [
       "TX eggs matrix — Ag. Code § 132.002 own-flock ungraded exemption",
     review: PENDING,
   },
-  // ---- Wisconsin × cottage food (product-scoped exemptions) ----
-  {
-    id: "wi-cottage-food-farmers-market",
-    question: "Can I sell jam at a farmers market in Wisconsin?",
-    expect: {
-      status: "answered",
-      decision: "conditional",
-      tier: "agency_guidance",
-      // The answer must present BOTH product paths with their own conditions
-      // — never merge the pickle-bill cap/sign onto baked goods or vice versa.
-      messageIncludes: ["$5,000", "baked goods"],
-      citationUrlIncludes: ["97/ii/29"],
-    },
-    sourceMatrix:
-      "WI cottage_food matrix — § 97.29(2)(b)2 pickle bill + DATCP home-bakers ruling, one product-scoped row per channel",
-    review: PENDING,
-  },
-  {
-    id: "wi-cottage-food-interstate",
-    question: "Can I ship my homemade cookies to other states from Wisconsin?",
-    expect: {
-      status: "answered",
-      decision: "conditional",
-      tier: "agency_guidance",
-      // No exemption squarely covers interstate: the answer must route to
-      // DATCP for baked goods, not declare a flat prohibition.
-      messageIncludes: ["DATCP"],
-      citationUrlIncludes: ["datcp.wi.gov"],
-    },
-    sourceMatrix:
-      "WI cottage_food matrix — interstate uncovered by either exemption; agency contact path, not a blanket prohibition",
-    review: PENDING,
-  },
-  // ---- Ohio × cottage food (retail carries the full requirement set) ----
-  {
-    id: "oh-cottage-food-retail",
-    question: "Can I sell my jam in grocery stores in Ohio?",
-    expect: {
-      status: "answered",
-      decision: "conditional",
-      tier: "agency_guidance",
-      // The grocery-store channel must carry the statutory label and the
-      // approved product list, same as a farmers-market table.
-      messageIncludes: ["This product is home produced."],
-      citationUrlIncludes: ["3715.023"],
-    },
-    sourceMatrix:
-      "OH cottage_food matrix — ODA retail allowance + ORC 3715.023 label + OAC 901:3-20-04 product list",
-    review: PENDING,
-  },
   // ---- Full state × category coverage (added 2026-11-30) ----
   // Every encoded state × category slot carries at least one golden case, so
   // the review packet and CI drift protection span the whole corpus.
@@ -634,80 +769,20 @@ export const GOLDEN_CASES: GoldenCase[] = [
     review: PENDING,
   },
   {
-    id: "oh-raw-milk-on-farm",
-    question: "Can I sell raw milk on my farm in Ohio?",
-    expect: {
-      status: "answered",
-      decision: "prohibited",
-      tier: "statute_verified",
-      messageIncludes: ["is prohibited"],
-      citationUrlIncludes: ["section-917.04"],
-    },
-    sourceMatrix:
-      "OH raw_milk matrix — ORC 917.04 bans raw milk sales to consumers",
-    review: PENDING,
-  },
-  {
-    id: "oh-eggs-farmers-market",
-    question: "Can I sell eggs at a farmers market in Ohio?",
+    id: "scoped-answer-without-channel",
+    question: "Can I sell eggs in Nevada?",
     expect: {
       status: "answered",
       decision: "conditional",
-      tier: "statute_verified",
       messageIncludes: [
         "is allowed only under conditions",
-        "500 or fewer birds",
-      ],
-      citationUrlIncludes: ["section-3715.021", "section-925.021"],
-    },
-    sourceMatrix:
-      "OH eggs matrix — ORC 3715.021 small egg producer + ORC 925.021 labels",
-    review: PENDING,
-  },
-  {
-    id: "wi-raw-milk-farmers-market",
-    question: "Can I sell raw milk at a farmers market in Wisconsin?",
-    expect: {
-      status: "answered",
-      decision: "prohibited",
-      tier: "statute_verified",
-      messageIncludes: ["is prohibited"],
-      citationUrlIncludes: ["statutes/97/ii/24"],
-    },
-    sourceMatrix:
-      "WI raw_milk matrix — Wis. Stat. § 97.24(2)(b) Grade A + pasteurization",
-    review: PENDING,
-  },
-  {
-    id: "wi-eggs-farmers-market",
-    question: "Can I sell eggs at a farmers market in Wisconsin?",
-    expect: {
-      status: "answered",
-      decision: "conditional",
-      tier: "statute_verified",
-      messageIncludes: ["is allowed only under conditions", "150 or fewer"],
-      citationUrlIncludes: ["statutes/97/ii/28/2"],
-    },
-    sourceMatrix:
-      "WI eggs matrix — Wis. Stat. § 97.28(2) direct-sale exemption",
-    review: PENDING,
-  },
-  {
-    id: "scoped-answer-without-channel",
-    question: "Can I sell raw milk in Ohio?",
-    expect: {
-      status: "answered",
-      decision: "prohibited",
-      tier: "statute_verified",
-      messageIncludes: [
-        "is prohibited",
         "applies only to these sales channels",
         "Other channels are not covered",
       ],
-      citationUrlIncludes: ["section-917.04"],
+      citationUrlIncludes: ["Cage-free_requirements"],
     },
     sourceMatrix:
-      "Engine contract — every covered OH raw-milk channel agrees, so the answer is scoped to those channels",
+      "Engine contract — every covered NV eggs channel is conditional, so the answer is scoped to those channels",
     review: PENDING,
   },
   {
@@ -725,7 +800,7 @@ export const GOLDEN_CASES: GoldenCase[] = [
   // ---- Fail-closed paths ----
   {
     id: "clarify-channel-when-channels-disagree",
-    question: "Can I sell jam in Colorado?",
+    question: "Can I sell jam in Montana?",
     expect: {
       status: "clarify",
       messageIncludes: ["how you'd be selling"],
