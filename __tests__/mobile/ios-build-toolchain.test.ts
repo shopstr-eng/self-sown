@@ -7,12 +7,13 @@ const mobile = path.resolve(__dirname, "../../apps/mobile");
 const readJson = (file: string) =>
   JSON.parse(readFileSync(path.join(mobile, file), "utf8"));
 
-test("production pins Xcode 27 without changing the local signing contract", () => {
+test("production pins Xcode 27 and uses the verified remote store signing", () => {
   const eas = readJson("eas.json");
   expect(eas.build.production.ios).toEqual({
     image: "macos-tahoe-26.6-xcode-27.2",
-    credentialsSource: "local",
+    credentialsSource: "remote",
   });
+  expect(eas.build.development.ios.credentialsSource).toBe("local");
   expect(eas.build.production.autoIncrement).toBe(true);
   expect(eas.build.production.env.EXPO_NO_CAPABILITY_SYNC).toBe("1");
   expect(eas.cli.appVersionSource).toBe("remote");
