@@ -84,3 +84,31 @@ mtime_ms = 1795466561914
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/462cace0-f34a-489d-86d9-7af559a9da3c/543fec05-925e-4545-951c-93a62b2c4d01"
 storage_version_token = "1795466594289172"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "2yYiCeFHsKAKy245TKPq7"
+uri = "file://generated-artifacts/appstore-screenshots-blurred/ipad-13-orders.png"
+type = "image"
+title = "iPad orders screenshot, buyer emails blurred"
+description = "Full-resolution iPad App Store screenshot with visible buyer email addresses blurred; dimensions preserved."
+logical_id = "1ec330d1-8614-46fd-9802-1c9db38f45e4"
+content_hash = "sha256:0815f14600284e49417920aa6d58147d1ef45a09d466ef4642f3fea929381d60"
+size = 284636
+mtime_ms = 1796159421414
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/1ec330d1-8614-46fd-9802-1c9db38f45e4/b65cc65c-76e4-444d-b9f2-d57edeffc66f"
+storage_version_token = "1796159454658338"
+content_type = "image/png"
+
+[[outputs]]
+id = "u_Q-X3i9MCI78_lZJRuSr"
+uri = "file://generated-artifacts/appstore-screenshots-blurred/iphone-6.9-orders.png"
+type = "image"
+title = "iPhone orders screenshot, buyer emails blurred"
+description = "Full-resolution iPhone App Store screenshot with visible buyer email addresses blurred; dimensions preserved."
+logical_id = "2f5d8677-5672-43e9-863c-66083e43af7e"
+content_hash = "sha256:7b08aee3a95da963b680b7ab50b168abcf374453025d88a0689333633b9eef00"
+size = 321253
+mtime_ms = 1796159428450
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/2f5d8677-5672-43e9-863c-66083e43af7e/ff432e1a-5bfb-423f-a70a-1c40b6ed3a0a"
+storage_version_token = "1796159455341502"
+content_type = "image/png"
