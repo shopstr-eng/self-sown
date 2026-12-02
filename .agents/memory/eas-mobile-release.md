@@ -35,6 +35,9 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
   **Why:** the conflict is in the submission request, not the AAB or its signature.
 - Play Console no longer has "Setup → API access" (page removed). Grant the service account via Play Console → Users & permissions → Invite new users (service account email as the address; no acceptance needed). Permissions: "View app information (read-only)" + "Release apps to testing tracks" (+ "Manage production releases" if automating prod).
 - The GCP project must ALSO have the Google Play Developer API enabled (console.cloud.google.com/apis/library/androidpublisher.googleapis.com) or fastlane supply fails PERMISSION_DENIED.
+- Google Play production permission is separate from successful internal uploads. A bundle upload and even a production-track update can succeed inside an edit while validation or commit returns 403. Draft apps also reject non-draft releases.
+  **Why:** testing-track access did not authorize saving a production release; an uncommitted edit is not a saved Play Console release.
+  **How to apply:** verify production-release permissions and initial Play Console setup before promising production submission. Report an uploaded bundle separately from a successfully committed release.
 - `eas submit` iOS requires ascAppId in eas.json once the ASC app record exists; look it up with GET /v1/apps?filter[bundleId]=... via the ASC API key (script pattern in scripts/provision-ios-credentials.mjs).
 - iOS submit IPA upload can run 20-30 min with no incremental log output — it's not hung; poll the process, not the log.
 

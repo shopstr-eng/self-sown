@@ -11,6 +11,8 @@ Driving an App Store submission through the ASC public API (ES256 key). Several 
 - `POST /v1/reviewSubmissions` then `POST /v1/reviewSubmissionItems` and read `errors[0].meta.associatedErrors` — it enumerates every missing field with its JSON pointer, the fastest authoritative checklist.
 - **`reviewSubmissions` cannot be DELETEd (403 FORBIDDEN_ERROR) and an empty `READY_FOR_REVIEW` submission is NOT cancellable.** Creating a fresh submission per run therefore leaks empty drafts until the per-app concurrency limit (5) is hit, after which `CONCURRENT_REVIEW_SUBMISSION_LIMIT_EXCEEDED` blocks every new submission permanently. Instead, GET `/v1/apps/{id}/reviewSubmissions`, reuse an unsubmitted `READY_FOR_REVIEW` one, and add items to it. `reviewSubmissionItems` CAN be deleted (bogus id → 404, not 403).
 - Submitting = stage the version item on that draft submission, then `PATCH /v1/reviewSubmissions/{id}` with `attributes.submitted: true`. A version with open blockers makes the item POST 409 (nothing is staged).
+- Staging can move an editable version to `READY_FOR_REVIEW` before it is actually submitted. When replacing the selected build after a readiness check, unstage only that version's item from its unsubmitted draft, bind and verify the new build, then stage it again for fresh validation.
+  **Why:** an already-staged item can make a readiness helper report success based on the previous build. `READY_FOR_REVIEW` is not evidence of a completed review submission; confirm `WAITING_FOR_REVIEW` after submitting.
 
 ## Field locations that surprise
 
