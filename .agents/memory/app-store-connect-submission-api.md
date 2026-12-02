@@ -26,6 +26,14 @@ Driving an App Store submission through the ASC public API (ES256 key). Several 
 - Pricing (free app): `POST /v1/appPriceSchedules` with `included` appPrices. Inline-created ids MUST use the literal local-id form `${local-id}`, else ENTITY_ERROR.INCLUDED.INVALID_ID. `appPriceSchedules` allows only CREATE and GET_INSTANCE (no UPDATE/DELETE) — an existing schedule's price cannot be changed through the public API; only create a schedule when the app has none. A price schedule entry is only evidence of the price it applies now/next; check base territory + each manual price's start/end dates (skip expired), not the mere presence of a zero-priced entry.
 - Availability: `POST /v2/appAvailabilities` (v1 404s) and it requires a `territoryAvailabilities` relationship.
 
+## Review-credential handling
+
+Do not run full-page accessibility snapshots, DOM dumps, or screenshots on the App Review Information sign-in section. Apple's review Password control is not guaranteed to be masked in automation output.
+
+**Why:** a browser accessibility snapshot included the review account's private key despite instructions to locate only field labels.
+
+**How to apply:** let the user access credential fields directly. For API checks, inspect values only inside the authenticated process and emit presence/type booleans, never credentials or complete review-detail responses. A credential captured in diagnostics must be reported and treated as exposed; never repeat it in chat.
+
 ## Public API vs web UI
 
 - **App Privacy / data usages (`appDataUsages`)**: no public API path exists (all 404). Apple exposes only a private `PATCH /iris/v1/appDataUsages/{usageID}` contract usable from a web session. Treat App Privacy as an App Store Connect web-UI step.
