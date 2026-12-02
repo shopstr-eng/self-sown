@@ -139,6 +139,7 @@
       "unrs-resolver"
     ],
     "overrides": {
+      "cross-spawn": "7.1.0",
       "serialize-javascript": "7.1.4",
       "picomatch": "4.0.4",
       "postcss": "8.5.28",
@@ -198,6 +199,7 @@
     }
   },
   "overrides": {
+    "cross-spawn": "7.1.0",
     "serialize-javascript": "7.1.4",
     "picomatch": "4.0.4",
     "brace-expansion@^1.1.7": "1.1.21",
