@@ -58,6 +58,9 @@ export async function getAssistantWritesEnabled(
 export async function enableAssistantWrites(
   session: SellerSession
 ): Promise<void> {
+  if (session.authMethod === "bunker") {
+    throw new Error("Enabling delegated assistant writes requires a seller key. Remote signer keys cannot be exported.");
+  }
   const url = `${getApiBaseUrl()}/api/assistant/setup`;
   // The mobile session already holds the seller's key, so enabling writes is
   // one tap instead of the web's paste-the-nsec form.

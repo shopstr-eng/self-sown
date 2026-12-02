@@ -2,7 +2,6 @@ import {
   finalizeEvent,
   generateSecretKey,
   getPublicKey,
-  nip04,
   nip19,
   SimplePool,
   type Event,
@@ -22,6 +21,8 @@ import {
 } from "@self-sown/domain";
 
 export * from "./order-messages";
+export * from "./remote-signer";
+import { signSellerEvent, sellerEncrypt } from "./remote-signer";
 
 export const NOSTR_PACKAGE_READY = true as const;
 
@@ -145,7 +146,7 @@ async function deleteCachedEvents(
     return;
   }
 
-  const signedProof = signEventTemplate(session, {
+  const signedProof = await signSellerEvent(session, {
     kind: STRIPE_CONNECT_AUTH_KIND,
     created_at: Math.floor(Date.now() / 1000),
     content: "",
@@ -274,15 +275,21 @@ export function deserializeSellerSession(raw: string): SellerSession | null {
       !parsed ||
       typeof parsed.pubkey !== "string" ||
       typeof parsed.nsec !== "string" ||
-      (parsed.authMethod !== "email" && parsed.authMethod !== "nsec")
+      (parsed.authMethod !== "email" && parsed.authMethod !== "nsec" &&
+       parsed.authMethod !== "google" && parsed.authMethod !== "apple" &&
+       parsed.authMethod !== "bunker")
     ) {
       return null;
     }
 
+    if (parsed.authMethod === "bunker" &&
+        (!parsed.bunker || typeof parsed.bunker.clientNsec !== "string" ||
+         typeof parsed.bunker.pubkey !== "string" || !Array.isArray(parsed.bunker.relays))) return null;
     return {
       authMethod: parsed.authMethod,
       pubkey: parsed.pubkey,
       nsec: parsed.nsec,
+      ...(parsed.bunker ? { bunker: parsed.bunker } : {}),
       email: typeof parsed.email === "string" ? parsed.email : undefined,
       relays:
         Array.isArray(parsed.relays) &&
@@ -308,6 +315,7 @@ export function signEventTemplate(
   session: SellerSession,
   eventTemplate: EventTemplate
 ): Event {
+  if (session.authMethod === "bunker") throw new SellerNostrError("Remote signing requires signSellerEvent.");
   return finalizeEvent(eventTemplate, getPrivKeyBytes(session.nsec));
 }
 
@@ -412,6 +420,36 @@ export function createSignedSellerActionAuthEvent(
     session,
     createSellerActionAuthEventTemplate(session.pubkey, action, binding)
   );
+}
+
+export async function createSignedSellerActionAuthEventAsync(
+  session: SellerSession, action: SellerActionAuthTag, binding?: SellerActionAuthBinding
+): Promise<Event> {
+  return signSellerEvent(session, createSellerActionAuthEventTemplate(session.pubkey, action, binding));
+}
+
+export async function createSignedStripeConnectAuthEventAsync(
+  session: SellerSession, binding?: SellerActionAuthBinding
+): Promise<Event> {
+  return createSignedSellerActionAuthEventAsync(session, "stripe-connect", binding);
+}
+
+export async function createSignedSquareOAuthAuthEventAsync(
+  session: SellerSession, binding?: SellerActionAuthBinding
+): Promise<Event> {
+  return createSignedSellerActionAuthEventAsync(session, "square-oauth", binding);
+}
+
+export async function createSignedStorefrontSlugAuthEventAsync(
+  session: SellerSession, method: "POST" | "DELETE", slug?: string
+): Promise<Event> {
+  if (method === "POST" && !slug?.trim()) {
+    throw new SellerNostrError("A storefront slug is required to authorize registration.");
+  }
+  return createSignedSellerActionAuthEventAsync(session, "storefront-slug-write", {
+    method, path: "/api/storefront/register-slug",
+    fields: method === "POST" ? { slug } : undefined,
+  });
 }
 
 export function createSignedStorefrontSlugAuthEvent(
@@ -580,7 +618,7 @@ export async function publishSellerListing(params: {
   const listingEvent =
     pending?.fingerprint === fingerprint
       ? pending.event
-      : signEventTemplate(
+      : await signSellerEvent(
           params.session,
           createSellerListingEventTemplate(params.session, tags, createdAt)
         );
@@ -594,7 +632,7 @@ export async function publishSellerListing(params: {
   delete params.draft.pendingEventId;
 
   if (!isExistingListing) {
-    const handlerEvent = signEventTemplate(
+    const handlerEvent = await signSellerEvent(
       params.session,
       createSellerListingHandlerEventTemplate({
         session: params.session,
@@ -602,7 +640,7 @@ export async function publishSellerListing(params: {
         origin: getWebsiteOrigin(params.baseUrl),
       })
     );
-    const recommendationEvent = signEventTemplate(
+    const recommendationEvent = await signSellerEvent(
       params.session,
       createSellerListingRecommendationEventTemplate({
         session: params.session,
@@ -669,7 +707,7 @@ export async function republishSellerListingPageConfig(params: {
     ),
     createdAt
   );
-  const event = signEventTemplate(params.session, {
+  const event = await signSellerEvent(params.session, {
     kind: 30402,
     created_at: createdAt,
     content: params.sourceEvent.content || "",
@@ -685,7 +723,7 @@ export async function deleteSellerListing(params: {
   eventId: string;
   reason?: string;
 }): Promise<Event> {
-  const deleteEvent = signEventTemplate(
+  const deleteEvent = await signSellerEvent(
     params.session,
     createSellerListingDeleteEventTemplate(
       params.session,
@@ -723,7 +761,7 @@ export async function uploadSellerListingMedia(params: {
   const sha256 = CryptoJS.SHA256(createWordArray(fileBytes)).toString(
     CryptoJS.enc.Hex
   );
-  const signedEvent = signEventTemplate(params.session, {
+  const signedEvent = await signSellerEvent(params.session, {
     kind: BLOSSOM_UPLOAD_KIND,
     content: `Upload ${params.fileName}`,
     created_at: Math.floor(Date.now() / 1000),
@@ -830,7 +868,7 @@ export async function publishSellerShopProfile(params: {
   session: SellerSession;
   content: string;
 }): Promise<Event> {
-  const signedEvent = signEventTemplate(
+  const signedEvent = await signSellerEvent(
     params.session,
     createSellerShopProfileEventTemplate(params.session, params.content)
   );
@@ -862,7 +900,7 @@ export async function publishSellerProfile(params: {
   session: SellerSession;
   content: string;
 }): Promise<Event> {
-  const signedEvent = signEventTemplate(
+  const signedEvent = await signSellerEvent(
     params.session,
     createSellerProfileEventTemplate(params.session, params.content)
   );
@@ -902,7 +940,7 @@ export async function publishSellerRelayList(params: {
   session: SellerSession;
   relays: { all: string[]; read: string[]; write: string[] };
 }): Promise<Event> {
-  const signedEvent = signEventTemplate(
+  const signedEvent = await signSellerEvent(
     params.session,
     createSellerRelayListEventTemplate(params.session, params.relays)
   );
@@ -937,7 +975,7 @@ export async function publishSellerBlossomServers(params: {
   session: SellerSession;
   servers: string[];
 }): Promise<Event> {
-  const signedEvent = signEventTemplate(
+  const signedEvent = await signSellerEvent(
     params.session,
     createSellerBlossomServersEventTemplate(params.session, params.servers)
   );
@@ -959,12 +997,13 @@ export async function publishSellerWalletMints(params: {
     "mint",
     mint,
   ]);
-  const encryptedContent = await nip04.encrypt(
-    getPrivKeyBytes(params.session.nsec),
+  const encryptedContent = await sellerEncrypt(
+    params.session,
     params.session.pubkey,
-    JSON.stringify(mintTags)
+    JSON.stringify(mintTags),
+    "nip04"
   );
-  const signedEvent = signEventTemplate(params.session, {
+  const signedEvent = await signSellerEvent(params.session, {
     kind: 17375,
     content: encryptedContent,
     created_at: Math.floor(Date.now() / 1000),

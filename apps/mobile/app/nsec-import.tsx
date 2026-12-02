@@ -17,6 +17,8 @@ import {
 import { useSessionUiStore } from "@/stores/session-ui-store";
 import { useSessionStore } from "@/stores/session-store";
 import { sellerThemeTokens } from "@/theme/tokens";
+import { nip19 } from "nostr-tools";
+import * as nip49 from "nostr-tools/nip49";
 
 export default function NsecImportScreen() {
   const router = useRouter();
@@ -26,13 +28,30 @@ export default function NsecImportScreen() {
   );
 
   const [nsec, setNsec] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handleImport = async () => {
-    const validation = validateSellerNsec(nsec);
+    setSubmitting(true);
+    setError("");
+    let privateKey = nsec.trim();
+    try {
+      if (privateKey.startsWith("ncryptsec1")) {
+        if (!password) throw new Error("Enter the password for your encrypted key.");
+        // Yield before the CPU-intensive NIP-49 operation so the loading state paints.
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        privateKey = nip19.nsecEncode(await nip49.decrypt(privateKey, password));
+      }
+    } catch {
+      setError("Could not unlock the encrypted key. Check the key and password.");
+      setSubmitting(false);
+      return;
+    }
+    const validation = validateSellerNsec(privateKey);
     if (!validation.valid || !validation.normalized) {
       setError(validation.error ?? "Enter a valid nsec key.");
+      setSubmitting(false);
       return;
     }
 
@@ -62,13 +81,13 @@ export default function NsecImportScreen() {
     <ScreenScrollView>
       <ScreenTitle
         eyebrow="Vendor access"
-        title="Import an existing nsec"
+        title="Import an existing seller key"
         description="Use this when you already manage the same Self-sown seller identity on web and want to continue with that account on mobile."
       />
 
       <SellerCard title="Nostr secret key">
         <SellerField
-          label="nsec"
+          label="nsec or ncryptsec"
           value={nsec}
           onChangeText={(value) => {
             setNsec(value);
@@ -76,12 +95,21 @@ export default function NsecImportScreen() {
               setError("");
             }
           }}
-          placeholder="nsec1..."
+          placeholder="nsec1... or ncryptsec1..."
           autoCapitalize="none"
         />
+        {nsec.trim().startsWith("ncryptsec1") ? (
+          <SellerField
+            label="Encrypted key password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+          />
+        ) : null}
         <Text style={styles.helpText}>
-          The key is stored securely on this device. This app does not support
-          bunker or extension sign-in yet.
+          Your key is stored in this device’s secure storage. Encrypted keys
+          are unlocked on this device; the password is not stored.
         </Text>
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
         <ActionButton

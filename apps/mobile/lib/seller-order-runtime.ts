@@ -1,9 +1,9 @@
 import type { SellerOrder, SellerSession } from "@self-sown/domain";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  createNip98AuthorizationHeader,
-  createSellerMessagesListProof,
-  createSellerOrderStatusGiftWrap,
+  createNip98AuthorizationHeaderAsync as createNip98AuthorizationHeader,
+  createSellerMessagesListProofAsync as createSellerMessagesListProof,
+  createSellerOrderStatusGiftWrapAsync as createSellerOrderStatusGiftWrap,
   publishSellerOrderStatusGiftWrap,
   unwrapSellerOrderGiftWraps,
 } from "@self-sown/nostr";
@@ -27,9 +27,9 @@ export const sellerOrdersLoaderDependencies: SellerOrdersLoaderDependencies = {
   fetchSellerMessages: (input) =>
     mobileSellerOrdersApiClient.fetchSellerMessages(input),
   unwrapGiftWraps: unwrapSellerOrderGiftWraps,
-  fetchOrderStatuses: (orderIds, session) => {
+  fetchOrderStatuses: async (orderIds, session) => {
     const body = JSON.stringify({ orderIds });
-    const authorizationHeader = createNip98AuthorizationHeader({
+    const authorizationHeader = await createNip98AuthorizationHeader({
       session,
       url: `${apiBaseUrl}/api/db/get-order-statuses`,
       method: "POST",
@@ -81,7 +81,7 @@ export async function markSellerOrderMessagesRead(
   }
 
   const body = JSON.stringify({ messageIds });
-  const authorizationHeader = createNip98AuthorizationHeader({
+  const authorizationHeader = await createNip98AuthorizationHeader({
     session,
     url: `${apiBaseUrl}/api/db/mark-messages-read`,
     method: "POST",

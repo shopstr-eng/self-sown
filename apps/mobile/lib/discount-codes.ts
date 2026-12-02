@@ -1,4 +1,4 @@
-import { signEventTemplate } from "@self-sown/nostr";
+import { signSellerEvent } from "@self-sown/nostr";
 import type { SellerSession } from "@self-sown/domain";
 
 import { getApiBaseUrl } from "@/lib/api-base-url";
@@ -57,13 +57,13 @@ function buildProofTags(
   ];
 }
 
-function signProof(
+async function signProof(
   session: SellerSession,
   action: string,
   method: "GET" | "POST" | "DELETE",
   fields: Record<string, ProofValue> = {}
-): string {
-  const signedEvent = signEventTemplate(session, {
+): Promise<string> {
+  const signedEvent = await signSellerEvent(session, {
     kind: SIGNED_HTTP_REQUEST_KIND,
     created_at: Math.floor(Date.now() / 1000),
     content: "",
@@ -91,7 +91,7 @@ export async function listDiscountCodes(
     `${getApiBaseUrl()}${DISCOUNT_CODES_PATH}?pubkey=${session.pubkey}`,
     {
       headers: {
-        [SIGNED_EVENT_HEADER]: signProof(session, "list_discount_codes", "GET"),
+        [SIGNED_EVENT_HEADER]: await signProof(session, "list_discount_codes", "GET"),
       },
     }
   );
@@ -113,7 +113,7 @@ export async function createDiscountCode(
       "Content-Type": "application/json",
       // Optional shipping fields stay out of the proof when unset, matching
       // the web client so legacy product-only codes keep verifying.
-      [SIGNED_EVENT_HEADER]: signProof(
+      [SIGNED_EVENT_HEADER]: await signProof(
         session,
         "create_discount_code",
         "POST",
@@ -158,7 +158,7 @@ export async function deleteDiscountCode(
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-      [SIGNED_EVENT_HEADER]: signProof(
+        [SIGNED_EVENT_HEADER]: await signProof(
         session,
         "delete_discount_code",
         "DELETE",

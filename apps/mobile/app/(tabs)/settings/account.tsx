@@ -488,7 +488,9 @@ export default function AccountSettingsScreen() {
             {encodeSellerNpub(session.pubkey)}
           </Text>
         </View>
-        {nsecVisible ? (
+        {session.authMethod === "bunker" ? (
+          <Text style={styles.helperText}>Your secret key remains in your remote signer. Back it up and manage recovery there.</Text>
+        ) : nsecVisible ? (
           <View style={styles.metaBlock}>
             <Text style={styles.metaLabel}>Secret key (nsec)</Text>
             <Text selectable style={styles.metaValue}>
@@ -496,14 +498,16 @@ export default function AccountSettingsScreen() {
             </Text>
           </View>
         ) : null}
-        <ActionButton
-          label={nsecVisible ? "Hide secret key" : "Reveal secret key"}
-          onPress={() => setNsecVisible((current) => !current)}
-          variant="secondary"
-        />
+        {session.authMethod !== "bunker" ? (
+          <ActionButton
+            label={nsecVisible ? "Hide secret key" : "Reveal secret key"}
+            onPress={() => setNsecVisible((current) => !current)}
+            variant="secondary"
+          />
+        ) : null}
       </SellerCard>
 
-      <SellerCard
+      {session.authMethod !== "bunker" ? <SellerCard
         title="Account recovery"
         description="Set up email-based recovery so you can get back into your account if you lose this device or forget your passphrase."
       >
@@ -644,7 +648,7 @@ export default function AccountSettingsScreen() {
             />
           </View>
         ) : null}
-      </SellerCard>
+      </SellerCard> : null}
 
       <SellerCard
         title="Mint"

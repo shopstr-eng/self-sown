@@ -1,0 +1,80 @@
+/** @jest-environment node */
+import React from "react";
+
+const mockRouter = { push: jest.fn(), replace: jest.fn() };
+const mockBackRemove = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useFocusEffect: (effect: () => unknown) => require("react").useEffect(effect, [effect]),
+  Redirect: () => null,
+}), { virtual: true });
+jest.mock("react-native", () => ({
+  View: "View", Text: "Text",
+  StyleSheet: { create: (styles: unknown) => styles, flatten: (styles: unknown) => styles },
+  BackHandler: { addEventListener: jest.fn(() => ({ remove: mockBackRemove })) },
+}), { virtual: true });
+const mockSaveSession = jest.fn();
+const mockSetLastUsed = jest.fn();
+jest.mock("../../stores/session-store", () => ({
+  useSessionStore: (selector: any) => selector({ session: null, saveSession: mockSaveSession }),
+}), { virtual: true });
+jest.mock("../../stores/session-ui-store", () => ({
+  useSessionUiStore: (selector: any) => selector({
+    lastUsedAuthMethod: null, setLastUsedAuthMethod: mockSetLastUsed,
+  }),
+}), { virtual: true });
+jest.mock("../../theme/tokens", () => ({ sellerThemeTokens: {} }), { virtual: true });
+const mockOAuth = jest.fn();
+jest.mock("../../lib/oauth", () => ({
+  signInWithOAuth: (...args: unknown[]) => mockOAuth(...args),
+}), { virtual: true });
+jest.mock("../../components/seller-ui", () => {
+  const React = require("react");
+  return {
+    ScreenScrollView: ({ children }: any) => React.createElement("View", null, children),
+    SellerCard: ({ children }: any) => React.createElement("View", null, children),
+    ScreenTitle: ({ title }: any) => React.createElement("Text", null, title),
+    ActionButton: ({ label, onPress, disabled }: any) =>
+      React.createElement("View", { accessibilityRole: "button", accessibilityLabel: label, onPress, disabled },
+        React.createElement("Text", null, label)),
+  };
+}, { virtual: true });
+
+const { render, fireEvent, cleanup } = require("@testing-library/react-native");
+const SignIn = require("../../apps/mobile/app/sign-in").default;
+afterEach(cleanup);
+beforeEach(() => jest.clearAllMocks());
+
+it("keeps Nostr methods inside their submenu and returns to the main menu", async () => {
+  const screen = await render(<SignIn />);
+  expect(screen.queryByText("Import nsec or encrypted key")).toBeNull();
+  expect(screen.getByText("Sign in with Email")).toBeTruthy();
+  expect(screen.getByText("Sign in with Google")).toBeTruthy();
+  expect(screen.getByText("Sign in with Apple")).toBeTruthy();
+  await fireEvent.press(screen.getByText("Sign in with Nostr"));
+  expect(screen.getByText("Nostr Bunker")).toBeTruthy();
+  expect(screen.getByText("Import nsec or encrypted key")).toBeTruthy();
+  expect(screen.queryByText("Sign in with Google")).toBeNull();
+  await fireEvent.press(screen.getByText("Back to sign in options"));
+  expect(screen.getByText("Sign in with Google")).toBeTruthy();
+  expect(screen.queryByText("Import nsec or encrypted key")).toBeNull();
+});
+
+it("preserves sign-up mode through the Nostr submenu and email navigation", async () => {
+  const screen = await render(<SignIn />);
+  await fireEvent.press(screen.getByText("New here? Sign up"));
+  await fireEvent.press(screen.getByText("Sign up with Nostr"));
+  await fireEvent.press(screen.getByText("Back to sign up options"));
+  await fireEvent.press(screen.getByText("Sign up with Email"));
+  expect(mockRouter.push).toHaveBeenCalledWith({
+    pathname: "/email-auth", params: { mode: "sign-up" },
+  });
+});
+
+it("does not create a session when OAuth is cancelled", async () => {
+  mockOAuth.mockResolvedValue(null);
+  const screen = await render(<SignIn />);
+  await fireEvent.press(screen.getByText("Sign in with Google"));
+  expect(mockOAuth).toHaveBeenCalledWith("google");
+  expect(mockSaveSession).not.toHaveBeenCalled();
+});

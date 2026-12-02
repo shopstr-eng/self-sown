@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import "@/lib/bunker";
 import {
   useFonts,
   Poppins_400Regular,
@@ -45,6 +46,10 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="bunker-sign-in"
+          options={{ title: "Nostr Bunker", headerBackTitle: "Nostr options" }}
+        />
         <Stack.Screen
           name="sign-in"
           options={{ title: "Vendor Sign In", headerBackTitle: "Back" }}

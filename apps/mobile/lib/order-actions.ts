@@ -62,13 +62,13 @@ export interface SellerOrderActionDependencies {
     productAddress: string;
     status: SellerManagedOrderStatus;
     shipping?: SellerShippingUpdate;
-  }) => Event;
+  }) => Event | Promise<Event>;
   createAuthorizationHeader: (input: {
     session: SellerSession;
     url: string;
     method: "POST";
     body: string;
-  }) => string;
+  }) => string | Promise<string>;
   persistStatus: (input: {
     orderId: string;
     sellerPubkey: string;
@@ -267,7 +267,7 @@ export function createSellerOrderActionCoordinator(
       input.order.buyerPubkey
     ) {
       try {
-        progress.giftWrap = dependencies.createStatusGiftWrap({
+        progress.giftWrap = await dependencies.createStatusGiftWrap({
           session: input.session,
           buyerPubkey: input.order.buyerPubkey,
           orderId: input.order.orderId,
@@ -304,7 +304,7 @@ export function createSellerOrderActionCoordinator(
     if (!progress.serverPersisted) {
       try {
         const body = serializeStatusBody(transition);
-        const authorizationHeader = dependencies.createAuthorizationHeader({
+        const authorizationHeader = await dependencies.createAuthorizationHeader({
           session: input.session,
           url: `${dependencies.apiBaseUrl.replace(/\/+$/, "")}/api/db/update-order-status`,
           method: "POST",
@@ -441,7 +441,7 @@ export function retryPendingSellerOrderNotifications(
             transitionId: entry.transitionId,
           };
           const body = serializeStatusBody(transition);
-          const authorizationHeader = dependencies.createAuthorizationHeader({
+          const authorizationHeader = await dependencies.createAuthorizationHeader({
             session,
             url: `${dependencies.apiBaseUrl.replace(/\/+$/, "")}/api/db/update-order-status`,
             method: "POST",

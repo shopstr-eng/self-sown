@@ -14,7 +14,7 @@ import {
   cacheSignedEvent,
   createSellerActionAuthEventTemplate,
   publishSignedEvent,
-  signEventTemplate,
+  signSellerEvent,
 } from "@self-sown/nostr";
 
 import { getApiBaseUrl } from "./api-base-url";
@@ -183,7 +183,7 @@ export async function getAudienceExits(
 export async function listScheduledBlogPosts(
   session: SellerSession
 ): Promise<ScheduledBlogPost[]> {
-  const signedAuth = signEventTemplate(
+  const signedAuth = await signSellerEvent(
     session,
     createSellerActionAuthEventTemplate(session.pubkey, "blog-scheduled-read", {
       method: "GET",
@@ -217,7 +217,7 @@ function signBlogPostEvent(
     typeof createdAt === "number" && Number.isFinite(createdAt)
       ? Math.floor(createdAt)
       : Math.floor(Date.now() / 1000);
-  return signEventTemplate(session, {
+  return signSellerEvent(session, {
     kind: BLOG_POST_KIND,
     created_at: timestamp,
     tags: buildBlogPostTags(draft, timestamp),
@@ -230,7 +230,7 @@ export async function publishBlogPost(
   session: SellerSession,
   draft: BlogPostDraft
 ): Promise<{ eventId: string }> {
-  const signed = signBlogPostEvent(session, draft);
+  const signed = await signBlogPostEvent(session, draft);
   await cacheSignedEvent(getApiBaseUrl(), signed);
   await publishSignedEvent(session, signed);
   return { eventId: signed.id };
@@ -244,9 +244,9 @@ export async function saveScheduledBlogPost(
   scheduledAt: number | null,
   sendAsEmail: boolean
 ): Promise<void> {
-  const blogEvent = signBlogPostEvent(session, draft, scheduledAt ?? undefined);
+  const blogEvent = await signBlogPostEvent(session, draft, scheduledAt ?? undefined);
   const eventId = blogEvent.id;
-  const signedEvent = signEventTemplate(
+  const signedEvent = await signSellerEvent(
     session,
     createSellerActionAuthEventTemplate(
       session.pubkey,
@@ -280,7 +280,7 @@ export async function deleteScheduledBlogPost(
   session: SellerSession,
   dTag: string
 ): Promise<void> {
-  const signedEvent = signEventTemplate(
+  const signedEvent = await signSellerEvent(
     session,
     createSellerActionAuthEventTemplate(
       session.pubkey,
@@ -312,7 +312,7 @@ export async function broadcastBlogPost(
   }
 ): Promise<string> {
   const attempt = async (): Promise<Response> => {
-    const signedEvent = signEventTemplate(
+    const signedEvent = await signSellerEvent(
       session,
       createSellerActionAuthEventTemplate(
         session.pubkey,
@@ -378,7 +378,7 @@ export async function deleteBlogPost(
   session: SellerSession,
   eventId: string
 ): Promise<void> {
-  const deleteEvent = signEventTemplate(session, {
+  const deleteEvent = await signSellerEvent(session, {
     kind: 5,
     created_at: Math.floor(Date.now() / 1000),
     content: "Self-sown deletion request",

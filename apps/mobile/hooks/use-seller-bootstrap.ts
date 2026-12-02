@@ -9,9 +9,9 @@ import {
   type SellerSession,
 } from "@self-sown/domain";
 import {
-  createSignedSellerActionAuthEvent,
-  createSignedSquareOAuthAuthEvent,
-  createSignedStripeConnectAuthEvent,
+  createSignedSellerActionAuthEventAsync as createSignedSellerActionAuthEvent,
+  createSignedSquareOAuthAuthEventAsync as createSignedSquareOAuthAuthEvent,
+  createSignedStripeConnectAuthEventAsync as createSignedStripeConnectAuthEvent,
 } from "@self-sown/nostr";
 
 import { mobileApiClient } from "@/lib/api-client";
@@ -55,7 +55,7 @@ export function useSellerNotificationEmail(session: SellerSession | null) {
         throw new Error("Vendor session is required.");
       }
 
-      const signedEvent = createSignedSellerActionAuthEvent(
+      const signedEvent = await createSignedSellerActionAuthEvent(
         session,
         "notification-email-read"
       );
@@ -120,7 +120,7 @@ export function useStripeConnectStatus(session: SellerSession | null) {
         throw new Error("Vendor session is required.");
       }
 
-      const signedEvent = createSignedStripeConnectAuthEvent(session);
+      const signedEvent = await createSignedStripeConnectAuthEvent(session);
       return mobileApiClient.getStripeConnectStatus({
         pubkey: session.pubkey,
         signedEvent,
@@ -138,7 +138,7 @@ export function useSquareConnectionStatus(session: SellerSession | null) {
         throw new Error("Vendor session is required.");
       }
 
-      const signedEvent = createSignedSquareOAuthAuthEvent(session, {
+      const signedEvent = await createSignedSquareOAuthAuthEvent(session, {
         method: "GET",
         path: "/api/square/oauth/status",
       });

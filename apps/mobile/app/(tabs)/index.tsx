@@ -13,8 +13,8 @@ import {
 } from "react-native";
 
 import {
-  createSignedSquareOAuthAuthEvent,
-  createSignedStripeConnectAuthEvent,
+  createSignedSquareOAuthAuthEventAsync as createSignedSquareOAuthAuthEvent,
+  createSignedStripeConnectAuthEventAsync as createSignedStripeConnectAuthEvent,
 } from "@self-sown/nostr";
 import { STRIPE_CONNECT_COUNTRIES } from "@self-sown/api-client";
 
@@ -333,7 +333,7 @@ export default function DashboardScreen() {
     setStripeActionMessage("");
 
     try {
-      const createAccountSignedEvent = createSignedStripeConnectAuthEvent(
+      const createAccountSignedEvent = await createSignedStripeConnectAuthEvent(
         session,
         { method: "POST", path: "/api/stripe/connect/create-account" }
       );
@@ -342,7 +342,7 @@ export default function DashboardScreen() {
         signedEvent: createAccountSignedEvent,
         country: stripeCountry,
       });
-      const createLinkSignedEvent = createSignedStripeConnectAuthEvent(
+      const createLinkSignedEvent = await createSignedStripeConnectAuthEvent(
         session,
         {
           method: "POST",
@@ -422,7 +422,7 @@ export default function DashboardScreen() {
     setStripeActionMessage("");
 
     try {
-      const signedEvent = createSignedStripeConnectAuthEvent(session, {
+      const signedEvent = await createSignedStripeConnectAuthEvent(session, {
         method: "POST",
         path: "/api/stripe/connect/standard/start",
       });
@@ -514,7 +514,7 @@ export default function DashboardScreen() {
     setSquareActionMessage("");
 
     try {
-      const signedEvent = createSignedSquareOAuthAuthEvent(session, {
+      const signedEvent = await createSignedSquareOAuthAuthEvent(session, {
         method: "POST",
         path: "/api/square/oauth/start",
       });
