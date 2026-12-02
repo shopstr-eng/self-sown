@@ -112,3 +112,31 @@ mtime_ms = 1796159428450
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/2f5d8677-5672-43e9-863c-66083e43af7e/ff432e1a-5bfb-423f-a70a-1c40b6ed3a0a"
 storage_version_token = "1796159455341502"
 content_type = "image/png"
+
+[[outputs]]
+id = "mv4tjpwZHF5oNy1TJwE1_"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/screenshots/04-orders-blurred.png"
+type = "image"
+title = "Orders screenshot — buyer emails blurred"
+description = "Both buyer emails are obscured. Original 1008 × 2244 resolution; all other pixels unchanged."
+logical_id = "cfcb6e73-8e3c-43a1-945f-a6f15e2e9a89"
+content_hash = "sha256:5704c22ca84961bb660e21026a91dbc9b0505949a86a809ae0a87958c481480b"
+size = 133975
+mtime_ms = 1796192529481
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/cfcb6e73-8e3c-43a1-945f-a6f15e2e9a89/07be4147-af00-4b6c-b8e2-156613c3454b"
+storage_version_token = "1796192600953178"
+content_type = "image/png"
+
+[[outputs]]
+id = "auHtM0g_3A4T5ZU31eequ"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/android-screenshots.zip"
+type = "unspecified"
+title = "Android screenshots — five PNG files"
+description = "Prepared Google Play screenshot set. Buyer emails are blurred in Orders; the Dashboard seller email is still unchanged."
+logical_id = "9410a307-1d7e-4157-a85a-956ba1d53692"
+content_hash = "sha256:0a28fea81ab721790447109038a9cc62b00c28ae0d9b9ed158ed840645c4d336"
+size = 1875870
+mtime_ms = 1796192593549
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/9410a307-1d7e-4157-a85a-956ba1d53692/108ff2a4-2936-4a6b-86ed-214c798809e8"
+storage_version_token = "1796192601566896"
+content_type = "application/octet-stream"
