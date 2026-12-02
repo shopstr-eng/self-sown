@@ -140,3 +140,45 @@ mtime_ms = 1796192593549
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/9410a307-1d7e-4157-a85a-956ba1d53692/108ff2a4-2936-4a6b-86ed-214c798809e8"
 storage_version_token = "1796192601566896"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "V0eWkNzscugBNaQGEn9-8"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/screenshots/05-dashboard.png"
+type = "image"
+title = "Dashboard screenshot — seller email blurred"
+description = "Seller email obscured; all pixels outside the email region and original dimensions preserved."
+logical_id = "9649b0be-4bbd-4613-9f14-3561ebb52d7b"
+content_hash = "sha256:b90fdb3eea07ec8597ac670a845ef72029e0eb1802888c27e65c704ed64000d3"
+size = 161225
+mtime_ms = 1796192968329
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/9649b0be-4bbd-4613-9f14-3561ebb52d7b/0d50f54f-240f-4eb0-80c7-dd6b91cfb275"
+storage_version_token = "1796192995814152"
+content_type = "image/png"
+
+[[outputs]]
+id = "02XonZXgT3I_G900UWMYY"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/android-screenshots-redacted.zip"
+type = "unspecified"
+title = "Updated Android screenshots — emails blurred"
+description = "Five Google Play PNG screenshots. Both buyer emails in Orders and the seller email in Dashboard are blurred. Use this updated bundle instead of the earlier download."
+logical_id = "b5bc9ac0-d3b4-4094-8270-73710f86bb50"
+content_hash = "sha256:4fe82bfb31d7231e2c608ab88072909a336d2fc0cbc5763c0ed152b0c8907a24"
+size = 1876242
+mtime_ms = 1796192968733
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/b5bc9ac0-d3b4-4094-8270-73710f86bb50/30e02f80-3370-47d8-8896-907a5c41a9ff"
+storage_version_token = "1796192996390170"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "rH39diq35TYhjPQ6ac6Ji"
+uri = "file://generated-artifacts/mobile-release/1.1.0/ios-screenshots-emails-blurred.zip"
+type = "unspecified"
+title = "Updated iOS screenshots — emails blurred"
+description = "All eight submitted iPhone and iPad screenshots. Seller emails are blurred on both Dashboard images; existing buyer-email blurs are preserved."
+logical_id = "faee452d-f077-4d6d-8c88-0b83673cd2b5"
+content_hash = "sha256:98d24f87babddb7d9cdd5c700da5a6c99f69f8da28d92d32bc7d03f1d5246b1d"
+size = 10779354
+mtime_ms = 1796193286117
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/faee452d-f077-4d6d-8c88-0b83673cd2b5/837b00ac-7e9b-4f1f-a4c3-2ce980396961"
+storage_version_token = "1796193329161522"
+content_type = "application/octet-stream"

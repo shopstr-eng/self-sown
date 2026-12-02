@@ -16,6 +16,9 @@ Driving an App Store submission through the ASC public API (ES256 key). Several 
 - Replacing a queued version requires withdrawing its submitted review with `PATCH /v1/reviewSubmissions/{id}`, `attributes.canceled: true` (one L). Wait for cancellation to finish before editing. An editable existing version can be renamed and rebound to the newer processed build while retaining its screenshots and review account.
   **Why:** replacing the version restarts its review queue; unnecessarily creating a new version or review submission risks losing listing assets or exhausting the draft limit.
   **How to apply:** explain the queue restart, preserve review credentials, update any changed sign-in instructions, verify retained screenshot completeness and the selected build, then submit using an existing empty review draft.
+- During withdrawal, fetching the individual review submission can transiently return 404 while the app's review-submission collection subsequently reports it as `COMPLETE`.
+  **Why:** Apple's cancellation state propagates asynchronously; a temporary 404 does not establish that the submission was deleted or withdrawal failed.
+  **How to apply:** confirm cancellation through the app's submission collection and an editable version state before replacing assets. Do not repeatedly cancel or create another submission in response to that 404.
 
 ## Field locations that surprise
 
