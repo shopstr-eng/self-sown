@@ -13,6 +13,9 @@ Driving an App Store submission through the ASC public API (ES256 key). Several 
 - Submitting = stage the version item on that draft submission, then `PATCH /v1/reviewSubmissions/{id}` with `attributes.submitted: true`. A version with open blockers makes the item POST 409 (nothing is staged).
 - Staging can move an editable version to `READY_FOR_REVIEW` before it is actually submitted. When replacing the selected build after a readiness check, unstage only that version's item from its unsubmitted draft, bind and verify the new build, then stage it again for fresh validation.
   **Why:** an already-staged item can make a readiness helper report success based on the previous build. `READY_FOR_REVIEW` is not evidence of a completed review submission; confirm `WAITING_FOR_REVIEW` after submitting.
+- Replacing a queued version requires withdrawing its submitted review with `PATCH /v1/reviewSubmissions/{id}`, `attributes.canceled: true` (one L). Wait for cancellation to finish before editing. An editable existing version can be renamed and rebound to the newer processed build while retaining its screenshots and review account.
+  **Why:** replacing the version restarts its review queue; unnecessarily creating a new version or review submission risks losing listing assets or exhausting the draft limit.
+  **How to apply:** explain the queue restart, preserve review credentials, update any changed sign-in instructions, verify retained screenshot completeness and the selected build, then submit using an existing empty review draft.
 
 ## Field locations that surprise
 
