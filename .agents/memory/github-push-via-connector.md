@@ -93,14 +93,16 @@ upstream/main` (a parity merge makes all of upstream's history appear in the
   listConnections AND every proxyFetch must run inside ONE "use impure"
   function (verified 2026-09-21: proxyFetch was "not a function" on a conn
   returned to durable scope).
-- Task-agent/platform merge commits arrive authored as Replit platform
-  identities (agent@replit.com or _@users.noreply.replit.com).
-  **The user wants ALL commits attributed to their own GitHub account,
-  never the Replit platform identities** — read the exact name/email from
-  `git config user.name` / `user.email` (or the connector's `/user`) at
-  rewrite time; do not hardcode them here. A first pass stripping their
-  GitHub creds (2026-09-08) was exactly backwards; reauthor BOTH author
-  and committer.
+- Task-agent/platform merge commits can arrive with Replit platform identities.
+  Reauthor code-focused commits using the configured GitHub identity for BOTH
+  author and committer. Preserve existing attribution for commits primarily
+  comprising documentation, notes, or memory.
+  **Why:** the user explicitly excluded documentation-, notes-, and memory-focused
+  work from the authorship rewrite; the older blanket rule was too broad.
+  **How to apply:** inspect each commit's actual changes, not just its subject.
+  Read the identity from `git config user.name` / `user.email` (or the connector's
+  `/user`) at rewrite time; never hardcode it here. Rebuilding descendant commits
+  changes their hashes but should not change their attribution or timestamps.
   Whole-range rewrite: `git filter-branch -f --env-filter` exporting
   GIT*AUTHOR*_/GIT*COMMITTER*_ name+email over `origin/main..HEAD` —
   preserves author dates, runs no hooks, no index.lock races (both bit the
