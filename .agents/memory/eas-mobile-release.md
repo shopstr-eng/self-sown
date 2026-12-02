@@ -40,6 +40,7 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
 - Google Play production permission is separate from successful internal uploads. A bundle upload and even a production-track update can succeed inside an edit while validation or commit returns 403. Draft apps also reject non-draft releases.
   **Why:** testing-track access did not authorize saving a production release; an uncommitted edit is not a saved Play Console release.
   **How to apply:** verify production-release permissions and initial Play Console setup before promising production submission. Report an uploaded bundle separately from a successfully committed release.
+  App contact-detail updates can likewise succeed inside an edit while validation returns 403. Production-release access does not establish store-listing permission; report contact details as saved only after commit and a fresh read succeed.
 - A successful empty-edit validation or saved production draft does not prove that Google will accept a production review submission.
   **Why:** Google can accept the bundle and commit its draft while rejecting validation of the intended completed release because the app itself is still a draft.
   **How to apply:** validate the intended release in a disposable edit without committing it when checking readiness; preserve the saved draft and report initial Console setup separately from API permissions.
