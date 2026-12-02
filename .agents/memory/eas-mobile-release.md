@@ -38,6 +38,9 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
 - Google Play production permission is separate from successful internal uploads. A bundle upload and even a production-track update can succeed inside an edit while validation or commit returns 403. Draft apps also reject non-draft releases.
   **Why:** testing-track access did not authorize saving a production release; an uncommitted edit is not a saved Play Console release.
   **How to apply:** verify production-release permissions and initial Play Console setup before promising production submission. Report an uploaded bundle separately from a successfully committed release.
+- A successful empty-edit validation or saved production draft does not prove that Google will accept a production review submission.
+  **Why:** Google can accept the bundle and commit its draft while rejecting validation of the intended completed release because the app itself is still a draft.
+  **How to apply:** validate the intended release in a disposable edit without committing it when checking readiness; preserve the saved draft and report initial Console setup separately from API permissions.
 - `eas submit` iOS requires ascAppId in eas.json once the ASC app record exists; look it up with GET /v1/apps?filter[bundleId]=... via the ASC API key (script pattern in scripts/provision-ios-credentials.mjs).
 - iOS submit IPA upload can run 20-30 min with no incremental log output — it's not hung; poll the process, not the log.
 
