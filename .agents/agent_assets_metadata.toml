@@ -182,3 +182,17 @@ mtime_ms = 1796193286117
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/faee452d-f077-4d6d-8c88-0b83673cd2b5/837b00ac-7e9b-4f1f-a4c3-2ce980396961"
 storage_version_token = "1796193329161522"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "2vyN1uSd1ouGQDxedAXh0"
+uri = "file://public/og-preview.png"
+type = "image"
+title = "Self-sown social preview"
+description = "1200 × 630 preview image with the Self-sown logo and name."
+logical_id = "6001aac9-6f5d-4ae6-ad7d-697867efe697"
+content_hash = "sha256:bbbacde01be586b5384e30dd10c4b256958ce93f9212aec4ae8e650d34cc9057"
+size = 35608
+mtime_ms = 1796245495220
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/6001aac9-6f5d-4ae6-ad7d-697867efe697/2d7c2345-0ccf-4c05-8cf4-1b231c737b53"
+storage_version_token = "1796245872083190"
+content_type = "image/png"

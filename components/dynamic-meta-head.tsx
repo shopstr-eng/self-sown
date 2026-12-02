@@ -109,7 +109,7 @@ const getMetaTags = (
   const defaultTags = {
     title: DEFAULT_OG.title,
     description: DEFAULT_OG.description,
-    image: ensureAbsoluteUrl("/self-sown-black.png", canonicalOrigin),
+    image: ensureAbsoluteUrl(DEFAULT_OG.image, canonicalOrigin),
     url: `${canonicalOrigin}${cleanPath === "/" ? "" : cleanPath}`,
   };
 
@@ -165,7 +165,7 @@ const getMetaTags = (
         description:
           productData.summary || "Check out this product on Self-sown.",
         image: ensureAbsoluteUrl(
-          productData.images?.[0] || "/self-sown-black.png",
+          productData.images?.[0] || DEFAULT_OG.image,
           canonicalOrigin
         ),
         url: `${canonicalOrigin}/listing/${slug || productId}`,
@@ -199,7 +199,7 @@ const getMetaTags = (
         description:
           shopInfo.content.about || "Check out this shop on Self-sown!",
         image: ensureAbsoluteUrl(
-          shopInfo.content.ui.picture || "/self-sown-black.png",
+          shopInfo.content.ui.picture || DEFAULT_OG.image,
           canonicalOrigin
         ),
         url: `${canonicalOrigin}/marketplace/${profileSlug}`,
@@ -386,6 +386,27 @@ const DynamicHead = ({
         key="og:description"
       />
       <meta property="og:image" content={optimizedImage} key="og:image" />
+      {metaTags.image ===
+        ensureAbsoluteUrl(DEFAULT_OG.image, canonicalOrigin) && (
+        <>
+          <meta property="og:image:width" content="1200" key="og:image:width" />
+          <meta
+            property="og:image:height"
+            content="630"
+            key="og:image:height"
+          />
+          <meta
+            property="og:image:type"
+            content="image/png"
+            key="og:image:type"
+          />
+          <meta
+            property="og:image:alt"
+            content="Self-sown logo and name"
+            key="og:image:alt"
+          />
+        </>
+      )}
       <meta property="og:site_name" content={ogSiteName} key="og:site_name" />
       <meta property="og:locale" content={ogLocale} key="og:locale" />
       <meta
