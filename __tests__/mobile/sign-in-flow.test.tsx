@@ -1,5 +1,4 @@
 /** @jest-environment node */
-import React from "react";
 
 const mockRouter = { push: jest.fn(), replace: jest.fn() };
 const mockBackRemove = jest.fn();

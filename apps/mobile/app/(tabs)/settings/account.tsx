@@ -484,7 +484,7 @@ export default function AccountSettingsScreen() {
       >
         <View style={styles.metaBlock}>
           <Text style={styles.metaLabel}>Public key (npub)</Text>
-          <Text selectable style={styles.metaValue}>
+          <Text testID="seller-public-key" selectable style={styles.metaValue}>
             {encodeSellerNpub(session.pubkey)}
           </Text>
         </View>
