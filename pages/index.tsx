@@ -1644,6 +1644,9 @@ export default function StandaloneLanding() {
               <Link href="/privacy" className="text-sm hover:underline">
                 Privacy
               </Link>
+              <Link href="/delete-account" className="text-sm hover:underline">
+                Delete account or data
+              </Link>
               <Link href="/vendor-guide" className="text-sm hover:underline">
                 Vendor Guide
               </Link>

@@ -22,6 +22,7 @@ import {
 
 export * from "./order-messages";
 export * from "./remote-signer";
+export * from "./data-deletion";
 import { signSellerEvent, sellerEncrypt } from "./remote-signer";
 
 export const NOSTR_PACKAGE_READY = true as const;

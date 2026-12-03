@@ -37,6 +37,7 @@ describe("isSelfHostBlockedPage", () => {
       "/terms/",
       "/privacy",
       "/privacy/cookies",
+      "/delete-account",
     ]) {
       expect(isSelfHostBlockedPage(p)).toBe(true);
     }

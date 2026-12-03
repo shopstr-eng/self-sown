@@ -49,6 +49,17 @@ export default function SettingsIndexScreen() {
       </SellerCard>
 
       <SellerCard
+        title="Privacy & data"
+        description="Review what is removed, request deletion of selected data, or request account deletion."
+      >
+        <ActionButton
+          label="Privacy and deletion choices"
+          onPress={() => router.push("/settings/privacy" as never)}
+          variant="secondary"
+        />
+      </SellerCard>
+
+      <SellerCard
         title="Saved addresses"
         description="Shipping addresses stored on this device that you can reuse during checkout."
       >

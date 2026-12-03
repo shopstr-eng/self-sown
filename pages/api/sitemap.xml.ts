@@ -81,6 +81,7 @@ export default async function handler(
     { url: "/tap-to-pay", changefreq: "monthly", priority: "0.6" },
     { url: "/terms", changefreq: "monthly", priority: "0.3" },
     { url: "/privacy", changefreq: "monthly", priority: "0.3" },
+    { url: "/delete-account", changefreq: "monthly", priority: "0.3" },
     { url: "/communities", changefreq: "daily", priority: "0.7" },
   ];
 

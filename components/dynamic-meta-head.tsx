@@ -65,6 +65,11 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
       description:
         "Learn how Self-sown handles your data: a decentralized Nostr and Bitcoin core plus a hosted backend for payments, email, and analytics. Read what we store and how it is protected.",
     },
+    "/delete-account": {
+      title: "Delete Account or Data | Self-sown",
+      description:
+        "Request deletion of your Self-sown account or selected data, review retention and relay status, and keep a copy of your signed deletion receipt.",
+    },
     "/terms": {
       title: "Terms of Service - Self-sown | User Agreement",
       description:

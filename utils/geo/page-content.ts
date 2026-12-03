@@ -196,6 +196,17 @@ This is a machine-readable summary. The authoritative policy is rendered at [${S
 
 Orders and direct messages are end-to-end encrypted using Nostr (NIP-17 gift wraps). Public listings and profiles are cached in PostgreSQL for search and server-side rendering. Guest checkout requires only an email for order confirmation.`,
   },
+  "/delete-account": {
+    title: "Delete Account or Data | Self-sown",
+    description: "How to request deletion of a Self-sown account or selected data.",
+    markdown: `# Delete account or data
+
+Use the public [deletion request page](${SITE}/delete-account) to sign in with the Nostr identity that owns the account and request deletion of your account or selected data categories.
+
+Before confirmation, the page previews eligible records, blockers, and retention notes. Account deletion may be blocked by active subscriptions or unresolved funds. Signed Nostr deletion events are sent to your selected relays, but independent relays may retain copies and acknowledgement is not proof of erasure. Your Nostr identity, external funds, and third-party accounts are not deleted.
+
+Do not share a private key in a text field. If you cannot sign in, use [account recovery](${SITE}/auth/recover).`,
+  },
   ...SEO_GENERATED,
 };
 

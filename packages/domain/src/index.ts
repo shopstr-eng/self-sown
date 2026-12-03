@@ -1,3 +1,4 @@
+export * from "./data-deletion";
 export * from "./blog";
 export * from "./constants";
 export * from "./forms";
