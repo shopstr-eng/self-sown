@@ -57,7 +57,7 @@ export default function NewListingScreen() {
 
       if (failedFileNames.length > 0) {
         setActionError(
-          "Some selected images could not be uploaded. Successfully uploaded images were kept."
+          "Some images were withheld or could not be uploaded. Safety checks require JPEG, PNG or WebP images up to 5 MB. Successfully uploaded images were kept."
         );
       }
     } catch (caughtError) {
@@ -114,7 +114,7 @@ export default function NewListingScreen() {
       <ScreenTitle
         eyebrow="Seller listings"
         title="Add product"
-        description="Add photos, prices and the options your customers can choose."
+        description="Add photos, prices and options. Public content is safety-checked; unassessable content is withheld. Self-sown cannot remove copies from independent relays."
       />
       <ListingEditor
         draft={draft}

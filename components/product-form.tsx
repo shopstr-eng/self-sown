@@ -1029,6 +1029,11 @@ export default function ProductForm({
             }}
           >
             <ModalBody className="bg-white px-6 py-6">
+              <p className="mb-4 text-sm text-gray-700">
+                Public listings and images are checked for prohibited content.
+                Unassessable content is withheld. Self-sown cannot remove copies
+                from independent Nostr relays or third-party media hosts.
+              </p>
               <Controller
                 name="Product Name"
                 control={control}

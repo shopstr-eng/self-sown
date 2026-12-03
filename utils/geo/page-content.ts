@@ -192,7 +192,9 @@ They also prohibit violent material (including real-world, fictional, or animate
 
 The restrictions apply to seller-created catalog content as well as other user contributions, including profiles, storefronts, listings, photos, videos, audio, posts, messages, and linked or embedded material. Restrictions on sexual material concern content and conduct, not a person's sexual orientation, gender identity, or other protected characteristics.
 
-Nostr relays and third-party media hosts are independent. Self-sown may restrict access to services it operates for Terms violations, but cannot guarantee removal of original events or copies from independent relays or third-party hosts. Producers and buyers transact directly; the platform provides discovery, caching, payment tools, and storefronts but is not a party to individual transactions. Use of the AI-agent (MCP) interface is subject to the policies in [/agents.txt](${SITE}/agents.txt).`,
+Supported public content and uploads undergo automated safety checks; unassessable content is withheld on Self-sown. Checks can make mistakes and do not assess encrypted private communications.
+
+Nostr relays and third-party media hosts are independent. Self-sown may restrict access to services it operates for Terms violations, but cannot guarantee removal of original events or copies from independent relays or third-party hosts, which may also change media after a check. Producers and buyers transact directly; the platform provides discovery, caching, payment tools, and storefronts but is not a party to individual transactions. Use of the AI-agent (MCP) interface is subject to the policies in [/agents.txt](${SITE}/agents.txt).`,
   },
   "/privacy": {
     title: "Self-sown Privacy Policy",
@@ -201,7 +203,7 @@ Nostr relays and third-party media hosts are independent. Self-sown may restrict
 
 This is a machine-readable summary. The authoritative policy is rendered at [${SITE}/privacy](${SITE}/privacy).
 
-Orders and direct messages are end-to-end encrypted using Nostr (NIP-17 gift wraps). Public listings and profiles are cached in PostgreSQL for search and server-side rendering. Guest checkout requires only an email for order confirmation.`,
+Orders and direct messages are end-to-end encrypted using Nostr (NIP-17 gift wraps). Public listings and profiles are cached in PostgreSQL for search and server-side rendering. Supported public content, images and PDFs are sent to Anthropic through our AI service for safety assessment, including proposed public uploads that may be rejected. Encrypted messages, private order records and encrypted private attachments are not sent to this classifier. Unassessable public content is withheld. Guest checkout requires only an email for order confirmation.`,
   },
   "/delete-account": {
     title: "Delete Account or Data | Self-sown",

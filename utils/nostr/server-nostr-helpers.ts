@@ -1,3 +1,4 @@
+import { assertPublicEventAllowed } from "@/utils/server/content-moderation";
 import {
   finalizeEvent,
   generateSecretKey,
@@ -81,6 +82,7 @@ export async function publishToRelays(
   relays: string[] = getDefaultRelays(),
   timeoutMs: number = RELAY_PUBLISH_TIMEOUT_MS
 ): Promise<number> {
+  await assertPublicEventAllowed(event);
   // Per-relay contained sockets: one unreachable relay can neither leak a
   // dangling socket error (observed as uncaughtException with pool.publish
   // when a default relay was down) nor stall the whole publish. Connections

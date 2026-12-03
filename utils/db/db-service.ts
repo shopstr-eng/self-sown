@@ -1,4 +1,5 @@
 import { Pool, PoolClient } from "pg";
+import { assertPublicEventAllowed, filterAllowedPublicEvents, assessPublicEvent } from "../server/content-moderation";
 import { getSelfHostConfig } from "../self-host/config";
 import { ensureMobileNotificationSchema } from "./mobile-notification-schema";
 import { ensurePrivacySchema, filterSuppressedCacheEvents } from "../privacy/schema";
@@ -2546,6 +2547,7 @@ export function buildReviewDTagFilter(dTag: string): string {
 
 // Cache a single event to the database
 export async function cacheEvent(event: NostrEvent): Promise<void> {
+  await assertPublicEventAllowed(event);
   const table = getTableForEvent(event);
   if (!table) {
     console.warn(`No table mapping for event kind ${event.kind}`);
@@ -2683,6 +2685,9 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
 // Cache multiple events in a batch with retry logic for deadlocks
 export async function cacheEvents(events: NostrEvent[]): Promise<void> {
   if (events.length === 0) return;
+  // Reject the whole batch before any writes; a denied edit cannot delete the
+  // previous safe version or partially replace a profile.
+  for (const event of events) await assertPublicEventAllowed(event);
 
   // Queue the operation to prevent overwhelming the pool
   return new Promise((resolve, reject) => {
@@ -2991,7 +2996,7 @@ export async function fetchCachedEvents(
 
     const result = await client.query(query, params);
 
-    return result.rows.map((row) => ({
+    return (await filterAllowedPublicEvents(result.rows)).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -3217,6 +3222,18 @@ export async function fetchAllProductsFromDb(
   limit = 500,
   offset = 0
 ): Promise<NostrEvent[]> {
+  return (await fetchAllProductsPageFromDb(limit, offset)).events;
+}
+
+export type ProductEventPage = {
+  events: NostrEvent[];
+  nextOffset: number | null;
+};
+
+export async function fetchAllProductsPageFromDb(
+  limit = 500,
+  offset = 0
+): Promise<ProductEventPage> {
   const dbPool = getDbPool();
   let client;
 
@@ -3251,7 +3268,7 @@ export async function fetchAllProductsFromDb(
       [limit, offset]
     );
 
-    return result.rows.map((row) => ({
+    const events = (await filterAllowedPublicEvents(result.rows)).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -3260,9 +3277,10 @@ export async function fetchAllProductsFromDb(
       content: row.content,
       sig: row.sig,
     }));
+    return { events, nextOffset: result.rows.length === limit ? offset + limit : null };
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch products from database:", error);
-    return [];
+    return { events: [], nextOffset: null };
   } finally {
     if (client) {
       client.release();
@@ -3280,6 +3298,14 @@ export async function fetchProductsByPubkeyFromDb(
   limit = 500,
   offset = 0
 ): Promise<NostrEvent[]> {
+  return (await fetchProductsByPubkeyPageFromDb(pubkey, limit, offset)).events;
+}
+
+export async function fetchProductsByPubkeyPageFromDb(
+  pubkey: string,
+  limit = 500,
+  offset = 0
+): Promise<ProductEventPage> {
   await ensureTablesInitialized();
   const dbPool = getDbPool();
   let client;
@@ -3310,7 +3336,7 @@ export async function fetchProductsByPubkeyFromDb(
       [pubkey, limit, offset]
     );
 
-    return result.rows.map((row) => ({
+    const events = (await filterAllowedPublicEvents(result.rows)).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -3319,12 +3345,13 @@ export async function fetchProductsByPubkeyFromDb(
       content: row.content,
       sig: row.sig,
     }));
+    return { events, nextOffset: result.rows.length === limit ? offset + limit : null };
   } catch (error) {
     logSwallowedDbOutage(
       "Failed to fetch products by pubkey from database:",
       error
     );
-    return [];
+    return { events: [], nextOffset: null };
   } finally {
     if (client) {
       client.release();
@@ -3347,6 +3374,7 @@ export async function fetchProductByIdFromDb(
     );
     if (result.rows.length === 0) return null;
     const row = result.rows[0];
+    if (!(await assessPublicEvent(row))) return null;
     return {
       id: row.id,
       pubkey: row.pubkey,
@@ -3385,6 +3413,7 @@ export async function fetchProductByDTagAndPubkey(
     );
     if (result.rows.length === 0) return null;
     const row = result.rows[0];
+    if (!(await assessPublicEvent(row))) return null;
     return {
       id: row.id,
       pubkey: row.pubkey,
@@ -3427,7 +3456,7 @@ export async function fetchBlogPostsByPubkeyFromDb(
        ORDER BY d_tag, created_at DESC`,
       [pubkey]
     );
-    return result.rows
+    return (await filterAllowedPublicEvents(result.rows))
       .map((row) => ({
         id: row.id,
         pubkey: row.pubkey,
@@ -3477,7 +3506,7 @@ export async function fetchStorefrontBlogPostEventsForSitemap(
        LIMIT $1`,
       [limit]
     );
-    return result.rows.map((row) => ({
+    return (await filterAllowedPublicEvents(result.rows)).map((row) => ({
       slug: row.slug as string,
       event: {
         id: row.id,
@@ -3525,6 +3554,7 @@ export async function fetchBlogPostByDTagAndPubkey(
     );
     if (result.rows.length === 0) return null;
     const row = result.rows[0];
+    if (!(await assessPublicEvent(row))) return null;
     return {
       id: row.id,
       pubkey: row.pubkey,
@@ -3614,6 +3644,7 @@ export async function fetchShopProfileByPubkeyFromDb(
     );
     if (result.rows.length === 0) return null;
     const row = result.rows[0];
+    if (!(await assessPublicEvent(row))) return null;
     return {
       id: row.id,
       pubkey: row.pubkey,
@@ -3716,6 +3747,7 @@ export async function fetchCommunityByPubkeyAndIdentifier(
     );
     if (result.rows.length === 0) return null;
     const row = result.rows[0];
+    if (!(await assessPublicEvent(row))) return null;
     return {
       id: row.id,
       pubkey: row.pubkey,
@@ -3751,6 +3783,7 @@ export async function fetchProfileByPubkeyFromDb(
     );
     if (result.rows.length > 0) {
       const row = result.rows[0];
+      if (!(await assessPublicEvent(row))) return null;
       return {
         id: row.id,
         pubkey: row.pubkey,
@@ -3790,7 +3823,7 @@ export async function fetchCommentsByReviewIds(
       )
     `;
     const result = await client.query(query, reviewEventIds);
-    return result.rows.map((row: any) => ({
+    return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -3837,7 +3870,7 @@ export async function fetchReviewsByAddressesFromDb(
       ORDER BY created_at DESC
     `;
     const result = await client.query(query, [patterns]);
-    return result.rows.map((row: any) => ({
+    return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -4447,7 +4480,7 @@ export async function fetchAllProfilesFromDb(filter?: {
       filter?.kinds?.length ? filter.kinds : null,
     ]);
 
-    return result.rows.map((row) => ({
+    return (await filterAllowedPublicEvents(result.rows)).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -4524,7 +4557,7 @@ export async function fetchCommunityPostsFromDb(
       ORDER BY created_at DESC
     `;
     const result = await client.query(query, [communityAddress]);
-    return result.rows.map((row: any) => ({
+    return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -8013,6 +8046,7 @@ export async function fetchProductByListingSlug(
     if (!matchingRow) return null;
 
     const row = matchingRow.row;
+    if (!(await assessPublicEvent(row))) return null;
     return {
       id: row.id,
       pubkey: row.pubkey,

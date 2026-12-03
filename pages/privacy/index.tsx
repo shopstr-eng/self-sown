@@ -22,6 +22,11 @@ export default function PrivacyPolicy() {
         "To deliver fast page loads, server-side rendering, search, and link previews, our backend caches public Nostr events in PostgreSQL. This includes product listings and metadata, shop and user profiles, reviews and comments, community posts, and relay/cart configuration. Encrypted direct messages and gift-wrapped order messages are cached only in their already-encrypted form. We store the ciphertext and cannot read their contents. This cached data mirrors what is already public on the relays you publish to.",
     },
     {
+      title: "Public Content Safety Checks",
+      content:
+        "To help enforce our prohibited-content rules, supported public listings, profiles, storefronts, posts, images and PDFs are sent to our AI assessment provider, Anthropic, through our existing AI service. These checks may occur before publication or when public content is retrieved for display. This includes the text and media being assessed, even when a proposed public upload is rejected. We do not send encrypted messages, private order records, or encrypted private attachments to this classifier. Automated checks can make mistakes. Content is withheld when it cannot be assessed, including during service outages. These checks do not control independent Nostr relays or third-party media hosts, whose copies may remain available or change after a check.",
+    },
+    {
       title: "Account & Sign-In Data",
       content:
         "You can use much of Self-sown without an account. If you choose to sign in with an email address or a third-party OAuth provider (Apple or Google), we store your email, a securely hashed version of your password (never the plaintext), and an encrypted copy of your Nostr secret key (nsec). Your nsec is encrypted with a key derived from your password or recovery key, so we cannot decrypt it or access your funds. Account recovery stores your email together with hashed recovery credentials and time-limited verification tokens.",

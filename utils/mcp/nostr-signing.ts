@@ -1,3 +1,4 @@
+import { assertPublicEventAllowed } from "@/utils/server/content-moderation";
 import {
   EventTemplate,
   finalizeEvent,
@@ -142,6 +143,7 @@ export class McpRelayManager {
   }
 
   async publish(event: NostrEvent): Promise<void> {
+    await assertPublicEventAllowed(event);
     await Promise.allSettled(this.pool.publish(this.relayUrls, event as any));
   }
 

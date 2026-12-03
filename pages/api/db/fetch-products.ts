@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import {
-  fetchAllProductsFromDb,
-  fetchProductsByPubkeyFromDb,
+  fetchAllProductsPageFromDb,
+  fetchProductsByPubkeyPageFromDb,
 } from "@/utils/db/db-service";
 import { applyRateLimit } from "@/utils/rate-limit";
 
@@ -29,21 +29,24 @@ export default async function handler(
 
   try {
     const { pubkey } = req.query;
-    const limit = Math.min(
+    const limit = Math.max(1, Math.min(
       parseInt((req.query.limit as string) || "500", 10) || 500,
       1000
-    );
+    ));
     const offset = Math.max(
       parseInt((req.query.offset as string) || "0", 10) || 0,
       0
     );
-    let products;
+    let page;
     if (pubkey && typeof pubkey === "string") {
-      products = await fetchProductsByPubkeyFromDb(pubkey, limit, offset);
+      page = await fetchProductsByPubkeyPageFromDb(pubkey, limit, offset);
     } else {
-      products = await fetchAllProductsFromDb(limit, offset);
+      page = await fetchAllProductsPageFromDb(limit, offset);
     }
-    res.status(200).json(products);
+    // Preserve the array API for existing consumers. Continuation describes
+    // SQL rows, independently of how many passed assessment (possibly zero).
+    res.setHeader("X-Next-Offset", page.nextOffset === null ? "none" : String(page.nextOffset));
+    res.status(200).json(page.events);
   } catch (error) {
     console.error("Failed to fetch products from database:", error);
     res.status(500).json({ error: "Failed to fetch products" });

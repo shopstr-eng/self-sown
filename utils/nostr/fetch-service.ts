@@ -1,4 +1,6 @@
 import { Filter } from "nostr-tools";
+import { filterPublicContent } from "@/utils/content-policy";
+import { nextProductsOffset } from "@/utils/product-pagination";
 import {
   NostrEvent,
   NostrMessageEvent,
@@ -159,8 +161,9 @@ export const fetchAllPosts = async (
             `/api/db/fetch-products?limit=${BATCH_SIZE}&offset=${offset}`
           );
           if (!response.ok) break;
-          const batch: NostrEvent[] = await response.json();
-          if (!batch.length) break;
+          const rawBatch: NostrEvent[] = await response.json();
+          const batch = await filterPublicContent(rawBatch);
+          const nextOffset = nextProductsOffset(response, rawBatch.length, BATCH_SIZE, offset);
 
           for (const event of batch) {
             if (event && event.id) {
@@ -175,8 +178,8 @@ export const fetchAllPosts = async (
 
           editProductContext(Array.from(dbProductsMap.values()), true);
 
-          if (batch.length < BATCH_SIZE) break;
-          offset += BATCH_SIZE;
+          if (nextOffset === null) break;
+          offset = nextOffset;
         } catch (error) {
           console.error("Failed to fetch products batch from database:", error);
           break;
@@ -222,6 +225,7 @@ export const fetchAllPosts = async (
       }
 
       // Cache valid product events to database
+      fetchedEvents = await filterPublicContent(fetchedEvents);
       const validProductEvents = fetchedEvents.filter(isValidProductRelayEvent);
       if (validProductEvents.length > 0) {
         cacheEventsToDatabase(validProductEvents).catch((error) =>

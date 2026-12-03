@@ -1,6 +1,7 @@
 import { Filter } from "nostr-tools";
 import { cacheEventsToDatabase } from "@/utils/db/db-client";
 import { NostrEvent } from "@/utils/types/types";
+import { nextProductsOffset } from "@/utils/product-pagination";
 import {
   NostrFilter,
   NostrManager,
@@ -154,7 +155,7 @@ export const fetchAllPostsAbortable = async (
 
           const batch: NostrEvent[] = await response.json();
           if (resolveIfAborted()) return;
-          if (!batch.length) break;
+          const nextOffset = nextProductsOffset(response, batch.length, BATCH_SIZE, offset);
 
           for (const event of batch) {
             if (resolveIfAborted()) return;
@@ -171,8 +172,8 @@ export const fetchAllPostsAbortable = async (
           if (resolveIfAborted()) return;
           editProductContext(Array.from(dbProductsMap.values()), true);
 
-          if (batch.length < BATCH_SIZE) break;
-          offset += BATCH_SIZE;
+          if (nextOffset === null) break;
+          offset = nextOffset;
         } catch (error) {
           if (isAbortError(error) || signal?.aborted) {
             resolve({

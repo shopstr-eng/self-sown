@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { ContentPolicyError } from "@/utils/server/content-moderation";
 import { type Event, verifyEvent } from "nostr-tools";
 import { cacheEvents } from "@/utils/db/db-service";
 import {
@@ -84,6 +85,9 @@ export default async function handler(
 
     res.status(200).json({ success: true });
   } catch (error) {
+    if (error instanceof ContentPolicyError) {
+      return res.status(422).json({ error: error.message });
+    }
     console.error("Failed to cache events:", error);
     res.status(500).json({ error: "Failed to cache events" });
   }

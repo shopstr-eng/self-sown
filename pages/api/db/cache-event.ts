@@ -4,6 +4,7 @@ import { cacheEvent } from "@/utils/db/db-service";
 import { isCacheableEventShape } from "@/utils/db/cache-event-policy";
 import { checkRateLimit, getRequestIp } from "@/utils/rate-limit";
 import { NostrEvent } from "@/utils/types/types";
+import { ContentPolicyError } from "@/utils/server/content-moderation";
 
 // Cache writes are a best-effort mirror of relay publishes; they carry
 // order/payment/message gift-wraps during peak checkout load. Limits are
@@ -63,6 +64,9 @@ export default async function handler(
     await cacheEvent(event);
     res.status(200).json({ success: true });
   } catch (error) {
+    if (error instanceof ContentPolicyError) {
+      return res.status(422).json({ error: error.message });
+    }
     console.error("Failed to cache event:", error);
     res.status(500).json({ error: "Failed to cache event" });
   }

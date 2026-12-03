@@ -15,6 +15,7 @@ import {
 import { NostrNSecSigner } from "@/utils/nostr/signers/nostr-nsec-signer";
 import { NostrNIP07Signer } from "@/utils/nostr/signers/nostr-nip07-signer";
 import { newPromiseWithTimeout } from "../timeout";
+import { filterPublicContent, requirePublicContent, isPublicContent } from "../content-policy";
 
 export type NostrRelay = {
   url: string;
@@ -138,10 +139,22 @@ export class NostrManager {
 
     if (params?.onevent) {
       const onevent = params.onevent;
+      const oneose = params.oneose;
+      const assessments = new Set<Promise<void>>();
       params.onevent = (event: NostrEvent) => {
         if (verifyEvent(event)) {
-          onevent(event);
+          if (!isPublicContent(event)) {
+            onevent(event);
+            return;
+          }
+          const assessment = filterPublicContent([event]).then((allowed) => {
+            if (allowed.length) onevent(event);
+          }).catch(() => {}).finally(() => assessments.delete(assessment));
+          assessments.add(assessment);
         }
+      };
+      params.oneose = () => {
+        void Promise.allSettled([...assessments]).then(() => oneose?.());
       };
     }
     if (relayUrls) {
@@ -329,6 +342,7 @@ export class NostrManager {
 
   public async publish(event: NostrEvent, relayUrls?: string[]): Promise<void> {
     if (!this.params.writable) throw new Error("not writable");
+    await requirePublicContent(event);
     if (relayUrls) {
       for (const relayUrl of relayUrls) {
         this.addRelay(relayUrl);

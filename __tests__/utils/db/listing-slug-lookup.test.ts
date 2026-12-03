@@ -18,7 +18,18 @@
  *    event with that title — across ALL sellers, not per seller.
  */
 
-import { fetchProductByListingSlug } from "@/utils/db/db-service";
+import {
+  fetchProductByListingSlug,
+  fetchCommunityByPubkeyAndIdentifier,
+  fetchAllProductsPageFromDb,
+  fetchProductsByPubkeyPageFromDb,
+} from "@/utils/db/db-service";
+import { assessPublicEvent, filterAllowedPublicEvents } from "@/utils/server/content-moderation";
+
+jest.mock("@/utils/server/content-moderation", () => ({
+  assessPublicEvent: jest.fn(async () => true),
+  filterAllowedPublicEvents: jest.fn(async (events) => events),
+}));
 
 type MockClient = {
   queries: string[];
@@ -82,9 +93,68 @@ function productRow(overrides: {
 beforeEach(() => {
   mockState.clients = [];
   mockState.rows = [];
+  (assessPublicEvent as jest.Mock).mockResolvedValue(true);
+  (filterAllowedPublicEvents as jest.Mock).mockImplementation(async (events) => events);
+});
+
+describe("public community reads", () => {
+  it.each(["rejected", "unavailable"])("withholds cached community content when assessment is %s", async (reason) => {
+    const community = {
+      id: "community", pubkey: SELLER_A, created_at: 100, kind: 34550,
+      tags: [["d", "community"], ["name", "withheld"]], content: "", sig: "signature",
+    };
+    mockState.rows = [community];
+    const log = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      if (reason === "unavailable") {
+        (assessPublicEvent as jest.Mock).mockRejectedValueOnce(new Error("unavailable"));
+      } else {
+        (assessPublicEvent as jest.Mock).mockResolvedValueOnce(false);
+      }
+      await expect(fetchCommunityByPubkeyAndIdentifier(SELLER_A, "community")).resolves.toBeNull();
+      expect(assessPublicEvent).toHaveBeenCalledWith(community);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("returns an assessed allowed community", async () => {
+    const community = { ...productRow({ id: "community", pubkey: SELLER_A, title: "Farmers", created_at: 100 }), kind: 34550 };
+    mockState.rows = [community];
+    await expect(fetchCommunityByPubkeyAndIdentifier(SELLER_A, "community")).resolves.toEqual(community);
+  });
+});
+
+describe("moderated database product page continuation", () => {
+  it.each([0, 499])("keeps the raw SQL cursor when only %s of 500 listings are allowed", async (approvedCount) => {
+    mockState.rows = Array.from({ length: 500 }, (_, index) => productRow({
+      id: `product-${index}`, pubkey: SELLER_A, title: `Product ${index}`, created_at: 1000 - index,
+    }));
+    (filterAllowedPublicEvents as jest.Mock).mockImplementation(async (events) => events.slice(0, approvedCount));
+    const globalPage = await fetchAllProductsPageFromDb(500, 0);
+    expect(globalPage.events).toHaveLength(approvedCount);
+    expect(globalPage.nextOffset).toBe(500);
+    const sellerPage = await fetchProductsByPubkeyPageFromDb(SELLER_A, 500, 500);
+    expect(sellerPage.events).toHaveLength(approvedCount);
+    expect(sellerPage.nextOffset).toBe(1000);
+  });
+
+  it("ends pagination only when the raw SQL page is short", async () => {
+    mockState.rows = [productRow({ id: "last", pubkey: SELLER_A, title: "Eggs", created_at: 100 })];
+    await expect(fetchAllProductsPageFromDb(500, 500)).resolves.toEqual({
+      events: mockState.rows, nextOffset: null,
+    });
+  });
 });
 
 describe("fetchProductByListingSlug", () => {
+  it("does not expose an existing cached listing when assessment rejects or cannot assess it", async () => {
+    mockState.rows = [productRow({
+      id: "9".repeat(64), pubkey: SELLER_A, title: "Withheld Product", created_at: 2000,
+    })];
+    (assessPublicEvent as jest.Mock).mockResolvedValue(false);
+    await expect(fetchProductByListingSlug("Withheld-Product")).resolves.toBeNull();
+  });
   it("dedups product_events to the latest version per (pubkey, d-tag)", async () => {
     await fetchProductByListingSlug("anything");
 

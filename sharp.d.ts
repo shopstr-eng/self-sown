@@ -1,6 +1,7 @@
 declare module "sharp" {
   interface SharpOptions {
     limitInputPixels?: number | boolean;
+    animated?: boolean;
   }
 
   interface ResizeOptions {
@@ -22,6 +23,7 @@ declare module "sharp" {
       width?: number;
       height?: number;
       hasAlpha?: boolean;
+      pages?: number;
     }>;
     toBuffer(): Promise<Buffer>;
   }

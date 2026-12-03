@@ -156,3 +156,4 @@
 - [Xcode 27 requires scene support](xcode27-scene-support.md) — pinning an Xcode 27 image alone can break launch; Expo's supported scene migration requires SDK 57.0.23+ or SDK 58.
 - [Mobile transport security](mobile-network-transport.md) — RN legacy fetch ignores redirect:error; initialize Expo before network guards and verify native transport before claiming encryption.
 - [Deletion and ingestion atomicity](deletion-ingestion-atomicity.md) — suppress before replacement deletes and stock writes under one owner-locked transaction; insert triggers alone are insufficient.
+- [Public moderation and private attachments](public-moderation-private-attachments.md) — public safety checks must not decrypt private communications; encrypted agreements may still have a PDF MIME type.

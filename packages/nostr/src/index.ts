@@ -177,18 +177,12 @@ async function deleteCachedEvents(
 async function publishAndCacheEvent(
   baseUrl: string,
   session: SellerSession,
-  event: Event,
-  cacheRequired = true
+  event: Event
 ): Promise<void> {
+  // Public content is assessed by the cache endpoint. Never broadcast first:
+  // rejecting the mirror after publication would be too late.
+  await cacheSignedEvent(baseUrl, event);
   await publishSignedEvent(session, event);
-  try {
-    await cacheSignedEvent(baseUrl, event);
-  } catch (error) {
-    if (cacheRequired) {
-      throw error;
-    }
-    console.warn("Published event but failed to cache it.", error);
-  }
 }
 
 export function generateSellerNsecCredentials(): {
@@ -736,8 +730,7 @@ export async function deleteSellerListing(params: {
   await publishAndCacheEvent(
     params.baseUrl,
     params.session,
-    deleteEvent,
-    false
+    deleteEvent
   );
   await deleteCachedEvents(params.baseUrl, params.session, [params.eventId]);
 
@@ -759,6 +752,16 @@ export async function uploadSellerListingMedia(params: {
 
   const fileBytes = params.bytes;
   const uploadBytes = Uint8Array.from(fileBytes);
+  const assessment = await fetch(joinUrl(params.baseUrl, "/api/content/upload"), {
+    method: "POST",
+    headers: { "Content-Type": params.mimeType },
+    body: params.uploadBody ?? new Blob([uploadBytes], { type: params.mimeType }),
+  });
+  if (!assessment.ok || (await assessment.json()).allowed !== true) {
+    throw new SellerNostrError(
+      "Image withheld: safety checks failed or could not assess it. Use a JPEG, PNG or WebP image up to 5 MB."
+    );
+  }
   const sha256 = CryptoJS.SHA256(createWordArray(fileBytes)).toString(
     CryptoJS.enc.Hex
   );
@@ -841,7 +844,10 @@ export async function cacheSignedEvent(
   });
 
   if (!response.ok) {
-    throw new SellerNostrError("Failed to cache the signed event.");
+    if (response.status === 422) {
+      throw new SellerNostrError("Content withheld by Self-sown's safety rules. Adult content, unlawful activity and graphic violence are prohibited; unassessable content is withheld.");
+    }
+    throw new SellerNostrError("Could not verify and save the content. Nothing was published; please try again.");
   }
 }
 

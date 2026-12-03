@@ -1,3 +1,4 @@
+import { requirePublicContent, requirePublicUpload } from "@/utils/content-policy";
 import {
   EventTemplate,
   finalizeEvent,
@@ -1494,6 +1495,8 @@ export async function finalizeAndSendNostrEvent(
   options: FinalizeAndSendOptions = {}
 ) {
   try {
+    // Publication must not rely on the best-effort cache client's success.
+    await requirePublicContent(eventTemplate);
     const { writeRelays, relays } = getLocalStorageData();
     const signedEvent = await signer.sign(eventTemplate);
 
@@ -1540,7 +1543,8 @@ export async function blossomUpload(
   fileUpload: File,
   isImage: boolean,
   signer: NostrSigner,
-  servers: Request["url"][]
+  servers: Request["url"][],
+  visibility: "public" | "private" = "public"
 ) {
   const FONT_TYPES = [
     "font/woff2",
@@ -1566,6 +1570,9 @@ export async function blossomUpload(
   }
 
   const arrayBuffer = await fileUpload.arrayBuffer();
+  if (visibility === "public" && (isImage || fileUpload.type === "application/pdf")) {
+    await requirePublicUpload(fileUpload);
+  }
   const uint8Array = new Uint8Array(arrayBuffer);
   const words: number[] = [];
   for (let i = 0; i < uint8Array.length; i += 4) {

@@ -16,6 +16,7 @@ jest.mock("@/utils/db/db-service", () => ({
 import cacheEventHandler from "@/pages/api/db/cache-event";
 import cacheEventsHandler from "@/pages/api/db/cache-events";
 import { __resetRateLimitBuckets } from "@/utils/rate-limit";
+import { ContentPolicyError } from "@/utils/server/content-moderation";
 
 function createResponse() {
   return {
@@ -50,6 +51,16 @@ describe("/api/db/cache-event", () => {
     cacheEventMock.mockReset();
     cacheEventsMock.mockReset();
     __resetRateLimitBuckets();
+  });
+
+  it("returns a policy rejection for a verified but prohibited public event", async () => {
+    verifyEventMock.mockReturnValue(true);
+    cacheEventMock.mockRejectedValueOnce(new ContentPolicyError());
+    const req = createRequest("POST", { id: "denied", pubkey: "seller", kind: 30402, content: "denied", tags: [] });
+    const res = createResponse();
+    await cacheEventHandler(req, res as unknown as NextApiResponse);
+    expect(res.statusCode).toBe(422);
+    expect(res.jsonBody).toEqual({ error: expect.stringContaining("prohibited") });
   });
 
   it("rejects forged single-event cache writes", async () => {

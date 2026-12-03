@@ -77,7 +77,8 @@ export function EncryptedAgreementUploaderButton({
         pdfFile,
         false, // isImage = false for PDF
         signer!,
-        blossomServers
+        blossomServers,
+        "private"
       );
 
       // Extract the URL from the upload tags

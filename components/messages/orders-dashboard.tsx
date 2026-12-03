@@ -1811,7 +1811,7 @@ const OrdersDashboard = ({
       let uploadTags = null;
       for (const server of servers) {
         try {
-          uploadTags = await blossomUpload(file, false, signer, [server]);
+          uploadTags = await blossomUpload(file, false, signer, [server], "private");
           if (uploadTags && Array.isArray(uploadTags)) {
             const url = uploadTags.find((tag) => tag[0] === "url")?.[1];
             if (url) {
