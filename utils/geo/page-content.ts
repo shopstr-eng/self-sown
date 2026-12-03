@@ -180,12 +180,15 @@ ${APPLE_PAY_SERVICE_DISCLAIMER}`,
   },
   "/terms": {
     title: "Self-sown Terms of Service",
-    description: "Terms governing use of the Self-sown marketplace.",
+    description:
+      "Terms for Self-sown, a peer-to-peer marketplace for local food and artisan goods, including prohibited content and conduct.",
     markdown: `# Terms of Service
 
 This is a machine-readable summary. The authoritative terms are rendered at [${SITE}/terms](${SITE}/terms).
 
-Self-sown is a permissionless marketplace; producers and buyers transact directly. The platform provides discovery, caching, payments tooling, and storefronts but is not a party to individual transactions. Use of the AI-agent (MCP) interface is subject to the policies in [/agents.txt](${SITE}/agents.txt).`,
+Self-sown is a peer-to-peer commerce platform for local food and artisan goods, not an adult-content or sexual-services platform. The Terms prohibit nudity, pornography, sexually explicit material and services, sexual exploitation, non-consensual intimate imagery, sexual content involving minors, graphic real-world violence outside a bona fide newsworthy or public-interest context, and unlawful activity, transactions, goods, or services. The restrictions apply to profiles, storefronts, listings, photos, posts, messages, and other material shared through Self-sown.
+
+Nostr relays and third-party media hosts are independent. Self-sown may restrict access to services it operates for Terms violations, but cannot guarantee removal of original events or copies from independent relays or third-party hosts. Producers and buyers transact directly; the platform provides discovery, caching, payment tools, and storefronts but is not a party to individual transactions. Use of the AI-agent (MCP) interface is subject to the policies in [/agents.txt](${SITE}/agents.txt).`,
   },
   "/privacy": {
     title: "Self-sown Privacy Policy",

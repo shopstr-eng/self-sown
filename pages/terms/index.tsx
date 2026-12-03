@@ -7,8 +7,7 @@ export default function Tos() {
   const tosContent = [
     {
       title: "1. Platform Nature",
-      content:
-        "Self-sown is a permissionless marketplace built on the Nostr and Bitcoin protocols. We do not hold custody of your funds or products, and we are not a party to the transactions between buyers and sellers. To operate the marketplace, however, we run hosted infrastructure (a caching backend, card-payment processing, and email delivery) as described in Section 2 and in our Privacy Policy. We provide the platform and these supporting services, but commerce itself remains peer-to-peer.",
+      content: `Self-sown is a peer-to-peer commerce platform for local food and artisan goods. Its primary purpose is to help independent producers publish lawful goods and help buyers discover and purchase them directly. It is not an adult-content, pornography, or sexual-services platform. Self-sown is built on the Nostr and Bitcoin protocols. We do not hold custody of your funds or products, and we are not a party to transactions between buyers and sellers. To operate the marketplace, we run hosted infrastructure (a caching backend, card-payment processing, and email delivery) as described in Section 2 and in our Privacy Policy.`,
     },
     {
       title: "2. Platform Services & Data",
@@ -17,18 +16,24 @@ export default function Tos() {
     },
     {
       title: "3. Relay Selection",
-      content:
-        "Users have complete control over which Nostr relays they connect to and consequently which products they see. Self-sown does not control the content available on various relays. Users are responsible for configuring their relay connections according to their preferences and local regulations.",
+      content: `Nostr relays are independent services. Users can configure relay connections, which affects what products and other events they see and where they publish. The content rules in these Terms apply to users' use of Self-sown even though we do not control every relay, client, or copy of an event. Content hosted or distributed by others may not follow these rules. Users remain responsible for their relay choices and compliance with local law.`,
     },
     {
       title: "4. User Responsibilities",
-      content:
-        "Users must maintain the security of their private keys and wallets, understand that transactions are irreversible, verify seller details before purchasing, and comply with local regulations regarding commerce, imports, and taxation. Vendors are responsible for the accuracy of their listings and legal compliance of their products.",
+      content: `Users must maintain the security of their private keys and wallets, understand that transactions may be irreversible, verify seller details before purchasing, and comply with laws that apply to their commerce, imports, and taxes. Users may only offer goods and services they are legally permitted to sell, and must provide accurate listings. Users must not use Self-sown to conduct, promote, or facilitate unlawful activity.`,
     },
     {
-      title: "5. Prohibited Items",
-      content:
-        "Though Self-sown has no technical ability to prevent listings, users agree not to list or sell illegal goods or services, harmful substances, counterfeit items, stolen property, or any items that violate applicable laws. The community-based nature of Nostr allows users to choose relays that align with their values.",
+      title: "5. Prohibited Content and Conduct",
+      content: `You must not use Self-sown or any feature connected to it to create, upload, publish, share, transmit, advertise, list, or facilitate:
+
+• unlawful activity, transactions, goods, or services, including stolen or counterfeit goods and illegal drugs or other prohibited substances;
+• nudity, pornography, sexually explicit material, sexual solicitation or services, sexual exploitation, or non-consensual intimate imagery;
+• any sexual content involving minors;
+• graphic depictions of real-world violence, gore, or abuse, except where a limited depiction is genuinely necessary for a bona fide newsworthy or public-interest context and is not gratuitous;
+• threats, incitement to real-world violence, harassment, exploitation, impersonation, privacy violations, malware, spam, or content that infringes another person's rights; or
+• other content or conduct that violates applicable law.
+
+These restrictions apply to profiles, storefronts, listings, photos, blog or community posts, messages, and other material shared through Self-sown. Self-sown is for peer-to-peer commerce, not adult-content distribution. Violations may result in restricted or suspended access to Self-sown-operated services. We can act only within systems and services under our control; independent Nostr relays and third-party media hosts may retain or redistribute copies.`,
     },
     {
       title: "6. Transaction Risks",
@@ -37,8 +42,7 @@ export default function Tos() {
     },
     {
       title: "7. Listing Guidelines",
-      content:
-        "Listings should contain accurate descriptions, clear images, precise pricing information, and transparent shipping details. Vendors are encouraged to respond promptly to inquiries and maintain professional communication standards.",
+      content: `Listings must be for lawful peer-to-peer commerce and contain accurate descriptions, clear images, pricing, and shipping details. Listings and images must follow the prohibited-content rules in Section 5. Vendors should respond promptly to inquiries and communicate professionally.`,
     },
     {
       title: "8. Technical Requirements",
@@ -47,8 +51,7 @@ export default function Tos() {
     },
     {
       title: "9. Disclaimers",
-      content:
-        "Self-sown is not a custodial service, cannot guarantee product quality or seller reliability, cannot reverse blockchain transactions, and is not responsible for user errors or losses resulting from key mismanagement. Due to the decentralized nature of the platform, Self-sown cannot remove listings from Nostr relays.",
+      content: `Self-sown is not a custodial service, cannot guarantee product quality or seller reliability, and cannot reverse blockchain transactions. We may restrict access to services we operate for violations of these Terms, but we cannot guarantee removal of an original event or copies from independent Nostr relays or third-party media hosts. We are not responsible for user errors or losses resulting from key mismanagement.`,
     },
     {
       title: "10. Dispute Resolution",
@@ -100,7 +103,11 @@ export default function Tos() {
               User agreement and usage guidelines for Self-sown
             </p>
             <p className="mt-2 text-center text-sm text-zinc-500">
-              Last updated: 2026-11-07
+              Last updated: 2026-12-02
+            </p>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-zinc-600">
+              This draft is for general information and is not legal advice.
+              Have a qualified attorney review it before relying on it.
             </p>
           </div>
 
@@ -115,7 +122,7 @@ export default function Tos() {
                 <h3 className="mb-2 text-lg font-bold text-black">
                   {section.title}
                 </h3>
-                <p className="leading-relaxed text-zinc-700">
+                <p className="whitespace-pre-line leading-relaxed text-zinc-700">
                   {section.content}
                 </p>
               </div>
