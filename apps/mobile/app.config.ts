@@ -93,6 +93,8 @@ const config = {
         backgroundColor: "#0D4B3E",
       },
     ],
+    // Last: override SDK/plugin ATS exceptions and Android cleartext settings.
+    ["./plugins/with-secure-network.js", { development: !release }],
   ],
   experiments: {
     typedRoutes: true,

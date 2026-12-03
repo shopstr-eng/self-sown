@@ -143,6 +143,11 @@ export default function AccountSettingsScreen() {
       .then((saved) => {
         if (cancelled || !saved) return;
         setNwcInput(saved.connectionString);
+        const savedError = validateNwcConnectionString(saved.connectionString);
+        if (savedError) {
+          setNwcError(savedError);
+          return;
+        }
         setNwcInfo(saved.info);
         if (saved.info) {
           setNwcSaved(true);
@@ -276,11 +281,13 @@ export default function AccountSettingsScreen() {
     }
   };
 
-  const handleDeleteMint = async (mint: string) => {
+  const handleDeleteMint = async (mint?: string) => {
     setMintBusy(true);
     setMintError("");
     try {
-      const next = mints.filter((existing) => existing !== mint);
+      const next = mints.filter((existing) =>
+        mint ? existing !== mint : validateMintUrl(existing) === null
+      );
       await publishMints(session, next);
       setMints(next);
     } catch (caughtError) {
@@ -654,6 +661,21 @@ export default function AccountSettingsScreen() {
         title="Mint"
         description="This mint is used to handle Cashu tokens within your wallet and to send to the seller upon purchase."
       >
+        {mints.some((mint) => validateMintUrl(mint) !== null) ? (
+          <>
+            <Text style={styles.errorText}>
+              An insecure saved mint is blocked. Remove insecure entries, then
+              add the correct HTTPS address. Existing ecash is kept separately
+              and will not be removed or moved to a different mint.
+            </Text>
+            <ActionButton
+              label="Remove insecure mint entries"
+              onPress={() => void handleDeleteMint()}
+              variant="secondary"
+              disabled={mintBusy}
+            />
+          </>
+        ) : null}
         {mints.length === 0 ? (
           <Text style={styles.helperText}>No mint added...</Text>
         ) : (
@@ -665,7 +687,7 @@ export default function AccountSettingsScreen() {
                   <Text style={styles.listRowHint}>Active Mint</Text>
                 ) : null}
               </View>
-              {mints.length > 1 ? (
+              {mints.length > 1 || validateMintUrl(mint) !== null ? (
                 <ActionButton
                   label="Remove"
                   onPress={() => void handleDeleteMint(mint)}
@@ -830,6 +852,14 @@ export default function AccountSettingsScreen() {
       ))}
 
       <SellerCard title="Relay publishing">
+        {[...relayLists.all, ...relayLists.read, ...relayLists.write].some(
+          (relay) => validateRelayUrl(relay) !== null
+        ) ? (
+          <Text style={styles.errorText}>
+            An insecure saved relay is blocked. Remove its WS address and add
+            the correct WSS address before publishing.
+          </Text>
+        ) : null}
         {relayPublishError ? (
           <Text style={styles.errorText}>{relayPublishError}</Text>
         ) : null}
@@ -854,6 +884,12 @@ export default function AccountSettingsScreen() {
         title="Blossom media servers"
         description="Servers used to store listing and profile media. The first entry is the primary server."
       >
+        {blossomServers.some((server) => validateBlossomServerUrl(server) !== null) ? (
+          <Text style={styles.errorText}>
+            An insecure saved media server is blocked. Remove it and add its
+            HTTPS address before publishing.
+          </Text>
+        ) : null}
         {blossomServers.length === 0 ? (
           <Text style={styles.helperText}>No servers added...</Text>
         ) : (
@@ -865,7 +901,7 @@ export default function AccountSettingsScreen() {
                   <Text style={styles.listRowHint}>Primary Server</Text>
                 ) : null}
               </View>
-              {blossomServers.length > 1 ? (
+              {blossomServers.length > 1 || validateBlossomServerUrl(server) !== null ? (
                 <ActionButton
                   label="Remove"
                   onPress={() => handleDeleteBlossomServer(server)}

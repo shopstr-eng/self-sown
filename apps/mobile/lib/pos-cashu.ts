@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 // v4 SDK exports the classes as Mint/Wallet (web aliases them the same way).
 import { Amount, getEncodedToken, Mint, Wallet } from "@cashu/cashu-ts";
+import { assertSecureServiceUrl } from "./network-policy";
 
 // Cashu fallback for PoS Lightning invoices: when the seller has no NWC
 // connection, their configured mint (Settings → Account → Mint) issues the
@@ -104,6 +105,7 @@ async function loadWallet(
 
 /** A fresh wallet for one op. loadMint is mandatory before any quote op. */
 async function openMintWallet(mintUrl: string): Promise<Wallet> {
+  assertSecureServiceUrl(mintUrl);
   const wallet = new Wallet(new Mint(mintUrl), { unit: "sat" });
   await wallet.loadMint();
   return wallet;
