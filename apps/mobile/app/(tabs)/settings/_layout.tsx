@@ -30,6 +30,10 @@ export default function SettingsStackLayout() {
         options={{ title: "Privacy & data", headerBackTitle: "Settings" }}
       />
       <Stack.Screen
+        name="safety"
+        options={{ title: "Safety", headerBackTitle: "Settings" }}
+      />
+      <Stack.Screen
         name="addresses"
         options={{ title: "Saved addresses", headerBackTitle: "Settings" }}
       />

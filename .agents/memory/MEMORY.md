@@ -102,6 +102,7 @@
 - [Force-push to protected main](force-push-protected-main.md) — main rejects force-push; toggle allow_force_pushes via REST API, push, restore saved protection JSON.
 - [Sharp in Next standalone](sharp-next-standalone.md) — pnpm tracing can omit Sharp package metadata/libvips despite a green build; verify and repair the nested runtime package context.
 - [Brand positioning: local food, not raw milk](brand-positioning-local-food.md) — public copy must lead with local food + artisan goods; raw-milk-first positioning is dismissed.
+- [Commerce content policy scope](commerce-content-policy-scope.md) — owner excludes sensitive content and age-restricted commerce; Terms alone do not establish store-rating answers.
 - [Regulations harness / producer platform plan](regulations-harness-plan.md) — canonical doc = docs/producer-platform-plan.md; corpus = user's 10 states (WA OR ID MT WY CA NV TX NY PA); regulatory FIRST.
 - [Regulation answer safety contract](regulations-rule-engine-contract.md) — engine decides, LLM only explains (citation + number grounding); sources drift → run regulations:check-sources; prod DB is external Neon.
 - [Regulation trust gates](regulations-trust-gates.md) — golden Q&A eval harness in CI + framing drift guards + attorney sign-off per case; sign-off can't be faked by flipping a status field.

@@ -1,5 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useContentSafety } from "./use-content-safety";
+import { maskBlockedOrderHistory } from "../lib/content-safety";
 
 import type { SellerSession } from "@self-sown/domain";
 
@@ -15,6 +17,7 @@ import {
 } from "@/lib/seller-order-runtime";
 
 export function useSellerOrders(session: SellerSession | null) {
+  const safety = useContentSafety(session?.pubkey);
   useEffect(() => {
     if (!session) return;
     retryPendingMobileSellerOrderNotifications(session).catch((error) => {
@@ -38,9 +41,15 @@ export function useSellerOrders(session: SellerSession | null) {
       );
     },
     getNextPageParam: (page) => page.nextCursor,
-    select: selectSellerOrders,
     staleTime: 15_000,
     gcTime: 60_000,
+    select: (data) => {
+      const selected = selectSellerOrders(data);
+      return {
+        ...selected,
+        orders: maskBlockedOrderHistory(selected.orders, safety.data),
+      };
+    },
   });
 }
 

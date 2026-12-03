@@ -60,6 +60,17 @@ export default function SettingsIndexScreen() {
       </SellerCard>
 
       <SellerCard
+        title="Safety & blocked accounts"
+        description="Report public content or accounts and manage blocked accounts."
+      >
+        <ActionButton
+          label="Open safety settings"
+          onPress={() => router.push("/settings/safety" as never)}
+          variant="secondary"
+        />
+      </SellerCard>
+
+      <SellerCard
         title="Saved addresses"
         description="Shipping addresses stored on this device that you can reuse during checkout."
       >

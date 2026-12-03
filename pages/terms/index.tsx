@@ -28,12 +28,17 @@ export default function Tos() {
 
 • unlawful activity, transactions, goods, or services, including stolen or counterfeit goods and illegal drugs or other prohibited substances;
 • nudity, pornography, sexually explicit material, sexual solicitation or services, sexual exploitation, or non-consensual intimate imagery;
+• sexual or sexually suggestive material, sexualized imagery, or products marketed for sexual use;
 • any sexual content involving minors;
-• graphic depictions of real-world violence, gore, or abuse, except where a limited depiction is genuinely necessary for a bona fide newsworthy or public-interest context and is not gratuitous;
+• violent material, including depictions, promotion, or glorification of violence, injury, gore, cruelty, or abuse, whether real-world, fictional, or animated;
+• offensive language, including minor profanity, moderate or strong swearing, sexual expletives, slurs, hateful or discriminatory language, or content promoting hatred against people based on protected characteristics;
+• references to, depictions of, promotion of, or transactions involving illegal or recreational drugs, controlled substances, drug paraphernalia, or misuse of medications;
+• age-restricted products or activities, including alcohol, tobacco, nicotine products, vapes, recreational cannabis, firearms, ammunition, explosives, gambling, betting, lottery entries, or other products or activities subject to a legal minimum purchase or participation age, even where otherwise lawful;
+• content encouraging suicide, self-harm, dangerous challenges, terrorism, or violent extremism;
 • threats, incitement to real-world violence, harassment, exploitation, impersonation, privacy violations, malware, spam, or content that infringes another person's rights; or
 • other content or conduct that violates applicable law.
 
-These restrictions apply to profiles, storefronts, listings, photos, blog or community posts, messages, and other material shared through Self-sown. Self-sown is for peer-to-peer commerce, not adult-content distribution. Violations may result in restricted or suspended access to Self-sown-operated services. We can act only within systems and services under our control; independent Nostr relays and third-party media hosts may retain or redistribute copies.`,
+These restrictions apply to profiles, storefronts, listings, product catalogs, photos, videos, audio, blog or community posts, messages, linked or embedded material, and other material shared through Self-sown. They cover seller-created catalog content as well as other user contributions. Restrictions on sexual material concern content and conduct, not a person's sexual orientation, gender identity, or other protected characteristics. Self-sown is for peer-to-peer commerce, not adult-content distribution or the promotion of age-restricted products. Violations may result in restricted or suspended access to Self-sown-operated services. We can act only within systems and services under our control; independent Nostr relays and third-party media hosts may retain or redistribute copies.`,
     },
     {
       title: "6. Transaction Risks",

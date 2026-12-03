@@ -8,7 +8,7 @@ const QUERY_ROOTS: Record<DeletionCategory, string[]> = {
   messages: ["seller-orders"],
   contacts: ["seller-notification-email"],
   analytics: [],
-  preferences: ["seller-stripe-status", "seller-square-status", "pos-payment-methods", "seller-shipping"],
+  preferences: ["seller-stripe-status", "seller-square-status", "pos-payment-methods", "seller-shipping", "content-safety"],
 };
 /** No blanket storage/cache sweep: another seller or a pending payment may share this device. */
 export async function clearScopedDeletionCaches(pubkey: string, categories: DeletionCategory[]) {
@@ -18,7 +18,7 @@ export async function clearScopedDeletionCaches(pubkey: string, categories: Dele
   if (categories.includes("content")) keys.push(`self-sown:user-profile:${pubkey}`);
   if (categories.includes("preferences")) {
     for (const prefix of ["self-sown:account:mints", "self-sown:account:read-relays",
-      "self-sown:account:write-relays", "self-sown:account:blossom-servers", "tapToPay:education"])
+      "self-sown:account:write-relays", "self-sown:account:blossom-servers", "tapToPay:education", "self-sown:blocked-accounts"])
       keys.push(`${prefix}:${pubkey}`);
     await clearNwcConnection(pubkey);
   }

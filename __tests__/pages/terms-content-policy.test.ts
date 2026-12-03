@@ -21,14 +21,36 @@ describe("commerce-first Terms content policy", () => {
     }
   });
 
-  it("prohibits graphic violence outside a newsworthy context", () => {
-    expect(terms).toContain(
-      "graphic depictions of real-world violence, gore, or abuse"
-    );
-    expect(terms).toContain("bona fide newsworthy or public-interest context");
-    expect(agentSummary).toContain(
-      "graphic real-world violence outside a bona fide newsworthy"
-    );
+  it("covers the questionnaire's sensitive content in both representations", () => {
+    for (const phrase of [
+      "sexual or sexually suggestive material",
+      "violent material",
+      "minor profanity",
+      "moderate or strong swearing",
+      "sexual expletives",
+      "hateful or discriminatory language",
+      "illegal or recreational drugs",
+      "controlled substances",
+      "age-restricted products or activities",
+      "alcohol",
+      "tobacco",
+      "firearms",
+      "gambling",
+      "suicide, self-harm",
+      "seller-created catalog content as well as other user contributions",
+      "linked or embedded material",
+      "not a person's sexual orientation, gender identity",
+    ]) {
+      expect(terms).toContain(phrase);
+      expect(agentSummary).toContain(phrase);
+    }
+    expect(terms).not.toContain("newsworthy");
+    expect(
+      agentSummary.slice(
+        agentSummary.indexOf('"/terms":'),
+        agentSummary.indexOf('"/privacy":')
+      )
+    ).not.toContain("newsworthy");
   });
 
   it("preserves the limit on removing content from independent relays", () => {

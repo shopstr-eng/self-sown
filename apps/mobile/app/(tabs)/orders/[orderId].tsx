@@ -17,6 +17,8 @@ import {
 } from "@self-sown/domain";
 
 import LoadingScreen from "@/components/loading-screen";
+import { ContentSafetyActions } from "../../../components/content-safety-actions";
+import { useContentSafety } from "../../../hooks/use-content-safety";
 import { OrderShippingCard } from "@/components/order-shipping-card";
 import { OrderStatusBadge } from "@/components/order-status-badge";
 import {
@@ -72,6 +74,7 @@ export default function SellerOrderDetailScreen() {
   const { orderId } = useLocalSearchParams<{ orderId?: string }>();
   const queryClient = useQueryClient();
   const session = useSessionStore((state) => state.session);
+  const safety = useContentSafety(session?.pubkey);
   const { order, ordersQuery, lookingForOrder } = useSellerOrder(
     session,
     orderId
@@ -345,6 +348,11 @@ export default function SellerOrderDetailScreen() {
         </SellerCard>
 
         <SellerCard title="Validated order messages">
+          {!safety.data ? (
+            <Text>Messages hidden until your block list can be loaded. Retry in Settings → Safety if it cannot be read.</Text>
+          ) : order.buyerPubkey && safety.data.includes(order.buyerPubkey) ? (
+            <Text>This account is blocked. Incoming message history is hidden; order and fulfillment records remain available.</Text>
+          ) : null}
           {order.history.map((entry) => (
             <View key={entry.sourceEventId} style={styles.historyRow}>
               <View style={styles.historyText}>
@@ -357,6 +365,13 @@ export default function SellerOrderDetailScreen() {
             </View>
           ))}
         </SellerCard>
+
+        {order.buyerPubkey && !order.isGuest && order.buyerPubkey !== session.pubkey ? (
+          <ContentSafetyActions key={`${session.pubkey}:${order.buyerPubkey}`}
+            session={session} pubkey={order.buyerPubkey} title="Buyer account safety" />
+        ) : (
+          <SellerCard title="Account safety" description="This order has no authenticated buyer Nostr identity to report or block. Guest email addresses and temporary order keys are not published in reports." />
+        )}
 
         <OrderShippingCard
           session={session}
