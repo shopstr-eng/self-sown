@@ -29,8 +29,8 @@ const apiBaseUrl = getApiBaseUrl();
 
 export const sellerOrdersLoaderDependencies: SellerOrdersLoaderDependencies = {
   createMessagesListProof: createSellerMessagesListProof,
-  fetchSellerMessages: (input) =>
-    mobileSellerOrdersApiClient.fetchSellerMessages(input),
+  fetchSellerMessages: ({ cursor, ...input }) =>
+    mobileSellerOrdersApiClient.fetchSellerMessagesPage(input, cursor),
   unwrapGiftWraps: unwrapSellerOrderGiftWraps,
   fetchOrderStatuses: async (orderIds, session) => {
     const statuses: Partial<Record<string, SellerOrderStatus>> = {};
