@@ -102,6 +102,39 @@ describe("evaluateMatrix", () => {
     expect(result.status).toBe("answered");
     expect(result.decision).toBe("prohibited");
     expect(result.rules).toHaveLength(3);
+    // The answer is scoped to the channels the corpus actually covers.
+    expect(result.evaluatedChannels).toEqual([
+      "farmers_market",
+      "on_farm",
+      "retail",
+    ]);
+  });
+
+  it("does not scope an answer whose channel was named", () => {
+    const result = evaluateMatrix(
+      { state: "CO", category: "raw_milk", channel: "on_farm" },
+      [rule()]
+    );
+    expect(result.status).toBe("answered");
+    expect(result.evaluatedChannels).toBeUndefined();
+  });
+
+  it("asks for one channel when the question names several, even if they agree", () => {
+    const result = evaluateMatrix(
+      {
+        state: "CO",
+        category: "raw_milk",
+        channel: null,
+        ambiguousChannel: true,
+      },
+      [rule(), rule({ id: "r2", channel: "retail" })]
+    );
+    expect(result).toMatchObject({
+      status: "clarify",
+      missing: ["channel"],
+      decision: null,
+      reason: "multiple_channels",
+    });
   });
 
   it("drags the tier down to agency_guidance when any supporting rule is guidance", () => {

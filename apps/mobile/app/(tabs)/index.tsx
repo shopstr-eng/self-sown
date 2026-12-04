@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   FlatList,
+  Image,
   Modal,
   Pressable,
   StyleSheet,
@@ -12,8 +13,8 @@ import {
 } from "react-native";
 
 import {
-  createSignedSquareOAuthAuthEvent,
-  createSignedStripeConnectAuthEvent,
+  createSignedSquareOAuthAuthEventAsync as createSignedSquareOAuthAuthEvent,
+  createSignedStripeConnectAuthEventAsync as createSignedStripeConnectAuthEvent,
 } from "@self-sown/nostr";
 import { STRIPE_CONNECT_COUNTRIES } from "@self-sown/api-client";
 
@@ -57,6 +58,7 @@ export default function DashboardScreen() {
   const {
     listingsQuery,
     notificationEmailQuery,
+    nostrProfileQuery,
     profileQuery,
     shopProfile,
     squareStatusQuery,
@@ -331,7 +333,7 @@ export default function DashboardScreen() {
     setStripeActionMessage("");
 
     try {
-      const createAccountSignedEvent = createSignedStripeConnectAuthEvent(
+      const createAccountSignedEvent = await createSignedStripeConnectAuthEvent(
         session,
         { method: "POST", path: "/api/stripe/connect/create-account" }
       );
@@ -340,7 +342,7 @@ export default function DashboardScreen() {
         signedEvent: createAccountSignedEvent,
         country: stripeCountry,
       });
-      const createLinkSignedEvent = createSignedStripeConnectAuthEvent(
+      const createLinkSignedEvent = await createSignedStripeConnectAuthEvent(
         session,
         {
           method: "POST",
@@ -420,7 +422,7 @@ export default function DashboardScreen() {
     setStripeActionMessage("");
 
     try {
-      const signedEvent = createSignedStripeConnectAuthEvent(session, {
+      const signedEvent = await createSignedStripeConnectAuthEvent(session, {
         method: "POST",
         path: "/api/stripe/connect/standard/start",
       });
@@ -512,7 +514,7 @@ export default function DashboardScreen() {
     setSquareActionMessage("");
 
     try {
-      const signedEvent = createSignedSquareOAuthAuthEvent(session, {
+      const signedEvent = await createSignedSquareOAuthAuthEvent(session, {
         method: "POST",
         path: "/api/square/oauth/start",
       });
@@ -595,6 +597,23 @@ export default function DashboardScreen() {
         title="Vendor session"
         description="Your mobile seller workspace uses the same Self-sown identity model as the web app."
       >
+        {nostrProfileQuery.data?.displayName ||
+        nostrProfileQuery.data?.pictureUrl ? (
+          <View style={styles.profileIdentity}>
+            {nostrProfileQuery.data.pictureUrl ? (
+              <Image
+                accessibilityLabel={`${nostrProfileQuery.data.displayName || "Vendor"} profile picture`}
+                source={{ uri: nostrProfileQuery.data.pictureUrl }}
+                style={styles.profileImage}
+              />
+            ) : null}
+            {nostrProfileQuery.data.displayName ? (
+              <Text style={styles.profileDisplayName}>
+                {nostrProfileQuery.data.displayName}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         <View style={styles.rowBetween}>
           <View style={styles.metaBlock}>
             <Text style={styles.metaLabel}>Auth method</Text>
@@ -935,6 +954,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
+  },
+  profileIdentity: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  profileImage: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: sellerThemeTokens.subduedSurface,
+  },
+  profileDisplayName: {
+    color: sellerThemeTokens.text,
+    fontSize: 18,
+    fontWeight: "700",
+    flexShrink: 1,
   },
   metaRow: {
     flexDirection: "row",

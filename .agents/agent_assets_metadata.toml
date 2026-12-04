@@ -84,3 +84,115 @@ mtime_ms = 1795466561914
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/462cace0-f34a-489d-86d9-7af559a9da3c/543fec05-925e-4545-951c-93a62b2c4d01"
 storage_version_token = "1795466594289172"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "2yYiCeFHsKAKy245TKPq7"
+uri = "file://generated-artifacts/appstore-screenshots-blurred/ipad-13-orders.png"
+type = "image"
+title = "iPad orders screenshot, buyer emails blurred"
+description = "Full-resolution iPad App Store screenshot with visible buyer email addresses blurred; dimensions preserved."
+logical_id = "1ec330d1-8614-46fd-9802-1c9db38f45e4"
+content_hash = "sha256:0815f14600284e49417920aa6d58147d1ef45a09d466ef4642f3fea929381d60"
+size = 284636
+mtime_ms = 1796159421414
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/1ec330d1-8614-46fd-9802-1c9db38f45e4/b65cc65c-76e4-444d-b9f2-d57edeffc66f"
+storage_version_token = "1796159454658338"
+content_type = "image/png"
+
+[[outputs]]
+id = "u_Q-X3i9MCI78_lZJRuSr"
+uri = "file://generated-artifacts/appstore-screenshots-blurred/iphone-6.9-orders.png"
+type = "image"
+title = "iPhone orders screenshot, buyer emails blurred"
+description = "Full-resolution iPhone App Store screenshot with visible buyer email addresses blurred; dimensions preserved."
+logical_id = "2f5d8677-5672-43e9-863c-66083e43af7e"
+content_hash = "sha256:7b08aee3a95da963b680b7ab50b168abcf374453025d88a0689333633b9eef00"
+size = 321253
+mtime_ms = 1796159428450
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/2f5d8677-5672-43e9-863c-66083e43af7e/ff432e1a-5bfb-423f-a70a-1c40b6ed3a0a"
+storage_version_token = "1796159455341502"
+content_type = "image/png"
+
+[[outputs]]
+id = "mv4tjpwZHF5oNy1TJwE1_"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/screenshots/04-orders-blurred.png"
+type = "image"
+title = "Orders screenshot — buyer emails blurred"
+description = "Both buyer emails are obscured. Original 1008 × 2244 resolution; all other pixels unchanged."
+logical_id = "cfcb6e73-8e3c-43a1-945f-a6f15e2e9a89"
+content_hash = "sha256:5704c22ca84961bb660e21026a91dbc9b0505949a86a809ae0a87958c481480b"
+size = 133975
+mtime_ms = 1796192529481
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/cfcb6e73-8e3c-43a1-945f-a6f15e2e9a89/07be4147-af00-4b6c-b8e2-156613c3454b"
+storage_version_token = "1796192600953178"
+content_type = "image/png"
+
+[[outputs]]
+id = "auHtM0g_3A4T5ZU31eequ"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/android-screenshots.zip"
+type = "unspecified"
+title = "Android screenshots — five PNG files"
+description = "Prepared Google Play screenshot set. Buyer emails are blurred in Orders; the Dashboard seller email is still unchanged."
+logical_id = "9410a307-1d7e-4157-a85a-956ba1d53692"
+content_hash = "sha256:0a28fea81ab721790447109038a9cc62b00c28ae0d9b9ed158ed840645c4d336"
+size = 1875870
+mtime_ms = 1796192593549
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/9410a307-1d7e-4157-a85a-956ba1d53692/108ff2a4-2936-4a6b-86ed-214c798809e8"
+storage_version_token = "1796192601566896"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "V0eWkNzscugBNaQGEn9-8"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/screenshots/05-dashboard.png"
+type = "image"
+title = "Dashboard screenshot — seller email blurred"
+description = "Seller email obscured; all pixels outside the email region and original dimensions preserved."
+logical_id = "9649b0be-4bbd-4613-9f14-3561ebb52d7b"
+content_hash = "sha256:b90fdb3eea07ec8597ac670a845ef72029e0eb1802888c27e65c704ed64000d3"
+size = 161225
+mtime_ms = 1796192968329
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/9649b0be-4bbd-4613-9f14-3561ebb52d7b/0d50f54f-240f-4eb0-80c7-dd6b91cfb275"
+storage_version_token = "1796192995814152"
+content_type = "image/png"
+
+[[outputs]]
+id = "02XonZXgT3I_G900UWMYY"
+uri = "file://generated-artifacts/mobile-release/1.1.0/google-play/android-screenshots-redacted.zip"
+type = "unspecified"
+title = "Updated Android screenshots — emails blurred"
+description = "Five Google Play PNG screenshots. Both buyer emails in Orders and the seller email in Dashboard are blurred. Use this updated bundle instead of the earlier download."
+logical_id = "b5bc9ac0-d3b4-4094-8270-73710f86bb50"
+content_hash = "sha256:4fe82bfb31d7231e2c608ab88072909a336d2fc0cbc5763c0ed152b0c8907a24"
+size = 1876242
+mtime_ms = 1796192968733
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/b5bc9ac0-d3b4-4094-8270-73710f86bb50/30e02f80-3370-47d8-8896-907a5c41a9ff"
+storage_version_token = "1796192996390170"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "rH39diq35TYhjPQ6ac6Ji"
+uri = "file://generated-artifacts/mobile-release/1.1.0/ios-screenshots-emails-blurred.zip"
+type = "unspecified"
+title = "Updated iOS screenshots — emails blurred"
+description = "All eight submitted iPhone and iPad screenshots. Seller emails are blurred on both Dashboard images; existing buyer-email blurs are preserved."
+logical_id = "faee452d-f077-4d6d-8c88-0b83673cd2b5"
+content_hash = "sha256:98d24f87babddb7d9cdd5c700da5a6c99f69f8da28d92d32bc7d03f1d5246b1d"
+size = 10779354
+mtime_ms = 1796193286117
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/faee452d-f077-4d6d-8c88-0b83673cd2b5/837b00ac-7e9b-4f1f-a4c3-2ce980396961"
+storage_version_token = "1796193329161522"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "2vyN1uSd1ouGQDxedAXh0"
+uri = "file://public/og-preview.png"
+type = "image"
+title = "Self-sown social preview"
+description = "1200 × 630 preview image with the Self-sown logo and name."
+logical_id = "6001aac9-6f5d-4ae6-ad7d-697867efe697"
+content_hash = "sha256:bbbacde01be586b5384e30dd10c4b256958ce93f9212aec4ae8e650d34cc9057"
+size = 35608
+mtime_ms = 1796245495220
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/6001aac9-6f5d-4ae6-ad7d-697867efe697/2d7c2345-0ccf-4c05-8cf4-1b231c737b53"
+storage_version_token = "1796245872083190"
+content_type = "image/png"

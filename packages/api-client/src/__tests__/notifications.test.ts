@@ -165,6 +165,7 @@ describe("seller notification client", () => {
         fetchImpl: transport as typeof fetch,
       });
       const pending = client.listDevices({ authorize: () => "Nostr fixture" });
+      await Promise.resolve();
       expect(transport.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
       const rejected = expect(pending).rejects.toMatchObject({
         code: "REQUEST_FAILED",

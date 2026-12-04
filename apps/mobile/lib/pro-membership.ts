@@ -1,4 +1,4 @@
-import { signEventTemplate } from "@self-sown/nostr";
+import { signSellerEvent } from "@self-sown/nostr";
 import type { SellerSession } from "@self-sown/domain";
 
 import { getApiBaseUrl } from "./api-base-url";
@@ -66,13 +66,13 @@ export interface MobileProBillingHistoryItem {
 
 type ProofValue = string | number | null | undefined;
 
-function signProof(
+async function signProof(
   session: SellerSession,
   action: string,
   method: "GET" | "POST",
   path: string,
   fields: Record<string, ProofValue> = {}
-): string {
+): Promise<string> {
   const sortedFields = Object.entries(fields)
     .flatMap(([key, value]) => {
       if (value === undefined || value === null || value === "") return [];
@@ -80,7 +80,7 @@ function signProof(
     })
     .sort(([left], [right]) => left.localeCompare(right));
 
-  const signedEvent = signEventTemplate(session, {
+  const signedEvent = await signSellerEvent(session, {
     kind: SIGNED_HTTP_REQUEST_KIND,
     created_at: Math.floor(Date.now() / 1000),
     content: "",
@@ -107,7 +107,7 @@ async function postSigned(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      [SIGNED_EVENT_HEADER]: signProof(
+      [SIGNED_EVENT_HEADER]: await signProof(
         session,
         action,
         "POST",
@@ -138,7 +138,7 @@ async function getSigned(
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: "GET",
     headers: {
-      [SIGNED_EVENT_HEADER]: signProof(
+      [SIGNED_EVENT_HEADER]: await signProof(
         session,
         action,
         "GET",

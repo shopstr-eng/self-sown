@@ -1724,6 +1724,7 @@ function SelfSown({ props }: { props: AppProps }) {
                               router.pathname !== "/faq" &&
                               router.pathname !== "/terms" &&
                               router.pathname !== "/privacy" &&
+                              router.pathname !== "/delete-account" &&
                               router.pathname !== "/about" &&
                               router.pathname !== "/manifesto" &&
                               router.pathname !== "/tap-to-pay" &&

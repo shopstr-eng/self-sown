@@ -9,12 +9,14 @@ import {
   type SellerSession,
 } from "@self-sown/domain";
 import {
-  createSignedSellerActionAuthEvent,
-  createSignedSquareOAuthAuthEvent,
-  createSignedStripeConnectAuthEvent,
+  createSignedSellerActionAuthEventAsync as createSignedSellerActionAuthEvent,
+  createSignedSquareOAuthAuthEventAsync as createSignedSquareOAuthAuthEvent,
+  createSignedStripeConnectAuthEventAsync as createSignedStripeConnectAuthEvent,
 } from "@self-sown/nostr";
 
 import { mobileApiClient } from "@/lib/api-client";
+import { fetchMarketProfile } from "@/lib/market-profile";
+import { getNostrProfilePresentation } from "@/lib/nostr-profile-presentation";
 
 export function useSellerProfile(pubkey?: string) {
   return useQuery({
@@ -30,6 +32,20 @@ export function useSellerProfile(pubkey?: string) {
   });
 }
 
+export function useSellerNostrProfile(pubkey?: string) {
+  return useQuery({
+    queryKey: ["seller-nostr-profile", pubkey],
+    enabled: Boolean(pubkey),
+    queryFn: async () => {
+      if (!pubkey) {
+        throw new Error("Vendor pubkey is required.");
+      }
+      const profile = await fetchMarketProfile(pubkey);
+      return profile ? getNostrProfilePresentation(profile.content) : null;
+    },
+  });
+}
+
 export function useSellerNotificationEmail(session: SellerSession | null) {
   return useQuery({
     queryKey: ["seller-notification-email", session?.pubkey],
@@ -39,7 +55,7 @@ export function useSellerNotificationEmail(session: SellerSession | null) {
         throw new Error("Vendor session is required.");
       }
 
-      const signedEvent = createSignedSellerActionAuthEvent(
+      const signedEvent = await createSignedSellerActionAuthEvent(
         session,
         "notification-email-read"
       );
@@ -104,7 +120,7 @@ export function useStripeConnectStatus(session: SellerSession | null) {
         throw new Error("Vendor session is required.");
       }
 
-      const signedEvent = createSignedStripeConnectAuthEvent(session);
+      const signedEvent = await createSignedStripeConnectAuthEvent(session);
       return mobileApiClient.getStripeConnectStatus({
         pubkey: session.pubkey,
         signedEvent,
@@ -122,7 +138,7 @@ export function useSquareConnectionStatus(session: SellerSession | null) {
         throw new Error("Vendor session is required.");
       }
 
-      const signedEvent = createSignedSquareOAuthAuthEvent(session, {
+      const signedEvent = await createSignedSquareOAuthAuthEvent(session, {
         method: "GET",
         path: "/api/square/oauth/status",
       });
@@ -136,6 +152,7 @@ export function useSquareConnectionStatus(session: SellerSession | null) {
 
 export function useSellerBootstrap(session: SellerSession | null) {
   const profileQuery = useSellerProfile(session?.pubkey);
+  const nostrProfileQuery = useSellerNostrProfile(session?.pubkey);
   const notificationEmailQuery = useSellerNotificationEmail(session);
   const listingsQuery = useSellerListings(session?.pubkey);
   const stripeStatusQuery = useStripeConnectStatus(session);
@@ -143,6 +160,7 @@ export function useSellerBootstrap(session: SellerSession | null) {
 
   return {
     profileQuery,
+    nostrProfileQuery,
     notificationEmailQuery,
     listingsQuery,
     stripeStatusQuery,

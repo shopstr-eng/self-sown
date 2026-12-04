@@ -170,6 +170,7 @@ const AGENT_VIEW_PATHS = new Set([
   "/tap-to-pay",
   "/terms",
   "/privacy",
+  "/delete-account",
 ]);
 
 // The programmatic comparison/guide pages (/vs/*, /alternatives/*, /best/*,

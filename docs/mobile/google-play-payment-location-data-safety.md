@@ -54,6 +54,11 @@ store coordinates itself.
 
 ## Publication boundary
 
+The [mobile encrypted-connection release gate](./encrypted-connections.md)
+documents transport enforcement and the checks still needed before declaring
+all collected data encrypted in transit. Existing store binaries do not acquire
+source changes retroactively.
+
 The privacy policy source `pages/privacy/index.tsx` now distinguishes Android
 from iOS. This document prepares answers only: no Play Console answers, store
 listing, app release or website deployment were changed. An authorized release

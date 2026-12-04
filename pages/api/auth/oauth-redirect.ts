@@ -13,6 +13,11 @@ export default async function handler(
   if (provider !== "google" && provider !== "apple") {
     return res.status(400).json({ error: "Invalid provider" });
   }
+  const mobileChallenge = req.query.mobile_challenge;
+  if (mobileChallenge !== undefined &&
+      (typeof mobileChallenge !== "string" || !/^[a-f0-9]{64}$/.test(mobileChallenge))) {
+    return res.status(400).json({ error: "Invalid mobile challenge" });
+  }
 
   // Pin redirect_uri to this origin's callback endpoint: the value is stored
   // in a cookie, sent to the OAuth provider, and replayed at the callback for
@@ -45,6 +50,9 @@ export default async function handler(
     `oauth_redirect_uri=${redirect_uri}; Path=/; HttpOnly; SameSite=Lax`,
     `oauth_provider=${provider}; Path=/; HttpOnly; SameSite=Lax`,
     `oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=None`,
+    mobileChallenge
+      ? `oauth_mobile_challenge=${mobileChallenge}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=600`
+      : "oauth_mobile_challenge=; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=0",
   ];
   // Seller CTAs ("Start Selling") ask to land on /settings after login instead
   // of the buyer default. Allowlisted to a fixed literal — the value lands in

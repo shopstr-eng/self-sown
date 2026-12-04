@@ -5,6 +5,7 @@ import type { SellerSession } from "@self-sown/domain";
 import {
   deserializeSellerSession,
   serializeSellerSession,
+  closeSellerBunkerConnections,
 } from "@self-sown/nostr";
 
 import { prepareSellerSessionChange } from "../lib/session-lifecycle";
@@ -64,6 +65,7 @@ export const useSessionStore = create<SessionStoreState>((set, get) => ({
   },
   clearSession: async () => {
     await prepareSellerSessionChange();
+    closeSellerBunkerConnections();
     await SecureStore.deleteItemAsync(SELLER_SESSION_STORAGE_KEY);
     // The PoS cart is a module-global store, so it survives the tab unmount —
     // wipe it or the next seller on a shared device sees the previous cart and

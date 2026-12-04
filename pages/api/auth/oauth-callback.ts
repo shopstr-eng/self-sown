@@ -55,10 +55,9 @@ function buildAppleClientSecret(opts: {
   return `${unsigned}.${signature.toString("base64url")}`;
 }
 
-// The success redirect carries credentials (nsec) in its query string, so its
-// origin must be a verified initiating origin — never the configured site URL
-// (a self-host instance with a stale NEXT_PUBLIC_BASE_URL would otherwise send
-// credentials off-origin) and never a bare Host header. The authorize-time
+// The success page consumes a private credential handoff, so its origin must
+// remain the verified initiating origin, never the configured site URL.
+// The authorize-time
 // redirect_uri cookie is validated same-origin at oauth-redirect time, so its
 // origin is trusted. When the cookie is absent (Apple's cross-site form_post
 // omits Lax cookies), the browser provably reached us by POSTing to the
@@ -110,6 +109,11 @@ export default async function handler(
       : (req.query.state as string | undefined);
 
   if (!code) {
+    const challenge = readCookie(req, "oauth_mobile_challenge");
+    if (challenge && /^[a-f0-9]{64}$/.test(challenge) &&
+        state && state === req.cookies["oauth_state"]) {
+      return res.redirect(`selfsown://oauth-return?error=cancelled&state=${challenge}`);
+    }
     return res.status(400).send("Missing authorization code");
   }
 
@@ -336,8 +340,13 @@ export default async function handler(
     // The URL carries no account credentials, identifiers or bearer token.
     const successUrl = new URL("/auth/oauth-success", getSuccessBaseUrl(req));
     if (provider !== "apple" && provider !== "google") throw new Error("Unsupported OAuth provider");
+    const mobileChallenge = readCookie(req, "oauth_mobile_challenge");
+    if (mobileChallenge && !/^[a-f0-9]{64}$/.test(mobileChallenge)) {
+      throw new Error("Invalid mobile challenge");
+    }
     const token = await createOAuthHandoff({
       nsec, pubkey, provider, isNewUser,
+      ...(mobileChallenge ? { mobileChallenge } : {}),
       ...(userData.email ? { email: userData.email } : {}),
       ...(readCookie(req, "oauth_flow") === "seller" ? { flow: "seller" as const } : {}),
     });
@@ -348,9 +357,22 @@ export default async function handler(
     ]);
     res.setHeader("Cache-Control", "no-store, private");
     res.setHeader("Referrer-Policy", "no-referrer");
+    if (mobileChallenge) {
+      // The code is short-lived, single-use and bound to a verifier held only
+      // by the initiating app. Account keys never enter a redirect URL.
+      const returnUrl = new URL("selfsown://oauth-return");
+      returnUrl.searchParams.set("code", token);
+      returnUrl.searchParams.set("state", mobileChallenge);
+      return res.redirect(returnUrl.toString());
+    }
     res.redirect(successUrl.toString());
   } catch (error) {
     console.error("OAuth callback failed");
+    const challenge = readCookie(req, "oauth_mobile_challenge");
+    if (challenge && /^[a-f0-9]{64}$/.test(challenge) &&
+        state && state === req.cookies["oauth_state"]) {
+      return res.redirect(`selfsown://oauth-return?error=failed&state=${challenge}`);
+    }
     res.redirect("/auth/oauth-error?error=Sign-in%20failed.%20Please%20try%20again.");
   }
 }

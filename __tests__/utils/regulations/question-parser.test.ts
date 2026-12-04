@@ -61,6 +61,23 @@ describe("parseQuestionSlots", () => {
     });
   });
 
+  it("flags several mentioned channels as ambiguous instead of picking the first", () => {
+    expect(
+      parseQuestionSlots(
+        "Can I sell jam at a farmers market and ship it to other states from Washington?"
+      )
+    ).toEqual({
+      state: "WA",
+      category: "cottage_food",
+      channel: null,
+      ambiguousChannel: true,
+    });
+    // Two phrasings of ONE channel are not ambiguous.
+    expect(
+      parseQuestionSlots("Can I sell eggs at my farm stand on my farm in Ohio?")
+    ).toEqual({ state: "OH", category: "eggs", channel: "on_farm" });
+  });
+
   it("matches state names despite trailing punctuation", () => {
     expect(parseQuestionSlots("Is raw milk legal in Wyoming?").state).toBe(
       "WY"

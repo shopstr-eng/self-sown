@@ -49,6 +49,9 @@ import {
   clearNwcConnection,
   decryptNwcResponseContent,
   loadNwcConnection,
+  fetchNwcWalletSnapshot,
+  makeNwcInvoice,
+  resolveNwcEncryption,
   parseNwcConnectionString,
   saveNwcConnection,
   selectNwcEncryption,
@@ -60,6 +63,24 @@ const WALLET_PUBKEY = getPublicKey(WALLET_SECRET);
 const CLIENT_SECRET_HEX = bytesToHex(generateSecretKey());
 
 const VALID_CONNECTION = `nostr+walletconnect://${WALLET_PUBKEY}?relay=wss%3A%2F%2Frelay.example.com&secret=${CLIENT_SECRET_HEX}`;
+
+describe("encrypted wallet transport", () => {
+  const insecure = VALID_CONNECTION.replace("wss%3A", "ws%3A");
+  it("rejects insecure imports, including mixed secure/insecure relays", () => {
+    expect(() => parseNwcConnectionString(insecure)).toThrow(/encrypted/);
+    expect(() => parseNwcConnectionString(`${VALID_CONNECTION}&relay=ws%3A%2F%2Fold.example`)).toThrow(/encrypted/);
+  });
+  it("rejects insecure direct connection details at consumption, including cached encryption", async () => {
+    const details = { walletPubkey: WALLET_PUBKEY, secret: CLIENT_SECRET_HEX, relays: ["ws://old.example"] };
+    await expect(fetchNwcWalletSnapshot(details)).rejects.toThrow(/Settings/);
+    await expect(resolveNwcEncryption(details, { methods: [], encryption: "nip44_v2" })).rejects.toThrow(/Settings/);
+    await expect(makeNwcInvoice(details, "nip44_v2", { amountSats: 100, description: "sale" })).rejects.toThrow(/Settings/);
+  });
+  it("does not overwrite storage when an insecure connection is submitted", async () => {
+    await expect(saveNwcConnection("c".repeat(64), insecure, { methods: [] })).rejects.toThrow(/Settings/);
+    expect(secureStoreState.size).toBe(0);
+  });
+});
 
 const PUBKEY_A = "a".repeat(64);
 const PUBKEY_B = "b".repeat(64);

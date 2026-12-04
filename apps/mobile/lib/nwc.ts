@@ -8,6 +8,7 @@ import {
   type Event,
 } from "nostr-tools";
 import { hexToBytes } from "nostr-tools/utils";
+import { assertSecureServiceUrl } from "./network-policy";
 
 // Mobile port of components/settings/nwc-section.tsx. The web uses the Alby
 // SDK's NostrWebLNProvider; mobile speaks the same NIP-47 protocol directly
@@ -81,13 +82,17 @@ export function parseNwcConnectionString(raw: string): NwcConnectionDetails {
       "Invalid or missing 'secret' parameter (must be 64 hex chars)."
     );
   }
-  const relays = url.searchParams
-    .getAll("relay")
-    .filter((relay) => relay.startsWith("wss://") || relay.startsWith("ws://"));
+  const relays = url.searchParams.getAll("relay");
   if (relays.length === 0) {
     throw new Error("Missing 'relay' parameter in the connection string.");
   }
+  assertNwcRelays(relays);
   return { walletPubkey, relays, secret };
+}
+
+function assertNwcRelays(relays: string[]): void {
+  if (!relays.length) throw new Error("Reconnect your wallet in Settings → Account.");
+  relays.forEach((relay) => assertSecureServiceUrl(relay, "websocket"));
 }
 
 // Screen-friendly wrapper matching the other account-settings validators.
@@ -195,6 +200,7 @@ async function executeNwcRequest(
   method: string,
   params: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
+  assertNwcRelays(details.relays);
   const secretKey = hexToBytes(details.secret);
   const request = buildNwcRequestEvent(details, encryption, method, params);
 
@@ -257,6 +263,7 @@ async function executeNwcRequest(
 export async function fetchNwcWalletSnapshot(
   details: NwcConnectionDetails
 ): Promise<NwcWalletSnapshot> {
+  assertNwcRelays(details.relays);
   const pool = new SimplePool();
   try {
     const infoEvent = await pool.get(
@@ -392,6 +399,7 @@ export async function resolveNwcEncryption(
   details: NwcConnectionDetails,
   info: NwcWalletInfo | null
 ): Promise<NwcEncryption> {
+  assertNwcRelays(details.relays);
   const stored = (info as Record<string, unknown> | null)?.encryption;
   if (stored === "nip44_v2" || stored === "nip04") return stored;
   const pool = new SimplePool();
@@ -456,6 +464,7 @@ export async function saveNwcConnection(
   connectionString: string,
   info: NwcWalletInfo
 ): Promise<void> {
+  parseNwcConnectionString(connectionString);
   await Promise.all([
     SecureStore.setItemAsync(
       `${NWC_STRING_SECURE_PREFIX}.${pubkey}`,

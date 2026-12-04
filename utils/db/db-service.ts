@@ -1,6 +1,7 @@
 import { Pool, PoolClient } from "pg";
 import { getSelfHostConfig } from "../self-host/config";
 import { ensureMobileNotificationSchema } from "./mobile-notification-schema";
+import { ensurePrivacySchema, filterSuppressedCacheEvents } from "../privacy/schema";
 import {
   ensureRegulationsSchema,
   ensureRegulationsVectorSupport,
@@ -2387,6 +2388,7 @@ async function initializeTables(): Promise<void> {
       // Mobile notification DDL runs inside the shared advisory-locked
       // transaction — never outside it (see withSchemaDdlLock contract).
       await ensureMobileNotificationSchema(client);
+      await ensurePrivacySchema(client);
       // Regulation corpus tables (rule engine + chat) share the same locked
       // transaction.
       await ensureRegulationsSchema(client);
@@ -2556,9 +2558,13 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
 
   try {
     client = await dbPool.connect();
+    await client.query("BEGIN");
+    if (!(await filterSuppressedCacheEvents(client, [event])).length) {
+      await client.query("COMMIT");
+      return;
+    }
     // For events that should only keep the latest version per pubkey
     if (shouldKeepOnlyLatest(event.kind)) {
-      await client.query("BEGIN");
 
       // Delete older events from the same pubkey with the same kind
       const deleteQuery = {
@@ -2583,10 +2589,8 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
       };
       await client.query(insertQuery);
 
-      await client.query("COMMIT");
     } else if (isReviewEvent(event.kind)) {
       // For reviews, keep only the latest per pubkey per product
-      await client.query("BEGIN");
 
       // Extract the product identifier from the 'd' tag (format: "30402:merchant_pubkey:product_d_tag")
       const dTag = event.tags.find((tag) => tag[0] === "d")?.[1];
@@ -2620,7 +2624,6 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
       };
       await client.query(insertQuery);
 
-      await client.query("COMMIT");
     } else {
       // For other events, use the normal upsert behavior
       const query = {
@@ -2646,11 +2649,8 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
       await client.query(query);
     }
     if (event.kind === 30402) {
-      // The event upsert is committed. Release before inventory opens its transaction,
-      // otherwise concurrent cache requests can occupy every connection while waiting
-      // for a second connection from the same pool.
-      client.release();
-      client = undefined;
+      // Share the transaction/owner lock: a deleted or suppressed event must
+      // never initialize stock, and deletion cannot run between these writes.
       const { initializeProductEventStock } =
         await import("./inventory-service");
       const quantities = new Map<string, number>();
@@ -2660,8 +2660,9 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
         if (tag[0] === "size" && tag[1] && tag[2]?.trim())
           quantities.set(`size:${tag[1]}`, Number(tag[2]));
       }
-      await initializeProductEventStock(event.id, event.pubkey, quantities);
+      await initializeProductEventStock(event.id, event.pubkey, quantities, client);
     }
+    await client.query("COMMIT");
   } catch (error) {
     if (client) {
       try {
@@ -2794,8 +2795,11 @@ async function cacheEventsTransaction(events: NostrEvent[]): Promise<void> {
   try {
     client = await dbPool.connect();
     await client.query("BEGIN");
+    const permittedIds = new Set((await filterSuppressedCacheEvents(client, events)).map(event => event.id));
 
-    for (const [table, tableEvents] of eventsByTable.entries()) {
+    for (const [table, candidates] of eventsByTable.entries()) {
+      const tableEvents = candidates.filter(event => permittedIds.has(event.id));
+      if (!tableEvents.length) continue;
       // Group events by type
       const latestOnlyEvents = tableEvents.filter((e) =>
         shouldKeepOnlyLatest(e.kind)

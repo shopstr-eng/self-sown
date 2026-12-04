@@ -36,6 +36,7 @@
     "test:db": "RUN_TESTCONTAINERS=1 jest \"utils/(db|email)/__tests__/.*-db\\.test\\.ts$\" utils/db/__tests__/db-service.test.ts utils/db/__tests__/shipping-phase5.test.ts --runInBand",
     "test:self-host-build": "RUN_SELF_HOST_BUILD=1 jest utils/self-host/__tests__/export-bundle-full-build.test.ts --runInBand",
     "test:live-eval": "RUN_LIVE_EVAL=1 jest __tests__/utils/regulations/live-explain-eval.test.ts --runInBand",
+    "regulations:check-sources": "tsx scripts/check-regulations-sources.ts",
     "test:build-scripts": "bash scripts/dev-server.test.sh && bash scripts/deploy-build.test.sh",
     "test:watch": "jest --watch",
     "prepare": "husky",
@@ -138,6 +139,7 @@
       "unrs-resolver"
     ],
     "overrides": {
+      "cross-spawn": "7.1.0",
       "serialize-javascript": "7.1.4",
       "picomatch": "4.0.4",
       "postcss": "8.5.28",
@@ -197,6 +199,7 @@
     }
   },
   "overrides": {
+    "cross-spawn": "7.1.0",
     "serialize-javascript": "7.1.4",
     "picomatch": "4.0.4",
     "brace-expansion@^1.1.7": "1.1.21",

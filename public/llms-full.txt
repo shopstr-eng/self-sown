@@ -46,6 +46,10 @@ Sellers who connect a Stripe account can also turn on automatic US sales tax (fr
 - Sign-in: Nostr keys (NIP-07 browser signers, NIP-46 remote signers, direct nsec) plus Apple and Google OAuth.
 - Content: YouTube Data API feeds the landing-page video carousel.
 
+## Account and data deletion
+
+An account owner can sign in at https://self-sown.com/delete-account to preview and request deletion of an account or selected data categories. Active subscriptions or unresolved funds may block account deletion. Signed deletion requests can be sent to selected Nostr relays, but relay acknowledgement does not prove that all copies were erased. The user's Nostr identity, external funds, and third-party accounts are not deleted. Wallet proofs and unresolved payment or recovery material are not cleared automatically.
+
 ## For AI agents
 
 Self-sown exposes a Model Context Protocol (MCP) server so AI agents can participate as buyers and sellers.

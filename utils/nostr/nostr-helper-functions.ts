@@ -2369,6 +2369,32 @@ export const LogOut = () => {
   window.dispatchEvent(new Event("storage"));
 };
 
+// Account deletion signs the current browser out without the broad legacy
+// LogOut sweep (which also clears wallet and account preferences). The stored
+// pubkey guard prevents a stale tab from removing a different identity's key.
+export function clearIdentitySignInSession(pubkey: string): boolean {
+  if (typeof window === "undefined" || localStorage.getItem("userPubkey") !== pubkey) {
+    return false;
+  }
+  for (const key of [
+    "signInMethod",
+    "encryptedPrivateKey",
+    "signer",
+    "clientPubkey",
+    "clientPrivkey",
+    "bunkerRemotePubkey",
+    "bunkerRelays",
+    "bunkerSecret",
+  ]) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+  sessionStorage.removeItem(`remembered-passphrase:${pubkey}`);
+  localStorage.removeItem("userNPub");
+  localStorage.removeItem("userPubkey");
+  return true;
+}
+
 export const decryptNpub = (npub: string): string | null => {
   try {
     const decoded = nip19.decode(npub);

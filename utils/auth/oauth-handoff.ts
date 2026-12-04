@@ -12,6 +12,7 @@ export interface OAuthHandoff {
   email?: string;
   isNewUser: boolean;
   flow?: "seller";
+  mobileChallenge?: string;
 }
 
 let ready = false;
@@ -50,13 +51,14 @@ export async function createOAuthHandoff(input: OAuthHandoff): Promise<string> {
   return token;
 }
 
-export async function consumeOAuthHandoff(token: string): Promise<OAuthHandoff | null> {
+export async function consumeOAuthHandoff(token: string, mobileChallenge?: string): Promise<OAuthHandoff | null> {
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   await ensureTable();
   // DELETE RETURNING makes simultaneous requests/replay single-use across servers.
   const result = await getDbPool().query(
-    `DELETE FROM oauth_login_handoffs WHERE token_hash = $1 AND expires_at > NOW() RETURNING payload`,
-    [digest(token)]
+    `DELETE FROM oauth_login_handoffs WHERE token_hash = $1 AND expires_at > NOW()
+     AND COALESCE(payload->>'mobileChallenge', '') = $2 RETURNING payload`,
+    [digest(token), mobileChallenge ?? ""]
   );
   const payload = result.rows[0]?.payload;
   if (!payload) return null;

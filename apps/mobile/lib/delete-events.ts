@@ -1,4 +1,4 @@
-import { signEventTemplate } from "@self-sown/nostr";
+import { signSellerEvent } from "@self-sown/nostr";
 import type { SellerSession } from "@self-sown/domain";
 
 import { getApiBaseUrl } from "./api-base-url";
@@ -16,7 +16,7 @@ export async function deleteCachedEvents(
 ): Promise<void> {
   if (eventIds.length === 0) return;
 
-  const signedProof = signEventTemplate(session, {
+  const signedProof = await signSellerEvent(session, {
     kind: 27235,
     created_at: Math.floor(Date.now() / 1000),
     content: "",

@@ -126,13 +126,18 @@ export function parseQuestionSlots(question: string): QuestionSlots {
     }
   }
 
-  let channel: string | null = null;
+  // Collect EVERY channel mentioned. A question naming two channels ("at a
+  // farmers market and shipped to other states") must not silently take the
+  // first table match — the channels can carry different decisions, so the
+  // engine asks for one channel at a time instead.
+  const channels = new Set<string>();
   for (const [pattern, slug] of CHANNEL_KEYWORDS) {
-    if (pattern.test(text)) {
-      channel = slug;
-      break;
-    }
+    if (pattern.test(text)) channels.add(slug);
   }
+  const onlyChannel = [...channels][0];
+  const channel = channels.size === 1 && onlyChannel ? onlyChannel : null;
 
-  return { state, category, channel };
+  return channels.size > 1
+    ? { state, category, channel, ambiguousChannel: true }
+    : { state, category, channel };
 }

@@ -10,8 +10,8 @@ import {
   type SellerSession,
 } from "@self-sown/domain";
 import {
-  createNip98AuthorizationHeader,
-  createSellerPosOrderGiftWrap,
+  createNip98AuthorizationHeaderAsync as createNip98AuthorizationHeader,
+  createSellerPosOrderGiftWrapAsync as createSellerPosOrderGiftWrap,
   publishSellerOrderStatusGiftWrap,
 } from "@self-sown/nostr";
 
@@ -122,7 +122,7 @@ async function advanceOrderToCompleted(
       status: step.status,
       transitionId,
     });
-    const authorizationHeader = createNip98AuthorizationHeader({
+    const authorizationHeader = await createNip98AuthorizationHeader({
       session,
       url: `${baseUrl}/api/db/update-order-status`,
       method: "POST",
@@ -199,7 +199,7 @@ export async function finalizePosSale(
 
     let wrap: Event;
     try {
-      wrap = createSellerPosOrderGiftWrap({
+      wrap = await createSellerPosOrderGiftWrap({
         session: input.session,
         orderId,
         line,

@@ -11,6 +11,14 @@ Driving an App Store submission through the ASC public API (ES256 key). Several 
 - `POST /v1/reviewSubmissions` then `POST /v1/reviewSubmissionItems` and read `errors[0].meta.associatedErrors` — it enumerates every missing field with its JSON pointer, the fastest authoritative checklist.
 - **`reviewSubmissions` cannot be DELETEd (403 FORBIDDEN_ERROR) and an empty `READY_FOR_REVIEW` submission is NOT cancellable.** Creating a fresh submission per run therefore leaks empty drafts until the per-app concurrency limit (5) is hit, after which `CONCURRENT_REVIEW_SUBMISSION_LIMIT_EXCEEDED` blocks every new submission permanently. Instead, GET `/v1/apps/{id}/reviewSubmissions`, reuse an unsubmitted `READY_FOR_REVIEW` one, and add items to it. `reviewSubmissionItems` CAN be deleted (bogus id → 404, not 403).
 - Submitting = stage the version item on that draft submission, then `PATCH /v1/reviewSubmissions/{id}` with `attributes.submitted: true`. A version with open blockers makes the item POST 409 (nothing is staged).
+- Staging can move an editable version to `READY_FOR_REVIEW` before it is actually submitted. When replacing the selected build after a readiness check, unstage only that version's item from its unsubmitted draft, bind and verify the new build, then stage it again for fresh validation.
+  **Why:** an already-staged item can make a readiness helper report success based on the previous build. `READY_FOR_REVIEW` is not evidence of a completed review submission; confirm `WAITING_FOR_REVIEW` after submitting.
+- Replacing a queued version requires withdrawing its submitted review with `PATCH /v1/reviewSubmissions/{id}`, `attributes.canceled: true` (one L). Wait for cancellation to finish before editing. An editable existing version can be renamed and rebound to the newer processed build while retaining its screenshots and review account.
+  **Why:** replacing the version restarts its review queue; unnecessarily creating a new version or review submission risks losing listing assets or exhausting the draft limit.
+  **How to apply:** explain the queue restart, preserve review credentials, update any changed sign-in instructions, verify retained screenshot completeness and the selected build, then submit using an existing empty review draft.
+- During withdrawal, fetching the individual review submission can transiently return 404 while the app's review-submission collection subsequently reports it as `COMPLETE`.
+  **Why:** Apple's cancellation state propagates asynchronously; a temporary 404 does not establish that the submission was deleted or withdrawal failed.
+  **How to apply:** confirm cancellation through the app's submission collection and an editable version state before replacing assets. Do not repeatedly cancel or create another submission in response to that 404.
 
 ## Field locations that surprise
 
@@ -20,6 +28,14 @@ Driving an App Store submission through the ASC public API (ES256 key). Several 
 - Review info: `POST /v1/appStoreReviewDetails` with relationship `appStoreVersion` (one per version). `demoAccountName` and `demoAccountPassword` are BOTH required when `demoAccountRequired: true`. `contactPhone` must be `+` country code or it 409s.
 - Pricing (free app): `POST /v1/appPriceSchedules` with `included` appPrices. Inline-created ids MUST use the literal local-id form `${local-id}`, else ENTITY_ERROR.INCLUDED.INVALID_ID. `appPriceSchedules` allows only CREATE and GET_INSTANCE (no UPDATE/DELETE) — an existing schedule's price cannot be changed through the public API; only create a schedule when the app has none. A price schedule entry is only evidence of the price it applies now/next; check base territory + each manual price's start/end dates (skip expired), not the mere presence of a zero-priced entry.
 - Availability: `POST /v2/appAvailabilities` (v1 404s) and it requires a `territoryAvailabilities` relationship.
+
+## Review-credential handling
+
+Do not run full-page accessibility snapshots, DOM dumps, or screenshots on the App Review Information sign-in section. Apple's review Password control is not guaranteed to be masked in automation output.
+
+**Why:** a browser accessibility snapshot included the review account's private key despite instructions to locate only field labels.
+
+**How to apply:** let the user access credential fields directly. For API checks, inspect values only inside the authenticated process and emit presence/type booleans, never credentials or complete review-detail responses. A credential captured in diagnostics must be reported and treated as exposed; never repeat it in chat.
 
 ## Public API vs web UI
 

@@ -59,7 +59,56 @@ function decisionSentence(result: EngineResult): string {
   const phrase = DECISION_PHRASES[result.decision ?? "conditional"];
   const source =
     result.tier === "statute_verified" ? "statute" : "agency guidance";
-  return `Based on the cited ${source}, this ${phrase} in ${rule.state}.`;
+  const sentence = `Based on the cited ${source}, this ${phrase} in ${rule.state}.`;
+  if (!result.evaluatedChannels?.length) return sentence;
+  // No channel was named, so the decision holds only for the channels the
+  // corpus covers — never imply it reaches the ones it omits.
+  const channels = result.evaluatedChannels
+    .map((channel) => CHANNEL_LABELS[channel] ?? channel.replace(/_/g, " "))
+    .join(", ");
+  return `${sentence} This applies only to these sales channels covered by the cited sources: ${channels}. Other channels are not covered.`;
+}
+
+const CHANNEL_LABELS: Record<string, string> = {
+  farmers_market: "farmers markets",
+  on_farm: "on-farm sales",
+  retail: "retail stores",
+  wholesale: "wholesale",
+  online_intrastate: "online sales within the state",
+  online_interstate: "shipping to other states",
+  herdshare: "herd shares",
+};
+
+// Every number the model writes (dollar caps, fees, bird counts,
+// temperatures, section numbers, dates) must appear in the evaluated
+// sources. A misstated cap or fee is the failure most likely to get a seller
+// fined, and it passes every citation and wording check.
+function numberTokens(text: string): string[] {
+  return (text.match(/\d[\d,]*(?:\.\d+)?/g) ?? [])
+    .map((token) => token.replace(/,/g, "").replace(/\.$/, ""))
+    .filter(Boolean);
+}
+
+function ungroundedNumbers(text: string, result: EngineResult): string[] {
+  const grounded = new Set(
+    result.rules.flatMap((rule) =>
+      numberTokens(
+        [
+          rule.summary,
+          rule.statute_excerpt,
+          rule.citation_title,
+          rule.citation_url,
+          rule.effective_date ?? "",
+          rule.last_verified_at,
+          ...rule.conditions,
+        ].join(" ")
+      )
+    )
+  );
+  const bodyWithoutUrls = text.replace(/https?:\/\/[^\s)\]]+/g, " ");
+  return [...new Set(numberTokens(bodyWithoutUrls))].filter(
+    (token) => !grounded.has(token)
+  );
 }
 
 // Deterministic rendering of an engine decision. Every citation comes from
@@ -92,7 +141,11 @@ function extractUrls(text: string): string[] {
 const CONTRADICTIONS: Record<string, RegExp> = {
   allowed:
     /\b(prohibited|illegal|not allowed|banned|against the law|not permitted|can(?:not|'t) sell)\b/,
-  conditional: /\b(prohibited|illegal|banned|against the law)\b/,
+  // A conditional answer contradicts itself when the body calls the sale
+  // itself forbidden. The bare word "prohibited" is not enough: statutes
+  // routinely say an AGENCY is "prohibited from regulating" the seller.
+  conditional:
+    /\b(?:is|are|be|remains?) (?:\w+ )?(?:prohibited|illegal|banned)\b(?! from)|\bagainst the law\b/,
   prohibited:
     /\bis (legal|allowed|permitted)\b|\byou can (sell|offer|ship)\b|\bfeel free\b|\bgo ahead\b/,
 };
@@ -123,6 +176,12 @@ export function validateExplanationBody(
   }
   // A body with no citation at all is not an answer we serve.
   if (!citesEngineRule) reasons.push("body cites no engine-rule URL");
+  const ungrounded = ungroundedNumbers(text, result);
+  if (ungrounded.length > 0) {
+    reasons.push(
+      `states figures not found in the cited sources (${ungrounded.join(", ")})`
+    );
+  }
   if (!result.decision) {
     reasons.push("engine result carries no decision");
   } else {

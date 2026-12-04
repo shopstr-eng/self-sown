@@ -1,7 +1,7 @@
-// The wedge corpus: 10 states × 3 categories — WA + CO chosen from where
-// sellers actually are, then OR + ID (PNW) + CA + TX, then NY + PA + OH + WI
-// (largest direct-market producer states) per the 50-state expansion
-// (decision record: docs/regulations-wedge-decision.md).
+// The wedge corpus: 10 states × 3 categories — the states where most of our
+// customers come from: the Pacific Northwest and Mountain West (WA, OR, ID,
+// MT, WY), plus CA, NV, TX, NY and PA (refocused 2026-11-30; decision record:
+// docs/regulations-wedge-decision.md).
 //
 // REVIEW STATUS: PENDING ATTORNEY REVIEW. These matrices must be validated by
 // a food-law attorney (or FTCLDF) before the chat wedge launches — the trust
@@ -20,15 +20,15 @@ import {
   type CorpusRule,
 } from "../schema";
 import { californiaRules } from "./california";
-import { coloradoRules } from "./colorado";
 import { idahoRules } from "./idaho";
+import { montanaRules } from "./montana";
+import { nevadaRules } from "./nevada";
 import { newYorkRules } from "./new-york";
-import { ohioRules } from "./ohio";
 import { oregonRules } from "./oregon";
 import { pennsylvaniaRules } from "./pennsylvania";
 import { texasRules } from "./texas";
 import { washingtonRules } from "./washington";
-import { wisconsinRules } from "./wisconsin";
+import { wyomingRules } from "./wyoming";
 import { wedgeAgencyContacts } from "./agency-contacts";
 
 // The wedge slots. Coverage tests assert every slot has rules and that the
@@ -36,15 +36,15 @@ import { wedgeAgencyContacts } from "./agency-contacts";
 // missing channel answers "unknown" by design).
 export const WEDGE_STATES = [
   "WA",
-  "CO",
   "OR",
   "ID",
+  "MT",
+  "WY",
   "CA",
+  "NV",
   "TX",
   "NY",
   "PA",
-  "OH",
-  "WI",
 ] as const;
 export const WEDGE_CATEGORIES = ["cottage_food", "raw_milk", "eggs"] as const;
 export const WEDGE_CHANNELS = [
@@ -83,15 +83,15 @@ export const WEDGE_CORPUS: CorpusRule[] = validateRows(
   "rule",
   [
     ...washingtonRules,
-    ...coloradoRules,
     ...oregonRules,
     ...idahoRules,
+    ...montanaRules,
+    ...wyomingRules,
     ...californiaRules,
+    ...nevadaRules,
     ...texasRules,
     ...newYorkRules,
     ...pennsylvaniaRules,
-    ...ohioRules,
-    ...wisconsinRules,
   ],
   (row) => corpusRuleSchema.safeParse(row)
 );

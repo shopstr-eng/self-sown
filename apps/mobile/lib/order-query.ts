@@ -73,7 +73,7 @@ export async function loadSellerOrdersPage(
   dependencies: SellerOrdersLoaderDependencies,
   cursor: string | null
 ): Promise<SellerOrdersPage> {
-  const signedEvent = dependencies.createMessagesListProof(session);
+  const signedEvent = await dependencies.createMessagesListProof(session);
   const cachedResult = await dependencies.fetchSellerMessages({
     sellerPubkey: session.pubkey,
     signedEvent,

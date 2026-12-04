@@ -5,6 +5,14 @@ import {
 import { SITE_URL } from "@/utils/site-url";
 
 describe("toOptimizedOgImageUrl", () => {
+  it("serves the bundled social card directly but still proxies remote images", () => {
+    const card = `${SITE_URL}/og-preview.png`;
+    expect(toOptimizedOgImageUrl(card, `${SITE_URL}/`)).toBe(card);
+    expect(
+      toOptimizedOgImageUrl("https://cdn.example.com/og-preview.png", SITE_URL)
+    ).toContain("/api/og-image?url=");
+  });
+
   it("wraps an absolute https image URL in the og-image proxy", () => {
     expect(
       toOptimizedOgImageUrl(

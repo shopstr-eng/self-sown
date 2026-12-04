@@ -12,7 +12,7 @@ jest.mock("react-native", () => ({ Platform: { OS: "web" } }), {
 jest.mock(
   "@self-sown/nostr",
   () => ({
-    signEventTemplate: (
+    signSellerEvent: (
       session: { pubkey: string },
       template: { tags: string[][] }
     ) => ({

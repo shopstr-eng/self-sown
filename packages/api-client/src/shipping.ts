@@ -118,7 +118,7 @@ export type SellerShippingAuthorization =
     }
   | {
       authorizationHeader?: never;
-      authorize: (request: SellerShippingAuthorizationRequest) => string;
+      authorize: (request: SellerShippingAuthorizationRequest) => string | Promise<string>;
     };
 
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
@@ -294,12 +294,12 @@ export function createSellerShippingApiClient(
     return { payload, status: response.status };
   }
 
-  function headers(
+  async function headers(
     authorization: SellerShippingAuthorization,
     request: SellerShippingAuthorizationRequest
-  ): Headers {
+  ): Promise<Headers> {
     const authorizationHeader = authorization.authorize
-      ? authorization.authorize(request)
+      ? await authorization.authorize(request)
       : authorization.authorizationHeader;
     return new Headers({
       Accept: "application/json",
@@ -313,7 +313,7 @@ export function createSellerShippingApiClient(
       const path = "/api/shipping/oauth/status";
       const { payload, status } = await requestJson(path, {
         method: "GET",
-        headers: headers(request, { path, method: "GET" }),
+        headers: await headers(request, { path, method: "GET" }),
       });
       if (
         !isRecord(payload) ||
@@ -332,7 +332,7 @@ export function createSellerShippingApiClient(
       const serializedBody = JSON.stringify(body);
       const { payload, status } = await requestJson(path, {
         method: "POST",
-        headers: headers(request, {
+        headers: await headers(request, {
           path,
           method: "POST",
           body: serializedBody,
@@ -356,7 +356,7 @@ export function createSellerShippingApiClient(
       const serializedBody = JSON.stringify(body);
       const { payload, status } = await requestJson(path, {
         method: "POST",
-        headers: headers(request, {
+        headers: await headers(request, {
           path,
           method: "POST",
           body: serializedBody,
@@ -372,7 +372,7 @@ export function createSellerShippingApiClient(
       const path = "/api/shipping/defaults";
       const { payload, status } = await requestJson(path, {
         method: "GET",
-        headers: headers(request, { path, method: "GET" }),
+        headers: await headers(request, { path, method: "GET" }),
       });
       if (!isRecord(payload) || payload.success !== true) {
         throw invalidResponse(status);
@@ -389,7 +389,7 @@ export function createSellerShippingApiClient(
       const body = JSON.stringify(request.body);
       const { payload, status } = await requestJson(path, {
         method: "POST",
-        headers: headers(request, { path, method: "POST", body }),
+        headers: await headers(request, { path, method: "POST", body }),
         body,
       });
       if (!isRecord(payload) || payload.success !== true) {
@@ -409,7 +409,7 @@ export function createSellerShippingApiClient(
       const path = `/api/shipping/labels${query}`;
       const { payload, status } = await requestJson(path, {
         method: "GET",
-        headers: headers(request, { path, method: "GET" }),
+        headers: await headers(request, { path, method: "GET" }),
       });
       if (
         !isRecord(payload) ||
@@ -436,7 +436,7 @@ export function createSellerShippingApiClient(
       const serializedBody = JSON.stringify(body);
       const { payload, status } = await requestJson(path, {
         method: "POST",
-        headers: headers(request, {
+        headers: await headers(request, {
           path,
           method: "POST",
           body: serializedBody,
@@ -484,7 +484,7 @@ export function createSellerShippingApiClient(
       const path = "/api/shipping/return-label";
       const { payload, status } = await requestJson(path, {
         method: "POST",
-        headers: headers(request, { path, method: "POST", body }),
+        headers: await headers(request, { path, method: "POST", body }),
         body,
       });
       if (
@@ -511,7 +511,7 @@ export function createSellerShippingApiClient(
       const serializedBody = JSON.stringify(body);
       const { payload, status } = await requestJson(path, {
         method: "POST",
-        headers: headers(request, {
+        headers: await headers(request, {
           path,
           method: "POST",
           body: serializedBody,
