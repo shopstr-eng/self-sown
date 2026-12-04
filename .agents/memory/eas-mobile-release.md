@@ -47,6 +47,14 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
 - `eas submit` iOS requires ascAppId in eas.json once the ASC app record exists; look it up with GET /v1/apps?filter[bundleId]=... via the ASC API key (script pattern in scripts/provision-ios-credentials.mjs).
 - iOS submit IPA upload can run 20-30 min with no incremental log output — it's not hung; poll the process, not the log.
 
+## Play Console pending changes versus incomplete setup
+
+Publishing overview entries such as “Complete Data safety questionnaire” or “Submit new questionnaire” can describe saved declaration changes awaiting review, not missing work.
+
+**Why:** Reading those action-shaped labels as blockers incorrectly suggested that completed declarations needed to be answered again.
+
+**How to apply:** Use the actual dashboard checklist and release validation errors to identify blockers. Complete the existing draft's operational release-review flow, then verify submission in Publishing overview. “Changes in review” with quick checks running confirms submission, not completed review or approval.
+
 ## Firebase/FCM wiring (Oct 2026)
 
 - google-services.json lives in apps/mobile/keys/ (git-ignored) and is uploaded as an EAS file-type env var `GOOGLE_SERVICES_JSON` scoped to the **production** environment ONLY — the staging package (com.selfsown.mobile.staging) is not registered in Firebase, so preview/dev profiles must not see it. app.config.ts gates `googleServicesFile` on the env var; EAS materializes file-type vars on the worker and the env value is the file path (exactly what googleServicesFile expects).
