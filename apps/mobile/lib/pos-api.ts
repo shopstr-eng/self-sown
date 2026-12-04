@@ -1,4 +1,4 @@
-import { createNip98AuthorizationHeader } from "@self-sown/nostr";
+import { createNip98AuthorizationHeaderAsync as createNip98AuthorizationHeader } from "@self-sown/nostr";
 import type { SellerSession } from "@self-sown/domain";
 
 import { getApiBaseUrl } from "./api-base-url";
@@ -29,7 +29,7 @@ async function posPost<T>(
 ): Promise<T> {
   const url = `${getApiBaseUrl()}${path}`;
   const serialized = JSON.stringify(body);
-  const authorizationHeader = createNip98AuthorizationHeader({
+  const authorizationHeader = await createNip98AuthorizationHeader({
     session,
     url,
     method: "POST",

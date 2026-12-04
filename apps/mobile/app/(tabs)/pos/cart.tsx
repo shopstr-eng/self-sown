@@ -180,7 +180,11 @@ export default function PosCartScreen() {
 
   return (
     <ScreenScrollView adjustForKeyboard>
-      <ScreenTitle title="Review sale" />
+      <ScreenTitle
+        eyebrow="In-person sales"
+        title="Review sale"
+        description="Review your items and choose how to complete the sale."
+      />
 
       {lines.length === 0 ? (
         <SellerCard title="Cart is empty">

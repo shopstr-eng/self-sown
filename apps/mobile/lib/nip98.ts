@@ -1,5 +1,5 @@
 import * as ExpoCrypto from "expo-crypto";
-import { signEventTemplate } from "@self-sown/nostr";
+import { signSellerEvent } from "@self-sown/nostr";
 import type { SellerSession } from "@self-sown/domain";
 
 // NIP-98 HTTP auth (kind 27235, header "Nostr <base64(json)>") — mirrors
@@ -42,7 +42,7 @@ export async function createNip98AuthorizationHeader(
     );
     tags.push(["payload", digest]);
   }
-  const authEvent = signEventTemplate(session, {
+  const authEvent = await signSellerEvent(session, {
     kind: NIP98_KIND,
     created_at: Math.floor(Date.now() / 1000),
     tags,

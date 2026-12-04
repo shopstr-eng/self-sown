@@ -1,4 +1,4 @@
-import { signEventTemplate } from "@self-sown/nostr";
+import { signSellerEvent } from "@self-sown/nostr";
 import type { SellerSession } from "@self-sown/domain";
 
 import { getApiBaseUrl } from "./api-base-url";
@@ -23,12 +23,12 @@ export interface RecoveryStatus {
 
 type ProofValue = string | number | null | undefined;
 
-function signProof(
+async function signProof(
   session: SellerSession,
   action: string,
   path: string,
   fields: Record<string, ProofValue> = {}
-): string {
+): Promise<string> {
   const sortedFields = Object.entries(fields)
     .flatMap(([key, value]) => {
       if (value === undefined || value === null || value === "") return [];
@@ -36,7 +36,7 @@ function signProof(
     })
     .sort(([left], [right]) => left.localeCompare(right));
 
-  const signedEvent = signEventTemplate(session, {
+  const signedEvent = await signSellerEvent(session, {
     kind: SIGNED_HTTP_REQUEST_KIND,
     created_at: Math.floor(Date.now() / 1000),
     content: "",
@@ -84,7 +84,7 @@ export async function checkRecoveryStatus(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      [SIGNED_EVENT_HEADER]: signProof(
+      [SIGNED_EVENT_HEADER]: await signProof(
         session,
         "check_recovery",
         CHECK_RECOVERY_PATH
@@ -115,7 +115,7 @@ export async function sendRecoveryVerificationCode(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      [SIGNED_EVENT_HEADER]: signProof(
+      [SIGNED_EVENT_HEADER]: await signProof(
         session,
         "send_recovery_verification",
         SEND_VERIFICATION_PATH,
@@ -139,6 +139,9 @@ export async function confirmRecoverySetup(
   email: string,
   verificationCode: string
 ): Promise<{ recoveryKey: string }> {
+  if (session.authMethod === "bunker") {
+    throw new Error("Your remote signer holds your private key. Configure recovery in your signer instead.");
+  }
   const response = await fetch(`${getApiBaseUrl()}${SETUP_RECOVERY_PATH}`, {
     method: "POST",
     headers: {
@@ -146,7 +149,7 @@ export async function confirmRecoverySetup(
       // The nsec travels in the body (the server encrypts it with the new
       // recovery key) but is never a proof field — the event signature
       // already proves key ownership and tags could be logged.
-      [SIGNED_EVENT_HEADER]: signProof(
+      [SIGNED_EVENT_HEADER]: await signProof(
         session,
         "setup_recovery",
         SETUP_RECOVERY_PATH,

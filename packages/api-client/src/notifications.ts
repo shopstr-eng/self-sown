@@ -15,7 +15,7 @@ export interface NotificationAuthorizationRequest {
   body?: string;
 }
 export interface NotificationAuthorization {
-  authorize: (request: NotificationAuthorizationRequest) => string;
+  authorize: (request: NotificationAuthorizationRequest) => string | Promise<string>;
 }
 export class SellerNotificationApiError extends Error {
   constructor(
@@ -70,7 +70,7 @@ export function createSellerNotificationApiClient(
         invalidInput();
       headers.set("X-Mobile-Device-Revocation", auth.revocationCapability);
     } else {
-      const proof = auth.authorize({
+      const proof = await auth.authorize({
         path,
         method,
         ...(body === undefined ? {} : { body }),

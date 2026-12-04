@@ -1,0 +1,14 @@
+name: Submit verified Android 0.4.2 build 56
+
+jobs:
+  submit_android:
+    name: Submit build 56 to internal testing
+    type: submit
+    environment: production
+    env:
+      MOBILE_APP_VARIANT: production
+      EAS_PROJECT_ID: 0b827bc9-9288-4747-b7d3-b811bb384860
+      EXPO_PUBLIC_API_BASE_URL: https://self-sown.com
+    params:
+      build_id: 44a9282a-7adf-46fa-88e0-58b3cea21ef5
+      profile: internal-testing

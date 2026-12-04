@@ -32,9 +32,11 @@ as part of this preparation. This change is not evidence that Apple's SDK
 requirement has been met. After merge, and once the existing release hold is
 cleared, the release operator must:
 
-1. Build with `eas build --platform ios --profile production` from this
-   directory, using the existing local distribution credentials. Do not use the
-   development-certificate swap script.
+1. Trigger the production iOS build through the connected Expo build integration.
+   Production uses the existing distribution certificate and Tap to Pay profile
+   stored in Expo, so GitHub-sourced builds do not need local signing files.
+   Development builds still use local credentials; do not use the
+   development-certificate swap script for production.
 2. Record the EAS build ID and confirm the build logs show Xcode 27.2.
    Inspect the IPA's `DTXcode`, `DTSDKName`, and `MinimumOSVersion` to confirm
    the actual artifact uses Xcode 27+, the iOS 27+ SDK, and the expected minimum.
@@ -136,3 +138,44 @@ pnpm --filter @self-sown/mobile appstore:listing:apply
 Both accept `--app <id>`, `--version <x>` and `--locale <l>`. `apply` only writes
 fields that differ, and creates the app-info or version localization when it is
 missing, so it fills a fresh version's empty localization in one shot.
+
+## Android release artifacts
+
+The GitHub Actions workflow `Android release artifacts` builds a signed Android
+App Bundle (`.aab`) for Google Play and a signed APK (`.apk`) for Zapstore. It
+only creates downloadable artifacts; it does not upload either file to a store.
+Run it manually from the repository's `main` branch and enter an Android
+`versionCode` higher than the highest one already uploaded to Google Play.
+
+Before running it, add these GitHub Actions repository secrets. Use the same
+existing Android upload keystore that is registered with the Play app-signing
+setup; never commit it or paste its contents into chat.
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+- `GOOGLE_SERVICES_JSON` (the Firebase app configuration JSON)
+
+The workflow validates the keystore and the signatures on both outputs. Download
+the AAB for Play Console and the APK for Zapstore from the completed workflow's
+artifacts. A failed workflow does not publish anything.
+
+To publish those files on GitHub, run `Publish Android GitHub release` from
+`main`, entering the successful artifact-build run ID, app version, and Android
+version code. It rechecks the APK identity and both signatures, uploads the APK,
+AAB, and checksums to a draft release, verifies GitHub's asset hashes, and only
+then publishes. It can resume a matching draft without overwriting uploaded
+assets; published releases and mismatched hashes fail closed. This does not
+submit to any app store.
+
+Release-workflow checks: `node --test scripts/mobile/github-release-workflow.test.cjs`.
+
+For the verified Expo Android 0.4.2 build 56, the manually triggered Expo
+workflow `submit-android-internal.yml` submits the existing build without
+rebuilding it. Its `internal-testing` profile is restricted to the internal
+track and uses the production app's Expo-stored Google Play submission key,
+not an ignored local credential file. The workflow deliberately pins the
+verified build ID and has no push trigger.
+It explicitly supplies the production project, variant, and API URL because
+submission jobs do not inherit a build profile's environment variables.

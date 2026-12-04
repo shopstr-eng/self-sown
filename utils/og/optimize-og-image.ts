@@ -21,6 +21,8 @@ export function toOptimizedOgImageUrl(
   if (absoluteImageUrl.includes("/api/og-image")) return absoluteImageUrl;
   const base = origin.replace(/\/+$/, "");
   if (!base) return absoluteImageUrl;
+  // The bundled social card is already sized and compressed; no remote fetch.
+  if (absoluteImageUrl === `${base}/og-preview.png`) return absoluteImageUrl;
   return `${base}/api/og-image?url=${encodeURIComponent(absoluteImageUrl)}`;
 }
 

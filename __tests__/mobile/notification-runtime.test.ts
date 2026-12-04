@@ -58,7 +58,8 @@ jest.mock("../../apps/mobile/lib/api-base-url", () => ({
 jest.mock(
   "@self-sown/nostr",
   () => ({
-    createNip98AuthorizationHeader: () => "Nostr test",
+    createNip98AuthorizationHeaderAsync: async () => "Nostr test",
+    closeSellerBunkerConnections: jest.fn(),
     deserializeSellerSession: jest.fn(),
     serializeSellerSession: jest.fn(),
   }),

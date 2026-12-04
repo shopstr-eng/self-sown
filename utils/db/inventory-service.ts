@@ -1,5 +1,5 @@
 import type { PoolClient } from "pg";
-import { getDbPool, withSchemaDdlLock } from "./db-service";
+import { ensureTablesInitialized, getDbPool, withSchemaDdlLock } from "./db-service";
 
 export async function ensureInventoryTable(): Promise<void> {
   const pool = getDbPool();
@@ -357,13 +357,24 @@ export async function checkAvailability(
 export async function initializeProductEventStock(
   productId: string,
   sellerPubkey: string,
-  quantities: Map<string, number>
+  quantities: Map<string, number>,
+  transactionClient?: PoolClient
 ): Promise<void> {
   if (!quantities.size) return;
-  await ensureReady();
-  const client = await getDbPool().connect();
+  if (!transactionClient) await ensureTablesInitialized();
+  const client = transactionClient ?? await getDbPool().connect();
   try {
-    await client.query("BEGIN");
+    if (!transactionClient) await client.query("BEGIN");
+    await client.query("SELECT privacy_lock_cache_owners($1::text[])", [[sellerPubkey]]);
+    const product = await client.query(`SELECT 1 FROM product_events p WHERE p.id=$1 AND p.pubkey=$2
+      AND NOT EXISTS(SELECT 1 FROM privacy_event_suppressions s WHERE s.owner_pubkey=$2
+        AND s.kind=30402 AND p.created_at<=s.through_time)
+      AND NOT EXISTS(SELECT 1 FROM privacy_deleted_events d WHERE d.owner_pubkey=$2 AND d.event_id=p.id)`,
+    [productId, sellerPubkey]);
+    if (!product.rowCount) {
+      if (!transactionClient) await client.query("COMMIT");
+      return;
+    }
     // Stable ordering prevents deadlocks when duplicate events arrive concurrently.
     for (const [variantKey, quantity] of [...quantities].sort(([a], [b]) =>
       a.localeCompare(b)
@@ -390,11 +401,11 @@ export async function initializeProductEventStock(
           [productId, variantKey, quantity]
         );
     }
-    await client.query("COMMIT");
+    if (!transactionClient) await client.query("COMMIT");
   } catch (error) {
-    await client.query("ROLLBACK");
+    if (!transactionClient) await client.query("ROLLBACK");
     throw error;
   } finally {
-    client.release();
+    if (!transactionClient) client.release();
   }
 }

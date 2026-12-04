@@ -51,6 +51,7 @@ const MARKETING_PATHS = [
   "/tap-to-pay",
   "/terms",
   "/privacy",
+  "/delete-account",
   ...SEO_PAGE_PATHS,
 ];
 
@@ -199,6 +200,7 @@ describe("proxy() marketing-page negotiation — custom domains fall through", (
     "/contact",
     "/terms",
     "/privacy",
+    "/delete-account",
   ];
 
   it.each(SELLER_PATHS)(

@@ -7,6 +7,7 @@ import {
 } from "@self-sown/nostr";
 
 import { getApiBaseUrl } from "./api-base-url";
+import { assertSecureServiceUrl } from "./network-policy";
 
 // Mobile port of pages/settings/account.tsx. The web page persists these
 // preferences in localStorage; the mobile app mirrors them in AsyncStorage —
@@ -143,8 +144,11 @@ export function validateRelayUrl(value: string): string | null {
   if (!trimmed) return "A relay URL is required.";
   if (trimmed.length > MAX_URL_LENGTH)
     return `This input exceeds max length of ${MAX_URL_LENGTH}.`;
-  if (!/^(wss:\/\/|ws:\/\/)/.test(trimmed))
-    return "Invalid relay URL, must start with wss:// or ws://.";
+  try {
+    assertSecureServiceUrl(trimmed, "websocket");
+  } catch (error) {
+    return (error as Error).message;
+  }
   return null;
 }
 
@@ -153,8 +157,11 @@ export function validateMintUrl(value: string): string | null {
   if (!trimmed) return "A mint URL is required.";
   if (trimmed.length > MAX_URL_LENGTH)
     return `This input exceeds max length of ${MAX_URL_LENGTH}.`;
-  if (!/^(https:\/\/|http:\/\/)/.test(trimmed))
-    return "Invalid mint URL, must start with https:// or http://.";
+  try {
+    assertSecureServiceUrl(trimmed);
+  } catch (error) {
+    return (error as Error).message;
+  }
   return null;
 }
 
@@ -163,8 +170,11 @@ export function validateBlossomServerUrl(value: string): string | null {
   if (!trimmed) return "A Blossom server URL is required.";
   if (trimmed.length > MAX_URL_LENGTH)
     return `This input exceeds max length of ${MAX_URL_LENGTH}.`;
-  if (!/^(https:\/\/|http:\/\/)/.test(trimmed))
-    return "Invalid Blossom server URL, must start with https:// or http://.";
+  try {
+    assertSecureServiceUrl(trimmed);
+  } catch (error) {
+    return (error as Error).message;
+  }
   return null;
 }
 
@@ -176,6 +186,7 @@ export function moveMintToFront(mints: string[], mint: string): string[] {
 
 // Web parity: a mint is only accepted if its /keys endpoint answers.
 export async function verifyMintReachable(mint: string): Promise<void> {
+  assertSecureServiceUrl(mint);
   let response: Response;
   try {
     response = await fetch(`${mint.replace(/\/+$/, "")}/keys`);
@@ -195,6 +206,7 @@ export async function verifyMintReachable(mint: string): Promise<void> {
 export async function verifyBlossomServerReachable(
   server: string
 ): Promise<void> {
+  assertSecureServiceUrl(server);
   const url = new URL("/upload", server);
   let response: Response;
   try {
@@ -215,6 +227,9 @@ export async function publishRelayLists(
   session: SellerSession,
   lists: RelayLists
 ): Promise<void> {
+  [...lists.all, ...lists.read, ...lists.write].forEach((url) =>
+    assertSecureServiceUrl(url, "websocket")
+  );
   await publishSellerRelayList({
     baseUrl: getApiBaseUrl(),
     session,
@@ -230,6 +245,7 @@ export async function publishBlossomServers(
   session: SellerSession,
   servers: string[]
 ): Promise<void> {
+  servers.forEach((url) => assertSecureServiceUrl(url));
   await publishSellerBlossomServers({
     baseUrl: getApiBaseUrl(),
     session,
@@ -242,6 +258,7 @@ export async function publishMints(
   session: SellerSession,
   mints: string[]
 ): Promise<void> {
+  mints.forEach((url) => assertSecureServiceUrl(url));
   await publishSellerWalletMints({
     baseUrl: getApiBaseUrl(),
     session,

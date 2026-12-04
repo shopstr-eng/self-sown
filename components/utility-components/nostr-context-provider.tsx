@@ -28,6 +28,7 @@ interface SignerContextInterface {
   pubkey?: string;
   npub?: string;
   newSigner?: (type: string, args: any) => NostrSigner;
+  clearSession?: () => void;
 }
 
 export const SignerContext = createContext({
@@ -122,9 +123,15 @@ export function SignerContextProvider({ children }: { children: ReactNode }) {
   };
 
   const loadKeys = async (signerObject: NostrSigner) => {
+    const loadingSignerKey = lastSuccessfulSignerKeyRef.current;
     try {
       const pubkey = await signerObject.getPubKey();
+      if (!loadingSignerKey || lastSuccessfulSignerKeyRef.current !== loadingSignerKey) return;
       const npub = nip19.npubEncode(pubkey);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("userPubkey", pubkey);
+        localStorage.setItem("userNPub", npub);
+      }
       setPubKey(pubkey);
       setNPub(npub);
       setIsPassphraseRequested(false);
@@ -308,6 +315,20 @@ export function SignerContextProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const clearSession = useCallback(() => {
+    lastSuccessfulSignerKeyRef.current = "";
+    setSigner(undefined);
+    setPubKey(undefined);
+    setNPub(undefined);
+    setIsAuthStateResolved(true);
+    setIsPassphraseRequested(false);
+    setIsAuthChallengeRequested(false);
+    setChallengeResolver(undefined);
+    setAbort(() => () => {});
+    setAuthUrl("");
+    setError(undefined);
+  }, []);
+
   return (
     <>
       <SignerContext.Provider
@@ -318,6 +339,7 @@ export function SignerContextProvider({ children }: { children: ReactNode }) {
           pubkey,
           npub,
           newSigner,
+          clearSession,
         }}
       >
         <PassphraseChallengeModal

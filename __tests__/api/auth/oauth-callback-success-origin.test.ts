@@ -88,6 +88,23 @@ afterEach(() => {
 });
 
 describe("oauth-callback success-redirect origin", () => {
+  it("returns only a verifier-bound one-use code to the initiating mobile app", async () => {
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: "tok" }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ email: "seller@example.com", id: "gid-mobile" }) });
+    const challenge = "b".repeat(64);
+    const res = makeRes();
+    await handler({
+      method: "GET", query: { code: "provider-code", state: "test-state" },
+      cookies: { oauth_provider: "google", oauth_state: "test-state",
+        oauth_mobile_challenge: challenge, oauth_redirect_uri: `https://${SITE_HOST}/api/auth/oauth-callback` },
+      headers: { host: SITE_HOST, "x-forwarded-proto": "https" },
+    } as any, res);
+    expect(createOAuthHandoff).toHaveBeenCalledWith(expect.objectContaining({ mobileChallenge: challenge }));
+    expect(res.redirect).toHaveBeenCalledWith(`selfsown://oauth-return?code=${"a".repeat(64)}&state=${challenge}`);
+    expect(res.redirect).not.toHaveBeenCalledWith(expect.stringContaining("nsec"));
+  });
+
   it("Google: lands on the pinned authorize-time cookie origin, not the request host", async () => {
     const cookieOrigin = "https://shop.custom-domain.example";
     (global as any).fetch = jest

@@ -5,7 +5,7 @@ import type {
   SellerShippingDefaults,
 } from "@self-sown/api-client";
 import type { SellerSession } from "@self-sown/domain";
-import { createNip98AuthorizationHeader } from "@self-sown/nostr";
+import { createNip98AuthorizationHeaderAsync as createNip98AuthorizationHeader } from "@self-sown/nostr";
 
 import { getApiBaseUrl } from "./api-base-url";
 import { mobileSellerShippingApiClient } from "./api-client";

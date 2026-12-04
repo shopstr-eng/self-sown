@@ -4,6 +4,7 @@ import {
   getDefaultRelays,
   getLocalStorageData,
   LogOut,
+  clearIdentitySignInSession,
 } from "../nostr-helper-functions";
 
 describe("getLocalStorageData", () => {
@@ -178,5 +179,29 @@ describe("LogOut", () => {
     ).toBeNull();
     expect(sessionStorage.getItem("unrelated")).toBe("keep");
     expect(localStorage.getItem("signer")).toBeNull();
+  });
+
+  it("clears only the matching identity's sign-in state and preserves wallet/preferences", () => {
+    localStorage.setItem("userPubkey", "owner-a");
+    localStorage.setItem("signer", JSON.stringify({ type: "nip07" }));
+    localStorage.setItem("encryptedPrivateKey", "encrypted-key");
+    localStorage.setItem("nwcInfo", "wallet-info");
+    localStorage.setItem("history", "wallet-history");
+    localStorage.setItem("relays", '["wss://relay.example"]');
+    sessionStorage.setItem("remembered-passphrase:owner-a", "unlock");
+    sessionStorage.setItem("nwcString", "nostr+walletconnect://secret");
+
+    expect(clearIdentitySignInSession("owner-b")).toBe(false);
+    expect(localStorage.getItem("signer")).not.toBeNull();
+
+    expect(clearIdentitySignInSession("owner-a")).toBe(true);
+    expect(localStorage.getItem("userPubkey")).toBeNull();
+    expect(localStorage.getItem("signer")).toBeNull();
+    expect(localStorage.getItem("encryptedPrivateKey")).toBeNull();
+    expect(localStorage.getItem("nwcInfo")).toBe("wallet-info");
+    expect(localStorage.getItem("history")).toBe("wallet-history");
+    expect(localStorage.getItem("relays")).toBe('["wss://relay.example"]');
+    expect(sessionStorage.getItem("remembered-passphrase:owner-a")).toBeNull();
+    expect(sessionStorage.getItem("nwcString")).toBe("nostr+walletconnect://secret");
   });
 });

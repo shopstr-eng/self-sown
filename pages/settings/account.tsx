@@ -275,6 +275,9 @@ const AccountSettingsPage = () => {
               Back up your account, manage your payment settings, and configure
               your data storage.
             </p>
+            <Link href="/delete-account" className="mt-3 inline-flex rounded-md border-2 border-black bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50">
+              Delete account or selected data
+            </Link>
           </div>
 
           {/* Pro Membership */}

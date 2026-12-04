@@ -63,6 +63,10 @@ describe("DynamicHead", () => {
         "Self-sown - Sell Local Products Online. Zero Platform Fees."
       );
     });
+    expect(getMetaContent("og:image")).toBe(`${SITE_URL}/og-preview.png`);
+    expect(getMetaContent("twitter:image")).toBe(`${SITE_URL}/og-preview.png`);
+    expect(getMetaContent("og:image:width")).toBe("1200");
+    expect(getMetaContent("og:image:height")).toBe("630");
   });
 
   describe("Shop Pages", () => {
@@ -175,11 +179,7 @@ describe("DynamicHead", () => {
         />
       );
       await waitFor(() =>
-        expect(getMetaContent("og:image")).toBe(
-          `${SITE_URL}/api/og-image?url=${encodeURIComponent(
-            `${SITE_URL}/self-sown-black.png`
-          )}`
-        )
+        expect(getMetaContent("og:image")).toBe(`${SITE_URL}/og-preview.png`)
       );
     });
   });
@@ -265,11 +265,7 @@ describe("DynamicHead", () => {
         />
       );
       await waitFor(() => expect(document.title).toBe("Self-sown Listing"));
-      expect(getMetaContent("og:image")).toBe(
-        `${SITE_URL}/api/og-image?url=${encodeURIComponent(
-          `${SITE_URL}/self-sown-black.png`
-        )}`
-      );
+      expect(getMetaContent("og:image")).toBe(`${SITE_URL}/og-preview.png`);
     });
 
     test("should render fallback tags for a listing when parsing fails", async () => {

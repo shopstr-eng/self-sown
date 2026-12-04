@@ -13,8 +13,8 @@ import {
   type StorefrontSlugState,
 } from "@self-sown/domain";
 import {
-  createSignedSellerActionAuthEvent,
-  createSignedStorefrontSlugAuthEvent,
+  createSignedSellerActionAuthEventAsync as createSignedSellerActionAuthEvent,
+  createSignedStorefrontSlugAuthEventAsync as createSignedStorefrontSlugAuthEvent,
   publishSellerShopProfile,
 } from "@self-sown/nostr";
 
@@ -207,7 +207,7 @@ export default function StorefrontScreen() {
               pubkey: session.pubkey,
               slug: savedSlug,
             },
-            createSignedStorefrontSlugAuthEvent(session, "POST", savedSlug)
+            await createSignedStorefrontSlugAuthEvent(session, "POST", savedSlug)
           );
           savedSlug = slugResponse.slug;
           setSlugState({
@@ -219,7 +219,7 @@ export default function StorefrontScreen() {
             {
               pubkey: session.pubkey,
             },
-            createSignedStorefrontSlugAuthEvent(session, "DELETE")
+            await createSignedStorefrontSlugAuthEvent(session, "DELETE")
           );
           setSlugState({
             value: "",
@@ -274,7 +274,7 @@ export default function StorefrontScreen() {
               role: "seller",
               pubkey: session.pubkey,
             },
-            createSignedSellerActionAuthEvent(
+            await createSignedSellerActionAuthEvent(
               session,
               "notification-email-write"
             )

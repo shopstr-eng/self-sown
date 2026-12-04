@@ -26,29 +26,26 @@ function answer(question: string) {
 }
 
 describe("engine answers over the wedge corpus", () => {
-  it("never aggregates incompatible channels: 'sell jam in Colorado' asks how", () => {
-    // CO cottage food: direct channels are conditional, wholesale/retail/
+  it("never aggregates incompatible channels: 'sell jam in Montana' asks how", () => {
+    // MT cottage food: direct channels are conditional, retail/wholesale/
     // interstate are prohibited. No channel resolved -> clarify, NOT a
     // prohibited verdict over a lawful farmers-market sale.
-    const result = answer("Can I sell jam in Colorado?");
+    const result = answer("Can I sell jam in Montana?");
     expect(result.status).toBe("clarify");
     expect(result.missing).toContain("channel");
     expect(result.decision).toBeNull();
   });
 
-  it("CO cottage food intrastate online carries the full requirement set", () => {
-    const result = answer("Can I sell jam online within my state in Colorado?");
+  it("MT cottage food at a farmers market carries BOTH lawful paths", () => {
+    const result = answer("Can I sell jam at a farmers market in Montana?");
     expect(result.status).toBe("answered");
     expect(result.decision).toBe("conditional");
-    const slugs = result.rules.map((rule) => rule.id);
+    const ids = result.rules.map((rule) => rule.id);
     for (const required of [
-      "co-cottage_food-online_intrastate-allowed-products",
-      "co-cottage_food-online_intrastate-food-safety-course",
-      "co-cottage_food-online_intrastate-revenue-cap",
-      "co-cottage_food-online_intrastate-labeling",
-      "co-cottage_food-online_intrastate-direct-delivery-only",
+      "mt-cottage_food-farmers_market-cottage-registration",
+      "mt-cottage_food-farmers_market-local-food-choice-act",
     ]) {
-      expect(slugs).toContain(required);
+      expect(ids).toContain(required);
     }
   });
 
@@ -63,17 +60,15 @@ describe("engine answers over the wedge corpus", () => {
     expect(citations.some((url) => url.includes("16-101-800"))).toBe(true);
   });
 
-  it("CO raw milk at a farmers market: prohibited by the retail-sales ban", () => {
-    const result = answer(
-      "Can I sell raw milk at a farmers market in Colorado?"
-    );
+  it("MT raw milk in grocery stores: prohibited (stores are not informed end consumers)", () => {
+    const result = answer("Can I sell raw milk in grocery stores in Montana?");
     expect(result.status).toBe("answered");
     expect(result.decision).toBe("prohibited");
-    expect(result.rules[0]?.citation_url).toContain("25-5-5-117");
+    expect(result.rules[0]?.citation_url).toContain("liv.mt.gov");
   });
 
-  it("interstate raw milk is prohibited in both wedge states via the federal rule", () => {
-    for (const state of ["Washington", "Colorado"]) {
+  it("interstate raw milk is prohibited in the new wedge states via the federal rule", () => {
+    for (const state of ["Washington", "Montana", "Wyoming", "Nevada"]) {
       const result = answer(
         `Can I ship raw milk to other states from ${state}?`
       );
@@ -85,13 +80,22 @@ describe("engine answers over the wedge corpus", () => {
     }
   });
 
-  it("CO herdshare: conditional with the registration and contract conditions", () => {
-    const result = answer(
-      "Can I sell raw milk through a herd share in Colorado?"
-    );
+  it("herd shares in MT/WY/NV answer unknown — no statute covers them", () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    for (const state of ["Montana", "Wyoming", "Nevada"]) {
+      const result = answer(
+        `Can I sell raw milk through a herd share in ${state}?`
+      );
+      expect(result.status).toBe("unknown");
+    }
+    warn.mockRestore();
+  });
+
+  it("NV cottage food online is outside the in-person exemption", () => {
+    const result = answer("Can I sell jam online within my state in Nevada?");
     expect(result.status).toBe("answered");
-    expect(result.decision).toBe("conditional");
-    expect(result.rules[0]?.conditions.join(" ")).toContain("CDPHE");
+    expect(result.decision).toBe("prohibited");
+    expect(result.rules[0]?.citation_url).toContain("NRS-580");
   });
 
   it("uncovered states fail closed to unknown", () => {

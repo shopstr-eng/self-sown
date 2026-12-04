@@ -37,7 +37,18 @@ it("stores only a token hash and server-encrypted key, with bounded expiry", asy
   for (const [query] of consumeCalls) {
     expect(query).toContain("DELETE FROM");
     expect(query).toContain("expires_at > NOW()");
+    expect(query).toContain("COALESCE(payload->>'mobileChallenge', '') = $2");
   }
+  expect(consumeCalls[0][1][1]).toBe("");
+});
+
+it("binds mobile codes to their challenge in the atomic consume query", async () => {
+  const challenge = "b".repeat(64);
+  await consumeOAuthHandoff("a".repeat(64), challenge);
+  expect(mockQuery).toHaveBeenCalledWith(
+    expect.stringContaining("COALESCE(payload->>'mobileChallenge', '') = $2"),
+    [createHash("sha256").update("a".repeat(64)).digest("hex"), challenge]
+  );
 });
 
 it("rejects malformed handoff tokens without accessing persistence", async () => {

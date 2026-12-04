@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 
 export default function PrivacyPolicy() {
   const router = useRouter();
@@ -169,6 +170,11 @@ export default function PrivacyPolicy() {
             </p>
             <p className="mt-2 text-center text-sm text-zinc-500">
               Last updated: 2026-11-24
+            </p>
+            <p className="mt-5 text-center">
+              <Link href="/delete-account" className="font-semibold underline">
+                Request account or data deletion
+              </Link>
             </p>
           </div>
 

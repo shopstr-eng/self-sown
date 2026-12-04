@@ -1,3 +1,4 @@
+- [GitHub Actions policy retries](github-actions-policy-retry.md) — local-only policy updates require ordering; a startup-failed rerun may stay queued without jobs, requiring a fresh dispatch.
 - [Adding a marketing/footer page](adding-marketing-page-surfaces.md) — new info page touches ~10 surfaces (footer, nav, meta, sitemap, proxy, PAGE_CONTENT, llms.txt, tests); each fails silently.
 - [Live shipping quote staleness](live-shipping-quote-staleness.md) — input-key each Shippo quote and re-validate at the consumption site, or a stale rate can be charged mid-debounce…
 - [Cashu rules hub](cashu-hub.md) — wallet, escrow, API-drift guardrail, v4 live-only reqs, test harness, staging mint; one-line hooks live in the hub.
@@ -22,6 +23,8 @@
 - [Session token revocation](session-token-revocation.md) — per-seller stamp checked in the shared bearer preamble; revoke never Pro-gated; stamp reads fail closed; stamp advances only via one atomic GREATEST upsert.
 - [Auth credential storage v2](auth-credential-storage-v2.md) — user nsecs/passwords via credential-crypto.ts: AES-GCM + AUTH_ENCRYPTION_KEY; legacy rows migrate lazily; writes fail closed without the secret.
 - [OAuth local key unlock](oauth-unlock-lifecycle.md) — provider identity must not derive a passphrase; handoff is one-use, legacy migration preserves ciphertext, optional unlock is memory-only.
+- [Mobile authentication parity](mobile-auth-parity.md) — email/OAuth main menu, Nostr submenu with Back; remote transport keys are never seller backups.
+- [Mobile store audience](mobile-store-audience.md) — target independent sellers eligible for Square/Stripe accounts; use adult targeting, not Apple's content rating.
 - [Isolated validation environment](isolated-validation-environment.md) — no-proc namespace sandbox needs Babel tests, scratch Unix-socket PostgreSQL, and measured Metro descriptor limits.
 - [Server-authoritative money records need a marker](multi-seller-split-payload-duality.md) — authority marker + fail-closed write + retention ≥ actionability; never fall back to client payload.
 - [DB lookups must not swallow outages as null](db-lookup-null-vs-outage.md) — webhook-consumed accessors must throw on DB error; null = genuinely missing (loud marker + 200)…
@@ -99,8 +102,8 @@
 - [Force-push to protected main](force-push-protected-main.md) — main rejects force-push; toggle allow_force_pushes via REST API, push, restore saved protection JSON.
 - [Sharp in Next standalone](sharp-next-standalone.md) — pnpm tracing can omit Sharp package metadata/libvips despite a green build; verify and repair the nested runtime package context.
 - [Brand positioning: local food, not raw milk](brand-positioning-local-food.md) — public copy must lead with local food + artisan goods; raw-milk-first positioning is dismissed.
-- [Regulations harness / producer platform plan](regulations-harness-plan.md) — canonical doc = docs/producer-platform-plan.md; audience = farmers + local food producers + food DTC brands; regulatory FIRST, then finance/production tooling; P0 = corpus + rule engine + chat wedge.
-- [Regulation answer safety contract](regulations-rule-engine-contract.md) — engine decides, LLM only explains with citation-binding validation; unknown = agency contact, loud; empty corpus answering "unknown" is correct, not a bug.
+- [Regulations harness / producer platform plan](regulations-harness-plan.md) — canonical doc = docs/producer-platform-plan.md; corpus = user's 10 states (WA OR ID MT WY CA NV TX NY PA); regulatory FIRST.
+- [Regulation answer safety contract](regulations-rule-engine-contract.md) — engine decides, LLM only explains (citation + number grounding); sources drift → run regulations:check-sources; prod DB is external Neon.
 - [Regulation trust gates](regulations-trust-gates.md) — golden Q&A eval harness in CI + framing drift guards + attorney sign-off per case; sign-off can't be faked by flipping a status field.
 - [Ops-alert per-day dedup](ops-alert-dedup.md) — repeatable ops alerts go through the shared pro_settings-backed dedup helper (per-key advisory lock)…
 - [Blog broadcast dedup ledgers](blog-broadcast-dedup-ledger.md) — per-segment version claims + immutable per-recipient ledger (capture source is mutable…
@@ -150,3 +153,5 @@
 - [Web and mobile release gate](web-mobile-release-gate.md) — state-machine/TLA and DeepSec work must be resolved and verified live before resuming the store release.
 - [App Store Tap to Pay entitlement gate](appstore-entitlement-verification.md) — submit iOS via scripts/submit-ios.mjs; it verifies the IPA embedded profile keeps the proximity-reader entitlement + production aps-environment.
 - [Xcode 27 requires scene support](xcode27-scene-support.md) — pinning an Xcode 27 image alone can break launch; Expo's supported scene migration requires SDK 57.0.23+ or SDK 58.
+- [Mobile transport security](mobile-network-transport.md) — RN legacy fetch ignores redirect:error; initialize Expo before network guards and verify native transport before claiming encryption.
+- [Deletion and ingestion atomicity](deletion-ingestion-atomicity.md) — suppress before replacement deletes and stock writes under one owner-locked transaction; insert triggers alone are insufficient.

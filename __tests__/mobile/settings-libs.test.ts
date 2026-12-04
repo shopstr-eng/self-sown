@@ -35,6 +35,11 @@ import {
   validateBlossomServerUrl,
   validateMintUrl,
   validateRelayUrl,
+  verifyMintReachable,
+  verifyBlossomServerReachable,
+  publishMints,
+  publishRelayLists,
+  publishBlossomServers,
 } from "@/apps/mobile/lib/account-settings";
 import {
   deleteAddress,
@@ -159,6 +164,28 @@ describe("account preferences", () => {
     asyncStorageStore.clear();
   });
 
+  it("keeps insecure saved entries visible for correction without rewriting them", async () => {
+    asyncStorageStore.set(`self-sown:account:mints:${PUBKEY}`, JSON.stringify(["http://old.example"]));
+    asyncStorageStore.set(`self-sown:account:read-relays:${PUBKEY}`, JSON.stringify(["ws://old.example"]));
+    asyncStorageStore.set(`self-sown:account:blossom-servers:${PUBKEY}`, JSON.stringify(["http://media.example"]));
+    const preferences = await loadAccountPreferences(fakeSession(PUBKEY));
+    expect(preferences.mints).toEqual(["http://old.example"]);
+    expect(preferences.readRelays).toEqual(["ws://old.example"]);
+    expect(preferences.blossomServers).toEqual(["http://media.example"]);
+    expect(validateMintUrl(preferences.mints[0]!)).toMatch(/Settings/);
+    expect(validateRelayUrl(preferences.readRelays[0]!)).toMatch(/Settings/);
+    expect(validateBlossomServerUrl(preferences.blossomServers[0]!)).toMatch(/Settings/);
+  });
+
+  it("rejects insecure probes and publication before fetching or signing", async () => {
+    await expect(verifyMintReachable("http://old.example")).rejects.toThrow(/encrypted/);
+    await expect(verifyBlossomServerReachable("http://old.example")).rejects.toThrow(/encrypted/);
+    const session = fakeSession(PUBKEY);
+    await expect(publishMints(session, ["http://old.example"])).rejects.toThrow(/encrypted/);
+    await expect(publishBlossomServers(session, ["http://old.example"])).rejects.toThrow(/encrypted/);
+    await expect(publishRelayLists(session, { all: [], read: [], write: ["ws://old.example"] })).rejects.toThrow(/encrypted/);
+  });
+
   it("treats a fresh sign-in's publish targets as shared relays, not a write-only list", async () => {
     // Sign-in initializes session.writeRelays = session.relays; the write-only
     // NIP-65 category must still start empty so relays are not listed twice.
@@ -220,11 +247,11 @@ describe("account preferences", () => {
 });
 
 describe("account settings validators", () => {
-  it("requires wss/ws relay URLs within the length cap", () => {
+  it("requires secure relay URLs within the length cap", () => {
     expect(validateRelayUrl("")).toBeTruthy();
     expect(validateRelayUrl("https://relay.example.com")).toBeTruthy();
     expect(validateRelayUrl("wss://relay.example.com")).toBeNull();
-    expect(validateRelayUrl("ws://relay.example.com")).toBeNull();
+    expect(validateRelayUrl("ws://relay.example.com")).toBeTruthy();
     expect(validateRelayUrl(`wss://${"a".repeat(600)}`)).toBeTruthy();
   });
 

@@ -1,5 +1,5 @@
 import {
-  signEventTemplate,
+  signSellerEvent,
   publishSignedEvent,
   cacheSignedEvent,
 } from "@self-sown/nostr";
@@ -153,7 +153,7 @@ export async function saveCommunity(
   session: SellerSession,
   draft: CommunityDraft
 ): Promise<void> {
-  const signedEvent = signEventTemplate(session, {
+  const signedEvent = await signSellerEvent(session, {
     kind: COMMUNITY_KIND,
     created_at: Math.floor(Date.now() / 1000),
     content: "",
@@ -174,7 +174,7 @@ export async function deleteCommunity(
   session: SellerSession,
   eventId: string
 ): Promise<void> {
-  const deleteEvent = signEventTemplate(session, {
+  const deleteEvent = await signSellerEvent(session, {
     kind: 5,
     created_at: Math.floor(Date.now() / 1000),
     content: "Self-sown deletion request",

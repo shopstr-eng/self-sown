@@ -23,12 +23,14 @@ export interface NostrEventRecord {
   sig?: string;
 }
 
-export type SellerAuthMethod = "email" | "nsec";
+export type SellerAuthMethod = "email" | "nsec" | "google" | "apple" | "bunker";
 
 export interface SellerSession {
   authMethod: SellerAuthMethod;
   pubkey: string;
   nsec: string;
+  /** Remote-signing transport key; never the seller's private key. */
+  bunker?: { pubkey: string; relays: string[]; secret?: string; clientNsec: string };
   email?: string;
   relays: string[];
   writeRelays: string[];

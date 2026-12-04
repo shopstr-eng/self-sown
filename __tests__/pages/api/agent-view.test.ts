@@ -46,6 +46,7 @@ const MARKETING_PATHS = [
   "/tap-to-pay",
   "/terms",
   "/privacy",
+  "/delete-account",
   ...SEO_PAGE_PATHS,
 ];
 
@@ -63,6 +64,7 @@ const PAGE_FINGERPRINT: Record<string, string> = {
   "/tap-to-pay": "Tap to Pay on iPhone requires a supported payment app",
   "/terms": "# Terms of Service",
   "/privacy": "# Privacy Policy",
+  "/delete-account": "# Delete account or data",
   // SEO pages: the markdown's first line is `# ${h1}` (seoPageToMarkdown).
   ...Object.fromEntries(
     Object.values(SEO_PAGES).map((p) => [p.path, `# ${p.h1}`])

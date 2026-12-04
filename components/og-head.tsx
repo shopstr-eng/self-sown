@@ -86,6 +86,6 @@ export const DEFAULT_OG: OgMetaProps = {
   title: "Self-sown - Sell Local Products Online. Zero Platform Fees.",
   description:
     "List your products in minutes and keep 100% of every sale. Free forever, and no one can shut your store down. Get paid in Bitcoin, cards, or cash.",
-  image: "/self-sown-black.png",
+  image: "/og-preview.png",
   url: "/",
 };
