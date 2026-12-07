@@ -58,6 +58,14 @@ Do not run full-page accessibility snapshots, DOM dumps, or screenshots on the A
 - Asset commit PATCH (`uploaded: true`) should include `sourceFileChecksum` (MD5 hex of the bytes).
 - A REJECTED version is still editable: rename its versionString to the new build's semver instead of creating a new version; it keeps screenshots, review credentials and attachment, and resubmission reuses the rejected (UNRESOLVED_ISSUES) review. To resubmit: first PATCH the REJECTED reviewSubmissionItem with `attributes.resolved: true` (→ READY_FOR_REVIEW), THEN PATCH the submission `submitted: true`. Skipping the resolve step returns a misleading 409 "Version is not ready to be submitted yet, please try again later" forever — retrying does not help.
 
+## First subscriptions ride on the version (web UI only)
+
+The app's FIRST subscriptions must be submitted together with an app version. `POST /v1/subscriptionSubmissions` returns 409 FIRST_SUBSCRIPTION_MUST_BE_SUBMITTED_ON_VERSION, and reviewSubmissionItems has no subscription relationship. A human must add them in the version page's "In-App Purchases and Subscriptions" section before submitting; otherwise Apple rejects under 2.1(b) "IAP products have not been submitted".
+
+**How to apply:** before submitting any version whose build sells a never-reviewed subscription, have the user tick them on the version page; the API path works only after the first approval.
+
+When the version is still in a rejected (UNRESOLVED_ISSUES) submission, the web UI puts the subscriptions into a separate draft submission and then reports "add an app version". Adding the version to that draft returns 409 ITEM_PART_OF_ANOTHER_SUBMISSION. To fix it, PATCH the rejected submission with `canceled: true`, POST the version item to the draft that holds the subscriptions, then PATCH that draft with `submitted: true`. Verified: the version and both subscriptions went to WAITING_FOR_REVIEW.
+
 ## Public API vs web UI
 
 - **App Privacy / data usages (`appDataUsages`)**: no public API path exists (all 404). Apple exposes only a private `PATCH /iris/v1/appDataUsages/{usageID}` contract usable from a web session. Treat App Privacy as an App Store Connect web-UI step.
