@@ -1445,19 +1445,19 @@ async function initializeTables(): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_account_recovery_pubkey ON account_recovery(pubkey);
       CREATE INDEX IF NOT EXISTS idx_account_recovery_email ON account_recovery(email);
 
-      -- Account recovery tokens table
+      -- Match the recovery routes and db/schema.sql. CREATE-only: existing
+      -- email/token rows remain valid; do not reinterpret pubkey/token_hash rows.
       CREATE TABLE IF NOT EXISTS account_recovery_tokens (
         id SERIAL PRIMARY KEY,
-        pubkey VARCHAR(64) NOT NULL,
-        token_hash VARCHAR(255) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        token VARCHAR(255) NOT NULL UNIQUE,
         expires_at TIMESTAMP NOT NULL,
         used BOOLEAN DEFAULT FALSE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
 
-      ALTER TABLE account_recovery_tokens ADD COLUMN IF NOT EXISTS token_hash VARCHAR(255);
-
-      CREATE INDEX IF NOT EXISTS idx_account_recovery_tokens_token_hash ON account_recovery_tokens(token_hash);
+      -- No column migration here: an older, incompatible bootstrap requires
+      -- an explicit migration review, not a lossy token conversion at startup.
 
       -- Recovery email verifications table
       CREATE TABLE IF NOT EXISTS recovery_email_verifications (

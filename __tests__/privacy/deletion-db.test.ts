@@ -39,6 +39,14 @@ describeDb("account/data deletion against PostgreSQL", () => {
     process.env.DATABASE_URL = process.env.PRIVACY_TEST_DATABASE_URL!;
     await ensureTablesInitialized();
     db = getDbPool();
+    // Explicit historical fixture: the corrected bootstrap now uses email/token.
+    // These cases exercise deletion compatibility with pubkey/token_hash tables.
+    await db.query(`DROP TABLE account_recovery_tokens;
+      CREATE TABLE account_recovery_tokens (
+        id SERIAL PRIMARY KEY, pubkey VARCHAR(64) NOT NULL,
+        token_hash VARCHAR(255) NOT NULL, expires_at TIMESTAMP NOT NULL,
+        used BOOLEAN DEFAULT FALSE, created_at TIMESTAMP DEFAULT now()
+      )`);
   }, 60000);
   beforeEach(async () => {
     await db.query("DELETE FROM inventory_log WHERE product_id IN (SELECT product_id FROM inventory WHERE seller_pubkey=ANY($1::text[]))",[[owner,other]]);

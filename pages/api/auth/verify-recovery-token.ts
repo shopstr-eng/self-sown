@@ -43,7 +43,7 @@ export default async function handler(
         .json({ error: "This recovery token has already been used" });
     }
 
-    if (new Date(expires_at) < new Date()) {
+    if (new Date(expires_at) <= new Date()) {
       return res.status(400).json({ error: "This recovery token has expired" });
     }
 
@@ -51,7 +51,10 @@ export default async function handler(
       "SELECT auth_type FROM account_recovery WHERE email = $1",
       [email]
     );
-    const authType = recoveryResult.rows[0]?.auth_type || "email";
+    if (recoveryResult.rows.length !== 1) {
+      return res.status(400).json({ error: "Invalid recovery identity" });
+    }
+    const authType = recoveryResult.rows[0].auth_type;
 
     res.status(200).json({ success: true, email, authType });
   } catch (error) {

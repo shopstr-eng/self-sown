@@ -37,7 +37,7 @@ export default async function handler(
       [email]
     );
 
-    if (recoveryRecord.rows.length === 0) {
+    if (recoveryRecord.rows.length !== 1) {
       return res.status(200).json({
         success: true,
         message:

@@ -84,3 +84,18 @@ transaction, fail explicitly on unknown formats, and resolve legacy ownership
 only through server-held identity mappings. Preserve shared or ambiguous records
 instead of deleting another account's data based on a mailbox alone. Verify
 rollback, safe retry and cross-account isolation on both formats.
+
+## Recovery-token migration boundary
+
+Keep the recovery bootstrap correction CREATE-only for existing installations.
+An older hash-only recovery table must get a separately reviewed migration;
+never infer a bearer token from its hash or guess a mailbox from a public key.
+
+**Why:** the deployed email/token format supports outstanding recovery links,
+while the erroneous bootstrap used a different identity and token representation.
+Converting or replacing either format automatically risks losing valid links or
+binding them to the wrong account.
+
+**How to apply:** preserve existing rows and constraints during bootstrap fixes,
+test historical fixtures, and review backups, writers and ownership mappings
+before any migration of the incompatible format.

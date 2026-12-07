@@ -20,5 +20,6 @@ export ESCROW_CONCURRENCY_TEST_DATABASE_URL='postgresql://validation@localhost/p
 export UCP_CONCURRENCY_TEST_DATABASE_URL="$ESCROW_CONCURRENCY_TEST_DATABASE_URL"
 export UCP_CHECKOUT_TEST_DATABASE_URL="$ESCROW_CONCURRENCY_TEST_DATABASE_URL"
 export RELEASE_PROTOCOL_TEST_DATABASE_URL="$ESCROW_CONCURRENCY_TEST_DATABASE_URL"
+export RECOVERY_TEST_DATABASE_URL="$ESCROW_CONCURRENCY_TEST_DATABASE_URL"
 node --max-old-space-size=1536 node_modules/jest/bin/jest.js \
   --config scripts/isolated-jest.config.cjs --runInBand --no-cache --no-coverage "$@"

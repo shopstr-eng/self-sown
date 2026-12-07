@@ -39,9 +39,10 @@ export default async function handler(
 
   try {
     await client.connect();
+    await client.query("BEGIN");
 
     const tokenResult = await client.query(
-      "SELECT email, expires_at, used FROM account_recovery_tokens WHERE token = $1",
+      "SELECT email, expires_at, used FROM account_recovery_tokens WHERE token = $1 FOR UPDATE",
       [token]
     );
 
@@ -57,16 +58,16 @@ export default async function handler(
         .json({ error: "This recovery token has already been used" });
     }
 
-    if (new Date(expires_at) < new Date()) {
+    if (new Date(expires_at) <= new Date()) {
       return res.status(400).json({ error: "This recovery token has expired" });
     }
 
     const recoveryRecord = await client.query(
-      "SELECT pubkey, recovery_key_hash, recovery_encrypted_nsec, auth_type FROM account_recovery WHERE email = $1",
+      "SELECT pubkey, recovery_key_hash, recovery_encrypted_nsec, auth_type FROM account_recovery WHERE email = $1 FOR UPDATE",
       [email]
     );
 
-    if (recoveryRecord.rows.length === 0) {
+    if (recoveryRecord.rows.length !== 1) {
       return res
         .status(400)
         .json({ error: "No recovery information found for this email" });
@@ -92,14 +93,18 @@ export default async function handler(
     if (auth_type === "email") {
       // v2 credential storage; throws (→ 500) if AUTH_ENCRYPTION_KEY is
       // unset rather than persisting a weak row.
-      await client.query(
-        "UPDATE email_auth SET password_hash = $1, encrypted_nsec = $2 WHERE email = $3",
+      const updated = await client.query(
+        "UPDATE email_auth SET password_hash = $1, encrypted_nsec = $2 WHERE email = $3 AND pubkey = $4",
         [
           hashPassword(email, newPassword),
           encryptEmailNsec(nsec, email, newPassword),
           email,
+          pubkey,
         ]
       );
+      if (updated.rowCount !== 1) {
+        throw new Error("Recovery identity does not match email credentials");
+      }
     }
 
     const newRecoveryEncryptedNsec = encryptNsecWithRecoveryKey(
@@ -115,6 +120,7 @@ export default async function handler(
       "UPDATE account_recovery_tokens SET used = TRUE WHERE token = $1",
       [token]
     );
+    await client.query("COMMIT");
 
     res.status(200).json({
       success: true,
@@ -126,6 +132,9 @@ export default async function handler(
     console.error("Reset password error:", error);
     res.status(500).json({ error: "Internal server error" });
   } finally {
+    // Also rolls back early validation returns; a committed transaction is
+    // unaffected. Never leave a token consumed after a failed credential write.
+    await client.query("ROLLBACK").catch(() => {});
     await client.end();
   }
 }
