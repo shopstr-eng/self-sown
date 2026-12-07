@@ -50,6 +50,16 @@ export default async function handler(
       return res.status(404).json({ error: "No membership on file" });
     }
 
+    // App Store subscriptions can only be cancelled by the subscriber through
+    // Apple; flipping our local flag would claim a cancellation Apple never
+    // received and the seller would keep being billed.
+    if (membership.billing_method === "apple" && !membership.lifetime) {
+      return res.status(409).json({
+        error:
+          "This membership is billed by Apple. Cancel it on your iPhone in Settings → your name → Subscriptions.",
+      });
+    }
+
     if (membership.stripe_subscription_id) {
       await withStripeRetry(() =>
         getProStripe().subscriptions.update(

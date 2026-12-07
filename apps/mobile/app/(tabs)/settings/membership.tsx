@@ -10,6 +10,15 @@ import {
   StatusPill,
 } from "@/components/seller-ui";
 import LoadingScreen from "@/components/loading-screen";
+import {
+  isAppleIapConfigured,
+  isAppleIapPlatform,
+  loadAppleOffers,
+  openAppleSubscriptionManagement,
+  purchaseApplePlan,
+  restoreApplePurchases,
+  type AppleOffer,
+} from "@/lib/apple-iap";
 import { getErrorMessage } from "@/lib/error-utils";
 import {
   createProCheckoutRedirectBaseUrl,
@@ -25,6 +34,7 @@ import {
   membershipOffers,
   proHistoryMethodLabel,
   proHistoryTermLabel,
+  syncAppleMembership,
   syncProMembership,
   waitForMembershipEntitlement,
   PRO_ANNUAL_PRICE_CENTS,
@@ -36,6 +46,9 @@ import {
 } from "@/lib/pro-membership";
 import { useSessionStore } from "@/stores/session-store";
 import { sellerThemeTokens } from "@/theme/tokens";
+
+const TERMS_URL = "https://self-sown.com/terms";
+const PRIVACY_URL = "https://self-sown.com/privacy";
 
 function formatPrice(cents: number): string {
   return `$${(cents / 100).toLocaleString(undefined, {
@@ -61,6 +74,40 @@ export default function MembershipScreen() {
   const [pendingAction, setPendingAction] = useState<string | null>(null);
 
   const pubkey = session?.pubkey;
+  // iPhone/iPad: memberships are sold through Apple in-app purchase only.
+  const useApple = isAppleIapPlatform();
+  const [appleOffers, setAppleOffers] = useState<
+    Partial<Record<ProCheckoutPlan, AppleOffer>>
+  >({});
+  const [appleOffersError, setAppleOffersError] = useState("");
+
+  useEffect(() => {
+    if (!useApple || !pubkey) return;
+    if (!isAppleIapConfigured()) {
+      setAppleOffersError("In-app purchases aren't available in this build.");
+      return;
+    }
+    let cancelled = false;
+    loadAppleOffers(pubkey)
+      .then((offers) => {
+        if (cancelled) return;
+        setAppleOffers(offers);
+        setAppleOffersError(
+          Object.keys(offers).length === 0
+            ? "App Store plans couldn't be loaded. Try again later."
+            : ""
+        );
+      })
+      .catch((caughtError) => {
+        if (cancelled) return;
+        setAppleOffersError(
+          getErrorMessage(caughtError, "App Store plans couldn't be loaded.")
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [useApple, pubkey]);
 
   // History is a separate signed read; a failure there must not blank the
   // membership status, so it keeps its own state and error.
@@ -174,6 +221,68 @@ export default function MembershipScreen() {
     }
   };
 
+  const confirmAppleMembership = async (successMessage: string) => {
+    setActionMessage("Confirming your purchase with the App Store...");
+    const view = await syncAppleMembership(session);
+    setMembership(view);
+    setActionMessage(
+      view.isPro
+        ? successMessage
+        : "We couldn't find an active App Store purchase for this account."
+    );
+  };
+
+  const handleApplePurchase = async (plan: ProCheckoutPlan) => {
+    const offer = appleOffers[plan];
+    if (!offer) return;
+    setPendingAction(plan);
+    setActionError("");
+    setActionMessage("");
+    try {
+      const outcome = await purchaseApplePlan(session.pubkey, offer);
+      if (outcome === "cancelled") {
+        setActionMessage("Purchase cancelled — no changes were made.");
+        return;
+      }
+      await confirmAppleMembership("Welcome to Herd! Your membership is active.");
+      await refreshHistory();
+    } catch (caughtError) {
+      setActionError(
+        getErrorMessage(caughtError, "The purchase could not be completed.")
+      );
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
+  const handleAppleRestore = async () => {
+    setPendingAction("restore");
+    setActionError("");
+    setActionMessage("");
+    try {
+      await restoreApplePurchases(session.pubkey);
+      await confirmAppleMembership("Your App Store purchase was restored.");
+    } catch (caughtError) {
+      setActionError(
+        getErrorMessage(caughtError, "Purchases could not be restored.")
+      );
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
+  const handleAppleManage = async () => {
+    setActionError("");
+    try {
+      await openAppleSubscriptionManagement(session.pubkey);
+      await refresh();
+    } catch (caughtError) {
+      setActionError(
+        getErrorMessage(caughtError, "Subscription settings could not be opened.")
+      );
+    }
+  };
+
   const handleOpenReceipt = async (url: string) => {
     try {
       await WebBrowser.openBrowserAsync(url);
@@ -212,7 +321,11 @@ export default function MembershipScreen() {
       <ScreenTitle
         eyebrow="Settings"
         title="Membership"
-        description="Buy or manage your Herd membership. Card payment is handled securely by Stripe in a browser sheet — nothing is stored in the app."
+        description={
+          useApple
+            ? "Buy or manage your Herd membership. Purchases are made through your Apple ID."
+            : "Buy or manage your Herd membership. Card payment is handled securely by Stripe in a browser sheet — nothing is stored in the app."
+        }
       />
 
       <SellerCard
@@ -235,7 +348,93 @@ export default function MembershipScreen() {
         />
       </SellerCard>
 
-      {showUpgrade && offers ? (
+      {useApple && showUpgrade && offers ? (
+        <SellerCard
+          title={
+            membership?.isTrialing
+              ? "Keep Herd after your trial"
+              : "Upgrade to Herd"
+          }
+          description={
+            appleOffersError ||
+            (offers.subscriptionPlans
+              ? "Choose a plan. Herd turns on as soon as Apple confirms the purchase."
+              : "Switch to a one-time Wrangler lifetime purchase — no more renewals.")
+          }
+        >
+          {offers.subscriptionPlans && appleOffers.monthly ? (
+            <ActionButton
+              label={`Herd Monthly — ${appleOffers.monthly.priceString}/month`}
+              onPress={() => void handleApplePurchase("monthly")}
+              loading={pendingAction === "monthly"}
+              disabled={isBusy && pendingAction !== "monthly"}
+            />
+          ) : null}
+          {offers.subscriptionPlans && appleOffers.yearly ? (
+            <ActionButton
+              label={`Herd Yearly — ${appleOffers.yearly.priceString}/year`}
+              onPress={() => void handleApplePurchase("yearly")}
+              loading={pendingAction === "yearly"}
+              disabled={isBusy && pendingAction !== "yearly"}
+            />
+          ) : null}
+          {offers.lifetime && appleOffers.lifetime ? (
+            <ActionButton
+              label={`Wrangler Lifetime — ${appleOffers.lifetime.priceString} once`}
+              onPress={() => void handleApplePurchase("lifetime")}
+              loading={pendingAction === "lifetime"}
+              disabled={isBusy && pendingAction !== "lifetime"}
+              variant={offers.subscriptionPlans ? "secondary" : "primary"}
+            />
+          ) : null}
+          <Text style={styles.legal}>
+            Payment is charged to your Apple ID. Herd Monthly and Herd Yearly
+            renew automatically at the same price unless cancelled at least 24
+            hours before the end of the current period. Manage or cancel in
+            your App Store account settings. Wrangler Lifetime is a one-time
+            purchase.
+          </Text>
+          <View style={styles.receiptRow}>
+            <ActionButton
+              label="Terms of Use"
+              onPress={() => void handleOpenReceipt(TERMS_URL)}
+              variant="secondary"
+              disabled={isBusy}
+            />
+            <ActionButton
+              label="Privacy Policy"
+              onPress={() => void handleOpenReceipt(PRIVACY_URL)}
+              variant="secondary"
+              disabled={isBusy}
+            />
+          </View>
+        </SellerCard>
+      ) : null}
+
+      {useApple ? (
+        <SellerCard
+          title="App Store purchases"
+          description="Bought Herd with this Apple ID before, or reinstalled the app? Restore your purchase here."
+        >
+          <ActionButton
+            label="Restore purchases"
+            onPress={() => void handleAppleRestore()}
+            loading={pendingAction === "restore"}
+            disabled={isBusy && pendingAction !== "restore"}
+            variant="secondary"
+          />
+          {membership?.billingMethod === "apple" && !membership.isLifetime ? (
+            <ActionButton
+              label="Manage subscription"
+              onPress={() => void handleAppleManage()}
+              disabled={isBusy}
+              variant="secondary"
+            />
+          ) : null}
+        </SellerCard>
+      ) : null}
+
+      {!useApple && showUpgrade && offers ? (
         <SellerCard
           title={
             membership?.isTrialing
@@ -344,7 +543,7 @@ export default function MembershipScreen() {
         </SellerCard>
       ) : null}
 
-      {offers?.portal ? (
+      {!useApple && offers?.portal ? (
         <SellerCard
           title="Manage membership"
           description="Update your card, download receipts, or cancel in Stripe's billing portal."
@@ -396,6 +595,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     marginTop: 4,
+  },
+  legal: {
+    color: sellerThemeTokens.mutedText,
+    fontSize: 12,
+    lineHeight: 17,
   },
   message: {
     color: sellerThemeTokens.text,

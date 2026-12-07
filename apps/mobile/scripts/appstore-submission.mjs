@@ -628,7 +628,11 @@ async function main() {
   process.exit(code ?? 0);
 }
 
-main().catch((error) => {
-  console.error(`\n\u2717 ${error.message}\n`);
-  process.exit(1);
-});
+// Only run the CLI when executed directly, so other scripts (appstore-iap.mjs)
+// can import createClient without triggering a command.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(`\n\u2717 ${error.message}\n`);
+    process.exit(1);
+  });
+}

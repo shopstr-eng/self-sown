@@ -28,7 +28,7 @@ export interface MobileMembershipView {
   isPro: boolean;
   isTrialing: boolean;
   isLifetime: boolean;
-  billingMethod: "stripe" | "manual" | null;
+  billingMethod: "stripe" | "manual" | "apple" | null;
   term: "monthly" | "yearly" | null;
   trialEnd: string | null;
   currentPeriodEnd: string | null;
@@ -281,6 +281,21 @@ export async function syncProMembership(session: SellerSession): Promise<void> {
   }
 }
 
+// After an App Store purchase or restore, ask the server to re-read the
+// seller's purchases from RevenueCat and apply them. Returns the updated
+// membership. Unlike the Stripe sync this one throws: it is the only way the
+// purchase becomes visible right away, so the screen must report a failure.
+export async function syncAppleMembership(
+  session: SellerSession
+): Promise<MobileMembershipView> {
+  return postSigned(
+    session,
+    "/api/pro/apple-sync",
+    "sync_apple_membership",
+    { pubkey: session.pubkey }
+  );
+}
+
 // Poll the public status endpoint until the entitlement lands or the attempt
 // budget runs out. Bounded so a slow webhook never spins forever.
 export async function waitForMembershipEntitlement(
@@ -403,9 +418,14 @@ export function describeMembership(view: MobileMembershipView): {
       return {
         label: "Herd — past due",
         tone: "warning",
-        detail: end
-          ? `Your last payment failed. Update your card before ${end} to keep Herd features.`
-          : "Your last payment failed. Update your card to keep Herd features.",
+        detail:
+          view.billingMethod === "apple"
+            ? end
+              ? `Apple couldn't renew your membership. Update your payment method in the App Store before ${end} to keep Herd features.`
+              : "Apple couldn't renew your membership. Update your payment method in the App Store to keep Herd features."
+            : end
+              ? `Your last payment failed. Update your card before ${end} to keep Herd features.`
+              : "Your last payment failed. Update your card to keep Herd features.",
       };
     }
     case "readonly": {

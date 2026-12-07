@@ -271,6 +271,17 @@ const ProMembershipSection = () => {
               </div>
             )}
 
+          {membership.billingMethod === "apple" && !membership.isLifetime && (
+            <div className="flex items-start gap-2 text-sm text-gray-600">
+              <InformationCircleIcon className="mt-0.5 h-5 w-5 shrink-0" />
+              <p>
+                Your membership is billed by Apple through the Self-sown iPhone
+                app. To change or cancel it, open Settings on your iPhone, tap
+                your name, then Subscriptions.
+              </p>
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-3">
             {canCancel && (
               <Button

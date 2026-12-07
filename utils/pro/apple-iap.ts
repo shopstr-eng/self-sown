@@ -68,6 +68,28 @@ export interface RevenueCatPurchase {
   environment?: string;
 }
 
+const MAX_IDS_PER_EVENT = 20;
+
+// App user IDs a RevenueCat webhook event refers to (pubkeys only).
+export function collectWebhookAppUserIds(body: unknown): string[] {
+  const event =
+    body && typeof body === "object"
+      ? (body as { event?: Record<string, unknown> }).event
+      : undefined;
+  if (!event || typeof event !== "object") return [];
+  const candidates: unknown[] = [event.app_user_id, event.original_app_user_id];
+  for (const key of ["aliases", "transferred_from", "transferred_to"]) {
+    const list = event[key];
+    if (Array.isArray(list)) candidates.push(...list);
+  }
+  const ids = new Set<string>();
+  for (const value of candidates) {
+    if (isAppleAppUserId(value)) ids.add(value);
+    if (ids.size >= MAX_IDS_PER_EVENT) break;
+  }
+  return [...ids];
+}
+
 export interface AppleMembershipDecision {
   lifetime: "owned" | "refunded" | "none";
   subscription: {

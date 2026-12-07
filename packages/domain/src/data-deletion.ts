@@ -10,6 +10,7 @@ export type DeletionScope = { mode: "account" | "data"; categories: DeletionCate
 export const DELETION_NOTICE = [
   "Deletion is irreversible. Back up your Nostr key and export any wallet funds before continuing.",
   "Deleting a Self-sown account does not destroy your Nostr identity, external wallets, or Stripe/Square accounts.",
+  "Deleting your account does not cancel a membership bought through Apple. Cancel it on your iPhone in Settings → your name → Subscriptions, or Apple will keep billing you.",
   "Independent relays may retain copies even after accepting a signed deletion request. Messages authored by other keys cannot be deleted from relays with your key.",
   "Relay requests cover owned events known to Self-sown. Uncached history or additional relays may need a separate inventory; contact support@self-sown.com for help.",
   "Payment, fulfillment, dispute and fund-recovery records may need review or retention. We do not promise immediate deletion of those records or third-party backups.",

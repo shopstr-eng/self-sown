@@ -13,7 +13,8 @@
       },
       "env": {
         "MOBILE_APP_VARIANT": "development",
-        "EAS_PROJECT_ID": "0b827bc9-9288-4747-b7d3-b811bb384860"
+        "EAS_PROJECT_ID": "0b827bc9-9288-4747-b7d3-b811bb384860",
+        "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY": "appl_RJkJEHZQkiIVDtWPrLAvsguytjD"
       },
       "node": "22.23.2"
     },
@@ -23,7 +24,8 @@
       "env": {
         "MOBILE_APP_VARIANT": "staging",
         "EXPO_PUBLIC_API_BASE_URL": "https://self-sown.com",
-        "EAS_PROJECT_ID": "0b827bc9-9288-4747-b7d3-b811bb384860"
+        "EAS_PROJECT_ID": "0b827bc9-9288-4747-b7d3-b811bb384860",
+        "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY": "appl_RJkJEHZQkiIVDtWPrLAvsguytjD"
       },
       "android": {
         "buildType": "apk"
@@ -55,7 +57,8 @@
         "MOBILE_APP_VARIANT": "production",
         "EXPO_PUBLIC_API_BASE_URL": "https://self-sown.com",
         "EAS_PROJECT_ID": "0b827bc9-9288-4747-b7d3-b811bb384860",
-        "EXPO_NO_CAPABILITY_SYNC": "1"
+        "EXPO_NO_CAPABILITY_SYNC": "1",
+        "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY": "appl_RJkJEHZQkiIVDtWPrLAvsguytjD"
       },
       "node": "22.23.2"
     }

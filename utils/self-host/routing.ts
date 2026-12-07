@@ -66,6 +66,8 @@ export function isSelfHostBlockedApi(pathname: string): boolean {
     pathname.startsWith("/api/pro/create-lifetime") ||
     pathname.startsWith("/api/pro/create-subscription") ||
     pathname.startsWith("/api/pro/cancel") ||
+    pathname.startsWith("/api/pro/apple-sync") ||
+    pathname.startsWith("/api/pro/revenuecat-webhook") ||
     pathname.startsWith("/api/pro/manual-invoice") ||
     pathname.startsWith("/api/pro/confirm-invoice") ||
     pathname.startsWith("/api/pro/verify-invoice")
