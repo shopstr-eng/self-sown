@@ -957,7 +957,8 @@ $aff_migrate$;
 CREATE TABLE IF NOT EXISTS pro_memberships (
     id SERIAL PRIMARY KEY,
     pubkey TEXT NOT NULL UNIQUE,
-    billing_method TEXT CHECK (billing_method IN ('stripe', 'manual')),
+    -- 'apple' = App Store in-app purchase via RevenueCat (iOS app).
+    billing_method TEXT CHECK (billing_method IN ('stripe', 'manual', 'apple')),
     term TEXT CHECK (term IN ('monthly', 'yearly')),
     -- Wrangler lifetime grant: never expires, lapse timeline ignored.
     lifetime BOOLEAN NOT NULL DEFAULT FALSE,

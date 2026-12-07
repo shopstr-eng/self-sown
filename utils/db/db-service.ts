@@ -2176,7 +2176,7 @@ async function initializeTables(): Promise<void> {
       CREATE TABLE IF NOT EXISTS pro_memberships (
           id SERIAL PRIMARY KEY,
           pubkey TEXT NOT NULL UNIQUE,
-          billing_method TEXT CHECK (billing_method IN ('stripe', 'manual')),
+          billing_method TEXT CHECK (billing_method IN ('stripe', 'manual', 'apple')),
           term TEXT CHECK (term IN ('monthly', 'yearly')),
           status TEXT NOT NULL DEFAULT 'free',
           stripe_customer_id TEXT,
@@ -2196,6 +2196,13 @@ async function initializeTables(): Promise<void> {
 
       ALTER TABLE pro_memberships
         ADD COLUMN IF NOT EXISTS lifetime BOOLEAN NOT NULL DEFAULT FALSE;
+
+      -- Apple in-app purchases (iOS app) are a third billing rail.
+      ALTER TABLE pro_memberships
+        DROP CONSTRAINT IF EXISTS pro_memberships_billing_method_check;
+      ALTER TABLE pro_memberships
+        ADD CONSTRAINT pro_memberships_billing_method_check
+        CHECK (billing_method IN ('stripe', 'manual', 'apple'));
 
       CREATE INDEX IF NOT EXISTS idx_pro_memberships_pubkey ON pro_memberships(pubkey);
       CREATE INDEX IF NOT EXISTS idx_pro_memberships_stripe_subscription_id ON pro_memberships(stripe_subscription_id);

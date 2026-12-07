@@ -57,6 +57,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
+    "react-native-purchases": "11.1.1",
     "react-native-qrcode-svg": "6.3.49",
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "~5.7.0",

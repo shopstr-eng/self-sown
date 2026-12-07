@@ -541,6 +541,109 @@ export async function revokeProMembership(pubkey: string): Promise<void> {
   }
 }
 
+/**
+ * Write the App Store (RevenueCat) subscription state for a seller. The caller
+ * passes the authoritative period end read from RevenueCat, so a refund that
+ * shortens the period is reflected too. Two rows are never touched:
+ *   - a lifetime (Wrangler) row, which an Apple subscription can't improve;
+ *   - a row still backed by a live Stripe subscription whose paid period runs
+ *     past the Apple one (Stripe stays the source of truth for that seller).
+ * Reminder bookkeeping resets only when the period actually moves forward.
+ * Returns whether the row was written.
+ */
+export async function applyProAppleState(args: {
+  pubkey: string;
+  term: ProTerm;
+  currentPeriodEnd: Date;
+  graceUntil: Date;
+  readonlyUntil: Date;
+  cancelAtPeriodEnd: boolean;
+}): Promise<boolean> {
+  let client;
+  try {
+    client = await getDbPool().connect();
+    const result = await client.query(
+      `INSERT INTO pro_memberships
+         (pubkey, billing_method, term, status, current_period_end,
+          grace_until, readonly_until, cancel_at_period_end, updated_at)
+       VALUES ($1, 'apple', $2, 'active', $3, $4, $5, $6, now())
+       ON CONFLICT (pubkey) DO UPDATE SET
+         billing_method = 'apple',
+         term = EXCLUDED.term,
+         status = EXCLUDED.status,
+         current_period_end = EXCLUDED.current_period_end,
+         grace_until = EXCLUDED.grace_until,
+         readonly_until = EXCLUDED.readonly_until,
+         cancel_at_period_end = EXCLUDED.cancel_at_period_end,
+         trial_reminder_sent_at = CASE
+           WHEN EXCLUDED.current_period_end >
+                COALESCE(pro_memberships.current_period_end, '-infinity'::timestamp)
+           THEN NULL ELSE pro_memberships.trial_reminder_sent_at END,
+         due_reminder_sent_at = CASE
+           WHEN EXCLUDED.current_period_end >
+                COALESCE(pro_memberships.current_period_end, '-infinity'::timestamp)
+           THEN NULL ELSE pro_memberships.due_reminder_sent_at END,
+         readonly_notice_sent_at = CASE
+           WHEN EXCLUDED.current_period_end >
+                COALESCE(pro_memberships.current_period_end, '-infinity'::timestamp)
+           THEN NULL ELSE pro_memberships.readonly_notice_sent_at END,
+         hidden_notice_sent_at = CASE
+           WHEN EXCLUDED.current_period_end >
+                COALESCE(pro_memberships.current_period_end, '-infinity'::timestamp)
+           THEN NULL ELSE pro_memberships.hidden_notice_sent_at END,
+         updated_at = now()
+       WHERE NOT pro_memberships.lifetime
+         AND NOT (
+           pro_memberships.billing_method = 'stripe'
+           AND pro_memberships.stripe_subscription_id IS NOT NULL
+           AND COALESCE(pro_memberships.current_period_end, '-infinity'::timestamp)
+               > EXCLUDED.current_period_end
+         )`,
+      [
+        args.pubkey,
+        args.term,
+        args.currentPeriodEnd,
+        args.graceUntil,
+        args.readonlyUntil,
+        args.cancelAtPeriodEnd,
+      ]
+    );
+    return (result.rowCount ?? 0) > 0;
+  } finally {
+    if (client) client.release();
+  }
+}
+
+/**
+ * Revoke a lifetime grant that was bought through Apple and later refunded.
+ * Scoped to Apple-billed lifetime rows so it can never strip a lifetime paid
+ * by card, Bitcoin, or granted by an admin. Returns whether a row changed.
+ */
+export async function revokeAppleLifetimeMembership(
+  pubkey: string
+): Promise<boolean> {
+  let client;
+  try {
+    client = await getDbPool().connect();
+    const result = await client.query(
+      `UPDATE pro_memberships
+         SET lifetime = FALSE,
+             status = 'canceled',
+             term = NULL,
+             current_period_end = NULL,
+             grace_until = NULL,
+             readonly_until = NULL,
+             cancel_at_period_end = TRUE,
+             updated_at = now()
+       WHERE pubkey = $1 AND lifetime AND billing_method = 'apple'`,
+      [pubkey]
+    );
+    return (result.rowCount ?? 0) > 0;
+  } finally {
+    if (client) client.release();
+  }
+}
+
 export async function listAllProMemberships(): Promise<ProMembershipRow[]> {
   let client;
   try {

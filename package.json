@@ -55,6 +55,7 @@
     "@heroui/theme": "2.4.26",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@noble/hashes": "1.3.1",
+    "@replit/connectors-sdk": "0.7.0",
     "@self-sown/api-client": "file:./packages/api-client",
     "@self-sown/domain": "file:./packages/domain",
     "@self-sown/nostr": "file:./packages/nostr",

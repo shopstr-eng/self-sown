@@ -1,0 +1,214 @@
+// Apple in-app purchase rail for Herd memberships (iOS app only).
+//
+// The iOS app sells the same three plans through the App Store using
+// RevenueCat (react-native-purchases), with the seller's Nostr pubkey as the
+// RevenueCat app user ID. The server never trusts the client or a webhook body
+// for entitlement: every grant comes from reading the customer's purchases
+// straight from RevenueCat's REST API (through the Replit RevenueCat
+// connector) and mapping that onto the shared pro_memberships row.
+//
+// Two callers trigger a sync: the app right after a purchase/restore (signed
+// by the seller) and RevenueCat's webhook (renewals, cancellations, refunds),
+// which is only a "re-read this customer" nudge.
+
+import { ReplitConnectors } from "@replit/connectors-sdk";
+
+import {
+  applyProAppleState,
+  getProMembership,
+  grantLifetimeMembership,
+  revokeAppleLifetimeMembership,
+} from "@/utils/db/pro-membership";
+import {
+  computeLapseTimeline,
+  PRO_STRIPE_GRACE_DAYS,
+  type ProTerm,
+} from "@/utils/pro/constants";
+import { cancelExistingProSubscription } from "@/utils/pro/membership";
+
+// RevenueCat project + product ids created for the iOS app. These are
+// identifiers, not credentials (the connector holds the credential).
+export const REVENUECAT_PROJECT_ID = "projf45ca13f";
+export const REVENUECAT_PRODUCTS = {
+  monthly: { id: "prodd9195e0891", storeId: "selfsown_herd_monthly" },
+  yearly: { id: "prodc4155a3b25", storeId: "selfsown_herd_yearly" },
+  lifetime: { id: "prod9b2953233c", storeId: "selfsown_wrangler_lifetime" },
+} as const;
+
+// Owner decision: App Store prices are the card prices + 30% to offset Apple's
+// commission. These are the targets used when creating the App Store Connect
+// products (each lands on Apple's nearest available price point). The app
+// itself always displays StoreKit's localized price, never these numbers.
+export const APPLE_IAP_PRICE_MARKUP = 1.3;
+export function appleTargetPriceCents(cardPriceCents: number): number {
+  return Math.round(cardPriceCents * APPLE_IAP_PRICE_MARKUP);
+}
+
+const PUBKEY_RE = /^[0-9a-f]{64}$/;
+
+export function isAppleAppUserId(value: unknown): value is string {
+  return typeof value === "string" && PUBKEY_RE.test(value);
+}
+
+// Subset of RevenueCat API v2 Subscription / Purchase objects we rely on.
+export interface RevenueCatSubscription {
+  product_id: string;
+  current_period_ends_at?: number | null;
+  ends_at?: number | null;
+  gives_access?: boolean;
+  status?: string;
+  auto_renewal_status?: string;
+  environment?: string;
+}
+
+export interface RevenueCatPurchase {
+  product_id: string;
+  status?: string; // "owned" | "refunded"
+  environment?: string;
+}
+
+export interface AppleMembershipDecision {
+  lifetime: "owned" | "refunded" | "none";
+  subscription: {
+    term: ProTerm;
+    periodEnd: Date;
+    cancelAtPeriodEnd: boolean;
+  } | null;
+}
+
+function termForProduct(productId: string): ProTerm | null {
+  if (productId === REVENUECAT_PRODUCTS.monthly.id) return "monthly";
+  if (productId === REVENUECAT_PRODUCTS.yearly.id) return "yearly";
+  return null;
+}
+
+/**
+ * Pure mapping from RevenueCat's view of a customer to what the membership row
+ * should say. Lifetime wins over any subscription. Among subscriptions the one
+ * whose access runs latest is used; a subscription that no longer gives access
+ * (expired or refunded) ends at the earlier of its period end and `ends_at`,
+ * so refunds shorten access instead of leaving the full period in place.
+ */
+export function decideAppleMembership(
+  subscriptions: RevenueCatSubscription[],
+  purchases: RevenueCatPurchase[]
+): AppleMembershipDecision {
+  const lifetimePurchases = purchases.filter(
+    (p) => p.product_id === REVENUECAT_PRODUCTS.lifetime.id
+  );
+  const lifetime = lifetimePurchases.some((p) => p.status !== "refunded")
+    ? "owned"
+    : lifetimePurchases.length > 0
+      ? "refunded"
+      : "none";
+
+  let best: AppleMembershipDecision["subscription"] = null;
+  for (const sub of subscriptions) {
+    const term = termForProduct(sub.product_id);
+    if (!term) continue;
+    const periodEndMs = sub.current_period_ends_at ?? null;
+    if (!periodEndMs || !Number.isFinite(periodEndMs)) continue;
+    let endMs = periodEndMs;
+    if (sub.gives_access === false && sub.ends_at && sub.ends_at < endMs) {
+      endMs = sub.ends_at;
+    }
+    if (best && best.periodEnd.getTime() >= endMs) continue;
+    best = {
+      term,
+      periodEnd: new Date(endMs),
+      cancelAtPeriodEnd:
+        sub.gives_access === false ||
+        sub.status === "expired" ||
+        (sub.auto_renewal_status !== undefined &&
+          sub.auto_renewal_status !== "will_renew" &&
+          sub.auto_renewal_status !== "will_change_product" &&
+          sub.auto_renewal_status !== "has_already_renewed"),
+    };
+  }
+
+  return { lifetime, subscription: best };
+}
+
+let connectors: ReplitConnectors | null = null;
+function getConnectors(): ReplitConnectors {
+  if (!connectors) connectors = new ReplitConnectors();
+  return connectors;
+}
+
+async function listCustomerItems<T>(
+  pubkey: string,
+  kind: "subscriptions" | "purchases"
+): Promise<T[]> {
+  const path =
+    `/v2/projects/${REVENUECAT_PROJECT_ID}/customers/` +
+    `${encodeURIComponent(pubkey)}/${kind}?limit=100`;
+  const response = await getConnectors().proxy("revenuecat", path, {
+    method: "GET",
+  });
+  // RevenueCat answers 404 for an app user ID it has never seen: no purchases.
+  if (response.status === 404) return [];
+  if (!response.ok) {
+    throw new Error(`RevenueCat ${kind} lookup failed (${response.status})`);
+  }
+  const body = (await response.json()) as { items?: T[] };
+  return Array.isArray(body.items) ? body.items : [];
+}
+
+export type AppleSyncResult =
+  | "lifetime"
+  | "subscription"
+  | "subscription_skipped"
+  | "lifetime_revoked"
+  | "none";
+
+/**
+ * Re-read a seller's App Store purchases from RevenueCat and apply them to
+ * their membership. Safe to call any number of times: every write is an
+ * idempotent upsert of RevenueCat's current answer. Throws on RevenueCat or
+ * database errors so webhook deliveries are retried.
+ */
+export async function syncAppleMembership(
+  pubkey: string
+): Promise<AppleSyncResult> {
+  if (!isAppleAppUserId(pubkey)) {
+    throw new Error("Invalid app user id");
+  }
+  const [subscriptions, purchases] = await Promise.all([
+    listCustomerItems<RevenueCatSubscription>(pubkey, "subscriptions"),
+    listCustomerItems<RevenueCatPurchase>(pubkey, "purchases"),
+  ]);
+  const decision = decideAppleMembership(subscriptions, purchases);
+
+  if (decision.lifetime === "owned") {
+    const existing = await getProMembership(pubkey);
+    if (!existing?.lifetime) {
+      // Stop any card subscription so the seller is never billed twice.
+      await cancelExistingProSubscription(pubkey);
+      await grantLifetimeMembership({ pubkey, billingMethod: "apple" });
+    }
+    return "lifetime";
+  }
+
+  let revoked = false;
+  if (decision.lifetime === "refunded") {
+    revoked = await revokeAppleLifetimeMembership(pubkey);
+  }
+
+  if (decision.subscription) {
+    const { graceUntil, readonlyUntil } = computeLapseTimeline(
+      decision.subscription.periodEnd,
+      PRO_STRIPE_GRACE_DAYS
+    );
+    const written = await applyProAppleState({
+      pubkey,
+      term: decision.subscription.term,
+      currentPeriodEnd: decision.subscription.periodEnd,
+      graceUntil,
+      readonlyUntil,
+      cancelAtPeriodEnd: decision.subscription.cancelAtPeriodEnd,
+    });
+    return written ? "subscription" : "subscription_skipped";
+  }
+
+  return revoked ? "lifetime_revoked" : "none";
+}

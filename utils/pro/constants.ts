@@ -5,7 +5,8 @@
 // client components/contexts.
 
 export type ProTerm = "monthly" | "yearly";
-export type ProBillingMethod = "stripe" | "manual";
+// "apple" = App Store in-app purchase (iOS app, verified through RevenueCat).
+export type ProBillingMethod = "stripe" | "manual" | "apple";
 export type ProManualMethod = "bitcoin" | "fiat";
 
 // Effective, resolved membership status used everywhere in the app.

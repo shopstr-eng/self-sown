@@ -157,3 +157,4 @@
 - [Mobile transport security](mobile-network-transport.md) — RN legacy fetch ignores redirect:error; initialize Expo before network guards and verify native transport before claiming encryption.
 - [Deletion and ingestion atomicity](deletion-ingestion-atomicity.md) — suppress before replacement deletes and stock writes under one owner-locked transaction; insert triggers alone are insufficient.
 - [Public moderation and private attachments](public-moderation-private-attachments.md) — public safety checks must not decrypt private communications; encrypted agreements may still have a PDF MIME type.
+- [Apple IAP pricing](apple-iap-pricing.md) — App Store membership prices = card prices +30% (owner rule); app shows StoreKit price, never hardcoded.
