@@ -35,13 +35,14 @@ export const REVENUECAT_PRODUCTS = {
   lifetime: { id: "prod9b2953233c", storeId: "selfsown_wrangler_lifetime" },
 } as const;
 
-// Owner decision: App Store prices are the card prices + 30% to offset Apple's
-// commission. These are the targets used when creating the App Store Connect
-// products (each lands on Apple's nearest available price point). The app
-// itself always displays StoreKit's localized price, never these numbers.
-export const APPLE_IAP_PRICE_MARKUP = 1.3;
+// Owner decision: App Store prices are grossed up so that, after Apple's 30%
+// commission, the seller-facing net equals the card price (card / 0.7:
+// $21 -> $30/mo, $168 -> $240/yr, $2,100 -> $3,000 lifetime). These are the
+// targets used when creating the App Store Connect products. The app itself
+// always displays StoreKit's localized price, never these numbers.
+export const APPLE_IAP_COMMISSION_RATE = 0.3;
 export function appleTargetPriceCents(cardPriceCents: number): number {
-  return Math.round(cardPriceCents * APPLE_IAP_PRICE_MARKUP);
+  return Math.round(cardPriceCents / (1 - APPLE_IAP_COMMISSION_RATE));
 }
 
 const PUBKEY_RE = /^[0-9a-f]{64}$/;
