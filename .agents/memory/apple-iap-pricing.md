@@ -22,3 +22,17 @@ ASC price points: customerPrice strings are loosely formatted ("30.0"), compare
 numerically; an IAP's iapPriceSchedule exists even when unpriced (check
 manualPrices); full-territory subscription pricing is ~175 POSTs and can exceed
 a 5-minute shell timeout — run detached and re-run (script is idempotent).
+
+Keep the unpriced Lifetime product detached from the current RevenueCat
+offering, not just hidden by the app's Lifetime flag.
+
+**Why:** RevenueCat resolves the offering's products through StoreKit before the
+app filters packages. A client-side visibility flag does not prevent a request
+for an unavailable store product. Detaching a package association preserves the
+product and historical purchases.
+
+**How to apply:** when disabling a store plan, inspect the actual current
+RevenueCat offering and remove its product association there too. Matching SDK
+keys, identifiers and credential-configured flags do not prove on-device
+StoreKit retrieval works; verify in TestFlight, and independently check Apple's
+active paid agreement, banking/tax requirements and review metadata.

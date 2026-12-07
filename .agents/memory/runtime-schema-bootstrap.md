@@ -66,3 +66,21 @@ prod had every column that exists only in `initializeTables()`
   old narrow type (e.g. utm_tracking shipped as VARCHAR(45), schema said 255, and
   every long value 22001'd). Widening VARCHAR is metadata-only and safe to run on
   every boot.
+
+## Verify historical schemas, not just a fresh bootstrap
+
+Fresh-schema integration tests cannot prove compatibility with a deployed table
+that predates the current bootstrap definition. Inspect actual column metadata
+when a transactional operation fails only in production, and test the historical
+shape explicitly before changing it.
+
+**Why:** an empty-account deletion passed fresh-PostgreSQL tests but failed in
+production because a credential table retained its older ownership format.
+`CREATE TABLE IF NOT EXISTS` does not reconcile existing columns. Suppressing the
+error or skipping credential cleanup would hide incomplete deletion.
+
+**How to apply:** support the recognized historical formats inside the same
+transaction, fail explicitly on unknown formats, and resolve legacy ownership
+only through server-held identity mappings. Preserve shared or ambiguous records
+instead of deleting another account's data based on a mailbox alone. Verify
+rollback, safe retry and cross-account isolation on both formats.

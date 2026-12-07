@@ -5,6 +5,20 @@ description: Two recurring traps when driving the bash tool — pkill kills the 
 
 # Agent bash sandbox gotchas
 
+## Release-only commits can trigger unrelated formatting and OOM
+
+A version-only commit can fail its pre-commit hook after formatting unrelated
+files across the repository, even when the mobile tests and typecheck passed.
+
+**Why:** repository-wide hook work competes with the running app for memory;
+a failed commit does not undo the formatter's working-tree changes.
+
+**How to apply:** record the clean/dirty baseline before committing. If the hook
+fails, inspect and remove only changes proven to come from the hook, retaining
+all pre-existing work. For a release-only version bump, run scoped lint and
+format checks explicitly before using `HUSKY=0`; do not silently ship unrelated
+formatting or claim the failed full hook passed.
+
 ## `pkill -f <pattern>` kills the agent's OWN shell
 
 Every bash command that ran `pkill -f '<pattern>'` exited 143 (SIGTERM) with no

@@ -6,6 +6,21 @@ Driving an App Store submission through the ASC public API (ES256 key). Several 
 
 - ES256 signature MUST be ieee-p1363 encoded, not the default DER: `crypto.sign('sha256', data, { key: createPrivateKey(pem), dsaEncoding: 'ieee-p1363' })`. DER encoding returns 401 NOT_AUTHORIZED with no useful detail.
 
+## TestFlight processing and tester availability
+
+Read the build's `buildBetaDetail` relationship to distinguish
+`IN_BETA_TESTING` internally from `READY_FOR_BETA_SUBMISSION` externally.
+`builds/{id}/betaGroups` does not support GET; read a group's `builds`
+collection instead, without a `sort` parameter.
+
+**Why:** a successful upload or `processingState: VALID` does not establish
+availability to every tester group. Internal distribution can be active while
+external testers still require beta submission.
+
+**How to apply:** follow relationship links returned by Apple rather than
+guessing plural resource names. Verify the intended group's build membership
+and beta state before telling the user the build is available.
+
 ## Enumeration without burning the submission limit
 
 - `POST /v1/reviewSubmissions` then `POST /v1/reviewSubmissionItems` and read `errors[0].meta.associatedErrors` — it enumerates every missing field with its JSON pointer, the fastest authoritative checklist.

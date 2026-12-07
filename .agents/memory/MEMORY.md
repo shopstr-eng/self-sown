@@ -104,7 +104,7 @@
 - [Brand positioning: local food, not raw milk](brand-positioning-local-food.md) — public copy must lead with local food + artisan goods; raw-milk-first positioning is dismissed.
 - [Commerce content policy scope](commerce-content-policy-scope.md) — owner excludes sensitive content and age-restricted commerce; Terms alone do not establish store-rating answers.
 - [Regulations harness / producer platform plan](regulations-harness-plan.md) — canonical doc = docs/producer-platform-plan.md; corpus = user's 10 states (WA OR ID MT WY CA NV TX NY PA); regulatory FIRST.
-- [Regulation answer safety contract](regulations-rule-engine-contract.md) — engine decides, LLM only explains (citation + number grounding); sources drift → run regulations:check-sources; prod DB is external Neon.
+- [Regulation answer safety contract](regulations-rule-engine-contract.md) — engine decides, LLM only explains (citation + number grounding); sources drift → run regulations:check-sources.
 - [Regulation trust gates](regulations-trust-gates.md) — golden Q&A eval harness in CI + framing drift guards + attorney sign-off per case; sign-off can't be faked by flipping a status field.
 - [Ops-alert per-day dedup](ops-alert-dedup.md) — repeatable ops alerts go through the shared pro_settings-backed dedup helper (per-key advisory lock)…
 - [Blog broadcast dedup ledgers](blog-broadcast-dedup-ledger.md) — per-segment version claims + immutable per-recipient ledger (capture source is mutable…
