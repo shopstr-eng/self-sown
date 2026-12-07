@@ -1,6 +1,7 @@
 import { waitFor } from "@testing-library/react";
 import { BLASTR_RELAY } from "@self-sown/domain";
 import { createNostrProfileEvent } from "../nostr-helper-functions";
+import { requirePublicContent } from "@/utils/content-policy";
 import {
   cacheEventToDatabase,
   trackFailedRelayPublish,
@@ -17,6 +18,11 @@ jest.mock("@/utils/timeout", () => ({
     new Promise((resolve, reject) => fn(resolve, reject)),
 }));
 
+jest.mock("@/utils/content-policy", () => ({
+  requirePublicContent: jest.fn(),
+}));
+
+const mockRequirePublicContent = requirePublicContent as jest.Mock;
 const mockCacheEventToDatabase = cacheEventToDatabase as jest.Mock;
 const mockTrackFailedRelayPublish = trackFailedRelayPublish as jest.Mock;
 
@@ -38,6 +44,7 @@ describe("createNostrProfileEvent", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRequirePublicContent.mockReset().mockResolvedValue(undefined);
     localStorage.clear();
     localStorage.setItem(
       "writeRelays",
@@ -64,11 +71,29 @@ describe("createNostrProfileEvent", () => {
     const result = await profileSavePromise;
 
     expect(result).toEqual(signedEvent);
+    expect(mockRequirePublicContent).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 0, content: signedEvent.content })
+    );
     expect(mockCacheEventToDatabase).toHaveBeenCalledTimes(1);
     expect(mockCacheEventToDatabase).toHaveBeenCalledWith(signedEvent);
     expect(nostr.publish).toHaveBeenCalledTimes(1);
 
     resolvePublish();
+  });
+
+  test("does not sign, cache or publish a profile when content assessment fails", async () => {
+    const error = new Error("Content assessment unavailable");
+    mockRequirePublicContent.mockRejectedValueOnce(error);
+    const nostr = { publish: jest.fn() } as any;
+
+    await expect(
+      createNostrProfileEvent(nostr, signer, signedEvent.content)
+    ).rejects.toThrow(error);
+
+    expect(signer.sign).not.toHaveBeenCalled();
+    expect(mockCacheEventToDatabase).not.toHaveBeenCalled();
+    expect(nostr.publish).not.toHaveBeenCalled();
+    expect(mockTrackFailedRelayPublish).not.toHaveBeenCalled();
   });
 
   test("tracks failed relay publishes in the background without rejecting the caller", async () => {

@@ -14,16 +14,16 @@ import {
 } from "@self-sown/nostr";
 import { verifyEvent } from "nostr-tools";
 
-import { getApiBaseUrl } from "@/lib/api-base-url";
-import { mobileSellerOrdersApiClient } from "@/lib/api-client";
+import { getApiBaseUrl } from "./api-base-url";
+import { mobileSellerOrdersApiClient } from "./api-client";
 import {
   createSellerOrderActionCoordinator,
   retryPendingSellerOrderNotifications,
   type SellerOrderActionDependencies,
-} from "@/lib/order-actions";
-import { createSellerOrderNotificationOutbox } from "@/lib/order-notification-outbox";
-import type { SellerOrdersLoaderDependencies } from "@/lib/order-query";
-import { createSecureOutboxStorage } from "@/lib/secure-outbox-storage";
+} from "./order-actions";
+import { createSellerOrderNotificationOutbox } from "./order-notification-outbox";
+import type { SellerOrdersLoaderDependencies } from "./order-query";
+import { createSecureOutboxStorage } from "./secure-outbox-storage";
 
 const apiBaseUrl = getApiBaseUrl();
 

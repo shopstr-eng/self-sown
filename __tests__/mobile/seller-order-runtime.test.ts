@@ -11,34 +11,9 @@ jest.mock("@react-native-async-storage/async-storage", () => ({}), {
   virtual: true,
 });
 jest.mock("expo-secure-store", () => ({}), { virtual: true });
-jest.mock(
-  "../../lib/api-base-url",
-  () => ({ getApiBaseUrl: () => "https://local.example.invalid" }),
-  { virtual: true }
-);
 jest.mock("../../apps/mobile/lib/api-base-url", () => ({
   getApiBaseUrl: () => "https://local.example.invalid",
 }));
-jest.mock(
-  "../../lib/api-client",
-  () => jest.requireActual("../../apps/mobile/lib/api-client"),
-  { virtual: true }
-);
-jest.mock(
-  "../../lib/order-actions",
-  () => jest.requireActual("../../apps/mobile/lib/order-actions"),
-  { virtual: true }
-);
-jest.mock(
-  "../../lib/order-notification-outbox",
-  () => jest.requireActual("../../apps/mobile/lib/order-notification-outbox"),
-  { virtual: true }
-);
-jest.mock(
-  "../../lib/secure-outbox-storage",
-  () => jest.requireActual("../../apps/mobile/lib/secure-outbox-storage"),
-  { virtual: true }
-);
 
 afterEach(() => jest.restoreAllMocks());
 
