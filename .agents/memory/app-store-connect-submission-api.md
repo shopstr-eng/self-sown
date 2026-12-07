@@ -52,6 +52,12 @@ Do not run full-page accessibility snapshots, DOM dumps, or screenshots on the A
 
 **How to apply:** let the user access credential fields directly. For API checks, inspect values only inside the authenticated process and emit presence/type booleans, never credentials or complete review-detail responses. A credential captured in diagnostics must be reported and treated as exposed; never repeat it in chat.
 
+## Review attachments and asset commits
+
+- A version's App Review detail accepts only ONE attachment (409 "max of 1 attachment"). To give reviewers several recordings, concatenate them into one video and cite timestamps in the review notes; delete the old attachment only after the combined file is ready.
+- Asset commit PATCH (`uploaded: true`) should include `sourceFileChecksum` (MD5 hex of the bytes).
+- A REJECTED version is still editable: rename its versionString to the new build's semver instead of creating a new version; it keeps screenshots, review credentials and attachment, and resubmission reuses the rejected (UNRESOLVED_ISSUES) review. To resubmit: first PATCH the REJECTED reviewSubmissionItem with `attributes.resolved: true` (→ READY_FOR_REVIEW), THEN PATCH the submission `submitted: true`. Skipping the resolve step returns a misleading 409 "Version is not ready to be submitted yet, please try again later" forever — retrying does not help.
+
 ## Public API vs web UI
 
 - **App Privacy / data usages (`appDataUsages`)**: no public API path exists (all 404). Apple exposes only a private `PATCH /iris/v1/appDataUsages/{usageID}` contract usable from a web session. Treat App Privacy as an App Store Connect web-UI step.
