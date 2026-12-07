@@ -36,3 +36,10 @@ RevenueCat offering and remove its product association there too. Matching SDK
 keys, identifiers and credential-configured flags do not prove on-device
 StoreKit retrieval works; verify in TestFlight, and independently check Apple's
 active paid agreement, banking/tax requirements and review metadata.
+
+The owner confirmed monthly/yearly prices loaded in the existing TestFlight
+binary after the missing RevenueCat App Store Connect connection was configured,
+unpriced Lifetime was detached, and the app was reopened. This verified product
+loading, not a completed purchase or restore. Do not claim a particular one of
+those combined changes was the sole cause, or require a new binary for
+dashboard-only corrections.
