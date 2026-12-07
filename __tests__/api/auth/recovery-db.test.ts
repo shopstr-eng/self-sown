@@ -179,6 +179,65 @@ describeDb("recovery handlers against isolated PostgreSQL", () => {
       expect(sendRecoveryEmail).toHaveBeenCalledTimes(3);
     });
 
+    it("serializes overlapping requests per recovery identity", async () => {
+      const otherEmail = "other-recovery-test@example.invalid";
+      const otherPubkey = "b".repeat(64);
+      await db.query(
+        `INSERT INTO account_recovery(pubkey,email,recovery_key_hash,recovery_encrypted_nsec,auth_type)
+         VALUES($1,$2,$3,$4,'email')`,
+        [
+          otherPubkey,
+          otherEmail,
+          hashRecoveryKey(recoveryKey),
+          encryptedRecovery,
+        ]
+      );
+
+      const beforeConcurrentRequests =
+        jest.mocked(sendRecoveryEmail).mock.calls.length;
+      const responses = await Promise.all([
+        call(requestRecovery, { email }),
+        call(requestRecovery, { email }),
+        call(requestRecovery, { email: otherEmail }),
+      ]);
+      expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+
+      const issuedRequests = jest
+        .mocked(sendRecoveryEmail)
+        .mock.calls.slice(beforeConcurrentRequests);
+      const tokensFor = (targetEmail: string) =>
+        issuedRequests
+          .filter(([sentEmail]) => sentEmail === targetEmail)
+          .map(([, link]) => new URL(link).searchParams.get("token")!);
+      const sameAccountTokens = tokensFor(email);
+      const otherAccountTokens = tokensFor(otherEmail);
+      expect(sameAccountTokens).toHaveLength(2);
+      expect(otherAccountTokens).toHaveLength(1);
+      expect(
+        (
+          await Promise.all(
+            sameAccountTokens.map((token) => call(verifyRecovery, { token }))
+          )
+        )
+          .map(({ status }) => status)
+          .sort()
+      ).toEqual([200, 400]);
+
+      expect(
+        (await call(verifyRecovery, { token: otherAccountTokens[0] })).status
+      ).toBe(200);
+      for (const targetEmail of [email, otherEmail]) {
+        expect(
+          (
+            await db.query(
+              "SELECT COUNT(*)::int AS count FROM account_recovery_tokens WHERE email=$1 AND used=FALSE AND expires_at>NOW()",
+              [targetEmail]
+            )
+          ).rows[0].count
+        ).toBe(1);
+      }
+    });
+
     it("allows only one simultaneous reset", async () => {
       const token = await issue();
       const results = await Promise.all([

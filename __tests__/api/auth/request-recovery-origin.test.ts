@@ -54,8 +54,8 @@ beforeEach(() => {
   delete process.env.NEXTAUTH_URL;
   process.env.NEXT_PUBLIC_BASE_URL = "https://self-sown.example";
   queryMock.mockImplementation((sql: string) => {
-    if (sql.includes("SELECT id FROM account_recovery")) {
-      return Promise.resolve({ rows: [{ id: 1 }] });
+    if (sql.includes("SELECT pubkey FROM account_recovery")) {
+      return Promise.resolve({ rows: [{ pubkey: "a".repeat(64) }] });
     }
     return Promise.resolve({ rows: [] });
   });

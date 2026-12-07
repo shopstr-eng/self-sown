@@ -60,20 +60,21 @@ export default async function handler(
   const client = new Client({
     connectionString: process.env["DATABASE_URL"],
   });
+  let transactionOpen = false;
 
   try {
     await client.connect();
-
-    await client.query(
-      "DELETE FROM account_recovery_tokens WHERE expires_at < NOW() OR used = TRUE"
-    );
+    await client.query("BEGIN");
+    transactionOpen = true;
 
     const recoveryRecord = await client.query(
-      "SELECT id FROM account_recovery WHERE email = $1",
+      "SELECT pubkey FROM account_recovery WHERE email = $1",
       [email]
     );
 
     if (recoveryRecord.rows.length !== 1) {
+      await client.query("COMMIT");
+      transactionOpen = false;
       return res.status(200).json({
         success: true,
         message:
@@ -81,6 +82,15 @@ export default async function handler(
       });
     }
 
+    const { pubkey } = recoveryRecord.rows[0];
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+      [`account-recovery-request:${pubkey}`]
+    );
+
+    await client.query(
+      "DELETE FROM account_recovery_tokens WHERE expires_at < NOW() OR used = TRUE"
+    );
     await client.query(
       "UPDATE account_recovery_tokens SET used = TRUE WHERE email = $1 AND used = FALSE",
       [email]
@@ -94,6 +104,9 @@ export default async function handler(
       [email, token, expiresAt]
     );
 
+    await client.query("COMMIT");
+    transactionOpen = false;
+
     const recoveryLink = `${baseUrl}/auth/recover?token=${token}`;
 
     await sendRecoveryEmail(email, recoveryLink);
@@ -104,6 +117,13 @@ export default async function handler(
         "If an account exists with this email, a recovery link has been sent.",
     });
   } catch (error) {
+    if (transactionOpen) {
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackError) {
+        console.error("Request recovery rollback error:", rollbackError);
+      }
+    }
     console.error("Request recovery error:", error);
     res.status(500).json({ error: "Internal server error" });
   } finally {
