@@ -4,7 +4,9 @@
 // skips anything that already exists, so it is safe after a partial failure.
 //
 // Prices are the card prices grossed up so the seller-facing net after Apple's
-// 30% commission equals the card price (card / 0.7): $30/mo, $240/yr, $3,000.
+// 30% commission covers the card price (card / 0.7): $30/mo, $239.99/yr (Apple
+// has no $240.00 point), $3,000. The account is in the Small Business Program
+// (15%), so today the net is higher; the 30% pricing is the owner's choice.
 // They are set in the USA and equalized by Apple to every other territory.
 //
 // Apple still requires a human to (a) upload one App Review screenshot per
@@ -35,7 +37,7 @@ export const SUBSCRIPTIONS = [
     productId: "selfsown_herd_yearly",
     name: "Herd Yearly",
     period: "ONE_YEAR",
-    usd: "240.00",
+    usd: "239.99", // Apple has no $240.00 point
     description: "Herd seller tools, billed yearly",
     groupLevel: 1,
   },
@@ -264,13 +266,13 @@ async function ensureLifetime(client, appId, territories) {
     console.log(`  + availability (${territories.length} territories)`);
   }
 
-  let hasSchedule = true;
-  try {
-    await client.request("GET", `/v2/inAppPurchases/${iap.id}/iapPriceSchedule`);
-  } catch (error) {
-    if (error.status !== 404) throw error;
-    hasSchedule = false;
-  }
+  // Apple returns a schedule object even before any price is set, so check
+  // for actual manual prices rather than the schedule's existence.
+  const manual = await client.request(
+    "GET",
+    `/v1/inAppPurchasePriceSchedules/${iap.id}/manualPrices?limit=1`
+  );
+  const hasSchedule = (manual.data ?? []).length > 0;
   if (!hasSchedule) {
     const point = await findPricePoint(
       client,
