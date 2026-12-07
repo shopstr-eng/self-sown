@@ -24,6 +24,11 @@ export const APPLE_PRODUCT_IDS: Record<ProCheckoutPlan, string> = {
   lifetime: "selfsown_wrangler_lifetime",
 };
 
+// Wrangler Lifetime is not sold on iPhone yet: Apple caps one-time purchases
+// for this account at $1,000, below the lifetime price. The App Store product
+// exists (unpriced); flip this once Apple approves a higher price point.
+export const APPLE_LIFETIME_ENABLED = false;
+
 export function isAppleIapPlatform(): boolean {
   return Platform.OS === "ios";
 }
@@ -72,6 +77,7 @@ export async function loadAppleOffers(
   const result: Partial<Record<ProCheckoutPlan, AppleOffer>> = {};
   for (const pkg of offerings.current?.availablePackages ?? []) {
     const plan = planForProductId(pkg.product.identifier);
+    if (plan === "lifetime" && !APPLE_LIFETIME_ENABLED) continue;
     if (plan && !result[plan]) {
       result[plan] = { plan, priceString: pkg.product.priceString, pkg };
     }

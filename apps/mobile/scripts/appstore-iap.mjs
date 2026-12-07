@@ -5,7 +5,7 @@
 //
 // Prices are the card prices grossed up so the seller-facing net after Apple's
 // 30% commission covers the card price (card / 0.7): $30/mo, $239.99/yr (Apple
-// has no $240.00 point), $3,000. The account is in the Small Business Program
+// has no $240.00 point). Lifetime is not priced (Apple's $1,000 cap). The account is in the Small Business Program
 // (15%), so today the net is higher; the 30% pricing is the owner's choice.
 // They are set in the USA and equalized by Apple to every other territory.
 //
@@ -46,7 +46,11 @@ export const SUBSCRIPTIONS = [
 export const LIFETIME = {
   productId: "selfsown_wrangler_lifetime",
   name: "Wrangler Lifetime",
-  usd: "3000.00",
+  // Unpriced for now: Apple caps one-time purchases for this account at
+  // $1,000, below the lifetime price. The product is created so it can be
+  // priced once Apple approves a higher price point (owner decision: keep
+  // Lifetime off iPhone until then; see APPLE_LIFETIME_ENABLED in the app).
+  usd: null,
   description: "Herd seller tools forever, one payment",
 };
 
@@ -273,7 +277,7 @@ async function ensureLifetime(client, appId, territories) {
     `/v1/inAppPurchasePriceSchedules/${iap.id}/manualPrices?limit=1`
   );
   const hasSchedule = (manual.data ?? []).length > 0;
-  if (!hasSchedule) {
+  if (!hasSchedule && LIFETIME.usd) {
     const point = await findPricePoint(
       client,
       `/v2/inAppPurchases/${iap.id}/pricePoints?filter[territory]=USA&limit=200`,

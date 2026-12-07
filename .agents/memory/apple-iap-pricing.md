@@ -1,15 +1,24 @@
 ---
 name: Apple in-app purchase pricing
-description: Owner rule for App Store membership prices vs card prices, and how the iOS app displays them.
+description: Owner rules for App Store membership prices vs card prices, the lifetime exception, and how the iOS app displays prices.
 ---
 
-App Store (in-app purchase) Herd/Wrangler prices are grossed up so the net
-after Apple's 30% cut equals the card (Stripe) price: price = card / 0.7
-(owner request, 2026-12-06; replaced an earlier +30% markup). Targets: monthly
-$30, yearly $240, lifetime $3,000.
+Rules (owner decisions, 2026-12-06):
+- iPhone subscription prices = card price / 0.7 (priced for a 30% cut even though
+  the account is in the Small Business Program at 15% — owner chose the higher
+  price knowingly). Monthly $30, Yearly $239.99 (no $240.00 point exists).
+- Wrangler Lifetime is NOT sold on iPhone: Apple caps one-time IAP prices at
+  $1,000 for this account. The ASC product exists unpriced; app flag
+  APPLE_LIFETIME_ENABLED stays false until Apple approves a higher price point.
+- Android/web keep card prices. The iOS app shows StoreKit's localized price,
+  never hardcoded cents.
 
-**Why:** owner wants to keep the original amount after Apple's commission.
+**Why:** owner wants to keep at least the card amount after Apple's cut, and
+won't sell lifetime far below its $2,100 card price.
 
-**How to apply:** if card prices change, re-derive Apple prices as card / 0.7
-and update App Store Connect. The iOS app must show StoreKit's localized price
-string, never hardcoded cents. Android/web stay on card prices.
+**How to apply:** if card prices change, re-derive (card / 0.7, snap to an
+existing Apple price point) and re-run apps/mobile/scripts/appstore-iap.mjs.
+ASC price points: customerPrice strings are loosely formatted ("30.0"), compare
+numerically; an IAP's iapPriceSchedule exists even when unpriced (check
+manualPrices); full-territory subscription pricing is ~175 POSTs and can exceed
+a 5-minute shell timeout — run detached and re-run (script is idempotent).

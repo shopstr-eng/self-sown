@@ -11,6 +11,7 @@ import {
 } from "@/components/seller-ui";
 import LoadingScreen from "@/components/loading-screen";
 import {
+  APPLE_LIFETIME_ENABLED,
   isAppleIapConfigured,
   isAppleIapPlatform,
   loadAppleOffers,
@@ -168,8 +169,11 @@ export default function MembershipScreen() {
   const summary = membership ? describeMembership(membership) : null;
   const offers = membership ? membershipOffers(membership) : null;
   const isBusy = pendingAction !== null;
+  // On iPhone only the subscriptions are sold (see APPLE_LIFETIME_ENABLED).
   const showUpgrade = Boolean(
-    offers && (offers.subscriptionPlans || offers.lifetime)
+    offers &&
+      (offers.subscriptionPlans ||
+        (offers.lifetime && (!useApple || APPLE_LIFETIME_ENABLED)))
   );
 
   const settleAfterCheckout = async () => {
@@ -391,8 +395,10 @@ export default function MembershipScreen() {
             Payment is charged to your Apple ID. Herd Monthly and Herd Yearly
             renew automatically at the same price unless cancelled at least 24
             hours before the end of the current period. Manage or cancel in
-            your App Store account settings. Wrangler Lifetime is a one-time
-            purchase.
+            your App Store account settings.
+            {APPLE_LIFETIME_ENABLED
+              ? " Wrangler Lifetime is a one-time purchase."
+              : ""}
           </Text>
           <View style={styles.receiptRow}>
             <ActionButton
