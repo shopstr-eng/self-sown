@@ -3,6 +3,32 @@ import { Client } from "pg";
 import { generateRecoveryToken } from "@/utils/auth/recovery";
 import { sendRecoveryEmail } from "@/utils/email/email-service";
 import { recoveryRequestLimiter } from "@/utils/auth/rate-limit";
+import { getSiteUrl } from "@/utils/site-url";
+
+function getRecoveryOrigin(): string {
+  const configuredUrl = process.env["NEXTAUTH_URL"] || getSiteUrl();
+  let parsed: URL;
+  try {
+    parsed = new URL(configuredUrl);
+  } catch {
+    throw new Error("Invalid recovery site origin");
+  }
+
+  const isLocalHttp =
+    parsed.protocol === "http:" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  if (
+    (parsed.protocol !== "https:" && !isLocalHttp) ||
+    parsed.username ||
+    parsed.password ||
+    parsed.pathname !== "/" ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    throw new Error("Invalid recovery site origin");
+  }
+  return parsed.origin;
+}
 
 export default async function handler(
   req: NextApiRequest,
@@ -19,6 +45,16 @@ export default async function handler(
 
   if (!email) {
     return res.status(400).json({ error: "Email is required" });
+  }
+
+  let baseUrl: string;
+  try {
+    // Resolve only from server configuration; request Host/forwarding headers
+    // are caller-controlled and must never choose the destination in an email.
+    baseUrl = getRecoveryOrigin();
+  } catch (error) {
+    console.error("Request recovery origin error:", error);
+    return res.status(500).json({ error: "Internal server error" });
   }
 
   const client = new Client({
@@ -58,11 +94,6 @@ export default async function handler(
       [email, token, expiresAt]
     );
 
-    const baseUrl =
-      process.env["NEXTAUTH_URL"] ||
-      (req.headers.host
-        ? `${req.headers["x-forwarded-proto"] || "https"}://${req.headers.host}`
-        : "");
     const recoveryLink = `${baseUrl}/auth/recover?token=${token}`;
 
     await sendRecoveryEmail(email, recoveryLink);
