@@ -213,7 +213,15 @@ export function createClient({ fetchImpl = fetch } = {}) {
       }
     }
     await request("PATCH", patchPath ?? `${createPath}/${id}`, {
-      data: { type: resourceType, id, attributes: { uploaded: true } },
+      data: {
+        type: resourceType,
+        id,
+        // Apple verifies the committed bytes against this MD5 checksum.
+        attributes: {
+          uploaded: true,
+          sourceFileChecksum: crypto.createHash("md5").update(buffer).digest("hex"),
+        },
+      },
     });
     return id;
   };

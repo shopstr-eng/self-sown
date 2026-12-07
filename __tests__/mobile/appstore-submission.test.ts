@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { ChildProcess, execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, IncomingMessage, Server, ServerResponse } from "node:http";
@@ -26,6 +27,7 @@ type Body = {
       screenshotDisplayType?: string;
       fileSize?: number;
       uploaded?: boolean;
+      sourceFileChecksum?: string;
       submitted?: boolean;
     };
     relationships?: Record<string, { data?: { id?: string } }>;
@@ -374,6 +376,12 @@ describe("appstore-submission screenshots", () => {
     const patches = state.calls.filter((c) => c.method === "PATCH" && c.path.startsWith("/v1/appScreenshots/"));
     expect(patches).toHaveLength(2);
     expect((patches[0]!.body as Body).data.attributes.uploaded).toBe(true);
+    // Apple requires the MD5 of the committed bytes.
+    const md5s = patches.map((p) => (p.body as Body).data.attributes.sourceFileChecksum).sort();
+    const expected = [png(1290, 2796), png(2048, 2732)]
+      .map((b) => createHash("md5").update(b).digest("hex"))
+      .sort();
+    expect(md5s).toEqual(expected);
   });
 
   it("rejects a wrong-size image before uploading anything", async () => {
