@@ -60,3 +60,20 @@ Do not run full-page accessibility snapshots, DOM dumps, or screenshots on the A
 **Why:** a Tap to Pay review package alone was insufficient because the app had never been submitted and first submission requires the whole listing.
 
 **How to apply:** start any ASC submission work by enumerating missing fields via the reviewSubmission item error, then separate what the API can set (most listing fields, screenshots once you have assets) from what needs the web UI (App Privacy).
+
+## Subscription review screenshot validation
+
+Subscription review screenshots also enforce Apple's accepted image dimensions;
+a real-device capture is not automatically an accepted upload size.
+
+**Why:** genuine 828×1792 screenshots uploaded successfully but then failed
+processing with `IMAGE_INCORRECT_DIMENSIONS`. Copies scaled proportionally to
+1242×2688, encoded as 8-bit sRGB PNG without alpha, were accepted. Each
+subscription has one review-screenshot relationship.
+
+**How to apply:** preserve originals and all screen content, use only an exact
+aspect-ratio-preserving resize to a documented accepted size, and replace only
+the failed reservations created by the current upload. Commit the asset with
+its MD5 checksum, then wait for `assetDeliveryState: COMPLETE`; an upload HTTP
+success is not enough. Check the subscription's state separately. Attaching
+review screenshots can make it `READY_TO_SUBMIT` without submitting any review.
