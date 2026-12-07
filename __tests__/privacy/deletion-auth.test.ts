@@ -49,3 +49,18 @@ it("rejects payload-less proofs for irreversible operations",async()=>{
   expect(res.status).toHaveBeenCalledWith(401);
   expect(processDeletionOperation).not.toHaveBeenCalled();
 });
+it("logs only safe operation and database code when deletion fails",async()=>{
+  const failure = Object.assign(new Error("private email, token and SQL detail"), {
+    code: "42703", detail: "private database values",
+  });
+  jest.mocked(processDeletionOperation).mockRejectedValueOnce(failure);
+  const log = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const payload = body();
+    const res = await call(payload, auth(payload));
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(log).toHaveBeenCalledWith(expect.any(String), { operation: "prepare", code: "42703" });
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/private|token|email|SQL/);
+    expect(res.json).toHaveBeenCalledWith({ error: expect.stringContaining("retry the same request") });
+  } finally { log.mockRestore(); }
+});

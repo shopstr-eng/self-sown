@@ -23,7 +23,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (error instanceof DeletionError) return res.status(error.status).json({ error: error.message });
     if (error instanceof Error && /Choose|Invalid deletion|Invalid data/.test(error.message))
       return res.status(400).json({ error: error.message });
-    console.error("Privacy deletion could not be confirmed. Check the saved request status.");
+    const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+    console.error("Privacy deletion could not be confirmed. Check the saved request status.", {
+      operation: ["prepare", "execute", "status", "relay-status"].includes(req.body.operation) ? req.body.operation : "unknown",
+      code: typeof code === "string" && /^[0-9A-Z]{5}$/.test(code) ? code : "unknown",
+    });
     return res.status(503).json({ error: "The request could not be confirmed. Check its saved status or retry the same request; database deletion is atomic." });
   }
 }

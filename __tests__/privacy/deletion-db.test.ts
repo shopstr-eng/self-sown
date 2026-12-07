@@ -6,6 +6,12 @@ import { cacheEvent, cacheEvents, ensureTablesInitialized, getDbPool } from "@/u
 import { initializeProductEventStock } from "@/utils/db/inventory-service";
 import { PRIVACY_EVENT_TABLES } from "@/utils/privacy/schema";
 
+// These tests isolate database behavior; public-content moderation has its own suite.
+jest.mock("@/utils/server/content-moderation", () => ({
+  assertPublicEventAllowed: jest.fn(async () => {}),
+  filterAllowedPublicEvents: jest.fn(async (events: Event[]) => events),
+}));
+
 // Run only against an explicitly supplied isolated PostgreSQL database.
 const describeDb = process.env.PRIVACY_TEST_DATABASE_URL ? describe : describe.skip;
 const key = generateSecretKey();
@@ -40,7 +46,7 @@ describeDb("account/data deletion against PostgreSQL", () => {
     for (const table of PRIVACY_EVENT_TABLES) await db.query(`DELETE FROM ${table} WHERE pubkey=ANY($1::text[]) OR tags @> $2::jsonb`, [[owner, other], JSON.stringify([["p",owner]])]);
     for (const table of ["privacy_deletion_requests", "privacy_event_suppressions", "privacy_deleted_events"])
       await db.query(`DELETE FROM ${table} WHERE owner_pubkey=ANY($1::text[])`, [[owner,other]]);
-    for (const table of ["email_auth", "pro_memberships"]) await db.query(`DELETE FROM ${table} WHERE pubkey=ANY($1::text[])`, [[owner,other]]);
+    for (const table of ["account_recovery_tokens", "account_recovery", "email_auth", "pro_memberships"]) await db.query(`DELETE FROM ${table} WHERE pubkey=ANY($1::text[])`, [[owner,other]]);
     await db.query("DELETE FROM mcp_orders WHERE buyer_pubkey=ANY($1::text[]) OR seller_pubkey=ANY($1::text[])",[[owner,other]]);
   });
   afterAll(async () => { await db?.end(); });
@@ -117,6 +123,48 @@ describeDb("account/data deletion against PostgreSQL", () => {
     expect(api).toEqual({is_active:false,encrypted_nsec:null});
     expect((await db.query("SELECT id FROM wallet_events WHERE id=$1",[wallet.id])).rowCount).toBe(1);
     expect((await db.query("SELECT value FROM pro_settings WHERE key=$1",[`assistant_session_revoked_before:${owner}`])).rowCount).toBe(1);
+  });
+  it("completes empty-account deletion and safely retries with public-key recovery tokens", async () => {
+    for (const pubkey of [owner, other])
+      await db.query(`INSERT INTO account_recovery_tokens(pubkey,token_hash,expires_at)
+        VALUES($1,$2,now()+interval '1 hour')`, [pubkey, randomUUID()]);
+    const receipt = await prepare("account", []);
+    expect(receipt.eventCount).toBe(0);
+    expect(receipt.templates).toEqual([]);
+    expect((await execute(receipt)).status).toBe("completed");
+    expect((await execute(receipt)).status).toBe("completed");
+    expect((await db.query("SELECT pubkey FROM account_recovery_tokens")).rows).toEqual([{ pubkey: other }]);
+  });
+  it.each([false, true])("handles legacy email recovery tokens without deleting another identity's tokens (shared email: %s)", async (shared) => {
+    const ownEmail = `${owner}@example.invalid`;
+    const otherEmail = shared ? ownEmail : `${other}@example.invalid`;
+    await db.query("ALTER TABLE account_recovery_tokens RENAME TO privacy_test_modern_recovery_tokens");
+    try {
+      await db.query(`CREATE TABLE account_recovery_tokens (
+        id SERIAL PRIMARY KEY,email VARCHAR(255) NOT NULL,token VARCHAR(255) NOT NULL UNIQUE,
+        expires_at TIMESTAMP NOT NULL,used BOOLEAN DEFAULT FALSE,created_at TIMESTAMP DEFAULT now(),
+        token_hash VARCHAR(255))`);
+      for (const [pubkey, email] of [[owner, ownEmail], [other, otherEmail]]) {
+        await db.query(`INSERT INTO account_recovery(pubkey,email,recovery_key_hash,recovery_encrypted_nsec,auth_type)
+          VALUES($1,$2,'synthetic','synthetic','email')`, [pubkey, email]);
+        await db.query(`INSERT INTO email_auth(email,password_hash,pubkey,encrypted_nsec)
+          VALUES($1,'synthetic',$2,'synthetic')`, [`${pubkey}@example.invalid`, pubkey]);
+        await db.query(`INSERT INTO account_recovery_tokens(email,token,expires_at)
+          VALUES($1,$2,now()+interval '1 hour')`, [email, randomUUID()]);
+      }
+      const receipt = await prepare("account", []);
+      expect(receipt.templates).toEqual([]);
+      expect((await execute(receipt)).status).toBe("completed");
+      expect((await execute(receipt)).status).toBe("completed");
+      expect((await db.query("SELECT pubkey FROM email_auth")).rows).toEqual([{ pubkey: other }]);
+      expect((await db.query("SELECT pubkey FROM account_recovery")).rows).toEqual([{ pubkey: other }]);
+      const tokens = await db.query("SELECT email FROM account_recovery_tokens");
+      expect(tokens.rows).toHaveLength(shared ? 2 : 1);
+      expect(tokens.rows.every(row => row.email === otherEmail)).toBe(true);
+    } finally {
+      await db.query("DROP TABLE account_recovery_tokens");
+      await db.query("ALTER TABLE privacy_test_modern_recovery_tokens RENAME TO account_recovery_tokens");
+    }
   });
   it("blocks account deletion while charges recur and rechecks obligations at execution", async () => {
     const receipt=await prepare("account",[]);

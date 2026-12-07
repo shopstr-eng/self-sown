@@ -90,6 +90,22 @@ async function getRequest(db: PoolClient, owner: string, id: string, lock = fals
   if (!row) throw new DeletionError("Deletion request not found.", 404);
   return row;
 }
+async function removeRecoveryTokens(db: PoolClient, owner: string) {
+  const columns = (await db.query(`SELECT attname FROM pg_attribute
+    WHERE attrelid='account_recovery_tokens'::regclass AND attnum>0 AND NOT attisdropped
+    AND attname IN ('pubkey','email')`)).rows.map((row: { attname: string }) => row.attname);
+  if (!columns.length) throw new Error("Unrecognized recovery token ownership schema.");
+  if (columns.includes("pubkey"))
+    await db.query("DELETE FROM account_recovery_tokens WHERE pubkey=$1", [owner]);
+  if (columns.includes("email")) {
+    // Legacy tokens identify a mailbox, not a key. Only remove unambiguously
+    // owned tokens, using server-held recovery records rather than caller email.
+    await db.query(`DELETE FROM account_recovery_tokens t USING account_recovery r
+      WHERE t.email=r.email AND r.pubkey=$1
+      AND NOT EXISTS(SELECT 1 FROM account_recovery other
+        WHERE other.email=t.email AND other.pubkey<>$1)`, [owner]);
+  }
+}
 export async function prepareDeletion(db: PoolClient, owner: string, id: string, raw: unknown, relayInput: unknown): Promise<DeletionReceipt> {
   const scope = normalizeDeletionScope(raw);
   const requestedRelays = validRelays(relayInput);
@@ -190,7 +206,8 @@ async function removeOwned(db: PoolClient, owner: string, scope: DeletionScope, 
   await db.query(`DELETE FROM failed_relay_publishes WHERE owner_pubkey=$1
     AND (event_data::jsonb->>'kind')::int=ANY($2::int[])`, [owner, selected]);
   if (scope.mode === "account") {
-    for (const table of ["account_recovery_tokens", "recovery_email_verifications", "account_recovery", "email_auth", "oauth_auth", "authed_sellers", "mcp_request_proofs"])
+    await removeRecoveryTokens(db, owner);
+    for (const table of ["recovery_email_verifications", "account_recovery", "email_auth", "oauth_auth", "authed_sellers", "mcp_request_proofs"])
       await db.query(`DELETE FROM ${table} WHERE pubkey=$1`, [owner]);
     if (await exists(db, "oauth_login_handoffs"))
       await db.query("DELETE FROM oauth_login_handoffs WHERE payload->>'pubkey'=$1", [owner]);
