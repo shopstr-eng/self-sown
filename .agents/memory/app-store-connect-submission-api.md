@@ -66,6 +66,10 @@ The app's FIRST subscriptions must be submitted together with an app version. `P
 
 When the version is still in a rejected (UNRESOLVED_ISSUES) submission, the web UI puts the subscriptions into a separate draft submission and then reports "add an app version". Adding the version to that draft returns 409 ITEM_PART_OF_ANOTHER_SUBMISSION. To fix it, PATCH the rejected submission with `canceled: true`, POST the version item to the draft that holds the subscriptions, then PATCH that draft with `submitted: true`. Verified: the version and both subscriptions went to WAITING_FOR_REVIEW.
 
+## Subscription apps need a Terms of Use link in the description
+
+Apple's automated check rejects any version offering auto-renewable subscriptions unless every localization's App Description contains a working Terms of Use (EULA) link, or a custom EULA is set in App Store Connect. A privacy policy URL alone does not satisfy it. The description now carries the standard Apple EULA link, the site's terms and privacy links, and auto-renew wording; keep that block when editing copy.
+
 ## Public API vs web UI
 
 - **App Privacy / data usages (`appDataUsages`)**: no public API path exists (all 404). Apple exposes only a private `PATCH /iris/v1/appDataUsages/{usageID}` contract usable from a web session. Treat App Privacy as an App Store Connect web-UI step.
