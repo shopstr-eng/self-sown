@@ -4,6 +4,7 @@ import {
   filterAllowedPublicEvents,
   assessPublicEvent,
   setModerationDecisionStore,
+  MARKETPLACE_LIST_DEADLINE_MS,
 } from "../server/content-moderation";
 import { getSelfHostConfig } from "../self-host/config";
 import { ensureMobileNotificationSchema } from "./mobile-notification-schema";
@@ -3300,7 +3301,9 @@ export async function fetchAllProductsPageFromDb(
       [limit, offset]
     );
 
-    const events = (await filterAllowedPublicEvents(result.rows)).map((row) => ({
+    const events = (await filterAllowedPublicEvents(result.rows, {
+      deadlineMs: MARKETPLACE_LIST_DEADLINE_MS,
+    })).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -8121,16 +8124,12 @@ setModerationDecisionStore({
     await ensureTablesInitialized();
     const recheck = new Date(recheckAt);
     if (outcome === "failed") {
-      // A transient failure never overturns a decision made under the
-      // current policy; it only postpones the next attempt.
+      // A transient failure is never stored as an answer (that would hide the
+      // content until the re-check, even after the cause cleared). It only
+      // postpones the next re-check of an answer made under this policy.
       await getDbPool().query(
-        `INSERT INTO content_moderation_decisions (key, policy_version, allowed, recheck_at)
-         VALUES ($1, $2, false, $3)
-         ON CONFLICT (key) DO UPDATE SET
-           allowed = CASE WHEN content_moderation_decisions.policy_version = EXCLUDED.policy_version
-                          THEN content_moderation_decisions.allowed ELSE false END,
-           policy_version = EXCLUDED.policy_version,
-           recheck_at = EXCLUDED.recheck_at`,
+        `UPDATE content_moderation_decisions SET recheck_at = $3
+         WHERE key = $1 AND policy_version = $2`,
         [key, policyVersion, recheck]
       );
       return;

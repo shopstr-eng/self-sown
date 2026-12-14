@@ -8,8 +8,10 @@ Every public read (marketplace, storefront, profiles, communities) runs its rows
 Rules:
 - Reads serve the stored answer immediately (allowed OR withheld) and re-check in the background once due (allowed 24h, rejected 1h, transient failure 10m).
 - Publishing/uploads (`retryWithheld`) re-assess a stored "no" right away so a past transient failure never blocks a seller.
-- A transient failure (exception, missing provider) never overturns a stored allowed/rejected decision; it only postpones the re-check.
-- List reads wait at most ~4s for never-seen items; late items are withheld this time and saved for the next request.
+- A transient failure (exception, missing provider) never overturns a stored allowed/rejected decision; it only postpones the re-check. It is never INSERTED as a "no" (that hid profiles for 10 min after one bad fetch).
+- Only the marketplace-wide product list has a ~4s deadline. Profiles, storefront config (30019), per-seller products etc. wait for the answer: a withheld kind 0/30019 breaks a whole storefront/custom domain (Dec 2026 incident: naughtygoat.co).
+- False-positive withholds found on real data (Dec 2026): Blossom media redirects (safeFetch needs followRedirects), footer social links + social_posts sections matched as "embedded video", banners >5MB, GIF/AVIF avatars. Before tightening extraction rules, run publicMediaUrls + a fetch over every prod profile/product.
+- Changing extraction rules: bump the `:N` suffix on POLICY_VERSION so stale stored answers are re-assessed.
 - Saturation queues assessments; it must never silently withhold (old behavior hid products under concurrent load).
 - Server product pages are already checked; clients must not re-check them via /api/content/assess (it only delayed paint and burned the 60/min budget).
 

@@ -128,6 +128,75 @@ test.each([
   expect(create).not.toHaveBeenCalled();
 });
 
+test("social links and platform post embeds do not withhold a storefront", async () => {
+  const storefront = event(JSON.stringify({
+    name: "Goat farm",
+    storefront: {
+      sections: [{ type: "social_posts", socialPosts: [
+        { platform: "instagram", url: "https://www.instagram.com/reel/abc/" },
+        { platform: "youtube", url: "https://www.youtube.com/watch?v=abc" },
+      ] }],
+      footer: { socialLinks: [
+        { platform: "tiktok", url: "tiktok.com/@farm" },
+        { platform: "youtube", url: "https://www.youtube.com/@farm" },
+      ] },
+    },
+  }), 30019);
+  expect(publicMediaUrls(storefront)).toEqual([]);
+  await expect(assessPublicEvent(storefront)).resolves.toBe(true);
+  expect(create.mock.calls[0][0].messages[0].content[0].text).toContain("instagram.com/reel/abc");
+});
+
+test("still withholds arbitrary HTML embed sections", async () => {
+  await expect(assessPublicEvent(event(JSON.stringify({
+    storefront: { sections: [{ type: "embed", html: "<script></script>" }] },
+  }), 30019))).resolves.toBe(false);
+  expect(create).not.toHaveBeenCalled();
+});
+
+test("follows media redirects (Blossom/CDN) through the SSRF guard", async () => {
+  const bytes = await sharp({ create: { width: 2, height: 2, channels: 3, background: "#aabbcc" } }).png().toBuffer();
+  (safeFetch as jest.Mock).mockResolvedValueOnce(
+    new Response(Uint8Array.from(bytes), { headers: { "content-type": "image/png" } })
+  );
+  await expect(assessPublicEvent(event('{"picture":"https://npub1x.blossom.band/a.jpg"}', 0)))
+    .resolves.toBe(true);
+  expect(safeFetch).toHaveBeenCalledWith("https://npub1x.blossom.band/a.jpg",
+    expect.objectContaining({ followRedirects: true }));
+});
+
+// The repo's sharp type stub only covers the calls production code uses.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const looseSharp = sharp as unknown as (...args: any[]) => any;
+
+test("assesses large published images (over the upload cap) after downscaling", async () => {
+  const big = await looseSharp({ create: { width: 2000, height: 2000, channels: 3, noise: { type: "gaussian", mean: 128, sigma: 60 } } })
+    .png({ compressionLevel: 0 }).toBuffer();
+  expect(big.length).toBeGreaterThan(5 * 1024 * 1024);
+  (safeFetch as jest.Mock).mockResolvedValueOnce(
+    new Response(Uint8Array.from(big), { headers: { "content-type": "image/png" } })
+  );
+  await expect(assessPublicEvent(event('{"banner":"https://media.example/banner.png"}', 30019)))
+    .resolves.toBe(true);
+  expect(create.mock.calls[0][0].messages[0].content[1].source.media_type).toBe("image/jpeg");
+});
+
+test("assesses still GIF profile pictures but withholds animated ones", async () => {
+  const still = await looseSharp({ create: { width: 4, height: 4, channels: 3, background: "#ccddee" } }).gif().toBuffer();
+  (safeFetch as jest.Mock).mockResolvedValueOnce(
+    new Response(Uint8Array.from(still), { headers: { "content-type": "image/gif" } })
+  );
+  await expect(assessPublicEvent(event('{"picture":"https://media.example/still.gif"}', 0))).resolves.toBe(true);
+  const frame = { create: { width: 4, height: 4, channels: 3 as const, background: "#000000" } };
+  const animated = await looseSharp([await sharp(frame).png().toBuffer(), await sharp({ create: { ...frame.create, background: "#ffffff" } }).png().toBuffer()], { join: { animated: true } })
+    .gif().toBuffer();
+  (safeFetch as jest.Mock).mockResolvedValueOnce(
+    new Response(Uint8Array.from(animated), { headers: { "content-type": "image/gif" } })
+  );
+  await expect(assessPublicEvent(event('{"picture":"https://media.example/anim.gif"}', 0))).resolves.toBe(false);
+  expect(create).toHaveBeenCalledTimes(1);
+});
+
 test("fetches every image through the SSRF guard and withholds inaccessible images", async () => {
   (safeFetch as jest.Mock).mockRejectedValue(new Error("unsafe host"));
   await expect(assessPublicEvent(event("food", 30402, [["image", "http://127.0.0.1/photo"]])))
@@ -198,7 +267,8 @@ describe("durable decisions", () => {
       new Map([...rows].filter(([key]) => keys.includes(key)))),
     saveDecision: jest.fn(async (key: string, _v: string, outcome: string, recheckAt: number) => {
       const existing = rows.get(key);
-      if (outcome === "failed") rows.set(key, { allowed: existing?.allowed ?? false, recheckAt });
+      // Mirrors the real store: a failure only postpones an existing answer.
+      if (outcome === "failed") { if (existing) rows.set(key, { ...existing, recheckAt }); }
       else rows.set(key, { allowed: outcome === "allowed", recheckAt });
     }),
   });
@@ -256,6 +326,18 @@ describe("durable decisions", () => {
       expect.any(String), expect.any(String), "failed", expect.any(Number));
   });
 
+  test("a failure with no earlier answer is not stored as a 'no'", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    create.mockRejectedValueOnce(new Error("offline"));
+    const profile = event('{"name":"Farm"}', 0);
+    await expect(filterAllowedPublicEvents([profile])).resolves.toEqual([]);
+    expect(store.rows.size).toBe(0);
+    // The next read assesses again and shows the content once it passes.
+    await expect(filterAllowedPublicEvents([profile])).resolves.toEqual([profile]);
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
   test("re-checks due decisions in the background while serving the stored answer", async () => {
     const listing = event("Old approval");
     const store = makeStore();
@@ -310,6 +392,18 @@ describe("durable decisions", () => {
     expect(store.saveDecision).toHaveBeenCalledTimes(1);
     await expect(filterAllowedPublicEvents([slow], { deadlineMs: 10 })).resolves.toEqual([slow]);
     expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  test("without a deadline, reads wait for the answer (profiles, storefronts)", async () => {
+    let finish!: () => void;
+    create.mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve(decision("allow"));
+    }));
+    const storefront = event('{"name":"Shop"}', 30019);
+    const read = filterAllowedPublicEvents([storefront]);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    finish();
+    await expect(read).resolves.toEqual([storefront]);
   });
 
   test("queues assessments past the concurrency limit instead of withholding them", async () => {

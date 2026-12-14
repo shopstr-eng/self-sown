@@ -10,6 +10,10 @@ import {
 } from "@/utils/content-policy";
 
 export const MAX_CONTENT_BYTES = 5 * 1024 * 1024;
+// Images already published on the web (banners, photos) are often larger
+// than our upload cap; they are downscaled before assessment, and the pixel
+// limit below still bounds decoding work.
+const MAX_REMOTE_IMAGE_BYTES = 25 * 1024 * 1024;
 const MAX_TEXT_LENGTH = 60_000;
 const MAX_MEDIA = 8;
 const MAX_PARALLEL = 4;
@@ -23,9 +27,11 @@ const MEMORY_WITHHOLD_MS = 60_000;
 const RECHECK_ALLOWED_MS = 24 * 60 * 60_000; // catches media swapped behind a URL
 const RECHECK_REJECTED_MS = 60 * 60_000;
 const RECHECK_FAILED_MS = 10 * 60_000; // unreachable media, offline provider
-// List reads show decided items now and withhold anything still being
-// assessed past this deadline; that assessment keeps running and is saved.
-const LIST_READ_DEADLINE_MS = 4000;
+// Only the marketplace-wide product list uses this: it shows decided items
+// now and withholds anything still being assessed past the deadline (that
+// assessment keeps running and is saved). Every other read waits for the
+// answer, because a missing profile or storefront config breaks a whole page.
+export const MARKETPLACE_LIST_DEADLINE_MS = 4000;
 const memory = new Map<string, { allowed: boolean; expires: number }>();
 const pending = new Map<string, Promise<boolean>>();
 const waiters: Array<() => void> = [];
@@ -60,7 +66,9 @@ Assess all provided material, including text within images. If unreadable, ambig
 Return ONLY exact JSON: {"decision":"allow"}, {"decision":"reject"}, or {"decision":"unassessable"}.`;
 
 // Changing the policy text invalidates every stored approval.
-const POLICY_VERSION = digest(POLICY).slice(0, 16);
+// The suffix versions the stored-decision format/rules: bump it when the
+// media extraction rules change so stale stored answers are re-assessed.
+const POLICY_VERSION = `${digest(POLICY).slice(0, 16)}:2`;
 
 function digest(value: string | Buffer): string {
   return createHash("sha256").update(value).digest("hex");
@@ -189,14 +197,24 @@ async function classify(blocks: unknown[]): Promise<boolean> {
   return parsed.decision === "allow" && Object.keys(parsed).length === 1;
 }
 
-async function mediaBlock(bytes: Buffer, mime: string): Promise<unknown> {
-  if (!bytes.length || bytes.length > MAX_CONTENT_BYTES) throw new Error("Media size");
+const UPLOAD_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+// Published profile pictures are often GIF/AVIF; still images of those types
+// decode and downscale the same way (animated ones are still withheld).
+const REMOTE_IMAGE_TYPES = [...UPLOAD_IMAGE_TYPES, "image/gif", "image/avif"];
+
+async function mediaBlock(
+  bytes: Buffer,
+  mime: string,
+  { maxBytes = MAX_CONTENT_BYTES, imageTypes = UPLOAD_IMAGE_TYPES } = {}
+): Promise<unknown> {
+  if (!bytes.length || bytes.length > maxBytes) throw new Error("Media size");
   if (mime === "application/pdf") {
+    if (bytes.length > MAX_CONTENT_BYTES) throw new Error("Media size");
     const document = await PDFDocument.load(bytes);
     if (document.getPageCount() < 1 || document.getPageCount() > 20) throw new Error("PDF page limit");
     return { type: "document", source: { type: "base64", media_type: mime, data: bytes.toString("base64") } };
   }
-  if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) {
+  if (!imageTypes.includes(mime)) {
     throw new Error("Unsupported public media");
   }
   const image = sharp(bytes, { limitInputPixels: 20_000_000, animated: true });
@@ -222,12 +240,15 @@ async function remoteMedia(url: string): Promise<unknown> {
     void reader?.cancel().catch(() => {});
   }, 16_000);
   try {
+    // Blossom/CDN media commonly redirects to its storage host; every hop is
+    // re-checked against the internal-address guard.
     const response = await safeFetch(url, {
       timeoutMs: 8000,
-      headers: { Accept: "image/jpeg,image/png,image/webp" },
+      followRedirects: true,
+      headers: { Accept: REMOTE_IMAGE_TYPES.join(",") },
     });
     if (!response.ok || !response.body) throw new Error("Media unavailable");
-    if (Number(response.headers.get("content-length")) > MAX_CONTENT_BYTES) {
+    if (Number(response.headers.get("content-length")) > MAX_REMOTE_IMAGE_BYTES) {
       await response.body.cancel();
       throw new Error("Media size");
     }
@@ -239,27 +260,33 @@ async function remoteMedia(url: string): Promise<unknown> {
         const { value, done } = await reader.read();
         if (done) break;
         size += value.byteLength;
-        if (size > MAX_CONTENT_BYTES) throw new Error("Media size");
+        if (size > MAX_REMOTE_IMAGE_BYTES) throw new Error("Media size");
         chunks.push(Buffer.from(value));
       }
     } finally {
       await reader.cancel().catch(() => {});
     }
     if (timedOut) throw new Error("Media read timed out");
-    return await mediaBlock(Buffer.concat(chunks), response.headers.get("content-type")?.split(";")[0]?.trim() ?? "");
+    return await mediaBlock(
+      Buffer.concat(chunks),
+      response.headers.get("content-type")?.split(";")[0]?.trim() ?? "",
+      { maxBytes: MAX_REMOTE_IMAGE_BYTES, imageTypes: REMOTE_IMAGE_TYPES }
+    );
   } finally {
     clearTimeout(timer);
   }
 }
 
 // Extract media from profile/page-builder JSON, listing tags, HTML and Markdown.
-// Video/audio/embeds cannot be assessed by this image classifier: withhold the
-// containing event instead of silently approving only its text.
+// Raw video/audio files and arbitrary HTML embeds cannot be assessed by this
+// image classifier: withhold the containing event instead of silently
+// approving only its text. Links to and post embeds from moderated platforms
+// (YouTube, Instagram, TikTok, Vimeo, X, ...) are assessed through their URL
+// text like any other link; they are not hosted media.
 export function publicMediaUrls(event: PublicContentEvent): string[] {
   const serialized = JSON.stringify({ content: event.content, tags: event.tags });
   if (serialized.length > MAX_TEXT_LENGTH) throw new Error("Content size");
   if (/<(?:video|audio|iframe|object|embed)\b/i.test(event.content) ||
-      /https?:\/\/(?:www\.)?(?:youtu\.be|youtube\.com|vimeo\.com|tiktok\.com|instagram\.com)\//i.test(serialized) ||
       /\.(?:mp4|webm|mov|m3u8|mp3|wav)(?:[?"'\s\\]|$)/i.test(serialized)) {
     throw new Error("Unsupported embedded media");
   }
@@ -276,7 +303,7 @@ export function publicMediaUrls(event: PublicContentEvent): string[] {
     } else if (typeof value === "string") {
       if (/^(?:image|images|galleryImages|ogImage|picture|banner|logo|avatar|src|imageUrl|backgroundImage|thumbnail|coverImage)$/i.test(key)) add(value);
       if (/^(?:video|videoUrl|audio|embedUrl)$/i.test(key) && value) throw new Error("Unsupported media");
-      if (/^(?:youtube|tiktok|instagram|social_posts|embed)$/i.test(value) && key === "type") throw new Error("Unsupported embedded content");
+      if (/^embed$/i.test(value) && key === "type") throw new Error("Unsupported embedded content");
     }
   };
   if ([0, 30019].includes(event.kind)) walk(JSON.parse(event.content));
@@ -358,11 +385,12 @@ function withDeadline(work: Promise<boolean>, ms: number): Promise<boolean> {
 }
 
 // Public list reads: one batched lookup of stored decisions, then only
-// never-seen payloads go to the model. Anything still unassessed at the
-// deadline is withheld from this response while its assessment completes.
+// never-seen payloads go to the model. Without a deadline the read waits for
+// every answer; with one, anything still unassessed at the deadline is
+// withheld from this response while its assessment completes.
 export async function filterAllowedPublicEvents<T extends PublicContentEvent>(
   events: T[],
-  { deadlineMs = LIST_READ_DEADLINE_MS }: { deadlineMs?: number } = {}
+  { deadlineMs }: { deadlineMs?: number } = {}
 ): Promise<T[]> {
   const prepared = events.map(preparePublicEvent);
   const lookupKeys = new Set<string>();
@@ -378,7 +406,8 @@ export async function filterAllowedPublicEvents<T extends PublicContentEvent>(
     if (remembered !== undefined) return remembered;
     const decision = stored.get(item.key);
     if (decision) return useStoredDecision(item.key, decision, item.assess);
-    return withDeadline(runAssessment(item.key, item.assess), deadlineMs);
+    const work = runAssessment(item.key, item.assess);
+    return deadlineMs === undefined ? work : withDeadline(work, deadlineMs);
   }));
   return events.filter((_, index) => decisions[index]);
 }
