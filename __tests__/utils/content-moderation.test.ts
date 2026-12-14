@@ -267,8 +267,9 @@ describe("durable decisions", () => {
       new Map([...rows].filter(([key]) => keys.includes(key)))),
     saveDecision: jest.fn(async (key: string, _v: string, outcome: string, recheckAt: number) => {
       const existing = rows.get(key);
-      // Mirrors the real store: a failure only postpones an existing answer.
-      if (outcome === "failed") { if (existing) rows.set(key, { ...existing, recheckAt }); }
+      // Mirrors the real store: a failure only postpones an existing answer,
+      // and is stored as a short-lived "withheld" when there is none.
+      if (outcome === "failed") rows.set(key, { allowed: existing?.allowed ?? false, recheckAt });
       else rows.set(key, { allowed: outcome === "allowed", recheckAt });
     }),
   });
@@ -326,16 +327,39 @@ describe("durable decisions", () => {
       expect.any(String), expect.any(String), "failed", expect.any(Number));
   });
 
-  test("a failure with no earlier answer is not stored as a 'no'", async () => {
+  test("a failure is withheld briefly instead of re-assessed on every read", async () => {
     const store = makeStore();
     setModerationDecisionStore(store);
     create.mockRejectedValueOnce(new Error("offline"));
     const profile = event('{"name":"Farm"}', 0);
     await expect(filterAllowedPublicEvents([profile])).resolves.toEqual([]);
-    expect(store.rows.size).toBe(0);
-    // The next read assesses again and shows the content once it passes.
-    await expect(filterAllowedPublicEvents([profile])).resolves.toEqual([profile]);
+    const [row] = [...store.rows.values()];
+    expect(row?.allowed).toBe(false);
+    expect(row!.recheckAt - Date.now()).toBeLessThanOrEqual(3 * 60_000);
+    // Repeated reads don't hammer the model or the media host.
+    await expect(filterAllowedPublicEvents([profile])).resolves.toEqual([]);
+    expect(create).toHaveBeenCalledTimes(1);
+    // Publishing re-checks it right away.
+    await expect(assertPublicEventAllowed(profile)).resolves.toBeUndefined();
     expect(create).toHaveBeenCalledTimes(2);
+  });
+
+  test("a failure never revokes an approval stored earlier", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    const listing = event("approved then offline");
+    await expect(assessPublicEvent(listing)).resolves.toBe(true);
+    const [key] = [...store.rows.keys()];
+    store.rows.set(key!, { allowed: true, recheckAt: Date.now() - 1 });
+    jest.resetModules();
+    const llm = await import("@/utils/assistant/llm");
+    (llm.getAnthropicClient as jest.Mock).mockResolvedValue({ messages: { create } });
+    const fresh = await import("@/utils/server/content-moderation");
+    fresh.setModerationDecisionStore(store);
+    create.mockRejectedValueOnce(new Error("offline"));
+    await expect(fresh.filterAllowedPublicEvents([listing])).resolves.toEqual([listing]);
+    await flush(); await flush();
+    expect(store.rows.get(key!)?.allowed).toBe(true);
   });
 
   test("re-checks due decisions in the background while serving the stored answer", async () => {
@@ -404,6 +428,31 @@ describe("durable decisions", () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     finish();
     await expect(read).resolves.toEqual([storefront]);
+  });
+
+  test("a reader waiting for one shop jumps ahead of a bulk-list backlog", async () => {
+    const order: string[] = [];
+    const gates: Array<() => void> = [];
+    create.mockImplementation(({ messages }: { messages: Array<{ content: Array<{ text?: string }> }> }) => {
+      order.push(JSON.parse(messages[0]!.content[0]!.text!).content);
+      return new Promise((resolve) => gates.push(() => resolve(decision("allow"))));
+    });
+    const backlog = Array.from({ length: 8 }, (_, i) => event(`bulk ${i}`));
+    void filterAllowedPublicEvents(backlog, { deadlineMs: 10 });
+    const shop = event('{"name":"Shop"}', 30019);
+    const queued = backlog[6]!;
+    const read = filterAllowedPublicEvents([shop]);
+    const alsoWaiting = filterAllowedPublicEvents([queued]);
+    await flush();
+    expect(order).toHaveLength(4);
+    gates.shift()!();
+    await flush(); await flush();
+    gates.shift()!();
+    await flush(); await flush();
+    expect(order.slice(4, 6)).toEqual([queued.content, shop.content]);
+    while (gates.length) { gates.shift()!(); await flush(); await flush(); }
+    await expect(read).resolves.toEqual([shop]);
+    await expect(alsoWaiting).resolves.toEqual([queued]);
   });
 
   test("queues assessments past the concurrency limit instead of withholding them", async () => {

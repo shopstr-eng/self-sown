@@ -3028,8 +3028,17 @@ export async function fetchCachedEvents(
     }
 
     const result = await client.query(query, params);
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
 
-    return (await filterAllowedPublicEvents(result.rows)).map((row) => ({
+    // Whole-kind lists (all communities, all reviews) use the list deadline;
+    // a single author's events wait for the answer.
+    return (
+      await filterAllowedPublicEvents(result.rows, {
+        deadlineMs: filters?.pubkey ? undefined : MARKETPLACE_LIST_DEADLINE_MS,
+      })
+    ).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -3300,6 +3309,9 @@ export async function fetchAllProductsPageFromDb(
        LIMIT $1 OFFSET $2`,
       [limit, offset]
     );
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
 
     const events = (await filterAllowedPublicEvents(result.rows, {
       deadlineMs: MARKETPLACE_LIST_DEADLINE_MS,
@@ -3370,6 +3382,9 @@ export async function fetchProductsByPubkeyPageFromDb(
        LIMIT $2 OFFSET $3`,
       [pubkey, limit, offset]
     );
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
 
     const events = (await filterAllowedPublicEvents(result.rows)).map((row) => ({
       id: row.id,
@@ -3491,6 +3506,9 @@ export async function fetchBlogPostsByPubkeyFromDb(
        ORDER BY d_tag, created_at DESC`,
       [pubkey]
     );
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
     return (await filterAllowedPublicEvents(result.rows))
       .map((row) => ({
         id: row.id,
@@ -3541,6 +3559,9 @@ export async function fetchStorefrontBlogPostEventsForSitemap(
        LIMIT $1`,
       [limit]
     );
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
     return (await filterAllowedPublicEvents(result.rows)).map((row) => ({
       slug: row.slug as string,
       event: {
@@ -3858,6 +3879,9 @@ export async function fetchCommentsByReviewIds(
       )
     `;
     const result = await client.query(query, reviewEventIds);
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
     return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
       id: row.id,
       pubkey: row.pubkey,
@@ -3905,6 +3929,9 @@ export async function fetchReviewsByAddressesFromDb(
       ORDER BY created_at DESC
     `;
     const result = await client.query(query, [patterns]);
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
     return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
       id: row.id,
       pubkey: row.pubkey,
@@ -4514,8 +4541,19 @@ export async function fetchAllProfilesFromDb(filter?: {
       filter?.pubkeys?.length ? filter.pubkeys : null,
       filter?.kinds?.length ? filter.kinds : null,
     ]);
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
 
-    return (await filterAllowedPublicEvents(result.rows)).map((row) => ({
+    // Bulk profile lists (marketplace, all sellers) must not wait for every
+    // never-checked profile; a lookup of a few specific sellers (a storefront,
+    // a checkout) waits for the answer so that page is never missing its owner.
+    const targeted = !!filter?.pubkeys?.length && filter.pubkeys.length <= 10;
+    return (
+      await filterAllowedPublicEvents(result.rows, {
+        deadlineMs: targeted ? undefined : MARKETPLACE_LIST_DEADLINE_MS,
+      })
+    ).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -4592,6 +4630,9 @@ export async function fetchCommunityPostsFromDb(
       ORDER BY created_at DESC
     `;
     const result = await client.query(query, [communityAddress]);
+    // Free the connection before the (possibly slow) safety check.
+    client.release();
+    client = undefined;
     return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
       id: row.id,
       pubkey: row.pubkey,
@@ -8124,12 +8165,20 @@ setModerationDecisionStore({
     await ensureTablesInitialized();
     const recheck = new Date(recheckAt);
     if (outcome === "failed") {
-      // A transient failure is never stored as an answer (that would hide the
-      // content until the re-check, even after the cause cleared). It only
-      // postpones the next re-check of an answer made under this policy.
+      // A failure never overwrites an answer made under this policy (it only
+      // postpones its re-check). With no answer yet, it is stored as withheld
+      // until a short re-check, so unreachable media isn't re-downloaded and
+      // re-sent to the model on every page view.
       await getDbPool().query(
-        `UPDATE content_moderation_decisions SET recheck_at = $3
-         WHERE key = $1 AND policy_version = $2`,
+        `INSERT INTO content_moderation_decisions (key, policy_version, allowed, recheck_at)
+         VALUES ($1, $2, false, $3)
+         ON CONFLICT (key) DO UPDATE SET
+           recheck_at = EXCLUDED.recheck_at,
+           allowed = CASE
+             WHEN content_moderation_decisions.policy_version = EXCLUDED.policy_version
+               THEN content_moderation_decisions.allowed
+             ELSE false END,
+           policy_version = EXCLUDED.policy_version`,
         [key, policyVersion, recheck]
       );
       return;

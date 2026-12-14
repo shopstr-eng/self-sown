@@ -26,7 +26,7 @@ const MEMORY_WITHHOLD_MS = 60_000;
 // it is due, re-check the same payload in the background:
 const RECHECK_ALLOWED_MS = 24 * 60 * 60_000; // catches media swapped behind a URL
 const RECHECK_REJECTED_MS = 60 * 60_000;
-const RECHECK_FAILED_MS = 10 * 60_000; // unreachable media, offline provider
+const RECHECK_FAILED_MS = 3 * 60_000; // unreachable media, offline provider
 // Only the marketplace-wide product list uses this: it shows decided items
 // now and withholds anything still being assessed past the deadline (that
 // assessment keeps running and is saved). Every other read waits for the
@@ -34,7 +34,7 @@ const RECHECK_FAILED_MS = 10 * 60_000; // unreachable media, offline provider
 export const MARKETPLACE_LIST_DEADLINE_MS = 4000;
 const memory = new Map<string, { allowed: boolean; expires: number }>();
 const pending = new Map<string, Promise<boolean>>();
-const waiters: Array<() => void> = [];
+const waiters: Array<{ key: string; resolve: () => void }> = [];
 let active = 0;
 
 export type StoredModerationDecision = { allowed: boolean; recheckAt: number };
@@ -87,20 +87,30 @@ function memoryDecision(key: string): boolean | undefined {
   return hit && hit.expires > Date.now() ? hit.allowed : undefined;
 }
 
-async function acquireSlot(): Promise<boolean> {
+async function acquireSlot(key: string, urgent: boolean): Promise<boolean> {
   if (active < MAX_PARALLEL) {
     active++;
     return true;
   }
   if (waiters.length >= MAX_QUEUED) return false;
   // The releasing assessment hands its slot over directly.
-  await new Promise<void>((resolve) => waiters.push(resolve));
+  await new Promise<void>((resolve) => {
+    if (urgent) waiters.unshift({ key, resolve });
+    else waiters.push({ key, resolve });
+  });
   return true;
+}
+
+// A reader that must wait for the answer (one shop's profile or storefront,
+// publishing) moves its queued assessment ahead of bulk-list backlog.
+function prioritize(key: string): void {
+  const index = waiters.findIndex((waiter) => waiter.key === key);
+  if (index > 0) waiters.unshift(...waiters.splice(index, 1));
 }
 
 function releaseSlot(): void {
   const next = waiters.shift();
-  if (next) next();
+  if (next) next.resolve();
   else active--;
 }
 
@@ -128,19 +138,28 @@ async function persistDecision(key: string, outcome: ModerationDecisionOutcome):
 
 // One in-flight model assessment per payload; the result is remembered and
 // persisted even when the reader that started it has stopped waiting.
-function runAssessment(key: string, assess: () => Promise<boolean>): Promise<boolean> {
+function runAssessment(
+  key: string,
+  assess: () => Promise<boolean>,
+  { urgent = false }: { urgent?: boolean } = {}
+): Promise<boolean> {
   const inFlight = pending.get(key);
-  if (inFlight) return inFlight;
+  if (inFlight) {
+    if (urgent) prioritize(key);
+    return inFlight;
+  }
   const work = (async () => {
-    if (!(await acquireSlot())) return false;
+    if (!(await acquireSlot(key, urgent))) return false;
     try {
       const allowed = await assess();
       remember(key, allowed);
       await persistDecision(key, allowed ? "allowed" : "rejected");
       return allowed;
     } catch {
-      // Transient failures withhold this time without revoking an earlier
-      // approval; the stored row is only scheduled for another try.
+      // Failures withhold briefly without revoking an earlier approval; the
+      // stored row is only scheduled for another try. Remembering it stops
+      // every page view from re-downloading unreachable media.
+      remember(key, false);
       await persistDecision(key, "failed");
       return false;
     } finally {
@@ -171,11 +190,10 @@ async function cached(
 ): Promise<boolean> {
   const remembered = memoryDecision(key);
   if (remembered === true || (remembered === false && !retryWithheld)) return remembered;
-  const inFlight = pending.get(key);
-  if (inFlight) return inFlight;
+  if (pending.has(key)) return runAssessment(key, assess, { urgent: true });
   const stored = (await loadStoredDecisions([key])).get(key);
   if (stored && (stored.allowed || !retryWithheld)) return useStoredDecision(key, stored, assess);
-  return runAssessment(key, assess);
+  return runAssessment(key, assess, { urgent: true });
 }
 
 async function classify(blocks: unknown[]): Promise<boolean> {
@@ -406,8 +424,8 @@ export async function filterAllowedPublicEvents<T extends PublicContentEvent>(
     if (remembered !== undefined) return remembered;
     const decision = stored.get(item.key);
     if (decision) return useStoredDecision(item.key, decision, item.assess);
-    const work = runAssessment(item.key, item.assess);
-    return deadlineMs === undefined ? work : withDeadline(work, deadlineMs);
+    if (deadlineMs === undefined) return runAssessment(item.key, item.assess, { urgent: true });
+    return withDeadline(runAssessment(item.key, item.assess), deadlineMs);
   }));
   return events.filter((_, index) => decisions[index]);
 }
