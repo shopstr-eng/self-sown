@@ -4,6 +4,15 @@
 
 jest.setTimeout(180000);
 
+// These tests exercise database behavior, not the public-content classifier.
+// Keep model/API availability out of the database test fixtures.
+jest.mock("@/utils/server/content-moderation", () => ({
+  assertPublicEventAllowed: jest.fn(async () => undefined),
+  filterAllowedPublicEvents: jest.fn(async (events: unknown[]) => events),
+  assessPublicEvent: jest.fn(async () => true),
+  setModerationDecisionStore: jest.fn(),
+}));
+
 import {
   getTableForKind,
   shouldKeepOnlyLatest,

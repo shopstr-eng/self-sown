@@ -13,6 +13,11 @@ import {
   republishProductWithParcel,
 } from "@/utils/nostr/nostr-helper-functions";
 
+jest.mock("@/utils/content-policy", () => ({
+  requirePublicContent: jest.fn(async () => undefined),
+  requirePublicUpload: jest.fn(async () => undefined),
+}));
+
 describe("normalizeMarketplaceDiscoveryTag", () => {
   it("replaces the legacy MilkMarket tag with SelfSown", () => {
     const out = normalizeMarketplaceDiscoveryTag([

@@ -2396,6 +2396,15 @@ async function initializeTables(): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_ucp_checkout_sessions_buyer ON ucp_checkout_sessions(buyer_pubkey);
       CREATE INDEX IF NOT EXISTS idx_ucp_checkout_sessions_order ON ucp_checkout_sessions(mcp_order_id);
       CREATE INDEX IF NOT EXISTS idx_ucp_checkout_sessions_status ON ucp_checkout_sessions(status);
+
+      -- OAuth handoffs are also initialized lazily by oauth-handoff.ts.
+      CREATE TABLE IF NOT EXISTS oauth_login_handoffs (
+        token_hash TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS oauth_login_handoffs_expiry
+        ON oauth_login_handoffs(expires_at);
     `);
 
       // Mobile notification DDL runs inside the shared advisory-locked

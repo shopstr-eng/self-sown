@@ -67,6 +67,9 @@ describe("central table registration", () => {
     expect(centralSource).toContain(
       'import { ensureMobileNotificationSchema } from "./mobile-notification-schema"'
     );
+    expect(centralSource).toContain('import { ensurePrivacySchema');
+    expect(centralSource).toContain('from "./regulations-schema"');
+    expect(centralSource).toContain("ensureRegulationsSchema,");
     const initialization = centralSource.slice(
       centralSource.indexOf("async function initializeTables()")
     );
@@ -76,6 +79,8 @@ describe("central table registration", () => {
     expect(
       initialization.indexOf("await ensureMobileNotificationSchema(client)")
     ).toBeLessThan(initialization.indexOf("tablesInitialized = true"));
+    expect(initialization).toContain("await ensurePrivacySchema(client)");
+    expect(initialization).toContain("await ensureRegulationsSchema(client)");
     const centralTables = new Set([
       ...tablesCreatedIn(centralSource),
       ...tablesCreatedIn(
@@ -83,6 +88,12 @@ describe("central table registration", () => {
           path.join(REPO_ROOT, "utils/db/mobile-notification-schema.ts"),
           "utf8"
         )
+      ),
+      ...tablesCreatedIn(
+        fs.readFileSync(path.join(REPO_ROOT, "utils/privacy/schema.ts"), "utf8")
+      ),
+      ...tablesCreatedIn(
+        fs.readFileSync(path.join(REPO_ROOT, "utils/db/regulations-schema.ts"), "utf8")
       ),
     ]);
     expect(centralTables.size).toBeGreaterThan(0);

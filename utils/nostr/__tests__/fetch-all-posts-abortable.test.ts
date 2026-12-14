@@ -129,7 +129,10 @@ describe("fetchAllPostsAbortable", () => {
       profileSetFromProducts: new Set(),
     });
     expect(sub.close).toHaveBeenCalledTimes(1);
-    expect(editProductContext).not.toHaveBeenCalled();
+    // The empty DB batch is delivered before relay loading starts. Aborting
+    // later must not deliver the relay event or cache it.
+    expect(editProductContext).toHaveBeenCalledTimes(1);
+    expect(editProductContext).toHaveBeenCalledWith([], true);
     expect(cacheEventsToDatabase).not.toHaveBeenCalled();
   });
 

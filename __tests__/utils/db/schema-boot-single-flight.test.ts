@@ -58,6 +58,13 @@ jest.mock("pg", () => ({
   })),
 }));
 
+jest.mock("@/utils/server/content-moderation", () => ({
+  assertPublicEventAllowed: jest.fn(async () => undefined),
+  filterAllowedPublicEvents: jest.fn(async (events: unknown[]) => events),
+  assessPublicEvent: jest.fn(async () => true),
+  setModerationDecisionStore: jest.fn(),
+}));
+
 const flush = async (rounds = 40) => {
   for (let i = 0; i < rounds; i++) {
     await new Promise((resolve) => setImmediate(resolve));
