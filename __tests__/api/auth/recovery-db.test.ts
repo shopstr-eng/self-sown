@@ -20,6 +20,7 @@ jest.mock("@/utils/auth/rate-limit", () => ({
   recoveryResetLimiter: jest.fn(() => true),
 }));
 jest.mock("@/utils/server/content-moderation", () => ({
+  setModerationDecisionStore: jest.fn(),
   assertPublicEventAllowed: jest.fn(),
   filterAllowedPublicEvents: jest.fn(async (events) => events),
 }));

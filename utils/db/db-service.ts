@@ -1,5 +1,10 @@
 import { Pool, PoolClient } from "pg";
-import { assertPublicEventAllowed, filterAllowedPublicEvents, assessPublicEvent } from "../server/content-moderation";
+import {
+  assertPublicEventAllowed,
+  filterAllowedPublicEvents,
+  assessPublicEvent,
+  setModerationDecisionStore,
+} from "../server/content-moderation";
 import { getSelfHostConfig } from "../self-host/config";
 import { ensureMobileNotificationSchema } from "./mobile-notification-schema";
 import { ensurePrivacySchema, filterSuppressedCacheEvents } from "../privacy/schema";
@@ -2397,6 +2402,17 @@ async function initializeTables(): Promise<void> {
       // transaction — never outside it (see withSchemaDdlLock contract).
       await ensureMobileNotificationSchema(client);
       await ensurePrivacySchema(client);
+      // Durable public-content decisions, keyed by the digest of exactly the
+      // assessed payload, so public reads stop re-running the AI classifier.
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS content_moderation_decisions (
+          key TEXT PRIMARY KEY,
+          policy_version TEXT NOT NULL,
+          allowed BOOLEAN NOT NULL,
+          recheck_at TIMESTAMPTZ NOT NULL,
+          decided_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+      `);
       // Regulation corpus tables (rule engine + chat) share the same locked
       // transaction.
       await ensureRegulationsSchema(client);
@@ -8070,3 +8086,55 @@ export async function fetchProductByListingSlug(
     if (client) client.release();
   }
 }
+
+// Persist public-content decisions so every server instance reuses them.
+// Lookup failures surface as errors; the moderation layer then falls back to
+// assessing the content again (fail closed, never fail open).
+setModerationDecisionStore({
+  async loadDecisions(keys, policyVersion) {
+    const decisions = new Map<string, { allowed: boolean; recheckAt: number }>();
+    if (!keys.length) return decisions;
+    await ensureTablesInitialized();
+    const result = await getDbPool().query<{ key: string; allowed: boolean; recheck_at: Date }>(
+      `SELECT key, allowed, recheck_at FROM content_moderation_decisions
+       WHERE key = ANY($1) AND policy_version = $2`,
+      [keys, policyVersion]
+    );
+    for (const row of result.rows) {
+      decisions.set(row.key, {
+        allowed: row.allowed,
+        recheckAt: new Date(row.recheck_at).getTime(),
+      });
+    }
+    return decisions;
+  },
+  async saveDecision(key, policyVersion, outcome, recheckAt) {
+    await ensureTablesInitialized();
+    const recheck = new Date(recheckAt);
+    if (outcome === "failed") {
+      // A transient failure never overturns a decision made under the
+      // current policy; it only postpones the next attempt.
+      await getDbPool().query(
+        `INSERT INTO content_moderation_decisions (key, policy_version, allowed, recheck_at)
+         VALUES ($1, $2, false, $3)
+         ON CONFLICT (key) DO UPDATE SET
+           allowed = CASE WHEN content_moderation_decisions.policy_version = EXCLUDED.policy_version
+                          THEN content_moderation_decisions.allowed ELSE false END,
+           policy_version = EXCLUDED.policy_version,
+           recheck_at = EXCLUDED.recheck_at`,
+        [key, policyVersion, recheck]
+      );
+      return;
+    }
+    await getDbPool().query(
+      `INSERT INTO content_moderation_decisions (key, policy_version, allowed, recheck_at)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (key) DO UPDATE SET
+         policy_version = EXCLUDED.policy_version,
+         allowed = EXCLUDED.allowed,
+         recheck_at = EXCLUDED.recheck_at,
+         decided_at = now()`,
+      [key, policyVersion, outcome === "allowed", recheck]
+    );
+  },
+});

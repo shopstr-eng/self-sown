@@ -1,7 +1,7 @@
 import { Filter } from "nostr-tools";
 import { cacheEventsToDatabase } from "@/utils/db/db-client";
 import { NostrEvent } from "@/utils/types/types";
-import { nextProductsOffset } from "@/utils/product-pagination";
+import { fetchProductsPage } from "@/utils/nostr/fetch-products-page";
 import {
   NostrFilter,
   NostrManager,
@@ -146,16 +146,10 @@ export const fetchAllPostsAbortable = async (
       let keepFetching = true;
       while (keepFetching) {
         try {
-          const requestUrl = `/api/db/fetch-products?limit=${BATCH_SIZE}&offset=${offset}`;
-          const response = signal
-            ? await fetch(requestUrl, { signal })
-            : await fetch(requestUrl);
+          const page = await fetchProductsPage(offset, BATCH_SIZE, signal);
           if (resolveIfAborted()) return;
-          if (!response.ok) break;
-
-          const batch: NostrEvent[] = await response.json();
-          if (resolveIfAborted()) return;
-          const nextOffset = nextProductsOffset(response, batch.length, BATCH_SIZE, offset);
+          if (!page) break;
+          const { events: batch, nextOffset } = page;
 
           for (const event of batch) {
             if (resolveIfAborted()) return;

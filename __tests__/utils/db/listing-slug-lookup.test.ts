@@ -27,6 +27,7 @@ import {
 import { assessPublicEvent, filterAllowedPublicEvents } from "@/utils/server/content-moderation";
 
 jest.mock("@/utils/server/content-moderation", () => ({
+  setModerationDecisionStore: jest.fn(),
   assessPublicEvent: jest.fn(async () => true),
   filterAllowedPublicEvents: jest.fn(async (events) => events),
 }));

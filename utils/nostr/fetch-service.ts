@@ -1,6 +1,6 @@
 import { Filter } from "nostr-tools";
 import { filterPublicContent } from "@/utils/content-policy";
-import { nextProductsOffset } from "@/utils/product-pagination";
+import { fetchProductsPage } from "@/utils/nostr/fetch-products-page";
 import {
   NostrEvent,
   NostrMessageEvent,
@@ -157,13 +157,11 @@ export const fetchAllPosts = async (
       let keepFetching = true;
       while (keepFetching) {
         try {
-          const response = await fetch(
-            `/api/db/fetch-products?limit=${BATCH_SIZE}&offset=${offset}`
-          );
-          if (!response.ok) break;
-          const rawBatch: NostrEvent[] = await response.json();
-          const batch = await filterPublicContent(rawBatch);
-          const nextOffset = nextProductsOffset(response, rawBatch.length, BATCH_SIZE, offset);
+          // Server results are already content-checked; re-checking them
+          // here only delayed the first paint.
+          const page = await fetchProductsPage(offset, BATCH_SIZE);
+          if (!page) break;
+          const { events: batch, nextOffset } = page;
 
           for (const event of batch) {
             if (event && event.id) {

@@ -16,7 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       events.some((event) => !event || typeof event.kind !== "number")) {
     return res.status(400).json({ error: "Provide up to 10 events." });
   }
-  const allowed: boolean[] = [];
-  for (const event of events) allowed.push(await assessPublicEvent(event));
+  // Concurrency is bounded inside the moderation layer.
+  const allowed = await Promise.all(events.map((event) => assessPublicEvent(event)));
   return res.status(200).json({ allowed });
 }

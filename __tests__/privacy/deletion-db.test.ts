@@ -8,6 +8,7 @@ import { PRIVACY_EVENT_TABLES } from "@/utils/privacy/schema";
 
 // These tests isolate database behavior; public-content moderation has its own suite.
 jest.mock("@/utils/server/content-moderation", () => ({
+  setModerationDecisionStore: jest.fn(),
   assertPublicEventAllowed: jest.fn(async () => {}),
   filterAllowedPublicEvents: jest.fn(async (events: Event[]) => events),
 }));

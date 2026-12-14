@@ -8,6 +8,7 @@ import {
   assertPublicEventAllowed,
   filterAllowedPublicEvents,
   publicMediaUrls,
+  setModerationDecisionStore,
 } from "@/utils/server/content-moderation";
 
 jest.mock("@/utils/assistant/llm", () => ({
@@ -187,4 +188,134 @@ test("withholds oversized and unsupported media without model work", async () =>
   await expect(assessPublicUpload(Buffer.from("GIF89a"), "image/gif")).resolves.toBe(false);
   await expect(assessPublicEvent(event("x".repeat(60_001)))).resolves.toBe(false);
   expect(create).not.toHaveBeenCalled();
+});
+
+describe("durable decisions", () => {
+  type Row = { allowed: boolean; recheckAt: number };
+  const makeStore = (rows = new Map<string, Row>()) => ({
+    rows,
+    loadDecisions: jest.fn(async (keys: string[]) =>
+      new Map([...rows].filter(([key]) => keys.includes(key)))),
+    saveDecision: jest.fn(async (key: string, _v: string, outcome: string, recheckAt: number) => {
+      const existing = rows.get(key);
+      if (outcome === "failed") rows.set(key, { allowed: existing?.allowed ?? false, recheckAt });
+      else rows.set(key, { allowed: outcome === "allowed", recheckAt });
+    }),
+  });
+  afterEach(() => setModerationDecisionStore(null));
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+  test("persists an approval and reuses it from another server instance", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    const listing = event("Pasture eggs");
+    await expect(assessPublicEvent(listing)).resolves.toBe(true);
+    expect(store.saveDecision).toHaveBeenCalledWith(
+      expect.stringMatching(/^event:/), expect.any(String), "allowed", expect.any(Number));
+    expect(create).toHaveBeenCalledTimes(1);
+
+    jest.resetModules();
+    const fresh = await import("@/utils/server/content-moderation");
+    fresh.setModerationDecisionStore(makeStore(store.rows));
+    await expect(fresh.filterAllowedPublicEvents([listing])).resolves.toEqual([listing]);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  test("serves a stored rejection to readers without another model call", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    create.mockResolvedValue(decision("reject"));
+    const bad = event("prohibited");
+    await expect(assessPublicEvent(bad)).resolves.toBe(false);
+    expect(store.saveDecision).toHaveBeenLastCalledWith(
+      expect.any(String), expect.any(String), "rejected", expect.any(Number));
+
+    jest.resetModules();
+    const fresh = await import("@/utils/server/content-moderation");
+    fresh.setModerationDecisionStore(makeStore(store.rows));
+    await expect(fresh.filterAllowedPublicEvents([bad])).resolves.toEqual([]);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  test("publishing re-checks a stored rejection instead of trusting it", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    create.mockResolvedValueOnce(decision("reject"));
+    const listing = event("borderline then fine");
+    await expect(assessPublicEvent(listing)).resolves.toBe(false);
+    await expect(assertPublicEventAllowed(listing)).resolves.toBeUndefined();
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
+  test("a transient failure never revokes a stored approval", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    create.mockRejectedValueOnce(new Error("offline"));
+    await expect(assessPublicEvent(event("offline"))).resolves.toBe(false);
+    expect(store.saveDecision).toHaveBeenLastCalledWith(
+      expect.any(String), expect.any(String), "failed", expect.any(Number));
+  });
+
+  test("re-checks due decisions in the background while serving the stored answer", async () => {
+    const listing = event("Old approval");
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    await assessPublicEvent(listing);
+    const [key] = [...store.rows.keys()];
+    store.rows.set(key!, { allowed: true, recheckAt: Date.now() - 1 });
+
+    jest.resetModules();
+    const llm = await import("@/utils/assistant/llm");
+    (llm.getAnthropicClient as jest.Mock).mockResolvedValue({ messages: { create } });
+    const fresh = await import("@/utils/server/content-moderation");
+    fresh.setModerationDecisionStore(store);
+    create.mockResolvedValueOnce(decision("reject"));
+    await expect(fresh.filterAllowedPublicEvents([listing])).resolves.toEqual([listing]);
+    await flush(); await flush();
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(store.rows.get(key!)?.allowed).toBe(false);
+  });
+
+  test("falls back to assessing (fail closed) when the store is unavailable", async () => {
+    const store = makeStore();
+    store.loadDecisions.mockRejectedValue(new Error("db down"));
+    setModerationDecisionStore(store);
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    create.mockResolvedValue(decision("reject"));
+    await expect(filterAllowedPublicEvents([event("unknown")])).resolves.toEqual([]);
+    expect(create).toHaveBeenCalledTimes(1);
+    errorSpy.mockRestore();
+  });
+
+  test("looks up a whole list in one store query", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    const events = [event("a"), event("b"), event("c"), event("private", 7375)];
+    await filterAllowedPublicEvents(events);
+    expect(store.loadDecisions).toHaveBeenCalledTimes(1);
+    expect(store.loadDecisions.mock.calls[0]?.[0]).toHaveLength(3);
+  });
+
+  test("withholds items still being assessed at the deadline, then serves them once saved", async () => {
+    const store = makeStore();
+    setModerationDecisionStore(store);
+    let finish!: () => void;
+    create.mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve(decision("allow"));
+    }));
+    const slow = event("slow to check");
+    await expect(filterAllowedPublicEvents([slow], { deadlineMs: 10 })).resolves.toEqual([]);
+    finish();
+    await flush();
+    expect(store.saveDecision).toHaveBeenCalledTimes(1);
+    await expect(filterAllowedPublicEvents([slow], { deadlineMs: 10 })).resolves.toEqual([slow]);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  test("queues assessments past the concurrency limit instead of withholding them", async () => {
+    const events = Array.from({ length: 10 }, (_, i) => event(`busy ${i}`));
+    const results = await Promise.all(events.map((item) => assessPublicEvent(item)));
+    expect(results).toEqual(events.map(() => true));
+    expect(create).toHaveBeenCalledTimes(10);
+  });
 });

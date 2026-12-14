@@ -1220,3 +1220,12 @@ CREATE TABLE IF NOT EXISTS regulation_corpus_rules (
 );
 CREATE INDEX IF NOT EXISTS idx_regulation_corpus_rules_slot ON regulation_corpus_rules(state, category, channel);
 CREATE INDEX IF NOT EXISTS idx_regulation_corpus_rules_tsv ON regulation_corpus_rules USING gin(search_tsv);
+
+-- Durable public-content decisions (runtime source: initializeTables in utils/db/db-service.ts)
+CREATE TABLE IF NOT EXISTS content_moderation_decisions (
+    key TEXT PRIMARY KEY,
+    policy_version TEXT NOT NULL,
+    allowed BOOLEAN NOT NULL,
+    recheck_at TIMESTAMPTZ NOT NULL,
+    decided_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

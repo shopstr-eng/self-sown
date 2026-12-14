@@ -158,3 +158,4 @@
 - [Deletion and ingestion atomicity](deletion-ingestion-atomicity.md) — suppress before replacement deletes and stock writes under one owner-locked transaction; insert triggers alone are insufficient.
 - [Public moderation and private attachments](public-moderation-private-attachments.md) — public safety checks must not decrypt private communications; encrypted agreements may still have a PDF MIME type.
 - [Apple IAP pricing](apple-iap-pricing.md) — iPhone subs = card/0.7 ($30, $239.99); Lifetime off iPhone (Apple $1,000 cap); app shows StoreKit price.
+- [Moderation decision store](moderation-decision-store.md) — AI safety decisions persist in Postgres; reads trust stored answers + background recheck; publishing retries a stored "no".
