@@ -81,8 +81,8 @@ PEM keys pasted into Secrets can arrive with their newlines collapsed; the code 
 
 - **Target:** Replit Autoscale.
 - **Build:** `SELF_SOWN_PUBLISH_BUILD=1 pnpm run build:deploy` → `scripts/deploy-build.sh`. It bundles a checksum-verified Node 22 that must match `.nvmrc`, then **deletes node_modules, .git and tests**. It refuses to run without that flag; never run it by hand.
-- **Run:** `scripts/start-deploy.sh` finds the Node 22 binary and serves `.next/standalone/server.js` on port 3000 (external 80).
-- **Ports:** the production server listens on `$PORT`, falling back to 3000. The `[[ports]]` entries in `.replit` must keep mapping the port it actually uses to external port 80. Check this after any automatic `.replit` cleanup.
+- **Run:** `scripts/start-deploy.sh` finds the Node 22 binary and serves `.next/standalone/server.js` on port 5000 (external 80).
+- **Ports:** the production server listens on `$PORT`, falling back to 5000. `.replit` maps 5000 → 80, and the platform resets `[[ports]]` to that single mapping, so keep `start-deploy.sh` defaulting to 5000.
 - **Domains:**
   - self-sown.com is canonical, plus www.
   - milk.market is the legacy domain and redirects with a 301.

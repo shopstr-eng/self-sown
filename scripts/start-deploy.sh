@@ -10,7 +10,9 @@
 set -e
 
 export HOSTNAME=0.0.0.0
-export PORT="${PORT:-3000}"
+# Must match the [[ports]] localPort mapped to externalPort 80 in .replit
+# (the platform keeps that mapping at 5000 -> 80).
+export PORT="${PORT:-5000}"
 
 find_node22() {
   # 1) Bundled binary copied during build (most reliable).

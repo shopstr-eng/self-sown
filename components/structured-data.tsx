@@ -51,7 +51,7 @@ const localBusinessSchema = {
     "Local food and artisan goods marketplace connecting independent producers with buyers. Browse farm-fresh food, handmade goods, and more from trusted local sellers with zero platform fees.",
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Seattle",
+    addressLocality: "Port Angeles",
     addressRegion: "WA",
     addressCountry: "US",
   },

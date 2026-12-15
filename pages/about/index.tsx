@@ -223,7 +223,7 @@ export default function AboutPage() {
               </li>
             </ul>
             <p className="text-zinc-700">
-              We are headquartered in the greater Seattle area and serve farms,
+              We are headquartered in Port Angeles, Washington, and serve farms,
               food producers, and consumers across the United States, with plans
               to expand internationally.
             </p>

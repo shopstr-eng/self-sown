@@ -6,6 +6,7 @@
 ## Product Overview
 
 **One-liner:** A global, permissionless marketplace for food freedom.
+**Headquarters:** Port Angeles, Washington.
 **What it does:** Self-sown connects local food producers and artisans directly with buyers. Sellers publish listings as Nostr events they own; the platform adds storefronts, a marketplace with search/discovery, payments (Bitcoin-native plus cards and manual fiat), email automation, and AI-agent interfaces on top.
 **Product category:** E-commerce platform / online marketplace for farm and local food sellers — the "shelf" is next to Shopify, Etsy, Barn2Door, Square Online.
 **Product type:** Marketplace + storefront builder hybrid on an open protocol (Nostr). Free hosted tier, paid membership, and a self-hostable option.
