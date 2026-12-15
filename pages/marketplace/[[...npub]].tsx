@@ -56,9 +56,9 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     return {
       props: {
         ogMeta: {
-          title: "Self-sown - Browse Local Food Producers",
+          title: "Browse Local Farm Food & Handmade Goods | Self-sown",
           description:
-            "Shop pastured meats, fresh eggs, honey, and handmade goods directly from local farms and artisans near you on Self-sown.",
+            "Shop eggs, meat, dairy, produce, honey, baked goods and handmade goods direct from independent local producers. Pay the maker directly.",
           image: "/self-sown-black.png",
           url: "/marketplace",
         } as OgMetaProps,

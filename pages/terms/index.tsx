@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import InfoPageFooter from "@/components/info-page-footer";
 
 export default function Tos() {
   const router = useRouter();
@@ -135,6 +136,7 @@ These restrictions apply to profiles, storefronts, listings, product catalogs, p
           </div>
         </div>
       </div>
+      <InfoPageFooter />
     </>
   );
 }

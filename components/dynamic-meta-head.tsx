@@ -41,9 +41,9 @@ function ensureAbsoluteUrl(url: string, base: string): string {
 const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
   {
     "/about": {
-      title: "About Self-sown | Bitcoin-Native Nostr Marketplace",
+      title: "About Self-sown | Local Farms & Makers Marketplace",
       description:
-        "Self-sown is a global, permissionless marketplace built on the Nostr protocol. Learn about our mission to enable censorship-resistant Bitcoin commerce worldwide.",
+        "Self-sown is a free online marketplace and store builder for independent farmers, food makers and artisans, based in Port Angeles, Washington.",
     },
     "/contact": {
       title: "Contact Self-sown | Get in Touch via Nostr & GitHub",
@@ -51,9 +51,9 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
         "Contact the Self-sown team via Nostr, GitHub, or X. We are a decentralized open-source project. All communication happens on open protocols.",
     },
     "/faq": {
-      title: "FAQ | Self-sown - Bitcoin Nostr Marketplace Help",
+      title: "Self-sown FAQ: Fees, Payments, Selling & Privacy",
       description:
-        "Answers to common questions about Self-sown, the permissionless Bitcoin marketplace on Nostr. Learn about payments, Lightning Network, selling, privacy, and more.",
+        "Answers on selling fees, accepted payments (cards, Bitcoin, cash), sales tax, shipping, privacy and who owns your store data.",
     },
     "/communities": {
       title: "Local Food Communities | Self-sown",
@@ -76,14 +76,14 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
         "Read Self-sown's Terms of Service. Understand user responsibilities, prohibited items, transaction risks, and platform guidelines for our decentralized marketplace.",
     },
     "/vendor-guide": {
-      title: "Vendor Guide: How to Sell on Self-sown",
+      title: "Vendor Guide: How to Open a Farm Store on Self-sown",
       description:
-        "The step-by-step guide to selling local food on Self-sown: set up your account, list products, accept Bitcoin or cards, and grow your stall. Free to start.",
+        "Step-by-step guide to opening a free stall on Self-sown: set up your account, list products, take orders, ship and grow your customer list.",
     },
     "/manifesto": {
-      title: "Free Food Manifesto | Self-sown",
+      title: "Free Food Manifesto: Why We Built Self-sown",
       description:
-        "Our food systems are broken. The Free Food Manifesto lays out why — and how free markets, encryption, and Bitcoin let producers and communities take food back.",
+        "Why food systems are broken and how direct sales, open networks and Bitcoin can put producers back in charge. The Self-sown manifesto.",
     },
     // Names Apple Pay in advertising copy, so it carries Apple's sanctioned
     // short-form disclaimer "Terms apply." — legal because /tap-to-pay (the

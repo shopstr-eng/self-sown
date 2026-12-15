@@ -83,9 +83,9 @@ export default function OgHead({
 }
 
 export const DEFAULT_OG: OgMetaProps = {
-  title: "Self-sown - Sell Local Products Online. Zero Platform Fees.",
+  title: "Sell Farm & Food Products Online Free | Self-sown",
   description:
-    "List your products in minutes and keep 100% of every sale. Free forever, and no one can shut your store down. Get paid in Bitcoin, cards, or cash.",
+    "Open a free online farm store in minutes. Unlimited listings, no platform fees from us, and your customer list stays yours. Take cards, Venmo, cash or Bitcoin.",
   image: "/og-preview.png",
   url: "/",
 };

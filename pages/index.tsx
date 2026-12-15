@@ -1027,7 +1027,7 @@ export default function StandaloneLanding() {
               <span className="mb-4 block text-4xl">0%</span>
               <h3 className="mb-2 text-xl font-bold">No Mandatory Fees</h3>
               <p className="text-zinc-600">
-                Barn2Door charges $99 to $299 a month plus 2.9% + 30 cents per
+                Barn2Door charges $119 to $299 a month plus 2.9% + 30 cents per
                 transaction. At $200 a month, that is $2,400 a year in
                 subscription fees before you sell a single item. On Self-sown
                 that is $0. You can choose to donate to support the platform,
@@ -1091,7 +1091,7 @@ export default function StandaloneLanding() {
               How We Compare
             </h2>
             <p className="mx-auto max-w-2xl text-zinc-600">
-              Barn2Door starts at $99 a month plus a $399 setup fee. Shopify
+              Barn2Door starts at $119 a month plus a $399 setup fee. Shopify
               adds transaction fees on top of its monthly plans. Self-sown is
               free to start and has no mandatory fees. Here&apos;s how we
               compare.
@@ -1126,7 +1126,7 @@ export default function StandaloneLanding() {
                     feature: "Monthly subscription",
                     ss: "Free, or $21 Herd",
                     shopify: "From $39/mo",
-                    barn: "From $99/mo²",
+                    barn: "From $119/mo²",
                   },
                   {
                     feature: "Built for local food & makers",
@@ -1223,9 +1223,9 @@ export default function StandaloneLanding() {
             &sup1; Shopify charges an additional transaction fee when you
             don&apos;t use Shopify Payments, and Barn2Door charges 2.9% + 30
             cents per transaction; standard card-processing fees apply on all
-            platforms. &sup2; Barn2Door plans start at $99/mo billed yearly
+            platforms. &sup2; Barn2Door plans start at $119/mo billed yearly
             (Entrepreneur) plus a one-time setup fee from $399, rising to $159
-            and $299/mo on higher tiers. Competitor details are based on
+            and $299/mo (with $499 and $599 setup) on higher tiers. Competitor details are based on
             publicly listed pricing and features and may change.
           </p>
 

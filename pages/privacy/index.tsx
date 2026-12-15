@@ -2,6 +2,7 @@ import { useRouter } from "next/router";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import InfoPageFooter from "@/components/info-page-footer";
 
 export default function PrivacyPolicy() {
   const router = useRouter();
@@ -202,6 +203,7 @@ export default function PrivacyPolicy() {
           </div>
         </div>
       </div>
+      <InfoPageFooter />
     </>
   );
 }

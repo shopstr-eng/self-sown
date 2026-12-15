@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import InfoPageFooter from "@/components/info-page-footer";
 
 const PARAGRAPHS = [
   "Our food systems are f*cked. Yes, f*cked.",
@@ -55,6 +56,7 @@ export default function Manifesto() {
           </div>
         </div>
       </div>
+      <InfoPageFooter />
     </>
   );
 }

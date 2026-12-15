@@ -14,7 +14,12 @@ import {
 import { nip19 } from "nostr-tools";
 import { SITE_URL } from "@/utils/site-url";
 import { SEO_PAGE_PATHS } from "@/utils/seo";
+import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
 import { getMembershipView } from "@/utils/pro/membership";
+import {
+  filterAllowedPublicEvents,
+  MARKETPLACE_LIST_DEADLINE_MS,
+} from "@/utils/server/content-moderation";
 
 const BASE_URL = SITE_URL;
 
@@ -118,6 +123,9 @@ export default async function handler(
     pubkey?: string | null;
     title?: string | null;
     created_at?: unknown;
+    kind?: number;
+    tags?: string[][];
+    content?: string;
   }> = [];
 
   try {
@@ -167,10 +175,11 @@ export default async function handler(
       // (SSR resolves only naddr / event id / title slug), which is exactly
       // the dead-sitemap-entries bug this query shape fixes.
       const listingsResult = await client.query(
-        `SELECT pe.id, pe.pubkey, pe.created_at, pe.title
+        `SELECT pe.id, pe.pubkey, pe.created_at, pe.title,
+                pe.kind, pe.tags, pe.content
          FROM (
            SELECT DISTINCT ON (p.pubkey, d.d_tag)
-             p.id, p.pubkey, p.created_at,
+             p.id, p.pubkey, p.created_at, p.kind, p.tags, p.content,
              (SELECT elem->>1 FROM jsonb_array_elements(p.tags) elem
               WHERE elem->>0 = 'title' LIMIT 1) AS title
            FROM product_events p,
@@ -323,11 +332,38 @@ export default async function handler(
     siblings.push(candidate);
     listingsBySeller.set(pubkey, siblings);
   }
+  // The listing page serves only listings that pass the public content
+  // check (fetchProductByIdFromDb / fetchProductByListingSlug run
+  // assessPublicEvent and 404 otherwise), so advertising a withheld listing
+  // sends crawlers to a 404. Apply the same check here, AFTER the pooled
+  // client is released. Slug winners above still use the unfiltered set,
+  // because the page's slug scan picks its match before the check runs.
+  // Anything still unassessed at the deadline is left out this hour and
+  // picked up once its decision is stored.
+  let servableListingIds = new Set<string>();
+  try {
+    const allowed = await filterAllowedPublicEvents(
+      listingRows.map((row) => ({
+        id: row.id,
+        kind: typeof row.kind === "number" ? row.kind : 30402,
+        tags: Array.isArray(row.tags) ? row.tags : [],
+        content: typeof row.content === "string" ? row.content : "",
+      })),
+      { deadlineMs: MARKETPLACE_LIST_DEADLINE_MS }
+    );
+    servableListingIds = new Set(
+      allowed.map((row) => row.id).filter((id): id is string => !!id)
+    );
+  } catch (err) {
+    console.error("sitemap.xml listing content check failed:", err);
+  }
   for (const row of listingRows) {
     const pubkey = row.pubkey as string | null | undefined;
     const id = row.id as string | null | undefined;
     if (!pubkey || !id) continue;
     if (customDomainPubkeys.has(pubkey)) continue;
+    if (!servableListingIds.has(id)) continue;
+    if (isOffTopicListingForSitemap(row.tags)) continue;
     const siblings = listingsBySeller.get(pubkey);
     if (!siblings) continue;
     const candidate: ListingSlugCandidate = {

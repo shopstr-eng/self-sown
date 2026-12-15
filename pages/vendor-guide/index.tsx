@@ -15,6 +15,7 @@ import {
 } from "@/utils/STATIC-VARIABLES";
 import { joinClassNames } from "@/utils/class-names";
 import { SITE_URL } from "@/utils/site-url";
+import InfoPageFooter from "@/components/info-page-footer";
 
 const VideoPlaceholder = () => (
   <div className="relative aspect-video w-full overflow-hidden rounded-lg border-3 border-black bg-gray-700">
@@ -1004,6 +1005,7 @@ const VendorGuidePage = () => {
           </div>
         </div>
       </div>
+      <InfoPageFooter />
     </>
   );
 };

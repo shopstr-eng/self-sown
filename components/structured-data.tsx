@@ -34,46 +34,33 @@ const organizationSchema = {
   ],
   founder: {
     "@type": "Person",
-    name: "Self-sown Team",
-    description:
-      "Advocates for food sovereignty and direct farm-to-consumer commerce, with expertise in decentralized marketplace technology and dairy supply chains.",
+    name: "Cristian Alvarez-Hernandez",
   },
-};
-
-const localBusinessSchema = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: "Self-sown",
-  url: SITE_URL,
-  logo: `${SITE_URL}/self-sown-black.png`,
-  image: `${SITE_URL}/self-sown-black.png`,
-  description:
-    "Local food and artisan goods marketplace connecting independent producers with buyers. Browse farm-fresh food, handmade goods, and more from trusted local sellers with zero platform fees.",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Port Angeles",
     addressRegion: "WA",
     addressCountry: "US",
   },
-  priceRange: "$$",
-  openingHoursSpecification: {
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday",
-    ],
-    opens: "00:00",
-    closes: "23:59",
-  },
   areaServed: {
     "@type": "Country",
     name: "United States",
   },
+};
+
+// Self-sown is online software, not a storefront with opening hours, so the
+// platform is described as a SoftwareApplication (not LocalBusiness). The
+// company's location lives on the Organization block above.
+const softwareApplicationSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Self-sown",
+  url: SITE_URL,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web, iOS",
+  description:
+    "Open an online stall for farm and artisan products. Unlimited listings on the free plan, no platform fees from Self-sown.",
+  publisher: { "@type": "Organization", name: "Self-sown", url: SITE_URL },
 };
 
 const homepageFaqSchema = {
@@ -175,7 +162,7 @@ export default function StructuredData() {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(localBusinessSchema),
+            __html: safeJsonLdString(softwareApplicationSchema),
           }}
         />
       )}

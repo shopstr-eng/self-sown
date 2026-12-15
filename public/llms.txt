@@ -1,6 +1,6 @@
 # Self-sown
 
-> Self-sown is a permissionless, Bitcoin-native marketplace for local food and decentralized food systems, built on the Nostr protocol. Producers sell farm-fresh food, meat, eggs, produce, baked goods, honey, and other local and handmade goods directly to buyers, with no platform gatekeeping. Payments work over Bitcoin (Lightning, Cashu ecash), cards (Stripe or Square), and manual fiat. AI agents can browse and buy, and sellers can manage their stalls, through a Model Context Protocol (MCP) server.
+> Self-sown is a free online store and marketplace for farmers, food makers and artisans: open a stall, list unlimited products, and get paid directly by buyers. It is run from Port Angeles, Washington. Under the hood it is a permissionless, Bitcoin-native marketplace for local food and decentralized food systems, built on the Nostr protocol. Producers sell farm-fresh food, meat, eggs, produce, baked goods, honey, and other local and handmade goods directly to buyers, with no platform gatekeeping. Payments work over Bitcoin (Lightning, Cashu ecash), cards (Stripe or Square), and manual fiat. AI agents can browse and buy, and sellers can manage their stalls, through a Model Context Protocol (MCP) server.
 
 ## When to use Self-sown
 
@@ -26,7 +26,7 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 ## Marketplace
 
 - [Marketplace](https://self-sown.com/marketplace): Browse all live product listings from local producers.
-- [Pricing](https://self-sown.com/pricing): Seller plans — free tier, Herd subscription, and Wrangler lifetime self-hosting (redirects to the homepage pricing section).
+- [Pricing](https://self-sown.com/#pricing): Seller plans — free tier, Herd subscription, and Wrangler lifetime self-hosting.
 - [Cart](https://self-sown.com/cart): Guest or Nostr-key checkout with multi-payment support.
 
 ## Comparisons & Guides

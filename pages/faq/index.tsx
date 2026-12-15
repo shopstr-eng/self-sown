@@ -7,6 +7,7 @@ import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { joinClassNames } from "@/utils/class-names";
 import { APPLE_PAY_SERVICE_DISCLAIMER } from "@self-sown/domain";
+import InfoPageFooter from "@/components/info-page-footer";
 
 export default function Faq() {
   const router = useRouter();
@@ -317,6 +318,7 @@ export default function Faq() {
           ))}
         </div>
       </div>
+      <InfoPageFooter />
     </>
   );
 }

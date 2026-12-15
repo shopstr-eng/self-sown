@@ -39,3 +39,39 @@ export function buildSeoFaqJsonLd(
     })),
   };
 }
+
+const SEO_HUB_CRUMBS: Record<
+  SeoPageContent["kind"],
+  { name: string; path: string }
+> = {
+  vs: { name: "Comparisons", path: "/vs" },
+  alternatives: { name: "Alternatives", path: "/alternatives" },
+  best: { name: "Guides", path: "/best" },
+};
+
+/** BreadcrumbList JSON-LD: Home > hub > page. */
+export function buildSeoBreadcrumbJsonLd(
+  page: SeoPageContent,
+  siteUrl: string
+): Record<string, unknown> {
+  const hub = SEO_HUB_CRUMBS[page.kind];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: hub.name,
+        item: `${siteUrl}${hub.path}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: page.h1.replace(/\s*\(\d{4}\)\s*$/, ""),
+        item: `${siteUrl}${page.path}`,
+      },
+    ],
+  };
+}

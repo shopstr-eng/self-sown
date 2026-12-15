@@ -8,6 +8,7 @@ import {
   WHITEBUTTONCLASSNAMES,
 } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import InfoPageFooter from "@/components/info-page-footer";
 
 export default function AboutPage() {
   const router = useRouter();
@@ -34,9 +35,13 @@ export default function AboutPage() {
                   "Decentralized, permissionless marketplace connecting local food producers directly with consumers. Zero mandatory platform fees, direct payments via Bitcoin and traditional methods.",
                 founder: {
                   "@type": "Person",
-                  name: "Self-sown Team",
-                  description:
-                    "Advocates for food sovereignty and direct farm-to-consumer commerce, with expertise in decentralized marketplace technology and local food supply chains.",
+                  name: "Cristian Alvarez-Hernandez",
+                },
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: "Port Angeles",
+                  addressRegion: "WA",
+                  addressCountry: "US",
                 },
                 areaServed: {
                   "@type": "Country",
@@ -306,6 +311,7 @@ export default function AboutPage() {
           </section>
         </div>
       </div>
+      <InfoPageFooter />
     </>
   );
 }

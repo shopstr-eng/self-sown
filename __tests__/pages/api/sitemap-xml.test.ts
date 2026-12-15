@@ -36,6 +36,17 @@ jest.mock("@/utils/pro/membership", () => ({
   getMembershipView: (...args: any[]) => mockGetMembershipView(...args),
 }));
 
+// Every listing passes the public content check unless a test withholds ids.
+const mockWithheldIds = new Set<string>();
+const mockFilterAllowed = jest.fn(async (events: any[], _opts?: any) =>
+  events.filter((e) => !mockWithheldIds.has(e.id))
+);
+jest.mock("@/utils/server/content-moderation", () => ({
+  filterAllowedPublicEvents: (events: any[], opts?: any) =>
+    mockFilterAllowed(events, opts),
+  MARKETPLACE_LIST_DEADLINE_MS: 1500,
+}));
+
 import handler from "@/pages/api/sitemap.xml";
 
 const CUSTOM_PK = "a".repeat(64);
@@ -73,6 +84,7 @@ function stubTables({
     pubkey?: string;
     title?: string | null;
     created_at: number;
+    tags?: string[][];
   }>;
   failDomainsQuery?: boolean;
 }) {
@@ -110,6 +122,7 @@ async function renderSitemap(): Promise<string> {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockWithheldIds.clear();
   // Everyone is a non-hidden, active member unless a test overrides.
   mockGetMembershipView.mockResolvedValue({ isHidden: false });
 });
@@ -545,5 +558,93 @@ describe("sitemap.xml custom-domain entries", () => {
     // exhaust the pool (max 10) waiting on each other.
     expect(callOrder).toEqual(["release", "membership"]);
     expect(xml).not.toContain("shop.example.com");
+  });
+
+  it("leaves out listings the public content check withholds (the page 404s them)", async () => {
+    stubTables({
+      stalls: [],
+      domains: [],
+      listings: [
+        {
+          id: "ok-1",
+          pubkey: PLATFORM_PK,
+          title: "Fresh Eggs",
+          created_at: 1700000002,
+        },
+        {
+          id: "held-1",
+          pubkey: PLATFORM_PK,
+          title: "Withheld Thing",
+          created_at: 1700000001,
+        },
+      ],
+    });
+    mockWithheldIds.add("held-1");
+
+    const xml = await renderSitemap();
+
+    expect(xml).toContain(`${SITE_URL}/listing/Fresh-Eggs`);
+    expect(xml).not.toContain("Withheld-Thing");
+    expect(mockFilterAllowed.mock.calls[0][1]).toEqual({ deadlineMs: 1500 });
+  });
+
+  it("emits no listing URLs when the content check itself fails", async () => {
+    stubTables({
+      stalls: [],
+      domains: [],
+      listings: [
+        {
+          id: "ok-1",
+          pubkey: PLATFORM_PK,
+          title: "Fresh Eggs",
+          created_at: 1700000002,
+        },
+      ],
+    });
+    mockFilterAllowed.mockRejectedValueOnce(new Error("store down"));
+
+    const xml = await renderSitemap();
+
+    expect(xml).not.toContain("/listing/");
+    expect(xml).toContain(`${SITE_URL}/marketplace`);
+  });
+
+  it("leaves software and service listings out, keeping food and handmade goods", async () => {
+    stubTables({
+      stalls: [],
+      domains: [],
+      listings: [
+        {
+          id: "eggs",
+          pubkey: PLATFORM_PK,
+          title: "Fresh Eggs",
+          created_at: 1700000003,
+          tags: [["t", "Food"]],
+        },
+        {
+          id: "soap",
+          pubkey: PLATFORM_PK,
+          title: "Goat Milk Soap",
+          created_at: 1700000002,
+          tags: [["t", "Pets"]],
+        },
+        {
+          id: "code",
+          pubkey: PLATFORM_PK,
+          title: "Bug Fix Session",
+          created_at: 1700000001,
+          tags: [
+            ["t", "Services"],
+            ["t", "coding"],
+          ],
+        },
+      ],
+    });
+
+    const xml = await renderSitemap();
+
+    expect(xml).toContain("/listing/Fresh-Eggs");
+    expect(xml).toContain("/listing/Goat-Milk-Soap");
+    expect(xml).not.toContain("Bug-Fix-Session");
   });
 });

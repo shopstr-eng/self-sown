@@ -61,9 +61,9 @@ for (const [hubPath, kind] of Object.entries(SEO_HUB_KINDS)) {
 
 export const PAGE_CONTENT: Record<string, PageContent> = {
   "/": {
-    title: "Self-sown - Sell Local Products Online. Zero Platform Fees.",
+    title: "Sell Farm & Food Products Online Free | Self-sown",
     description:
-      "List your products in minutes and keep 100% of every sale. Free forever, and no one can shut your store down. Built for local food producers, farmers, and artisan makers, with payments in Bitcoin, cards, or cash.",
+      "List your products in minutes and keep 100% of every sale, with zero platform fees. Free forever, and no one can shut your store down. Built for local food producers, farmers, and artisan makers, with payments in Bitcoin, cards, or cash.",
     markdown: `# Self-sown
 
 Self-sown is the online store built for farmers, food makers, and artisan producers who are tired of handing over 2.9% and 30 cents per sale plus $39 to $2,300 a month just to run their own store. List your products in minutes, get paid directly, and keep everything you earn. Because it runs on Nostr, an open and decentralized network, your store and customer list belong to you, and no one can freeze your account or shut you down.
@@ -207,7 +207,8 @@ Orders and direct messages are end-to-end encrypted using Nostr (NIP-17 gift wra
   },
   "/delete-account": {
     title: "Delete Account or Data | Self-sown",
-    description: "How to request deletion of a Self-sown account or selected data.",
+    description:
+      "How to request deletion of a Self-sown account or selected data.",
     markdown: `# Delete account or data
 
 Use the public [deletion request page](${SITE}/delete-account) to sign in with the Nostr identity that owns the account and request deletion of your account or selected data categories.
