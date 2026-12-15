@@ -309,8 +309,9 @@ export function publicMediaUrls(event: PublicContentEvent): string[] {
     throw new Error("Unsupported embedded media");
   }
   const urls = new Set<string>();
-  const add = (value: string) => {
+  const add = (value: unknown) => {
     if (!value) return;
+    if (typeof value !== "string") throw new Error("Unsupported media URL");
     if (!/^https?:\/\//i.test(value)) throw new Error("Unsupported media URL");
     urls.add(value);
   };
@@ -330,7 +331,7 @@ export function publicMediaUrls(event: PublicContentEvent): string[] {
     // Listing variants encode ["variant", optionName, imageUrl]. The URL
     // need not have a filename extension, just like the primary image URL.
     if (tag[0] === "variant" && tag[2]) add(tag[2]);
-    if (tag[0] === "imeta") tag.slice(1).forEach((v) => { if (v.startsWith("url ")) add(v.slice(4)); });
+    if (tag[0] === "imeta") tag.slice(1).forEach((v) => { if (typeof v === "string" && v.startsWith("url ")) add(v.slice(4)); });
     if (tag[0] === "page_config" && tag[1]) walk(JSON.parse(tag[1]));
     if (tag[0] === "content-warning") throw new Error("Author marked sensitive content");
   }
@@ -353,8 +354,12 @@ type PreparedEvent =
 
 function preparePublicEvent(event: PublicContentEvent): PreparedEvent {
   if (!isPublicContent(event)) return { decided: true };
+  // Some older clients published numeric tag values (e.g. a shipping cost of
+  // 3 instead of "3"). Those are plain data the classifier reads as JSON, so
+  // only non-scalar or non-finite values are withheld unassessed.
   if (typeof event.content !== "string" || !Array.isArray(event.tags) ||
-      event.tags.some((tag) => !Array.isArray(tag) || tag.some((v) => typeof v !== "string"))) {
+      event.tags.some((tag) => !Array.isArray(tag) || tag.some((v: unknown) =>
+        typeof v !== "string" && !(typeof v === "number" && Number.isFinite(v))))) {
     return { decided: false };
   }
   const serialized = JSON.stringify({ kind: event.kind, content: event.content, tags: event.tags });

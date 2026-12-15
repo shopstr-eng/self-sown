@@ -32,10 +32,20 @@ const organizationSchema = {
     "https://www.youtube.com/@self-sown",
     "https://njump.me/self-sown@self-sown.com",
   ],
-  founder: {
-    "@type": "Person",
-    name: "Cristian Alvarez-Hernandez",
-  },
+  founder: [
+    {
+      "@type": "Person",
+      name: "Cristian Alvarez-Hernandez",
+      description:
+        "Co-founder of Self-sown, which he runs with his partner Zoé Marin.",
+    },
+    {
+      "@type": "Person",
+      name: "Zoé Marin",
+      description:
+        "Co-founder of Self-sown, which she runs with her partner Cristian Alvarez-Hernandez.",
+    },
+  ],
   address: {
     "@type": "PostalAddress",
     addressLocality: "Port Angeles",

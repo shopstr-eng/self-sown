@@ -33,10 +33,20 @@ export default function AboutPage() {
                 foundingDate: "2024",
                 description:
                   "Decentralized, permissionless marketplace connecting local food producers directly with consumers. Zero mandatory platform fees, direct payments via Bitcoin and traditional methods.",
-                founder: {
-                  "@type": "Person",
-                  name: "Cristian Alvarez-Hernandez",
-                },
+                founder: [
+                  {
+                    "@type": "Person",
+                    name: "Cristian Alvarez-Hernandez",
+                    description:
+                      "Co-founder of Self-sown, which he runs with his partner Zoé Marin.",
+                  },
+                  {
+                    "@type": "Person",
+                    name: "Zoé Marin",
+                    description:
+                      "Co-founder of Self-sown, which she runs with her partner Cristian Alvarez-Hernandez.",
+                  },
+                ],
                 address: {
                   "@type": "PostalAddress",
                   addressLocality: "Port Angeles",

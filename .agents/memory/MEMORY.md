@@ -159,4 +159,4 @@
 - [Public moderation and private attachments](public-moderation-private-attachments.md) — public safety checks must not decrypt private communications; encrypted agreements may still have a PDF MIME type.
 - [Apple IAP pricing](apple-iap-pricing.md) — iPhone subs = card/0.7 ($30, $239.99); Lifetime off iPhone (Apple $1,000 cap); app shows StoreKit price.
 - [Moderation decision store](moderation-decision-store.md) — AI safety decisions persist in Postgres; reads trust stored answers + background recheck; publishing retries a stored "no".
-- [Sitemap listing eligibility](sitemap-listing-eligibility.md) — sitemap must mirror listing-page moderation (fail closed) + owner rule: food/artisan only, no software/service listings.
+- [Sitemap listing eligibility](sitemap-listing-eligibility.md) — sitemap mirrors listing-page moderation (fail closed), food-only rule; numeric tag values once silently hid listings.

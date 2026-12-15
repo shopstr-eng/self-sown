@@ -61,6 +61,25 @@ test.each([0, 1, 1111, 30019, 30023, 30402, 31555, 34550])(
   }
 );
 
+test("assesses listings whose older clients published numeric tag values", async () => {
+  // e.g. ["shipping", "Added Cost/Pickup", 3, "USD"] on real food listings.
+  const listing = {
+    kind: 30402,
+    content: "Raw goat milk from our farm",
+    tags: [["title", "Raw Goat Milk"], ["shipping", "Added Cost/Pickup", 3, "USD"], ["test", String(++sequence)]],
+  } as unknown as ReturnType<typeof event>;
+  await expect(assessPublicEvent(listing)).resolves.toBe(true);
+  expect(create).toHaveBeenCalledTimes(1);
+});
+
+test("still withholds non-scalar or non-finite tag values without model work", async () => {
+  for (const bad of [null, { a: 1 }, Number.NaN]) {
+    const listing = { kind: 30402, content: "x", tags: [["shipping", bad], ["test", String(++sequence)]] } as unknown as ReturnType<typeof event>;
+    await expect(assessPublicEvent(listing)).resolves.toBe(false);
+  }
+  expect(create).not.toHaveBeenCalled();
+});
+
 test("keeps private messages and payment events out of the classifier", async () => {
   const privateEvent = event("encrypted payload", 1059);
   await expect(assessPublicEvent(privateEvent)).resolves.toBe(true);
