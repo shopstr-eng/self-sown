@@ -45,4 +45,5 @@ Deep-dive notes live under `docs/architecture/`. Read the relevant file only whe
 
 Other long-form docs:
 
+- **`docs/operations-runbook.md`** — Ops overview: how to run/publish, config + scripts, secrets groups, data stores, and what is risky to change.
 - **`docs/affiliate-payout-cron.md`** — Scheduled deployment cron details for affiliate payouts.
