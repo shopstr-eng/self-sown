@@ -213,10 +213,11 @@ export default function AboutPage() {
             <h2 className="mb-4 text-2xl font-black">Our Team</h2>
             <p className="mb-4 text-zinc-700">
               Self-sown is run by Cristian Alvarez-Hernandez and Zoé Marin, a
-              couple who started it together and build it side by side from Port
-              Angeles, Washington. We believe buying food from the people who
-              grow and make it should be simple, private, and fair. Our work
-              draws on:
+              couple who started it together and built it side by side in
+              Seattle. They now live in Port Angeles, Washington, where they are
+              building their own homestead. We believe buying food from the
+              people who grow and make it should be simple, private, and fair.
+              Our work draws on:
             </p>
             <ul className="mb-4 list-disc space-y-2 pl-6 text-zinc-700">
               <li>
