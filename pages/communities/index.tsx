@@ -31,6 +31,11 @@ const CommunitiesDiscoveryPage = () => {
   return (
     <div className="flex min-h-screen flex-col bg-white pt-24 pb-20">
       <div className="container mx-auto max-w-7xl px-4">
+        {/* Always rendered (also during the initial load) so the server
+            HTML that crawlers read has a page heading. */}
+        <h1 className="mb-6 text-center text-5xl font-bold text-black">
+          Discover Communities
+        </h1>
         {isLoading && communities.size === 0 ? (
           <div className="flex justify-center pt-10">
             <SelfSownSpinner label="Loading communities..." />
@@ -38,9 +43,6 @@ const CommunitiesDiscoveryPage = () => {
         ) : (
           <>
             {/* --- Main Heading and Search Bar (Centered) --- */}
-            <h1 className="mb-6 text-center text-5xl font-bold text-black">
-              Discover Communities
-            </h1>
             <div className="mb-12 flex justify-center">
               <Input
                 isClearable

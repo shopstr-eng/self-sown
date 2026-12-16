@@ -5,6 +5,11 @@ import parseTags, {
 } from "@/utils/parsers/product-parser-functions";
 import { getListingSlug } from "@/utils/url-slugs";
 import { SITE_URL } from "@/utils/site-url";
+import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
+import {
+  filterAllowedPublicEvents,
+  MARKETPLACE_LIST_DEADLINE_MS,
+} from "@/utils/server/content-moderation";
 
 const BASE_URL = SITE_URL;
 
@@ -24,7 +29,17 @@ export default async function handler(
   let items = "";
 
   try {
-    const events = await fetchAllProductsFromDb(50, 0);
+    // The feed advertises the same listings as the sitemap: only ones the
+    // listing page will serve (moderation, fail closed) and only local food
+    // and artisan goods (off-topic tags are left out).
+    const candidates = (await fetchAllProductsFromDb(80, 0)).filter(
+      (event) => !isOffTopicListingForSitemap(event.tags)
+    );
+    const events = (
+      await filterAllowedPublicEvents(candidates, {
+        deadlineMs: MARKETPLACE_LIST_DEADLINE_MS,
+      })
+    ).slice(0, 50);
     const parsed = events
       .map((event) => ({ event, data: parseTags(event) }))
       .filter(
@@ -73,7 +88,7 @@ export default async function handler(
     <title>Self-sown - Local Food Listings</title>
     <link>${BASE_URL}/marketplace</link>
     <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Recent product listings from local food producers on Self-sown, a permissionless Bitcoin-native marketplace built on Nostr.</description>
+    <description>Recent product listings from local food producers on Self-sown, where farmers and makers sell directly to their buyers.</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <ttl>60</ttl>

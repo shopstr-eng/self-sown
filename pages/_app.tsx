@@ -1856,6 +1856,33 @@ function App(props: AppProps) {
 // seller's custom domain (and which seller). This is what eliminates the
 // "platform TopNav flash" before client-side detection kicks in, and lets
 // the page boot into the storefront chrome without a layout swap.
+// Route patterns (ctx.pathname) whose server HTML is identical for every
+// visitor: no cookies, auth, or per-user data are read during SSR.
+const PUBLIC_CACHEABLE_ROUTES = new Set([
+  "/",
+  "/about",
+  "/alternatives",
+  "/alternatives/[slug]",
+  "/best",
+  "/best/[slug]",
+  "/communities",
+  "/contact",
+  "/developers",
+  "/faq",
+  "/manifesto",
+  "/privacy",
+  "/regulations",
+  "/tap-to-pay",
+  "/terms",
+  "/vendor-guide",
+  "/vs",
+  "/vs/[slug]",
+]);
+// Browsers revalidate each visit (max-age=0) so a new deploy is picked up
+// at once; shared caches may hold the page for 5 minutes.
+const PUBLIC_PAGE_CACHE_CONTROL =
+  "public, max-age=0, s-maxage=300, stale-while-revalidate=60";
+
 App.getInitialProps = async (appContext: AppContext) => {
   const appProps = await NextApp.getInitialProps(appContext);
   const req = appContext.ctx.req as
@@ -1894,6 +1921,20 @@ App.getInitialProps = async (appContext: AppContext) => {
   // non-default ports (loopback self-host → http://localhost:PORT).
   const customDomainHost = headerVal("x-ss-custom-domain-host");
   const customDomainOriginalPath = headerVal("x-ss-original-path");
+  // Public info pages render the same HTML for every visitor on the platform
+  // host, so let shared caches keep them briefly instead of Next's default
+  // no-store. Custom-domain and self-host renders keep the default.
+  const res = appContext.ctx.res;
+  if (
+    res &&
+    !res.headersSent &&
+    !isCustomDomainSsr &&
+    !isSelfHostSsr &&
+    PUBLIC_CACHEABLE_ROUTES.has(appContext.ctx.pathname)
+  ) {
+    res.setHeader("Cache-Control", PUBLIC_PAGE_CACHE_CONTROL);
+    res.setHeader("Vary", "Accept, User-Agent");
+  }
   return {
     ...appProps,
     pageProps: {

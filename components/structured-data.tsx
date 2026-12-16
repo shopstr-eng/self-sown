@@ -13,7 +13,13 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Self-sown",
+  legalName: "Self-sown LLC",
   url: SITE_URL,
+  parentOrganization: {
+    "@type": "Organization",
+    name: "Shopstr Markets Inc.",
+    legalName: "Shopstr Markets Inc.",
+  },
   logo: `${SITE_URL}/self-sown-black.png`,
   description:
     "Self-sown is a decentralized, permissionless marketplace connecting local food producers and artisans directly with consumers. Zero platform fees, direct payments via Bitcoin and traditional methods.",
@@ -70,7 +76,20 @@ const softwareApplicationSchema = {
   operatingSystem: "Web, iOS",
   description:
     "Open an online stall for farm and artisan products. Unlimited listings on the free plan, no platform fees from Self-sown.",
-  publisher: { "@type": "Organization", name: "Self-sown", url: SITE_URL },
+  // The web app and every seller's first stall are free; paid plans are
+  // optional upgrades.
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+    description: "Free plan with unlimited listings",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "Self-sown",
+    legalName: "Self-sown LLC",
+    url: SITE_URL,
+  },
 };
 
 const homepageFaqSchema = {

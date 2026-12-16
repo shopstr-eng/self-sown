@@ -95,6 +95,8 @@ Anyone can open a stall without asking permission. Under the hood, listings live
 ## Who runs it
 Self-sown is run by co-founders Cristian Alvarez-Hernandez and Zoé Marin, a couple who started and built it together in Seattle and now live in Port Angeles, Washington, where they are building their own homestead.
 
+Self-sown is operated by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc.
+
 ## Why it exists
 To rebuild local and decentralized food supply chains, giving producers a direct, sovereign channel to their customers and giving buyers transparent access to local food, paid for with open money (Bitcoin) or familiar methods (cards, fiat).
 

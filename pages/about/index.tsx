@@ -28,6 +28,12 @@ export default function AboutPage() {
               mainEntity: {
                 "@type": "Organization",
                 name: "Self-sown",
+                legalName: "Self-sown LLC",
+                parentOrganization: {
+                  "@type": "Organization",
+                  name: "Shopstr Markets Inc.",
+                  legalName: "Shopstr Markets Inc.",
+                },
                 url: SITE_URL,
                 logo: `${SITE_URL}/self-sown-black.png`,
                 foundingDate: "2024",
@@ -240,9 +246,10 @@ export default function AboutPage() {
               </li>
             </ul>
             <p className="text-zinc-700">
-              We are headquartered in Port Angeles, Washington, and serve farms,
-              food producers, and consumers across the United States, with plans
-              to expand internationally.
+              Self-sown is operated by Self-sown LLC, a wholly owned subsidiary
+              of Shopstr Markets Inc. We are headquartered in Port Angeles,
+              Washington, and serve farms, food producers, and consumers across
+              the United States, with plans to expand internationally.
             </p>
           </section>
 

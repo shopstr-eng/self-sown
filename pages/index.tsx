@@ -1699,8 +1699,8 @@ export default function StandaloneLanding() {
               </a>
             </div>
             <p className="text-sm text-zinc-500">
-              &copy; {new Date().getFullYear()} Self-sown LLC. All rights
-              reserved.
+              &copy; {new Date().getFullYear()} Self-sown LLC, a wholly owned
+              subsidiary of Shopstr Markets Inc. All rights reserved.
             </p>
           </div>
         </div>

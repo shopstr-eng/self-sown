@@ -1,5 +1,6 @@
 import { useState, useEffect, useContext, useMemo } from "react";
 import { useRouter } from "next/router";
+import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
 import parseTags, {
   ProductData,
 } from "@/utils/parsers/product-parser-functions";
@@ -223,6 +224,12 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
         return {
           redirect: { destination: redirectDest, permanent: true },
         } as const;
+      }
+      // Off-topic listings (software, services, printables, pet gifts) stay
+      // live in the marketplace but are kept out of search indexes, matching
+      // their exclusion from the sitemap and RSS feed.
+      if (isOffTopicListingForSitemap(event.tags)) {
+        context.res.setHeader("X-Robots-Tag", "noindex, follow");
       }
       return {
         props: {
