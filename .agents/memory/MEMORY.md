@@ -160,3 +160,4 @@
 - [Apple IAP pricing](apple-iap-pricing.md) — iPhone subs = card/0.7 ($30, $239.99); Lifetime off iPhone (Apple $1,000 cap); app shows StoreKit price.
 - [Moderation decision store](moderation-decision-store.md) — AI safety decisions persist in Postgres; reads trust stored answers + background recheck; publishing retries a stored "no".
 - [Sitemap listing eligibility](sitemap-listing-eligibility.md) — sitemap mirrors listing-page moderation (fail closed), food-only rule; numeric tag values once silently hid listings.
+- [Agent Markdown copies are indexable](agent-markdown-indexable.md) — never noindex AI-crawler copies; canonical Link header instead (none on custom domains: host is forgeable).
