@@ -43,8 +43,8 @@ const Keys = () => {
       // seller CTA: same destination as a fresh seller-flow account.
       router.replace("/settings");
     } else if (hasPendingImportDraft()) {
-      // Already-signed-in prospect who clicked "Claim this design" on /stall-preview:
-      // skip account creation and drop straight into the stall editor with the
+      // Already-signed-in user with an unsaved imported design draft: skip
+      // account creation and drop straight into the stall editor with the
       // imported design applied.
       router.replace("/settings/stall?tab=storefront&importDraft=1");
     } else {
@@ -119,8 +119,8 @@ const Keys = () => {
             : "/settings"
         );
       } else {
-        // Forward plan (paid-tier preselect) and preselect=seller (set by the
-        // /stall-preview "Claim this design" CTA so prospects skip picking a role).
+        // Forward plan (paid-tier preselect) and preselect=seller (set by
+        // seller CTAs so prospects skip picking a role).
         const preselect = router.query.preselect as string | undefined;
         const params = new URLSearchParams();
         if (plan) params.set("plan", plan);

@@ -31,6 +31,10 @@ import { WRANGLER_LIFETIME_PRICE_USD } from "@/utils/pro/constants";
 import { SITE_HOST } from "@/utils/site-url";
 import { joinClassNames } from "@/utils/class-names";
 
+const CONSULTATION_MAILTO = `mailto:hello@self-sown.com?subject=${encodeURIComponent(
+  "Free website design consultation"
+)}`;
+
 function FAQItem({ question, answer }: { question: string; answer: string }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -653,13 +657,13 @@ export default function StandaloneLanding() {
 
           <p className="mt-3 text-sm font-bold text-zinc-700">
             Thinking about selling?{" "}
-            <Link
-              href="/stall-preview"
+            <a
+              href={CONSULTATION_MAILTO}
               className="underline decoration-2 underline-offset-2 hover:text-black"
             >
-              Preview how your current website would convert as a stall
-            </Link>{" "}
-            first — no signup needed.
+              Email us for a free website design consultation
+            </a>
+            .
           </p>
         </div>
       </section>
@@ -689,12 +693,12 @@ export default function StandaloneLanding() {
                     Start Selling
                   </button>
                 </Link>
-                <Link
-                  href="/stall-preview"
+                <a
+                  href={CONSULTATION_MAILTO}
                   className="mt-3 block text-center text-sm font-bold text-zinc-600 underline decoration-2 underline-offset-2 hover:text-black"
                 >
-                  Not ready? Test how your site would convert first →
-                </Link>
+                  Not ready? Get a free website design consultation →
+                </a>
               </div>
             </div>
 
@@ -1225,8 +1229,9 @@ export default function StandaloneLanding() {
             cents per transaction; standard card-processing fees apply on all
             platforms. &sup2; Barn2Door plans start at $119/mo billed yearly
             (Entrepreneur) plus a one-time setup fee from $399, rising to $159
-            and $299/mo (with $499 and $599 setup) on higher tiers. Competitor details are based on
-            publicly listed pricing and features and may change.
+            and $299/mo (with $499 and $599 setup) on higher tiers. Competitor
+            details are based on publicly listed pricing and features and may
+            change.
           </p>
 
           <div className="mt-8 text-center">

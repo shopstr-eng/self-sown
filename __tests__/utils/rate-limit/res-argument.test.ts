@@ -39,12 +39,6 @@ const NO_RES_ALLOWLIST: Array<{
     reason:
       "per-event-id dedupe keyed on the event, not the caller; a rejection is reported inline per event, never as a client-facing 429, so stamping a budget on the response would misdescribe it",
   },
-  {
-    file: "pages/api/storefront/preview-from-url.ts",
-    bucket: "storefront-preview-global",
-    reason:
-      "global (non-caller-scoped) bucket; it is advertised via reportRateLimit only when it is the bucket actually rejecting the request, never on allowed responses",
-  },
 ];
 
 type FoundCall = {

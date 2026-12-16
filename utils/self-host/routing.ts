@@ -24,7 +24,6 @@ const SELF_HOST_BLOCKED_PAGE_PREFIXES = [
   "/terms",
   "/privacy",
   "/delete-account",
-  "/stall-preview",
   // Platform-marketing comparison/guide pages — a single-tenant storefront
   // has no business serving the platform's /vs, /alternatives, /best content.
   "/vs",

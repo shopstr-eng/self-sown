@@ -200,8 +200,8 @@ const OnboardingStripeConnect = () => {
     if (migrate === "shopify") {
       return "/settings/stall?tab=products&migrate=shopify";
     }
-    // A seller who arrived via "Claim this design" on /stall-preview finishes on the
-    // stall editor with their imported design applied, ready to save.
+    // A seller with an unsaved imported design draft finishes on the stall
+    // editor with that design applied, ready to save.
     if (hasPendingImportDraft()) {
       return "/settings/stall?tab=storefront&importDraft=1";
     }

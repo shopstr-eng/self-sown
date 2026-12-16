@@ -231,8 +231,7 @@ function extractGoogleFontFamilies(html: string): string[] {
 // Read at most `maxBytes` of a response body, streaming so a hostile origin
 // can't OOM us by advertising fast headers then sending gigabytes (or slow-
 // dripping forever). safeFetch clears its abort timeout once headers arrive, so
-// this owns its own overall read deadline. Critical now that the extraction
-// pipeline is reachable from the PUBLIC /api/storefront/preview-from-url.
+// this owns its own overall read deadline.
 async function readCapped(
   res: Response,
   maxBytes: number,

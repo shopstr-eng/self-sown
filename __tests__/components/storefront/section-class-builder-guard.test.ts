@@ -1571,7 +1571,6 @@ describe("storefront section class-builder guard", () => {
       "pages/settings/api-keys.tsx",
       "pages/settings/blog.tsx",
       "pages/settings/email-flows.tsx",
-      "pages/stall-preview.tsx",
       "pages/stall/[slug].tsx",
       "pages/stall/[...stallPath].tsx",
       "pages/wallet/index.tsx",

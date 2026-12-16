@@ -1,7 +1,7 @@
 import type { ProductData } from "@/utils/parsers/product-parser-functions";
 
 // Sample product used to render product-page section previews (template editor,
-// URL-import preview, and the public preview tool) when no real product exists.
+// and URL-import preview) when no real product exists.
 export const PLACEHOLDER_PRODUCT: ProductData = {
   id: "preview-placeholder",
   pubkey: "",
