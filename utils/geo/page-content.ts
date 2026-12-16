@@ -85,12 +85,12 @@ Use the Model Context Protocol server at \`${SITE}/api/mcp\`. See [/llms.txt](${
   "/about": {
     title: "About Self-sown",
     description:
-      "Self-sown's mission: connecting local food producers directly with buyers through a permissionless, censorship-resistant marketplace on Nostr.",
+      "Self-sown connects farmers, food makers, and artisans directly with the people they feed, with no middlemen and no mandatory platform fees.",
     markdown: `# About Self-sown
 
-Self-sown connects local food producers directly with buyers through a permissionless, censorship-resistant marketplace built on the **Nostr protocol**.
+Self-sown exists to restore the direct connection between local food producers and the people they feed. Farmers, food makers, and artisans sell meat, eggs, produce, dairy, baked goods, honey, preserves, and handmade goods straight to their customers, set their own prices, and get paid directly.
 
-Anyone can become a producer without asking permission. Listings live on Nostr relays, so no single company can remove a producer from the network. The marketplace serves local food and artisan goods broadly: meat, eggs, produce, dairy, baked goods, honey, preserves, and handmade goods.
+Anyone can open a stall without asking permission. Under the hood, listings live on Nostr, an open network, so a producer's store and customer list belong to them and no single company can remove them.
 
 ## Who runs it
 Self-sown is run by co-founders Cristian Alvarez-Hernandez and Zoé Marin, a couple who started and built it together in Seattle and now live in Port Angeles, Washington, where they are building their own homestead.

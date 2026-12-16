@@ -854,25 +854,15 @@ export default function StandaloneLanding() {
       >
         <PlusPattern />
 
-        {/* Background Milk Cartons */}
-        <div className="pointer-events-none absolute top-[12%] left-[8%] opacity-[0.06]">
-          <Image
-            src="/self-sown-mark.png"
-            alt=""
-            width={95}
-            height={95}
-            className="h-24 w-24"
-          />
-        </div>
-        <div className="pointer-events-none absolute right-[10%] bottom-[15%] opacity-[0.05]">
-          <Image
-            src="/self-sown-mark.png"
-            alt=""
-            width={85}
-            height={85}
-            className="h-21 w-21"
-          />
-        </div>
+        {/* Decorative background marks (CSS, not <img>) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[12%] left-[8%] h-24 w-24 bg-[url(/self-sown-mark.png)] bg-contain bg-no-repeat opacity-[0.06]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[10%] bottom-[15%] h-21 w-21 bg-[url(/self-sown-mark.png)] bg-contain bg-no-repeat opacity-[0.05]"
+        />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
@@ -1411,25 +1401,15 @@ export default function StandaloneLanding() {
       >
         <PlusPattern />
 
-        {/* Background Milk Cartons */}
-        <div className="pointer-events-none absolute top-[18%] left-[12%] opacity-[0.06]">
-          <Image
-            src="/self-sown-mark.png"
-            alt=""
-            width={90}
-            height={90}
-            className="h-22 w-22"
-          />
-        </div>
-        <div className="pointer-events-none absolute right-[8%] bottom-[20%] opacity-[0.05]">
-          <Image
-            src="/self-sown-mark.png"
-            alt=""
-            width={80}
-            height={80}
-            className="h-20 w-20"
-          />
-        </div>
+        {/* Decorative background marks (CSS, not <img>) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[18%] left-[12%] h-22 w-22 bg-[url(/self-sown-mark.png)] bg-contain bg-no-repeat opacity-[0.06]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[8%] bottom-[20%] h-20 w-20 bg-[url(/self-sown-mark.png)] bg-contain bg-no-repeat opacity-[0.05]"
+        />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">

@@ -46,9 +46,14 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
         "Self-sown is a free online marketplace and store builder for independent farmers, food makers and artisans, based in Port Angeles, Washington.",
     },
     "/contact": {
-      title: "Contact Self-sown | Get in Touch via Nostr & GitHub",
+      title: "Contact Self-sown | Email or Message the Team",
       description:
-        "Contact the Self-sown team via Nostr, GitHub, or X. We are a decentralized open-source project. All communication happens on open protocols.",
+        "Questions about selling your farm food or handmade goods on Self-sown? Email hello@self-sown.com or send a message, and Cristian and Zoé will get back to you.",
+    },
+    "/developers": {
+      title: "Developers & AI Agents | Self-sown",
+      description:
+        "Build on Self-sown: MCP server for AI agents, terminal CLI, and UCP REST catalog and checkout, with OpenAPI docs, error model, and rate-limit conventions.",
     },
     "/faq": {
       title: "Self-sown FAQ: Fees, Payments, Selling & Privacy",

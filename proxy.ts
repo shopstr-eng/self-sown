@@ -468,8 +468,8 @@ function buildStallAgentViewRewrite(
   // headers (anti-forgery working as designed). Query params survive both
   // passes, so the custom-domain host rides along here as a fallback; the
   // handler still prefers the header when it survives (first-pass runtimes).
-  // The value is only used to render origin text in a public, noindexed
-  // machine-readable file — a forged ?host= changes nothing sensitive.
+  // The value is only used to render origin text in a public, machine-readable
+  // file (no canonical is emitted for it) — a forged ?host= changes nothing sensitive.
   const cdHost = baseHeaders.get("x-ss-custom-domain-host");
   if (cdHost) url.searchParams.set("host", cdHost);
   baseHeaders.set("x-stall-slug", slug);

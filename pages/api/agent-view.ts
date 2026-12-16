@@ -29,7 +29,10 @@ export default async function handler(
   res.setHeader("Vary", "Accept, User-Agent");
   res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=3600");
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("X-Robots-Tag", "noindex");
+  // Deliberately indexable: AI crawlers (GPTBot, ClaudeBot, PerplexityBot)
+  // receive this representation, and a noindex here told exactly the bots we
+  // want citing us to drop the page. Duplicate-content concerns are handled
+  // with a canonical Link header pointing at the HTML page instead.
 
   if (!(await applyRateLimit(req, res, "agent-view", RATE_LIMIT))) return;
 
@@ -61,8 +64,13 @@ export default async function handler(
     });
   }
 
+  const siteUrl = getSiteUrl();
+  res.setHeader(
+    "Link",
+    `<${siteUrl}${path === "/" ? "" : path}>; rel="canonical"`
+  );
+
   if (format === "json") {
-    const siteUrl = getSiteUrl();
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     return res.status(200).json({
       path,

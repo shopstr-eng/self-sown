@@ -17,6 +17,24 @@ import { buildProductJsonLd } from "@/utils/geo/product-jsonld";
 // Product/Offer `url` matches the page's canonical link tag instead of the raw
 // `/listing/{dTag|id}` identifier URL. Omitting it preserves the default
 // platform `https://self-sown.com/listing/{dTag|id}` link.
+// Search engines show roughly 155 characters of a meta description; a seller's
+// full product description (often 1,000+ characters) gets cut mid-sentence and
+// reads as spam to auditors. Collapse whitespace and clip at a word boundary.
+// The visible listing page and Product JSON-LD keep the full text.
+export const META_DESCRIPTION_MAX = 160;
+
+export function clipMetaDescription(
+  text: string,
+  max = META_DESCRIPTION_MAX
+): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  const base = lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut;
+  return `${base.replace(/[\s,;:.\-–—]+$/u, "")}…`;
+}
+
 export function eventToProductOgMeta(
   event: NostrEvent,
   urlPath: string,
@@ -40,10 +58,11 @@ export function eventToProductOgMeta(
     }
     return {
       title: cfg?.metaTitle || productData.title || "Self-sown Listing",
-      description:
+      description: clipMetaDescription(
         cfg?.metaDescription ||
-        productData.summary ||
-        "Check out this product on Self-sown!",
+          productData.summary ||
+          "Check out this product on Self-sown!"
+      ),
       image:
         cfg?.ogImage ||
         productData.images?.[0] ||

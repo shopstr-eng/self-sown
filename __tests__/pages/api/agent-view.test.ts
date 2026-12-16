@@ -308,7 +308,9 @@ describe("/api/agent-view — endpoint representation", () => {
     const res = await run("/about", "md", "header");
     expect(res.headers["Vary"]).toBe("Accept, User-Agent");
     expect(res.headers["Access-Control-Allow-Origin"]).toBe("*");
-    expect(res.headers["X-Robots-Tag"]).toBe("noindex");
+    // AI crawlers must be allowed to index this copy; canonical points at HTML.
+    expect(res.headers["X-Robots-Tag"]).toBeUndefined();
+    expect(res.headers["Link"]).toMatch(/\/about>; rel="canonical"$/);
   });
 });
 

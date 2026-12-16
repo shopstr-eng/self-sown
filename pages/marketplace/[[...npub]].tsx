@@ -6,6 +6,7 @@ import { nip19 } from "nostr-tools";
 import {
   fetchShopProfileByPubkeyFromDb,
   fetchProfilePubkeyByNameSlug,
+  fetchShopPubkeyBySlug,
   fetchProductsByPubkeyFromDb,
   getShopSlugByPubkey,
 } from "@/utils/db/db-service";
@@ -95,7 +96,12 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         }
       }
     } else {
-      pubkey = await fetchProfilePubkeyByNameSlug(identifier);
+      // The registered shop slug is what the sitemap and stall links emit, so
+      // resolve it first; the profile-name slug is a legacy fallback. A seller
+      // whose display name differs from their shop slug would otherwise 404.
+      pubkey =
+        (await fetchShopPubkeyBySlug(identifier)) ??
+        (await fetchProfilePubkeyByNameSlug(identifier));
     }
 
     if (!pubkey) {

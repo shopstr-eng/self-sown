@@ -116,7 +116,16 @@ export default async function handler(
   // x-stall-format / x-post-slug), which Vary cannot safely key on here.
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("X-Robots-Tag", "noindex");
+  // Indexable on purpose (AI crawlers are the audience). On the platform host
+  // the canonical Link header points search engines at the HTML stall page.
+  // Custom-domain requests get no canonical: their host can arrive via the
+  // forgeable ?host= fallback, and a canonical must never be caller-chosen.
+  if (!host) {
+    const htmlUrl = postSlug
+      ? `${siteUrl}/blog/${encodeURIComponent(postSlug)}`
+      : siteUrl;
+    res.setHeader("Link", `<${htmlUrl}>; rel="canonical"`);
+  }
 
   if (!(await applyRateLimit(req, res, "stall-agent-view", RATE_LIMIT))) return;
 

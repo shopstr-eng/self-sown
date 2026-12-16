@@ -18,7 +18,7 @@ export default function Faq() {
         {
           title: "What is Self-sown?",
           content:
-            "Self-sown is a permissionless marketplace built on Nostr that enables peer-to-peer commerce for local food and artisan goods. It provides a secure and private way to buy and sell, with payments over Bitcoin (Lightning Network and Cashu ecash), credit and debit cards (Stripe or Square), and manual fiat methods.",
+            "Self-sown is an online marketplace where farmers, food makers, and artisans sell local food and handmade goods directly to the people who buy them. Sellers set their own prices and get paid directly, and buyers can pay by credit or debit card (Stripe or Square), Bitcoin (Lightning Network and Cashu ecash), or manual methods like cash at pickup. It runs on Nostr, an open network, so each seller's store and customer list belong to them.",
         },
         {
           title: "What is Nostr?",
