@@ -1,7 +1,9 @@
 import { useRouter } from "next/router";
+import Image from "next/image";
 import {
   BuildingStorefrontIcon,
   Cog6ToothIcon,
+  DevicePhoneMobileIcon,
   UserIcon,
   UserGroupIcon,
   ArrowRightStartOnRectangleIcon,
@@ -165,6 +167,44 @@ const SettingsPage = () => {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Mobile App Section */}
+          <div className="mb-10">
+            <h2 className="mb-3 text-xl font-bold text-black">Mobile App</h2>
+            <div className="shadow-neo rounded-md border-2 border-black bg-white p-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-primary-green shrink-0 rounded-md border-2 border-black p-2.5">
+                    <DevicePhoneMobileIcon className="h-5 w-5 text-white" />
+                  </div>
+                  <div className="text-left">
+                    <h3 className="text-base font-bold text-black">
+                      Self-sown Vendor for Android
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      Manage your stall, orders, and in-person sales from your
+                      phone
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://zapstore.dev/apps/com.selfsown.mobile"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Get Self-sown Vendor on Zapstore"
+                  className="inline-block shrink-0 transition-opacity hover:opacity-80"
+                >
+                  <Image
+                    src="/get-it-on-zapstore.png"
+                    alt="Get it on Zapstore"
+                    width={156}
+                    height={48}
+                    className="h-10 w-auto"
+                  />
+                </a>
+              </div>
             </div>
           </div>
 
