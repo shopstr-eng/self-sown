@@ -161,3 +161,5 @@
 - [Moderation decision store](moderation-decision-store.md) — AI safety decisions persist in Postgres; reads trust stored answers + background recheck; publishing retries a stored "no".
 - [Sitemap listing eligibility](sitemap-listing-eligibility.md) — sitemap mirrors listing-page moderation (fail closed), food-only rule; numeric tag values once silently hid listings.
 - [Agent Markdown copies are indexable](agent-markdown-indexable.md) — never noindex AI-crawler copies; canonical Link header instead (none on custom domains: host is forgeable).
+- [Company entity structure](company-entity-structure.md) — Self-sown LLC is the legal entity, wholly owned by Shopstr Markets Inc.; never replace the LLC.
+- [Public page cache allowlist](public-page-cache-allowlist.md) — only allowlisted anonymous info pages drop no-store; must Vary on Accept+User-Agent; skip custom domains.

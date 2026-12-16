@@ -10,3 +10,5 @@ The sitemap may only emit listing URLs that the listing page will actually serve
 **Numeric tag values (2026-12-15):** some older clients published listing tags with numbers (e.g. `["shipping","Added Cost/Pickup",3,"USD"]`). Moderation used to withhold any non-string tag value instantly and silently (no stored decision, fast 404), hiding real food listings. Finite numbers are now accepted; other non-strings still withhold. A listing that 404s in ~20ms with no stored decision row points at this pre-check, not the AI model.
 
 **/marketplace/<slug> resolution:** sitemap emits the registered shop slug, so the marketplace page must resolve shop slug first (profile-name slug is only a fallback) or sellers whose display name differs 404.
+
+**RSS + noindex parity:** /rss.xml applies the same moderation + off-topic filter, and off-topic listing pages send `X-Robots-Tag: noindex, follow` (still live). Keep all three in step.
