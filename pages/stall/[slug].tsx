@@ -19,7 +19,9 @@ import {
 import {
   resolveStallBranding,
   buildStallOgMeta,
+  buildStallMetaDescription,
 } from "@/utils/storefront/stall-branding";
+import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
 import { getMembershipView } from "@/utils/pro/membership";
 import { eventToProductOgMeta } from "@/utils/og/product-og";
 import { buildUcpCatalog } from "@/utils/ucp/catalog";
@@ -144,10 +146,11 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
           ssrShopAbout = c.about || "";
         } catch {}
       }
-      if (!ssrShopName && profileEvent) {
+      if ((!ssrShopName || !ssrShopAbout) && profileEvent) {
         try {
           const c = JSON.parse(profileEvent.content);
-          ssrShopName = c.display_name || c.name || "";
+          if (!ssrShopName) ssrShopName = c.display_name || c.name || "";
+          if (!ssrShopAbout) ssrShopAbout = c.about || "";
         } catch {}
       }
 
@@ -212,6 +215,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
                       [productEvent],
                       customHost ? { sellerOrigin: stallOrigin } : {}
                     ).map(toSsrSummary);
+              setPublicCatalogCacheHeaders(context.req, context.res);
               return {
                 props: {
                   // The product is served AT the stall root, so its canonical
@@ -278,6 +282,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
           console.error("SSR ItemList build error for stall:", err);
         }
 
+        setPublicCatalogCacheHeaders(context.req, context.res);
         return {
           props: {
             ogMeta: {
@@ -286,6 +291,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
                 title,
                 url: `/stall/${shopSlug}`,
                 keywordSeed: shopSlug,
+                productTitles: ssrProducts.map((p) => p.title),
               }),
               ...(jsonLd ? { jsonLd } : {}),
             },
@@ -316,6 +322,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
       } catch (err) {
         console.error("SSR Store identity build error for stall:", err);
       }
+      setPublicCatalogCacheHeaders(context.req, context.res);
       return {
         props: {
           ogMeta: {
@@ -323,7 +330,11 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
             title: ssrShopName
               ? `${ssrShopName} | Self-sown`
               : "Self-sown Stall",
-            description: ssrShopAbout || "Check out this shop on Self-sown!",
+            description: buildStallMetaDescription({
+              about: ssrShopAbout,
+              shopName: ssrShopName || shopSlug,
+              productTitles: ssrProducts.map((p) => p.title),
+            }),
             url: `/stall/${shopSlug}`,
             ...(identityJsonLd ? { jsonLd: [identityJsonLd] } : {}),
           },
@@ -346,7 +357,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
       ogMeta: {
         ...DEFAULT_OG,
         title: "Self-sown Stall",
-        description: "Check out this shop on Self-sown!",
+        description: buildStallMetaDescription({ shopName: shopSlug }),
         url: `/stall/${shopSlug}`,
       },
       shopPubkey: "",

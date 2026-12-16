@@ -1698,6 +1698,23 @@ export default function StandaloneLanding() {
                 />
               </a>
             </div>
+            <div className="mb-6 flex justify-center">
+              <a
+                href="https://zapstore.dev/apps/com.selfsown.mobile"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get Self-sown Vendor on Zapstore"
+                className="inline-block transition-opacity hover:opacity-80"
+              >
+                <Image
+                  src="/get-it-on-zapstore.png"
+                  alt="Get it on Zapstore"
+                  width={156}
+                  height={48}
+                  className="h-11 w-auto"
+                />
+              </a>
+            </div>
             <p className="text-sm text-zinc-500">
               &copy; {new Date().getFullYear()} Self-sown LLC, a wholly owned
               subsidiary of Shopstr Markets Inc. All rights reserved.

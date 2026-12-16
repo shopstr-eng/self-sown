@@ -8,7 +8,7 @@ export default function Tos() {
   const tosContent = [
     {
       title: "1. Platform Nature",
-      content: `Self-sown is a peer-to-peer commerce platform for local food and artisan goods. Its primary purpose is to help independent producers publish lawful goods and help buyers discover and purchase them directly. It is not an adult-content, pornography, or sexual-services platform. Self-sown is built on the Nostr and Bitcoin protocols. We do not hold custody of your funds or products, and we are not a party to transactions between buyers and sellers. To operate the marketplace, we run hosted infrastructure (a caching backend, card-payment processing, and email delivery) as described in Section 2 and in our Privacy Policy.`,
+      content: `Self-sown is operated by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc. It is a peer-to-peer commerce platform for local food and artisan goods. Its primary purpose is to help independent producers publish lawful goods and help buyers discover and purchase them directly. It is not an adult-content, pornography, or sexual-services platform. Self-sown is built on the Nostr and Bitcoin protocols. We do not hold custody of your funds or products, and we are not a party to transactions between buyers and sellers. To operate the marketplace, we run hosted infrastructure (a caching backend, card-payment processing, and email delivery) as described in Section 2 and in our Privacy Policy.`,
     },
     {
       title: "2. Platform Services & Data",
@@ -128,7 +128,7 @@ These restrictions apply to profiles, storefronts, listings, product catalogs, p
                 <h3 className="mb-2 text-lg font-bold text-black">
                   {section.title}
                 </h3>
-                <p className="whitespace-pre-line leading-relaxed text-zinc-700">
+                <p className="leading-relaxed whitespace-pre-line text-zinc-700">
                   {section.content}
                 </p>
               </div>

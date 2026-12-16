@@ -24,7 +24,9 @@ import { eventToBlogOgMeta } from "@/utils/og/blog-og";
 import {
   resolveStallBranding,
   buildStallOgMeta,
+  buildStallMetaDescription,
 } from "@/utils/storefront/stall-branding";
+import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
 import {
   buildStallStoreIdentityJsonLd,
   buildStallBreadcrumbJsonLd,
@@ -164,10 +166,11 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
           ssrShopAbout = c.about || "";
         } catch {}
       }
-      if (!ssrShopName && profileEvent) {
+      if ((!ssrShopName || !ssrShopAbout) && profileEvent) {
         try {
           const c = JSON.parse(profileEvent.content);
-          ssrShopName = c.display_name || c.name || "";
+          if (!ssrShopName) ssrShopName = c.display_name || c.name || "";
+          if (!ssrShopAbout) ssrShopAbout = c.about || "";
         } catch {}
       }
 
@@ -289,6 +292,7 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
                     canonicalUrl: `${stallHomeUrl}/blog/${postSlug}`,
                   }
                 );
+                setPublicCatalogCacheHeaders(context.req, context.res);
                 return {
                   props: {
                     // Seller identity + Home > Blog > Post breadcrumb for ALL
@@ -328,6 +332,7 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
             const ogTitle = ssrShopName
               ? `${ssrShopName} Blog | Self-sown`
               : "Self-sown Stall Blog";
+            setPublicCatalogCacheHeaders(context.req, context.res);
             return {
               props: {
                 ogMeta: {
@@ -420,6 +425,9 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
           );
         }
 
+        if (subPage !== "orders") {
+          setPublicCatalogCacheHeaders(context.req, context.res);
+        }
         return {
           props: {
             ogMeta: {
@@ -428,6 +436,8 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
                 title,
                 url: `/stall/${pathParts.join("/")}`,
                 keywordSeed: slug,
+                productTitles: ssrProducts.map((p) => p.title),
+                subPage,
               }),
               jsonLd,
             },
@@ -446,6 +456,9 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
       // perk (the stall homepage emits it for all sellers, and a free stall's
       // /shop subpage is often what actually ranks in search); the Pro-only
       // extras are premium branding and the homepage ItemList catalog.
+      if (subPage !== "orders") {
+        setPublicCatalogCacheHeaders(context.req, context.res);
+      }
       return {
         props: {
           ogMeta: {
@@ -453,7 +466,12 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
             title: ssrShopName
               ? `${ssrShopName} | Self-sown`
               : "Self-sown Stall",
-            description: ssrShopAbout || "Check out this shop on Self-sown!",
+            description: buildStallMetaDescription({
+              about: ssrShopAbout,
+              shopName: ssrShopName || slug,
+              productTitles: ssrProducts.map((p) => p.title),
+              subPage,
+            }),
             url: `/stall/${pathParts.join("/")}`,
             jsonLd: subPage
               ? [sellerLdNode(), subPageBreadcrumb()]
@@ -479,7 +497,7 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
       ogMeta: {
         ...DEFAULT_OG,
         title: "Self-sown Stall",
-        description: "Check out this shop on Self-sown!",
+        description: buildStallMetaDescription({ shopName: slug, subPage }),
         url: `/stall/${pathParts.join("/")}`,
       },
       shopPubkey: "",

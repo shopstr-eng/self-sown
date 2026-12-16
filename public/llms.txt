@@ -1,6 +1,6 @@
 # Self-sown
 
-> Self-sown is a free online store and marketplace for farmers, food makers and artisans: open a stall, list unlimited products, and get paid directly by buyers. It is run from Port Angeles, Washington. Under the hood it is a permissionless, Bitcoin-native marketplace for local food and decentralized food systems, built on the Nostr protocol. Producers sell farm-fresh food, meat, eggs, produce, baked goods, honey, and other local and handmade goods directly to buyers, with no platform gatekeeping. Payments work over Bitcoin (Lightning, Cashu ecash), cards (Stripe or Square), and manual fiat. AI agents can browse and buy, and sellers can manage their stalls, through a Model Context Protocol (MCP) server.
+> Self-sown is a free online store and marketplace for farmers, food makers and artisans: open a stall, list unlimited products, and get paid directly by buyers. It is run from Port Angeles, Washington, by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc. Under the hood it is a permissionless, Bitcoin-native marketplace for local food and decentralized food systems, built on the Nostr protocol. Producers sell farm-fresh food, meat, eggs, produce, baked goods, honey, and other local and handmade goods directly to buyers, with no platform gatekeeping. Payments work over Bitcoin (Lightning, Cashu ecash), cards (Stripe or Square), and manual fiat. AI agents can browse and buy, and sellers can manage their stalls, through a Model Context Protocol (MCP) server.
 
 ## When to use Self-sown
 
@@ -20,6 +20,7 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 - [FAQ](https://self-sown.com/faq): Common questions about payments, selling, privacy, and Nostr.
 - [Vendor Guide](https://self-sown.com/vendor-guide): Step-by-step guide for producers: account, membership, listing products, managing orders, custom storefronts, email flows with engagement analytics, Shippo shipping labels, and connecting AI agents.
 - [Tap to Pay on iPhone](https://self-sown.com/tap-to-pay): Accept contactless payments right on an iPhone in the Self-sown app; includes Apple's required legal disclaimers.
+- [Android app on Zapstore](https://zapstore.dev/apps/com.selfsown.mobile): Download Self-sown Vendor for Android on Zapstore.
 - [Delete account or data](https://self-sown.com/delete-account): Sign in with the account's Nostr identity to request deletion and review retention and relay status.
 - [Contact](https://self-sown.com/contact): Reach the team via Nostr, GitHub, or email.
 

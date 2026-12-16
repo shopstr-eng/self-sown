@@ -12,6 +12,8 @@ import {
 } from "@/utils/db/db-service";
 import parseTags from "@/utils/parsers/product-parser-functions";
 import { joinClassNames } from "@/utils/class-names";
+import { buildStallMetaDescription } from "@/utils/storefront/stall-branding";
+import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
 
 type SsrProduct = { id: string; title: string };
 
@@ -29,13 +31,18 @@ type MarketplacePageProps = {
 
 function shopEventToOgMeta(
   shopEvent: import("@/utils/types/types").NostrEvent,
-  urlPath: string
+  urlPath: string,
+  productTitles?: string[]
 ): OgMetaProps {
   try {
     const content = JSON.parse(shopEvent.content);
     return {
       title: content.name ? `${content.name} Stall` : "Self-sown Stall",
-      description: content.about || "Check out this shop on Self-sown!",
+      description: buildStallMetaDescription({
+        about: content.about,
+        shopName: content.name,
+        productTitles,
+      }),
       image: content.ui?.picture || "/self-sown-black.png",
       url: urlPath,
     };
@@ -43,7 +50,7 @@ function shopEventToOgMeta(
     return {
       ...DEFAULT_OG,
       title: "Self-sown Stall",
-      description: "Check out this shop on Self-sown!",
+      description: buildStallMetaDescription({ productTitles }),
       url: urlPath,
     };
   }
@@ -54,6 +61,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const identifier = Array.isArray(npub) ? npub[0] : npub;
 
   if (!identifier) {
+    setPublicCatalogCacheHeaders(context.req, context.res);
     return {
       props: {
         ogMeta: {
@@ -164,14 +172,22 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     const canonicalUrl = canonicalSlug
       ? `/marketplace/${canonicalSlug}`
       : urlPath;
+    const productTitles = ssrProducts.map((p) => p.title);
+    setPublicCatalogCacheHeaders(context.req, context.res);
     return {
       props: {
         ogMeta: shopEvent
-          ? shopEventToOgMeta(shopEvent, canonicalUrl)
+          ? shopEventToOgMeta(shopEvent, canonicalUrl, productTitles)
           : ({
               ...DEFAULT_OG,
-              title: "Self-sown Stall",
-              description: "Check out this shop on Self-sown!",
+              title: ssrSellerName
+                ? `${ssrSellerName} | Self-sown`
+                : "Self-sown Stall",
+              description: buildStallMetaDescription({
+                about: ssrSellerAbout,
+                shopName: ssrSellerName || canonicalSlug || undefined,
+                productTitles,
+              }),
               url: canonicalUrl,
             } as OgMetaProps),
         initialFocusedPubkey: pubkey,
@@ -189,7 +205,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       ogMeta: {
         ...DEFAULT_OG,
         title: "Self-sown Stall",
-        description: "Check out this shop on Self-sown!",
+        description: buildStallMetaDescription({}),
         url: urlPath,
       },
       initialFocusedPubkey: "",

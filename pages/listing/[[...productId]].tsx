@@ -32,6 +32,7 @@ import { bindAffiliateRefToSeller } from "@/components/utility-components/affili
 import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-domain-redirect";
 import { getMembershipView } from "@/utils/pro/membership";
 import { SITE_URL, customDomainHostFromHeader } from "@/utils/site-url";
+import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
 
 type ListingPageProps = {
   ogMeta: OgMetaProps;
@@ -231,6 +232,7 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
       if (isOffTopicListingForSitemap(event.tags)) {
         context.res.setHeader("X-Robots-Tag", "noindex, follow");
       }
+      setPublicCatalogCacheHeaders(context.req, context.res);
       return {
         props: {
           ogMeta: eventToProductOgMeta(

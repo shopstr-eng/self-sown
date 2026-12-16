@@ -191,7 +191,7 @@ ${APPLE_PAY_SERVICE_DISCLAIMER}`,
 
 This is a machine-readable summary. The authoritative terms are rendered at [${SITE}/terms](${SITE}/terms).
 
-Self-sown is a peer-to-peer commerce platform for local food and artisan goods, not an adult-content or sexual-services platform. The Terms prohibit nudity, pornography, sexually explicit material and services, sexual or sexually suggestive material, sexualized imagery, products marketed for sexual use, sexual exploitation, non-consensual intimate imagery, sexual content involving minors, and unlawful activity, transactions, goods, or services.
+Self-sown is operated by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc. It is a peer-to-peer commerce platform for local food and artisan goods, not an adult-content or sexual-services platform. The Terms prohibit nudity, pornography, sexually explicit material and services, sexual or sexually suggestive material, sexualized imagery, products marketed for sexual use, sexual exploitation, non-consensual intimate imagery, sexual content involving minors, and unlawful activity, transactions, goods, or services.
 
 They also prohibit violent material (including real-world, fictional, or animated violence, injury, gore, cruelty, or abuse); offensive language (including minor profanity, moderate or strong swearing, sexual expletives, slurs, hateful or discriminatory language); references to, depictions of, promotion of, or transactions involving illegal or recreational drugs, controlled substances, drug paraphernalia, or misuse of medications; and age-restricted products or activities, including alcohol, tobacco, nicotine products, vapes, recreational cannabis, firearms, ammunition, explosives, gambling, betting, and lottery entries, even where otherwise lawful. Content encouraging suicide, self-harm, dangerous challenges, terrorism, or violent extremism is prohibited.
 
@@ -207,6 +207,8 @@ Nostr relays and third-party media hosts are independent. Self-sown may restrict
     markdown: `# Privacy Policy
 
 This is a machine-readable summary. The authoritative policy is rendered at [${SITE}/privacy](${SITE}/privacy).
+
+Self-sown is operated by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc.
 
 Orders and direct messages are end-to-end encrypted using Nostr (NIP-17 gift wraps). Public listings and profiles are cached in PostgreSQL for search and server-side rendering. Supported public content, images and PDFs are sent to Anthropic through our AI service for safety assessment, including proposed public uploads that may be rejected. Encrypted messages, private order records and encrypted private attachments are not sent to this classifier. Unassessable public content is withheld. Guest checkout requires only an email for order confirmation.`,
   },

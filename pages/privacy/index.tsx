@@ -10,7 +10,7 @@ export default function PrivacyPolicy() {
     {
       title: "Introduction",
       content:
-        "Self-sown is committed to protecting your privacy and to being honest about the data we handle. The platform is built on two layers: a decentralized core (the Nostr protocol and the Bitcoin/Lightning network) that keeps you in control of your identity and funds, and a hosted backend we operate to make the marketplace fast and to power optional features like card payments, email notifications, custom domains, and analytics. This policy explains, plainly, what stays under your control, what we store on our servers, and how it is protected.",
+        "Self-sown (operated by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc.) is committed to protecting your privacy and to being honest about the data we handle. The platform is built on two layers: a decentralized core (the Nostr protocol and the Bitcoin/Lightning network) that keeps you in control of your identity and funds, and a hosted backend we operate to make the marketplace fast and to power optional features like card payments, email notifications, custom domains, and analytics. This policy explains, plainly, what stays under your control, what we store on our servers, and how it is protected.",
     },
     {
       title: "How the Platform Is Structured",

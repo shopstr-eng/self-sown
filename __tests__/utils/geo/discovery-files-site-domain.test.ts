@@ -62,6 +62,7 @@ const EXTERNAL_HOST_ALLOWLIST = new Set([
   "www.rfc-editor.org", // RFC 9116 reference (security.txt)
   "www.npmjs.com", // official CLI package (@self-sown/cli)
   "mint.minibits.cash", // documented default Cashu mint for the x402 buyer tool
+  "zapstore.dev", // Android app listing on Zapstore
 ]);
 
 // Paths that must never be advertised on the legacy host: operational

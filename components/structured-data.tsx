@@ -72,8 +72,9 @@ const softwareApplicationSchema = {
   "@type": "SoftwareApplication",
   name: "Self-sown",
   url: SITE_URL,
+  downloadUrl: "https://zapstore.dev/apps/com.selfsown.mobile",
   applicationCategory: "BusinessApplication",
-  operatingSystem: "Web, iOS",
+  operatingSystem: "Web, Android, iOS",
   description:
     "Open an online stall for farm and artisan products. Unlimited listings on the free plan, no platform fees from Self-sown.",
   // The web app and every seller's first stall are free; paid plans are

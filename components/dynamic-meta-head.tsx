@@ -22,6 +22,7 @@ import { safeJsonLdString } from "@/utils/safe-json-ld";
 import { SEO_PAGE_META } from "@/utils/seo/meta";
 import { toOptimizedOgImageUrl } from "@/utils/og/optimize-og-image";
 import { SITE_HOST, SITE_URL, originFromHostHeader } from "@/utils/site-url";
+import { buildStallMetaDescription } from "@/utils/storefront/stall-branding";
 
 type MetaTagsType = {
   title: string;
@@ -206,8 +207,10 @@ const getMetaTags = (
       const profileSlug = getProfileSlug(shopInfo.pubkey, profileData);
       return {
         title: `${shopInfo.content.name} Stall` || "Self-sown Stall",
-        description:
-          shopInfo.content.about || "Check out this shop on Self-sown!",
+        description: buildStallMetaDescription({
+          about: shopInfo.content.about,
+          shopName: shopInfo.content.name,
+        }),
         image: ensureAbsoluteUrl(
           shopInfo.content.ui.picture || DEFAULT_OG.image,
           canonicalOrigin
@@ -218,7 +221,7 @@ const getMetaTags = (
     return {
       ...defaultTags,
       title: "Self-sown Stall",
-      description: "Check out this shop on Self-sown.",
+      description: buildStallMetaDescription({}),
     };
   }
 
