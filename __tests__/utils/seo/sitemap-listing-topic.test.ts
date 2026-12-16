@@ -21,6 +21,18 @@ describe("isOffTopicListingForSitemap", () => {
     expect(isOffTopicListingForSitemap([["t", "services"]])).toBe(true);
   });
 
+  it("drops pet gift listings from the sitemap", () => {
+    expect(
+      isOffTopicListingForSitemap([
+        ["title", "Personalized Pet Photo Christmas Ornament"],
+        ["t", "pet-gifts"],
+        ["t", "christmas"],
+        ["t", "personalized"],
+        ["t", "ornament"],
+      ])
+    ).toBe(true);
+  });
+
   it("ignores malformed tags", () => {
     expect(isOffTopicListingForSitemap(null)).toBe(false);
     expect(isOffTopicListingForSitemap([["t", 3]])).toBe(false);

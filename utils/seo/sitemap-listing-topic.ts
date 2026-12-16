@@ -1,7 +1,8 @@
 // Self-sown's sitemap advertises local food and artisan goods. Listings
-// tagged as software, digital services, or tech help still appear in the
-// marketplace, but are left out of the sitemap so search engines don't read
-// the site as a software-services store. Owner decision (Dec 2026).
+// tagged as software, digital services, tech help, or pet gifts still appear
+// in the marketplace, but are left out of the sitemap so search engines don't
+// read the site as a software-services or pet-products store. Owner decision
+// (Dec 2026).
 const OFF_TOPIC_CATEGORY_TAGS = new Set([
   "ai",
   "ai-agents",
@@ -26,6 +27,7 @@ const OFF_TOPIC_CATEGORY_TAGS = new Set([
   "printable",
   "printables",
   "nostr",
+  "pet-gifts",
   "project-management",
   "research",
   "roas",
