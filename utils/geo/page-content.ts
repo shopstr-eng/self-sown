@@ -92,6 +92,9 @@ Self-sown connects local food producers directly with buyers through a permissio
 
 Anyone can become a producer without asking permission. Listings live on Nostr relays, so no single company can remove a producer from the network. The marketplace serves local food and artisan goods broadly: meat, eggs, produce, dairy, baked goods, honey, preserves, and handmade goods.
 
+## Who runs it
+Self-sown is run by co-founders Cristian Alvarez-Hernandez and Zoé Marin, a couple based in Port Angeles, Washington.
+
 ## Why it exists
 To rebuild local and decentralized food supply chains, giving producers a direct, sovereign channel to their customers and giving buyers transparent access to local food, paid for with open money (Bitcoin) or familiar methods (cards, fiat).
 

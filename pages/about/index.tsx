@@ -212,10 +212,11 @@ export default function AboutPage() {
           <section className="shadow-neo mb-12 rounded-lg border-2 border-black bg-zinc-50 p-8">
             <h2 className="mb-4 text-2xl font-black">Our Team</h2>
             <p className="mb-4 text-zinc-700">
-              Self-sown was founded by a team of technologists and food
-              sovereignty advocates who believe that the future of food commerce
-              is decentralized, private, and fair. Our team brings together
-              expertise in:
+              Self-sown is run by Cristian Alvarez-Hernandez and Zoé Marin, a
+              couple who started it together and build it side by side from Port
+              Angeles, Washington. We believe buying food from the people who
+              grow and make it should be simple, private, and fair. Our work
+              draws on:
             </p>
             <ul className="mb-4 list-disc space-y-2 pl-6 text-zinc-700">
               <li>

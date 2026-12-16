@@ -585,7 +585,7 @@ describe("sitemap.xml custom-domain entries", () => {
 
     expect(xml).toContain(`${SITE_URL}/listing/Fresh-Eggs`);
     expect(xml).not.toContain("Withheld-Thing");
-    expect(mockFilterAllowed.mock.calls[0][1]).toEqual({ deadlineMs: 1500 });
+    expect(mockFilterAllowed.mock.calls[0]?.[1]).toEqual({ deadlineMs: 1500 });
   });
 
   it("emits no listing URLs when the content check itself fails", async () => {
