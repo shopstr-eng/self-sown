@@ -1353,7 +1353,11 @@ export default function StandaloneLanding() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-600">&#10003;</span>
-                  No renewals or subscriptions
+                  Early access to new features
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-green-600">&#10003;</span>
+                  Priority support line
                 </li>
               </ul>
               <Link

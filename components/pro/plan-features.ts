@@ -8,6 +8,9 @@ export const FREE_FEATURES: string[] = [
   "Stripe or Square payout setup",
   "Affiliate management",
   "Discount codes",
+  "Mobile app & point-of-sale (POS)",
+  "Sell by weight or volume",
+  "Subscribe & Save orders",
 ];
 
 export const PRO_FEATURES: string[] = [
@@ -19,9 +22,7 @@ export const PRO_FEATURES: string[] = [
   "Send email from your own domain",
   "Custom product pages",
   "Shippo shipping labels",
-  "MCP API access for AI agents",
-  "Your own Lightning node for agent payments (x402)",
-  "AI seller assistant (in-app chat)",
+  "Agentic management & commerce tools",
 ];
 
 // Wrangler (lifetime) includes everything in Herd PLUS the ability to run your
