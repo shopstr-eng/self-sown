@@ -242,7 +242,8 @@ export function fillSectionPlaceholders(
   // Sections built by the website importer carry ONLY real extracted content —
   // never dilute them with fake farm copy/stock photos (an imported about
   // section with no photo must stay photo-less, not show someone else's cows).
-  if (section.id?.startsWith("imported-")) return section;
+  if (section.id?.startsWith("imported-") || section.id?.startsWith("design-"))
+    return section;
   const placeholders = SECTION_PLACEHOLDERS[section.type];
   if (!placeholders) return section;
 
@@ -1054,17 +1055,30 @@ export default function StorefrontPreviewPanel({
                 activeSections.length > 0 ? (
                 <div>
                   {activeSections.map((section) => {
+                    // This panel scales a wide canvas rather than resizing the browser.
+                    if (
+                      section.deviceVisibility &&
+                      section.deviceVisibility !==
+                        (viewportWidth === "mobile" ? "mobile" : "desktop")
+                    )
+                      return null;
                     const renderer = (
                       <SectionRenderer
                         section={{
                           ...section,
+                          deviceVisibility: undefined,
                           productLayout: section.productLayout || productLayout,
                         }}
                         colors={colors}
                         shopName={displayName}
-                        shopPicture={displayPicture}
+                        shopPicture={
+                          section.id?.startsWith("design-")
+                            ? pictureUrl
+                            : displayPicture
+                        }
                         shopPubkey="preview"
                         products={previewProducts}
+                        previewDevice={viewportWidth}
                         isPreview
                       />
                     );

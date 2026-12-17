@@ -38,6 +38,10 @@ export default function StorefrontStackLayout() {
         options={{ title: "Stall design", headerBackTitle: "Stall" }}
       />
       <Stack.Screen
+        name="design/templates"
+        options={{ title: "Templates", headerBackTitle: "Design" }}
+      />
+      <Stack.Screen
         name="design/theme"
         options={{ title: "Theme & colors", headerBackTitle: "Design" }}
       />

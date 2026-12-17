@@ -1,5 +1,8 @@
 import { CATEGORIES } from "./constants";
-import { STOREFRONT_EMAIL_POPUP_FIELDS } from "./storefront";
+import {
+  SECTION_DESIGN_OPTIONS,
+  STOREFRONT_EMAIL_POPUP_FIELDS,
+} from "./storefront";
 import type {
   StorefrontAssistantVisibility,
   StorefrontConfig,
@@ -30,7 +33,12 @@ export interface SellerSession {
   pubkey: string;
   nsec: string;
   /** Remote-signing transport key; never the seller's private key. */
-  bunker?: { pubkey: string; relays: string[]; secret?: string; clientNsec: string };
+  bunker?: {
+    pubkey: string;
+    relays: string[];
+    secret?: string;
+    clientNsec: string;
+  };
   email?: string;
   relays: string[];
   writeRelays: string[];
@@ -285,6 +293,30 @@ function sanitizeSectionLayoutFields(section: Record<string, unknown>) {
         .filter((btn) => btn.label)
     : [];
   return {
+    ...Object.fromEntries(
+      Object.entries(SECTION_DESIGN_OPTIONS).flatMap(([key, choices]) => {
+        const value = section[key];
+        return typeof value === "string" &&
+          (choices as readonly string[]).includes(value)
+          ? [[key, value]]
+          : [];
+      })
+    ),
+    ...(section.type === "products" && Array.isArray(section.productIds)
+      ? {
+          productIds: section.productIds.filter(
+            (id): id is string => typeof id === "string"
+          ),
+        }
+      : {}),
+    ...(section.type === "products" && typeof section.heroProductId === "string"
+      ? { heroProductId: section.heroProductId }
+      : {}),
+    ...(typeof section.productCategory === "string" &&
+    section.productCategory.trim() &&
+    section.productCategory.length <= 120
+      ? { productCategory: section.productCategory }
+      : {}),
     ...(elementOrder.length > 0 ? { elementOrder } : {}),
     ...(typeof section.imagePlacement === "string" &&
     STOREFRONT_IMAGE_PLACEMENTS.has(section.imagePlacement)

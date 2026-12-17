@@ -8,6 +8,7 @@ import { buttonLabelColor } from "@/components/storefront/sections/section-eleme
 import { Pagination } from "@heroui/react";
 
 interface StorefrontProductGridProps {
+  gridDensity?: "compact" | "roomy";
   products: ProductData[];
   layout: "grid" | "list" | "featured";
   colors: StorefrontColorScheme;
@@ -20,6 +21,7 @@ const buildListingHref = (slug: string, _shopSlug?: string) =>
   `/listing/${slug}`;
 
 export default function StorefrontProductGrid({
+  gridDensity,
   products,
   layout,
   colors,
@@ -118,11 +120,15 @@ export default function StorefrontProductGrid({
           className={
             layout === "list"
               ? "mx-auto flex max-w-3xl flex-col gap-4"
-              : remainingProducts.length === 1
-                ? "mx-auto grid max-w-xs grid-cols-1 gap-6"
-                : remainingProducts.length === 2
-                  ? "mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2"
-                  : "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              : gridDensity === "roomy"
+                ? "grid grid-cols-1 gap-8 md:grid-cols-2"
+                : gridDensity === "compact"
+                  ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4"
+                  : remainingProducts.length === 1
+                    ? "mx-auto grid max-w-xs grid-cols-1 gap-6"
+                    : remainingProducts.length === 2
+                      ? "mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2"
+                      : "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           }
         >
           {remainingProducts.map((product) => {

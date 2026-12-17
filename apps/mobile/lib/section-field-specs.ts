@@ -1,3 +1,4 @@
+import { SECTION_DESIGN_OPTIONS } from "@self-sown/domain";
 import type {
   StorefrontSection,
   StorefrontSectionType,
@@ -303,9 +304,25 @@ const IMAGE_SIZE_FIELDS: FieldSpec[] = [
 
 // ---- per-type specs ------------------------------------------------------
 
+function designChips(
+  key: keyof typeof SECTION_DESIGN_OPTIONS,
+  label: string
+): FieldSpec {
+  return {
+    kind: "chips",
+    key,
+    label,
+    options: SECTION_DESIGN_OPTIONS[key].map((value) => ({
+      value,
+      label: value.charAt(0).toUpperCase() + value.slice(1),
+    })),
+  };
+}
 const HOME_AND_PAGE_SPECS: Partial<Record<StorefrontSectionType, FieldSpec[]>> =
   {
     hero: [
+      designChips("heroAlign", "Hero alignment"),
+      designChips("heroHeight", "Hero height"),
       ...HEADING_FIELDS,
       IMAGE_FIELD,
       ...OVERLAY_FIELDS,
@@ -356,6 +373,14 @@ const HOME_AND_PAGE_SPECS: Partial<Record<StorefrontSectionType, FieldSpec[]>> =
       ...STYLE_FIELDS,
     ],
     products: [
+      designChips("gridDensity", "Grid density (grid & featured)"),
+      designChips("productSort", "Sort before manual pins"),
+      {
+        kind: "text",
+        key: "productCategory",
+        label: "Category filter",
+        hint: "Exact category, up to 120 characters. Leave blank for all.",
+      },
       ...HEADING_FIELDS,
       {
         kind: "chips",
@@ -834,6 +859,13 @@ const PRODUCT_PAGE_SPECS: Partial<Record<StorefrontSectionType, FieldSpec[]>> =
 export const SECTION_FIELD_SPECS: Partial<
   Record<StorefrontSectionType, FieldSpec[]>
 > = { ...HOME_AND_PAGE_SPECS, ...PRODUCT_PAGE_SPECS };
+for (const fields of Object.values(SECTION_FIELD_SPECS)) {
+  fields.push(
+    designChips("deviceVisibility", "Show only on"),
+    designChips("sectionFrame", "Section frame"),
+    designChips("sectionSpacing", "Vertical spacing")
+  );
+}
 
 export const HOME_SECTION_TYPES: {
   type: StorefrontSectionType;

@@ -68,7 +68,30 @@ export default function SectionHero({
         </div>
       )}
 
-      <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pt-28 pb-12 text-center md:pt-32 md:pb-16">
+      <div
+        className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pt-28 pb-12 text-center md:pt-32 md:pb-16"
+        style={
+          section.heroHeight || section.heroAlign
+            ? {
+                ...(section.heroAlign === "left"
+                  ? { alignItems: "flex-start", textAlign: "left" }
+                  : section.heroAlign === "right"
+                    ? { alignItems: "flex-end", textAlign: "right" }
+                    : {}),
+                ...(section.heroHeight === "compact"
+                  ? { paddingTop: "3rem", paddingBottom: "3rem" }
+                  : section.heroHeight === "tall" ||
+                      section.heroHeight === "screen"
+                    ? {
+                        minHeight:
+                          section.heroHeight === "screen" ? "100svh" : "70svh",
+                        justifyContent: "center",
+                      }
+                    : {}),
+              }
+            : undefined
+        }
+      >
         {shopPicture && (
           <img
             src={sanitizeUrl(shopPicture)}

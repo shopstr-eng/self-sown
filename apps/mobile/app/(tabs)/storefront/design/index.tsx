@@ -14,6 +14,11 @@ const DESTINATIONS: {
   description: string;
 }[] = [
   {
+    href: "/storefront/design/templates",
+    title: "Template gallery",
+    description: "Browse layouts, mix palettes and apply a design to your draft.",
+  },
+  {
     href: "/storefront/design/theme",
     title: "Theme & colors",
     description: "Palette, fonts, landing style, and product layout.",

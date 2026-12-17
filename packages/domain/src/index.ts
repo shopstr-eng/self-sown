@@ -8,6 +8,7 @@ export * from "./product-page-config";
 export * from "./seller";
 export * from "./shipping";
 export * from "./storefront";
+export * from "./stall-templates";
 export * from "./storefront-links";
 
 export * from "./notifications";

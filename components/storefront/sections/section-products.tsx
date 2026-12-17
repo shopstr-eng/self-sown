@@ -13,9 +13,38 @@ interface SectionProductsProps {
   colors: StorefrontColorScheme;
   products: ProductData[];
   isPreview?: boolean;
+  previewDevice?: "desktop" | "tablet" | "mobile";
   shopSlug?: string;
 }
 
+export function collectionProducts(
+  products: ProductData[],
+  section: StorefrontSection
+) {
+  const category =
+    typeof section.productCategory === "string"
+      ? section.productCategory.trim().toLowerCase()
+      : "";
+  const matches = category
+    ? products.filter((p) =>
+        p.categories?.some(
+          (c) => typeof c === "string" && c.trim().toLowerCase() === category
+        )
+      )
+    : products;
+  switch (section.productSort) {
+    case "newest":
+      return [...matches].sort((a, b) => b.createdAt - a.createdAt);
+    case "oldest":
+      return [...matches].sort((a, b) => a.createdAt - b.createdAt);
+    case "alphabetical":
+      return [...matches].sort((a, b) =>
+        String(a.title).localeCompare(String(b.title), "en")
+      );
+    default:
+      return matches;
+  }
+}
 function applyProductOrder(
   products: ProductData[],
   productIds?: string[],
@@ -52,12 +81,13 @@ export default function SectionProducts({
   colors,
   products,
   isPreview,
+  previewDevice,
   shopSlug,
 }: SectionProductsProps) {
   const layout = section.productLayout || "grid";
   const limit = section.productLimit;
   const orderedProducts = applyProductOrder(
-    products,
+    collectionProducts(products, section),
     section.productIds,
     section.heroProductId,
     layout
@@ -117,12 +147,15 @@ export default function SectionProducts({
               )}
               {isPreview ? (
                 <PreviewProductGridInline
+                  previewDevice={previewDevice}
+                  gridDensity={section.gridDensity}
                   products={displayProducts}
                   layout={layout}
                   colors={colors}
                 />
               ) : (
                 <StorefrontProductGrid
+                  gridDensity={section.gridDensity}
                   products={displayProducts}
                   layout={layout}
                   colors={colors}
@@ -138,10 +171,14 @@ export default function SectionProducts({
 }
 
 function PreviewProductGridInline({
+  previewDevice,
+  gridDensity,
   products,
   layout,
   colors,
 }: {
+  previewDevice?: SectionProductsProps["previewDevice"];
+  gridDensity?: StorefrontSection["gridDensity"];
   products: ProductData[];
   layout: "grid" | "list" | "featured";
   colors: StorefrontColorScheme;
@@ -200,11 +237,25 @@ function PreviewProductGridInline({
           className={
             layout === "list"
               ? "mx-auto max-w-3xl space-y-4"
-              : remaining.length === 1
-                ? "mx-auto grid max-w-xs grid-cols-1 gap-6"
-                : remaining.length === 2
-                  ? "mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2"
-                  : "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              : gridDensity === "roomy"
+                ? previewDevice
+                  ? previewDevice === "mobile"
+                    ? "grid grid-cols-1 gap-8"
+                    : "grid grid-cols-2 gap-8"
+                  : "grid grid-cols-1 gap-8 md:grid-cols-2"
+                : gridDensity === "compact"
+                  ? previewDevice
+                    ? previewDevice === "mobile"
+                      ? "grid grid-cols-2 gap-3"
+                      : previewDevice === "tablet"
+                        ? "grid grid-cols-3 gap-3"
+                        : "grid grid-cols-4 gap-3"
+                    : "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4"
+                  : remaining.length === 1
+                    ? "mx-auto grid max-w-xs grid-cols-1 gap-6"
+                    : remaining.length === 2
+                      ? "mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2"
+                      : "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           }
         >
           {remaining.map((product) =>

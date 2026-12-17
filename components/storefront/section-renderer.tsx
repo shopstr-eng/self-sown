@@ -33,6 +33,7 @@ interface SectionRendererProps {
   shopPubkey: string;
   products: ProductData[];
   isPreview?: boolean;
+  previewDevice?: "desktop" | "tablet" | "mobile";
   currentProduct?: ProductData;
   shopSlug?: string;
 }
@@ -45,6 +46,7 @@ export default function SectionRenderer({
   shopPubkey,
   products,
   isPreview,
+  previewDevice,
   currentProduct,
   shopSlug,
 }: SectionRendererProps) {
@@ -58,6 +60,7 @@ export default function SectionRenderer({
     shopPubkey,
     products,
     isPreview,
+    previewDevice,
     currentProduct,
     shopSlug,
   });
@@ -67,6 +70,43 @@ export default function SectionRenderer({
   // explicitly use var(--sf-text); `color` covers inherited body text. Legacy
   // sections (no custom colors) skip the wrapper entirely.
   const bandStyle = sectionBandStyle(section);
+  if (
+    section.deviceVisibility ||
+    section.sectionFrame ||
+    section.sectionSpacing
+  ) {
+    const frame = section.sectionFrame;
+    const spacing = section.sectionSpacing;
+    const visibility = section.deviceVisibility;
+    return (
+      <div
+        style={bandStyle}
+        className={[
+          visibility === "mobile"
+            ? "md:hidden"
+            : visibility === "desktop"
+              ? "hidden md:block"
+              : "",
+          frame === "outline"
+            ? "mx-4 my-4 rounded-xl border border-current"
+            : frame === "rounded"
+              ? "mx-4 my-4 overflow-hidden rounded-3xl"
+              : frame === "elevated"
+                ? "mx-4 my-5 rounded-xl shadow-lg"
+                : "",
+          spacing === "tight"
+            ? "[&>*]:!py-4"
+            : spacing === "relaxed"
+              ? "py-6"
+              : spacing === "airy"
+                ? "py-12 md:py-20"
+                : "",
+        ].join(" ")}
+      >
+        {body}
+      </div>
+    );
+  }
   if (!bandStyle) return body;
   return <div style={bandStyle}>{body}</div>;
 }
@@ -79,6 +119,7 @@ function renderSectionBody({
   shopPubkey,
   products,
   isPreview,
+  previewDevice,
   currentProduct,
   shopSlug,
 }: SectionRendererProps) {
@@ -103,6 +144,7 @@ function renderSectionBody({
           colors={colors}
           products={products}
           isPreview={isPreview}
+          previewDevice={previewDevice}
           shopSlug={shopSlug}
         />
       );

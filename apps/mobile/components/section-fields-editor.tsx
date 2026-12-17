@@ -321,7 +321,12 @@ function SpecField({
                 ? "email-address"
                 : "default"
           }
-          onChange={(value) => onPatch(spec.key, value)}
+          onChange={(value) =>
+            onPatch(
+              spec.key,
+              spec.key === "productCategory" ? value?.slice(0, 120) : value
+            )
+          }
         />
       );
     case "color":

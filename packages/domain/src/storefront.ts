@@ -280,7 +280,32 @@ export function resolveSectionElements(section: {
   return ordered;
 }
 
+export const SECTION_DESIGN_OPTIONS = {
+  deviceVisibility: ["mobile", "desktop"],
+  sectionFrame: ["outline", "rounded", "elevated"],
+  sectionSpacing: ["tight", "relaxed", "airy"],
+  heroAlign: ["left", "center", "right"],
+  heroHeight: ["compact", "tall", "screen"],
+  gridDensity: ["roomy", "compact"],
+  productSort: ["newest", "oldest", "alphabetical"],
+} as const;
+type DesignOption<K extends keyof typeof SECTION_DESIGN_OPTIONS> =
+  (typeof SECTION_DESIGN_OPTIONS)[K][number];
+const sharedDesignFields = [
+  "deviceVisibility",
+  "sectionFrame",
+  "sectionSpacing",
+] as const;
+
 export interface StorefrontSection {
+  deviceVisibility?: DesignOption<"deviceVisibility">;
+  sectionFrame?: DesignOption<"sectionFrame">;
+  sectionSpacing?: DesignOption<"sectionSpacing">;
+  heroAlign?: DesignOption<"heroAlign">;
+  heroHeight?: DesignOption<"heroHeight">;
+  gridDensity?: DesignOption<"gridDensity">;
+  productSort?: DesignOption<"productSort">;
+  productCategory?: string;
   id: string;
   type: StorefrontSectionType;
   enabled?: boolean;
@@ -423,6 +448,9 @@ export type StorefrontSectionEditableKey = Exclude<
 
 const sectionEditableFields = {
   hero: [
+    "heroAlign",
+    "heroHeight",
+    ...sharedDesignFields,
     "heading",
     "subheading",
     "image",
@@ -440,6 +468,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   about: [
+    ...sharedDesignFields,
     "heading",
     "body",
     "image",
@@ -457,6 +486,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   story: [
+    ...sharedDesignFields,
     "heading",
     "body",
     "timelineItems",
@@ -468,6 +498,10 @@ const sectionEditableFields = {
     "buttons",
   ],
   products: [
+    "gridDensity",
+    "productSort",
+    "productCategory",
+    ...sharedDesignFields,
     "heading",
     "subheading",
     "productLayout",
@@ -482,6 +516,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   testimonials: [
+    ...sharedDesignFields,
     "heading",
     "testimonials",
     "backgroundColor",
@@ -492,6 +527,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   faq: [
+    ...sharedDesignFields,
     "heading",
     "items",
     "backgroundColor",
@@ -502,6 +538,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   ingredients: [
+    ...sharedDesignFields,
     "heading",
     "body",
     "ingredientItems",
@@ -513,6 +550,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   comparison: [
+    ...sharedDesignFields,
     "heading",
     "comparisonFeatures",
     "comparisonColumns",
@@ -524,6 +562,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   text: [
+    ...sharedDesignFields,
     "heading",
     "body",
     "backgroundColor",
@@ -539,6 +578,7 @@ const sectionEditableFields = {
   // but `heading` is not a renderable element for this type, so editors are
   // not required to expose it.
   image: [
+    ...sharedDesignFields,
     "image",
     "caption",
     "fullWidth",
@@ -555,6 +595,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   banner_carousel: [
+    ...sharedDesignFields,
     "bannerSlides",
     "bannerAutoplay",
     "bannerInterval",
@@ -570,6 +611,7 @@ const sectionEditableFields = {
     "imageFit",
   ],
   marquee: [
+    ...sharedDesignFields,
     "heading",
     "image",
     "headingColor",
@@ -580,6 +622,7 @@ const sectionEditableFields = {
     "textColor",
   ],
   contact: [
+    ...sharedDesignFields,
     "heading",
     "body",
     "email",
@@ -593,6 +636,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   contact_form: [
+    ...sharedDesignFields,
     "heading",
     "body",
     "ctaText",
@@ -610,6 +654,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   reviews: [
+    ...sharedDesignFields,
     "heading",
     "reviewOrder",
     "backgroundColor",
@@ -620,6 +665,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   blog: [
+    ...sharedDesignFields,
     "heading",
     "subheading",
     "body",
@@ -635,6 +681,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   social_posts: [
+    ...sharedDesignFields,
     "heading",
     // The social-posts renderer renders a subheading (and the element list
     // supports arranging it), so both editors expose it.
@@ -651,6 +698,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   product_description: [
+    ...sharedDesignFields,
     "heading",
     "body",
     "backgroundColor",
@@ -661,6 +709,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   product_specifications: [
+    ...sharedDesignFields,
     "heading",
     "specifications",
     "mergeAutoSpecs",
@@ -672,6 +721,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   product_shipping_returns: [
+    ...sharedDesignFields,
     "heading",
     "shippingInfo",
     "returnsInfo",
@@ -683,6 +733,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   product_gallery: [
+    ...sharedDesignFields,
     "heading",
     "useProductImages",
     "galleryImages",
@@ -694,6 +745,7 @@ const sectionEditableFields = {
     "buttons",
   ],
   related_products: [
+    ...sharedDesignFields,
     "heading",
     "productLayout",
     "productLimit",

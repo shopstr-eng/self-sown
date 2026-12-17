@@ -33,3 +33,7 @@ no current writer sets it, parse preserves it for republish), paymentMethodOrder
 acceptBitcoin / acceptsEscrow (web payment settings only). Per-product pageConfig
 overrides (stored in the product event's page_config tag) are now editable on
 both platforms — see [product-page-config-contract](product-page-config-contract.md).
+
+Keep design changes opt-in. The user explicitly requires backward compatibility for existing stalls.
+**Why:** Sellers should not have to republish to keep their design, and catalog changes must not alter published shops.
+**How to apply:** Expand presets into ordinary event data, keep absent-field rendering unchanged, and verify legacy and new events in both editors.

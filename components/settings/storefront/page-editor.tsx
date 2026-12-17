@@ -1,3 +1,4 @@
+import { duplicateStallSection } from "@self-sown/domain";
 import { Input } from "@heroui/react";
 import {
   StorefrontPage,
@@ -150,6 +151,9 @@ export default function PageEditor({
               next[idx] = updated;
               onSectionsChange(next);
             }}
+            onDuplicate={() =>
+              onSectionsChange(duplicateStallSection(sectionList, idx))
+            }
             onRemove={() =>
               onSectionsChange(sectionList.filter((_, i) => i !== idx))
             }

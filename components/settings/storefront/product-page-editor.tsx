@@ -1,3 +1,4 @@
+import { duplicateStallSection } from "@self-sown/domain";
 import { useMemo, useState } from "react";
 import {
   StorefrontSection,
@@ -165,6 +166,9 @@ export default function ProductPageEditor({
                       next[idx] = updated;
                       onChange(next);
                     }}
+                    onDuplicate={() =>
+                      onChange(duplicateStallSection(sections, idx))
+                    }
                     onRemove={() =>
                       onChange(sections.filter((_, i) => i !== idx))
                     }

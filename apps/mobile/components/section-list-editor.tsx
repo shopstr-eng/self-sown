@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 
+import { duplicateStallSection } from "@self-sown/domain";
 import type {
   StorefrontSection,
   StorefrontSectionType,
@@ -130,6 +131,20 @@ export function SectionListEditor({
               />
             </View>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => write(duplicateStallSection(sections, index))}
+            style={{ paddingVertical: 10 }}
+          >
+            <Text
+              style={{
+                color: sellerThemeTokens.primary,
+                fontFamily: sellerFonts.bold,
+              }}
+            >
+              Duplicate section
+            </Text>
+          </Pressable>
         </ListItemChrome>
       ))}
       <AddItemButton label="Add section" onPress={() => setPickingType(true)} />

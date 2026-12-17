@@ -1,3 +1,4 @@
+import { duplicateStallSection } from "@self-sown/domain";
 import {
   useCallback,
   useEffect,
@@ -79,6 +80,7 @@ import {
   DEFAULT_PAYMENT_METHOD_ORDER,
   orderedPaymentMethodGroups,
 } from "@self-sown/domain";
+import TemplateGallery from "./storefront/template-gallery";
 import SectionEditor from "./storefront/section-editor";
 import { useDragReorder } from "@/utils/hooks/useDragReorder";
 import FooterEditor from "./storefront/footer-editor";
@@ -1814,6 +1816,53 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                         <div className="mb-6">
                           <CustomDomainSection />
                         </div>
+                        <TemplateGallery
+                          key={userPubkey}
+                          brand={{
+                            name: watch("name") || "",
+                            about: watch("about") || "",
+                            picture: watchPicture,
+                            banner: watchBanner,
+                          }}
+                          draft={{
+                            colorScheme,
+                            navColors,
+                            footerColors,
+                            navLayout,
+                            neoShadows,
+                            productLayout,
+                            landingPageStyle,
+                            landingPageMode,
+                            landingProductDTag,
+                            sections,
+                            fontHeading,
+                            fontBody,
+                            customFontHeadingUrl,
+                            customFontBodyUrl,
+                          }}
+                          onChange={(next) => {
+                            // A late relay or DB hydration must not overwrite an applied draft.
+                            hasLoadedShopRef.current = true;
+                            contextLoadedRef.current = true;
+                            setColorScheme(next.colorScheme!);
+                            setIsCustomColorScheme(true);
+                            setNavColors(next.navColors!);
+                            setFooterColors(next.footerColors!);
+                            setNavLayout(next.navLayout!);
+                            setNeoShadows(!!next.neoShadows);
+                            setProductLayout(next.productLayout!);
+                            setLandingPageStyle(next.landingPageStyle!);
+                            setLandingPageMode(
+                              next.landingPageMode ?? "default"
+                            );
+                            setLandingProductDTag(
+                              next.landingProductDTag ?? ""
+                            );
+                            setSections(next.sections!);
+                            setFontHeading(next.fontHeading ?? "");
+                            setFontBody(next.fontBody ?? "");
+                          }}
+                        />
 
                         <div className="mb-6">
                           <label className="mb-2 block text-base font-bold text-black">
@@ -3807,6 +3856,11 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                       newSections[idx] = updated;
                                       setSections(newSections);
                                     }}
+                                    onDuplicate={() =>
+                                      setSections(
+                                        duplicateStallSection(sections, idx)
+                                      )
+                                    }
                                     onRemove={() =>
                                       setSections(
                                         sections.filter((_, i) => i !== idx)

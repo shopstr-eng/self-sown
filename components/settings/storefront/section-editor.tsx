@@ -18,6 +18,7 @@ import {
 import {
   parseBlogPostEvent,
   dedupeLatestBlogPosts,
+  SECTION_DESIGN_OPTIONS,
   resolveSectionElements,
   STOREFRONT_SECTION_ELEMENTS,
   type StorefrontSectionElement,
@@ -33,6 +34,7 @@ import { joinClassNames } from "@/utils/class-names";
 interface SectionEditorProps {
   section: StorefrontSection;
   onChange: (updated: StorefrontSection) => void;
+  onDuplicate?: () => void;
   onRemove: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -88,6 +90,7 @@ const selectClassNames = {
 export default function SectionEditor({
   section,
   onChange,
+  onDuplicate,
   onRemove,
   onMoveUp,
   onMoveDown,
@@ -1338,6 +1341,71 @@ export default function SectionEditor({
             />
           )}
 
+          {onDuplicate && (
+            <button
+              className="rounded-md border border-black px-3 py-2 text-sm font-bold"
+              type="button"
+              onClick={onDuplicate}
+            >
+              Duplicate section
+            </button>
+          )}
+          <fieldset className="grid gap-3 rounded-lg border border-zinc-200 p-3 sm:grid-cols-2">
+            <legend className="px-1 text-sm font-bold">
+              Responsive layout
+            </legend>
+            {Object.entries({
+              deviceVisibility: "Show only on",
+              sectionFrame: "Section frame",
+              sectionSpacing: "Vertical spacing",
+              ...(section.type === "hero"
+                ? { heroHeight: "Hero height", heroAlign: "Hero alignment" }
+                : {}),
+              ...(section.type === "products"
+                ? {
+                    productSort: "Sort before manual pins",
+                    gridDensity: "Grid density (grid & featured)",
+                  }
+                : {}),
+            }).map(([field, label]) => {
+              const key = field as keyof typeof SECTION_DESIGN_OPTIONS;
+              return (
+                <label key={key} className="text-xs font-semibold">
+                  {label}
+                  <select
+                    className="mt-1 block w-full rounded-md border border-zinc-400 bg-white p-2 text-sm"
+                    value={section[key] ?? ""}
+                    onChange={(e) =>
+                      update({ [key]: e.target.value || undefined })
+                    }
+                  >
+                    <option value="">
+                      {key === "deviceVisibility" ? "All screens" : "Default"}
+                    </option>
+                    {SECTION_DESIGN_OPTIONS[key].map((v) => (
+                      <option key={v} value={v}>
+                        {v.charAt(0).toUpperCase() + v.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+            })}
+            {section.type === "products" && (
+              <label className="text-xs font-semibold">
+                Category filter
+                <input
+                  className="mt-1 block w-full rounded-md border border-zinc-400 p-2 text-sm"
+                  maxLength={120}
+                  placeholder="All categories"
+                  value={section.productCategory ?? ""}
+                  onChange={(e) =>
+                    update({ productCategory: e.target.value || undefined })
+                  }
+                />
+              </label>
+            )}
+          </fieldset>
           <LayoutStyleControls section={section} update={update} />
         </div>
       )}

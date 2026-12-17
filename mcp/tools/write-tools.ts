@@ -201,8 +201,19 @@ const PAGE_CONFIG_SECTION_TYPES = [
   "related_products",
 ] as const;
 
+const responsiveSectionFields = {
+  deviceVisibility: z.enum(["mobile", "desktop"]).optional(),
+  sectionFrame: z.enum(["outline", "rounded", "elevated"]).optional(),
+  sectionSpacing: z.enum(["tight", "relaxed", "airy"]).optional(),
+  heroAlign: z.enum(["left", "center", "right"]).optional(),
+  heroHeight: z.enum(["compact", "tall", "screen"]).optional(),
+  gridDensity: z.enum(["roomy", "compact"]).optional(),
+  productSort: z.enum(["newest", "oldest", "alphabetical"]).optional(),
+  productCategory: z.string().max(120).optional(),
+};
 const pageConfigSectionSchema = z
   .object({
+    ...responsiveSectionFields,
     id: z.string().describe("Unique section ID"),
     type: z.enum(PAGE_CONFIG_SECTION_TYPES).describe("Section type"),
     enabled: z.boolean().optional(),
@@ -673,6 +684,9 @@ export const emailPopupToolSchema = {
 };
 
 export const storefrontSectionSchema = z.object({
+  productIds: z.array(z.string()).optional(),
+  heroProductId: z.string().optional(),
+  ...responsiveSectionFields,
   id: z.string().describe("Unique section ID"),
   type: z
     .enum([
