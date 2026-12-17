@@ -1,5 +1,8 @@
+import { randomInt } from "crypto";
 import type { NextApiRequest, NextApiResponse } from "next";
+import { parseSellerShopProfileEvent } from "@self-sown/domain";
 import {
+  fetchShopProfileByPubkeyFromDb,
   savePopupEmailCapture,
   addDiscountCode,
   getPopupEmailCapture,
@@ -10,12 +13,18 @@ import { popupDiscountEmail } from "@/utils/email/email-templates";
 import { applyRateLimit } from "@/utils/rate-limit";
 
 const RATE_LIMIT = { limit: 10, windowMs: 60 * 1000 };
+const MAX_EMAIL = 254;
+const MAX_PHONE = 50;
+const PUBKEY_RE = /^[0-9a-f]{64}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_SHIP_TYPES = ["none", "free", "percent", "fixed"] as const;
+type AllowedShipType = (typeof ALLOWED_SHIP_TYPES)[number];
 
 function generateDiscountCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "WELCOME";
   for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
+    code += chars.charAt(randomInt(0, chars.length));
   }
   return code;
 }
@@ -31,60 +40,73 @@ export default async function handler(
   if (!(await applyRateLimit(req, res, "storefront-popup-capture", RATE_LIMIT)))
     return;
 
-  const {
-    sellerPubkey,
-    email,
-    phone,
-    discountPercentage,
-    shopName,
-    shippingDiscountType,
-    shippingDiscountValue,
-  } = req.body;
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const { sellerPubkey } = body;
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
 
-  const pct = Number(discountPercentage) || 0;
-  const rawShipType = shippingDiscountType as string | undefined;
-  const allowedShipTypes = ["none", "free", "percent", "fixed"] as const;
-  if (
-    rawShipType !== undefined &&
-    !allowedShipTypes.includes(rawShipType as (typeof allowedShipTypes)[number])
-  ) {
-    return res.status(400).json({ error: "Invalid shipping discount type" });
+  if (typeof sellerPubkey !== "string" || !PUBKEY_RE.test(sellerPubkey)) {
+    return res.status(400).json({ error: "Invalid seller" });
   }
-  const shipType =
-    (rawShipType as (typeof allowedShipTypes)[number] | undefined) || "none";
-  const shipVal = Number(shippingDiscountValue) || 0;
-
-  // Reject shipping-discount configs that wouldn't actually discount shipping
-  // (matches the validation in pages/api/db/discount-codes.ts for seller codes
-  // so welcome codes can't be silently no-op).
-  if (shipType === "percent" && (shipVal <= 0 || shipVal > 100)) {
-    return res
-      .status(400)
-      .json({ error: "Percent shipping discount must be between 1 and 100" });
+  if (!email) {
+    return res.status(400).json({ error: "Email is required" });
   }
-  if (shipType === "fixed" && shipVal <= 0) {
-    return res
-      .status(400)
-      .json({ error: "Fixed shipping discount must be greater than 0" });
-  }
-  if (pct < 0 || pct > 100) {
-    return res
-      .status(400)
-      .json({ error: "Product discount must be between 0 and 100" });
-  }
-
-  // The welcome code must offer at least one form of discount, otherwise we'd
-  // be emailing the buyer a coupon that does nothing at checkout.
-  if (!sellerPubkey || !email || (pct <= 0 && shipType === "none")) {
-    return res.status(400).json({ error: "Missing required fields" });
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
+  if (!EMAIL_RE.test(email)) {
     return res.status(400).json({ error: "Invalid email address" });
+  }
+  if (email.length > MAX_EMAIL || phone.length > MAX_PHONE) {
+    return res.status(400).json({ error: "One or more fields are too long" });
   }
 
   try {
+    // Load the seller's authoritative kind-30019 profile from Postgres and
+    // derive all welcome-offer terms server-side. Never trust client-supplied
+    // discountPercentage, shippingDiscountType, shippingDiscountValue, or
+    // shopName — otherwise any caller could mint arbitrary 100%-off codes for
+    // sellers who disabled the popup or offered a smaller discount.
+    const profileEvent = await fetchShopProfileByPubkeyFromDb(sellerPubkey);
+    const profile = profileEvent
+      ? parseSellerShopProfileEvent(profileEvent)
+      : null;
+    const popup = profile?.content?.storefront?.emailPopup;
+
+    if (!popup?.enabled) {
+      return res
+        .status(403)
+        .json({ error: "This seller does not have an active welcome offer" });
+    }
+
+    if (popup.requirePhone && !phone) {
+      return res.status(400).json({ error: "Phone number is required" });
+    }
+
+    const pct = Number(popup.discountPercentage) || 0;
+    const rawShipType = popup.shippingDiscountType;
+    if (
+      rawShipType !== undefined &&
+      !ALLOWED_SHIP_TYPES.includes(rawShipType as AllowedShipType)
+    ) {
+      return res
+        .status(403)
+        .json({ error: "This seller does not have a valid welcome offer" });
+    }
+    const shipType: AllowedShipType = rawShipType ?? "none";
+    const shipVal = Number(popup.shippingDiscountValue) || 0;
+
+    if (
+      !Number.isFinite(pct) ||
+      pct < 0 ||
+      pct > 100 ||
+      (shipType === "percent" &&
+        (!Number.isFinite(shipVal) || shipVal <= 0 || shipVal > 100)) ||
+      (shipType === "fixed" && (!Number.isFinite(shipVal) || shipVal <= 0)) ||
+      (pct <= 0 && shipType === "none")
+    ) {
+      return res
+        .status(403)
+        .json({ error: "This seller does not have a valid welcome offer" });
+    }
+
     // Reject duplicate submissions instead of silently re-issuing the existing
     // welcome code. The popup is meant for FIRST-TIME contact capture only;
     // returning the same code to a repeat submission both undermines the
@@ -104,6 +126,7 @@ export default async function handler(
     }
 
     const discountCode = generateDiscountCode();
+    const resolvedShipVal = shipType === "free" ? 0 : shipVal;
 
     const expiration = Math.floor(Date.now() / 1000) + 90 * 24 * 60 * 60;
     await addDiscountCode(
@@ -113,7 +136,7 @@ export default async function handler(
       expiration,
       1,
       shipType,
-      shipType === "free" ? 0 : shipVal
+      resolvedShipVal
     );
 
     await savePopupEmailCapture(
@@ -124,6 +147,11 @@ export default async function handler(
       pct
     );
 
+    const shopName =
+      typeof profile?.content?.name === "string" && profile.content.name.trim()
+        ? profile.content.name.trim()
+        : "our store";
+
     try {
       // The welcome offer is sent from the platform's global verified sender,
       // NOT the seller's custom domain. This endpoint is public and buyer-driven
@@ -133,9 +161,9 @@ export default async function handler(
       const { subject, html } = popupDiscountEmail({
         discountCode,
         discountPercentage: pct,
-        shopName: shopName || "our store",
+        shopName,
         shippingDiscountType: shipType,
-        shippingDiscountValue: shipType === "free" ? 0 : shipVal,
+        shippingDiscountValue: resolvedShipVal,
       });
       await sendEmail(email, subject, html);
     } catch (emailErr) {
@@ -144,7 +172,7 @@ export default async function handler(
 
     return res.status(200).json({
       discountCode,
-      discountPercentage,
+      discountPercentage: pct,
       alreadyCaptured: false,
     });
   } catch (error) {
