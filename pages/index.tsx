@@ -726,9 +726,9 @@ export default function StandaloneLanding() {
         <div className="mx-auto max-w-3xl px-4 text-center">
           <p className="text-lg text-zinc-600 md:text-xl">
             Self-sown is built for farmers, food makers, and artisan producers
-            who are tired of handing over 2.9% + 30 cents per sale plus $39 to
-            $2,300 a month just to run their own store. List your products in
-            minutes. Get paid directly. Keep everything you earn.
+            who want to run their own store without compromising on their
+            freedom and margin. List your products in minutes. Get paid
+            directly. Keep everything you earn.
           </p>
         </div>
       </section>
