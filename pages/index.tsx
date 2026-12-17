@@ -1074,38 +1074,54 @@ export default function StandaloneLanding() {
         </div>
       </section>
 
-      {/* Comparison - Self-sown vs Shopify vs Barn2Door */}
+      {/* Comparison - Self-sown vs Shopify, Barn2Door, Square Online, Local Line & GrazeCart */}
       <section
         id="compare"
         className="relative z-10 scroll-mt-24 border-b-2 border-black bg-white py-16"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-3xl font-black md:text-4xl">
               How We Compare
             </h2>
             <p className="mx-auto max-w-2xl text-zinc-600">
-              Barn2Door starts at $119 a month plus a $399 setup fee. Shopify
-              adds transaction fees on top of its monthly plans. Self-sown is
-              free to start and has no mandatory fees. Here&apos;s how we
-              compare.
+              Farm and e-commerce platforms charge $39 to $299+ a month, setup
+              fees, or extra transaction fees on top of card processing — and
+              keep control of your store. Self-sown is free to start with no
+              mandatory fees. Here&apos;s how we compare.
             </p>
           </div>
 
+          <p className="mb-2 text-right text-xs text-zinc-500 sm:hidden">
+            Swipe to compare all platforms &rarr;
+          </p>
           <div className="shadow-neo overflow-x-auto rounded-lg border-2 border-black bg-white">
-            <table className="w-full text-left sm:min-w-[640px]">
+            <table className="w-full min-w-[780px] text-left">
               <thead>
                 <tr className="border-b-2 border-black">
                   <th className="p-2 text-xs font-black sm:p-4 sm:text-sm"></th>
-                  <th className="bg-primary-yellow border-x-2 border-black p-2 text-center text-xs font-black sm:p-4 sm:text-base">
+                  <th className="bg-primary-yellow border-x-2 border-black p-2 text-center text-xs font-black sm:p-3 sm:text-sm">
                     Self-sown
                   </th>
-                  <th className="p-2 text-center text-xs font-bold text-zinc-700 sm:p-4 sm:text-base">
-                    Shopify
-                  </th>
-                  <th className="p-2 text-center text-xs font-bold text-zinc-700 sm:p-4 sm:text-base">
-                    Barn2Door
-                  </th>
+                  {[
+                    { name: "Shopify", href: "/vs/shopify" },
+                    { name: "Barn2Door", href: "/vs/barn2door" },
+                    { name: "Square Online", href: "/vs/square-online" },
+                    { name: "Local Line", href: "/vs/local-line" },
+                    { name: "GrazeCart", href: "/vs/grazecart" },
+                  ].map((comp) => (
+                    <th
+                      key={comp.name}
+                      className="p-2 text-center text-xs font-bold text-zinc-700 sm:p-3 sm:text-sm"
+                    >
+                      <Link
+                        href={comp.href}
+                        className="underline-offset-2 hover:text-black hover:underline"
+                      >
+                        {comp.name}
+                      </Link>
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="text-xs sm:text-sm">
@@ -1114,61 +1130,109 @@ export default function StandaloneLanding() {
                     feature: "Up-front & platform fees",
                     ss: "0%",
                     shopify: "Up to 2%¹",
-                    barn: "$399+ setup fee¹ ²",
+                    barn: "$399+ setup¹²",
+                    square: "0%¹",
+                    localLine: "0%¹",
+                    grazeCart: "0%¹",
                   },
                   {
                     feature: "Monthly subscription",
                     ss: "Free, or $21 Herd",
                     shopify: "From $39/mo",
                     barn: "From $119/mo²",
+                    square: "Free, or $49+/mo",
+                    localLine: "From $79/mo³",
+                    grazeCart: "From $89/mo",
                   },
                   {
                     feature: "Built for local food & makers",
                     ss: true,
                     shopify: false,
                     barn: true,
+                    square: false,
+                    localLine: true,
+                    grazeCart: true,
                   },
                   {
-                    feature: "Open & decentralized, so you own your store",
+                    feature: "Mobile app & point-of-sale (POS)",
                     ss: true,
-                    shopify: false,
-                    barn: false,
+                    shopify: true,
+                    barn: true,
+                    square: true,
+                    localLine: true,
+                    grazeCart: false,
                   },
                   {
-                    feature: "Self-host your own store",
-                    ss: "Wrangler",
-                    shopify: false,
-                    barn: false,
-                  },
-                  {
-                    feature: "Accepts Bitcoin, Lightning & cash natively",
+                    feature: "Sell by weight or volume",
                     ss: true,
-                    shopify: false,
-                    barn: false,
+                    shopify: "Paid app",
+                    barn: true,
+                    square: true,
+                    localLine: true,
+                    grazeCart: true,
                   },
                   {
-                    feature: "Censorship-resistant, with no central shutdown",
+                    feature: "Subscribe & Save orders",
                     ss: true,
-                    shopify: false,
-                    barn: false,
+                    shopify: "App",
+                    barn: true,
+                    square: "Paid tier",
+                    localLine: true,
+                    grazeCart: true,
                   },
                   {
                     feature: "Custom domain & stall",
                     ss: "Herd",
                     shopify: true,
                     barn: true,
+                    square: "Paid tier",
+                    localLine: true,
+                    grazeCart: true,
                   },
                   {
-                    feature: "AI agent commerce (MCP)",
-                    ss: true,
-                    shopify: true,
-                    barn: false,
-                  },
-                  {
-                    feature: "AI seller assistant (in-app chat)",
+                    feature: "Agentic management & commerce tools",
                     ss: "Herd",
-                    shopify: "Sidekick",
+                    shopify: "Sidekick & MCP",
                     barn: false,
+                    square: false,
+                    localLine: false,
+                    grazeCart: false,
+                  },
+                  {
+                    feature: "Open & decentralized, so you own your store",
+                    ss: true,
+                    shopify: false,
+                    barn: false,
+                    square: false,
+                    localLine: false,
+                    grazeCart: false,
+                  },
+                  {
+                    feature: "Accepts Bitcoin, Lightning & cash natively",
+                    ss: true,
+                    shopify: false,
+                    barn: false,
+                    square: false,
+                    localLine: false,
+                    grazeCart: false,
+                  },
+                  {
+                    feature: "Censorship-resistant, with no central shutdown",
+                    ss: true,
+                    shopify: false,
+                    barn: false,
+                    square: false,
+                    localLine: false,
+                    grazeCart: false,
+                  },
+                  {
+                    feature: "Self-host your own store",
+                    ss: "Wrangler",
+                    shopify: false,
+                    barn: false,
+                    square: false,
+                    localLine: false,
+                    grazeCart: false,
                   },
                 ].map((row, i) => {
                   const renderCell = (val: boolean | string) => {
@@ -1194,17 +1258,26 @@ export default function StandaloneLanding() {
                         i % 2 === 1 ? "bg-zinc-50" : ""
                       )}
                     >
-                      <td className="p-2 align-top font-bold sm:p-4">
+                      <td className="p-2 align-top font-bold sm:p-3.5">
                         {row.feature}
                       </td>
-                      <td className="bg-primary-yellow/20 border-x-2 border-black p-2 text-center align-top sm:p-4">
+                      <td className="bg-primary-yellow/20 border-x-2 border-black p-2 text-center align-top sm:p-3.5">
                         {renderCell(row.ss)}
                       </td>
-                      <td className="p-2 text-center align-top text-zinc-700 sm:p-4">
+                      <td className="p-2 text-center align-top text-zinc-700 sm:p-3.5">
                         {renderCell(row.shopify)}
                       </td>
-                      <td className="p-2 text-center align-top text-zinc-700 sm:p-4">
+                      <td className="p-2 text-center align-top text-zinc-700 sm:p-3.5">
                         {renderCell(row.barn)}
+                      </td>
+                      <td className="p-2 text-center align-top text-zinc-700 sm:p-3.5">
+                        {renderCell(row.square)}
+                      </td>
+                      <td className="p-2 text-center align-top text-zinc-700 sm:p-3.5">
+                        {renderCell(row.localLine)}
+                      </td>
+                      <td className="p-2 text-center align-top text-zinc-700 sm:p-3.5">
+                        {renderCell(row.grazeCart)}
                       </td>
                     </tr>
                   );
@@ -1214,14 +1287,19 @@ export default function StandaloneLanding() {
           </div>
 
           <p className="mt-4 text-center text-xs text-zinc-500">
-            &sup1; Shopify charges an additional transaction fee when you
-            don&apos;t use Shopify Payments, and Barn2Door charges 2.9% + 30
-            cents per transaction; standard card-processing fees apply on all
-            platforms. &sup2; Barn2Door plans start at $119/mo billed yearly
-            (Entrepreneur) plus a one-time setup fee from $399, rising to $159
-            and $299/mo (with $499 and $599 setup) on higher tiers. Competitor
-            details are based on publicly listed pricing and features and may
-            change.
+            &sup1; Standard card-processing fees apply on all platforms; Shopify
+            adds up to 2% per sale when you don&apos;t use Shopify Payments.
+            &sup2; Barn2Door plans start at $119/mo billed yearly (Entrepreneur)
+            plus a one-time setup fee from $399, rising to $159 and $299/mo
+            (with $499 and $599 setup) on higher tiers. &sup3; Local Line plans
+            start at $79/mo billed annually. Competitor details are based on
+            publicly listed pricing and features and may change.{" "}
+            <Link
+              href="/vs"
+              className="font-semibold text-zinc-700 underline underline-offset-2 hover:text-black"
+            >
+              See all head-to-head comparisons &rarr;
+            </Link>
           </p>
 
           <div className="mt-8 text-center">

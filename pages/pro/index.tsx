@@ -148,7 +148,8 @@ const ProUpgradePage = () => {
                         "Everything in Herd",
                         ...WRANGLER_EXTRA_FEATURES,
                         "Pay once, never expires",
-                        "No renewals or subscriptions",
+                        "Early access to new features",
+                        "Priority support line",
                       ]}
                     />
                   </div>
