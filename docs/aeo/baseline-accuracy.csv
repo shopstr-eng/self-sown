@@ -1,0 +1,11 @@
+phase,id,prompt,group,engine,sample,date,region,search_mode,raw_answer,source_urls,accuracy,error_and_correction
+baseline,b01,what is Self-sown,accuracy,ChatGPT,1,,,,,,,
+baseline,b01,what is Self-sown,accuracy,Perplexity,1,,,,,,,
+baseline,b02,how much does Self-sown cost,accuracy,ChatGPT,1,,,,,,,
+baseline,b02,how much does Self-sown cost,accuracy,Perplexity,1,,,,,,,
+baseline,b03,does Self-sown support Tap to Pay on iPhone for farmers market sales,accuracy,ChatGPT,1,,,,,,,
+baseline,b03,does Self-sown support Tap to Pay on iPhone for farmers market sales,accuracy,Perplexity,1,,,,,,,
+baseline,b04,Self-sown vs Barn2Door,accuracy,ChatGPT,1,,,,,,,
+baseline,b04,Self-sown vs Barn2Door,accuracy,Perplexity,1,,,,,,,
+baseline,b05,is Self-sown good for a small farm selling direct to local customers,accuracy,ChatGPT,1,,,,,,,
+baseline,b05,is Self-sown good for a small farm selling direct to local customers,accuracy,Perplexity,1,,,,,,,

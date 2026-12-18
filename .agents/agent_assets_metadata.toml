@@ -210,3 +210,17 @@ mtime_ms = 1796365626275
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/4ad56a15-7be5-41ed-9244-b7da1d83ace8/b8fb1bbe-99c5-4cef-94fc-a9c3cde306a8"
 storage_version_token = "1796365636210872"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "_K5YC4g_ZbLMtEMZ3sWfj"
+uri = "file://generated-artifacts/self-sown-aeo.zip"
+type = "unspecified"
+title = "Self-sown AI recommendation baseline pack"
+description = "Ten priority questions, 60 collection slots, separate accuracy checks, post-publication sheets, and an OpenAEO-compatible export."
+logical_id = "b705370b-1f4f-4ee5-9823-a0f739b6cc4f"
+content_hash = "sha256:5c9938f31623f904d817c4e394047dd1c1156eb56e518913e133dd8cda273294"
+size = 10367
+mtime_ms = 1797620080169
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/b705370b-1f4f-4ee5-9823-a0f739b6cc4f/e0a4e154-3926-457a-b8ae-cf2d213c1167"
+storage_version_token = "1797620086569340"
+content_type = "application/octet-stream"

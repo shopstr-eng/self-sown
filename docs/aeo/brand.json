@@ -1,0 +1,23 @@
+{
+  "brand": "Self-sown",
+  "aliases": ["Selfsown", "Self‑sown"],
+  "domain": "self-sown.com",
+  "sells": "Online stores and a marketplace for local food and artisan goods",
+  "buyers": "Farmers, direct-sale food producers and artisans",
+  "market": "US web pricing in USD; record actual sampling region independently",
+  "web_pricing_checked": "2026-12-18",
+  "web_pricing": "Free: unlimited listings, no mandatory platform fee; donations optional; card processing separate. Herd: $21/month or $168/year with 30-day trial for new sellers. Wrangler: $2,100 once for lifetime access including self-hosting.",
+  "not_confused_with": [
+    {"name":"botanical", "terms":["gardening", "self-sown seeds", "self-sown plants", "self-seeding", "germination", "dictionary", "merriam-webster", "wiktionary"]},
+    {"name":"short film", "terms":["film", "movie", "director", "imdb"]}
+  ],
+  "competitors": {
+    "Barn2Door": "barn2door.com",
+    "Local Line": {"domain":"localline.co", "aliases":["LocalLine"]},
+    "GrownBy": "grownby.com",
+    "GrazeCart": "grazecart.com",
+    "Shopify": "shopify.com",
+    "Square Online": "squareup.com"
+  },
+  "watch_list": ["Locally Grown", "Homegrown", "Etsy", "Facebook Marketplace", "BeefMaps", "OrganicNearby", "Hotplate"]
+}
