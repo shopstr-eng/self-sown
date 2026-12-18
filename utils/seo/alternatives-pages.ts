@@ -138,6 +138,10 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       },
     ],
     related: [
+      {
+        href: "/best/free-farm-ecommerce-platform",
+        label: "Compare three free farm stores",
+      },
       { href: "/vs/shopify", label: "Self-sown vs Shopify, in depth" },
       {
         href: "/best/online-marketplace-for-farmers",
@@ -281,7 +285,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
           "$0 (Herd $168/yr optional)",
         ],
         ["Square Online", "Market booth + online orders", "$0 + processing"],
-        ["Local Line", "Wholesale & food hubs", "~$950+/yr"],
+        ["Local Line", "Wholesale & food hubs", "$1,044/yr"],
         ["GrazeCart", "Sell-by-weight meat", "$1,068/yr Starter"],
         ["Shopify", "General-purpose DIY", "~$470/yr + apps"],
       ],
@@ -305,7 +309,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       ]),
       comp("local-line", "Standout", "Wholesale & food hubs", [
         "If what you actually wanted from Barn2Door was wholesale price lists or multi-farm hub tooling, Local Line is the specialist and slightly cheaper.",
-        "Still ~$950+/yr billed annually, so the same question applies: are you doing B2B volume that justifies it?",
+        "Still $1,044/yr billed annually, so the same question applies: are you doing B2B volume that justifies it?",
       ]),
       comp("grazecart", "Standout", "Sell-by-weight meat", [
         "Built by ranchers for ranches: catch-weight charging, delivery zones, meat-shaped everything.",
@@ -340,6 +344,10 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       },
     ],
     related: [
+      {
+        href: "/best/free-farm-ecommerce-platform",
+        label: "Compare three free farm stores",
+      },
       { href: "/vs/barn2door", label: "Self-sown vs Barn2Door, in depth" },
       {
         href: "/best/online-marketplace-for-farmers",
@@ -454,10 +462,10 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     h1: "The best Local Line alternatives (2026)",
     metaTitle: "5 Best Local Line Alternatives for Farms (2026)",
     metaDescription:
-      "Local Line starts at ~$950/yr billed annually. The best Local Line alternatives for farms and food hubs — from free to full-service — honestly compared.",
+      "Local Line Core normally starts at $1,044/yr billed annually. The best Local Line alternatives for farms and food hubs — from free to full-service — honestly compared.",
     disclosure: DISCLOSURE,
     intro: [
-      "Local Line is the food-hub specialist: wholesale price lists, multi-producer aggregation, subscription boxes. Farms look for alternatives when they're paying ~$950/yr (billed annually) for B2B machinery their direct-to-consumer store doesn't use.",
+      "Local Line is the food-hub specialist: wholesale price lists, multi-producer aggregation, subscription boxes. Farms look for alternatives when they're paying $1,044/yr (billed annually) for B2B machinery their direct-to-consumer store doesn't use.",
       "Here's the field, honestly assessed.",
     ],
     table: {
@@ -508,7 +516,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     faq: [
       {
         q: "What's the cheapest Local Line alternative?",
-        a: "Self-sown is free with no platform fees; Square Online is $0/mo plus processing. Both undercut Local Line's ~$950/yr entry by the entire amount.",
+        a: "Self-sown is free with no platform fees; Square Online is $0/mo plus processing. Both undercut Local Line's $1,044/yr entry by the entire amount.",
       },
       {
         q: "Which alternative handles food hubs?",

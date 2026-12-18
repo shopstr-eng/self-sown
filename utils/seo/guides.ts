@@ -1,4 +1,5 @@
-// Content for the 10 /best/<slug> listicle guides, modeled on the
+import { freeFarmGuide } from "./free-farm";
+// Content for the /best/<slug> listicle guides, modeled on the
 // rhinovoice.app/best/* layout: disclosure, comparison table, narrative,
 // numbered picks, "our pick", action steps, FAQ. Honest by design — the
 // top pick is NOT always ours.
@@ -45,6 +46,7 @@ const comp = (
 };
 
 export const GUIDES: Record<string, SeoPageContent> = {
+  "free-farm-ecommerce-platform": freeFarmGuide,
   "online-marketplace-for-farmers": {
     kind: "best",
     path: "/best/online-marketplace-for-farmers",
@@ -70,7 +72,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Established farms wanting full-service",
           "$119-299/mo + $399-599 setup",
         ],
-        ["Local Line", "Wholesale & food hubs", "From $79/mo billed annually"],
+        ["Local Line", "Wholesale & food hubs", "Core: $87/mo billed annually"],
         [
           "Square Online",
           "Market booth + online pre-orders",
@@ -102,7 +104,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         "The full-service incumbent: subscriptions, sell-by-weight, delivery routing, and humans who migrate your products and train you. For an established farm doing real online volume, it's the depth play.",
         "For a farm's first online season, the annual $119-299/mo commitment plus setup fee is a heavy bet to place before you know your customers will order online.",
       ]),
-      comp("local-line", "Dealbreaker for some", "~$950/yr, annual billing", [
+      comp("local-line", "Dealbreaker for some", "$1,044/yr, annual billing", [
         "The wholesale specialist: restaurant/grocer price lists and multi-farm food-hub tooling that nothing else here matches. If B2B is your business, this is the one.",
         "For direct-to-consumer sales you're paying for machinery you won't use.",
       ]),
@@ -144,6 +146,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
       },
     ],
     related: [
+      {
+        href: "/best/free-farm-ecommerce-platform",
+        label: "Compare three free farm stores",
+      },
       { href: "/vs/shopify", label: "Self-sown vs Shopify" },
       { href: "/vs/barn2door", label: "Self-sown vs Barn2Door" },
       { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
@@ -373,7 +379,11 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Announcing what you're bringing",
           "Free local",
         ],
-        ["Local Line", "Vendors adding wholesale", "From $79/mo"],
+        [
+          "Local Line",
+          "Vendors adding wholesale",
+          "Core: $87/mo billed annually",
+        ],
       ],
     },
     sections: [
@@ -406,7 +416,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         "Announcing 'here's what we're bringing Saturday' to a local audience is free and effective. Taking the actual pre-orders there means Messenger chaos.",
       ]),
       comp("local-line", "The catch", "Priced for wholesale", [
-        "If some of your market customers are actually chefs, Local Line's wholesale price lists are the right upgrade. At $79/mo billed annually, it's for vendors with a real B2B book.",
+        "If some of your market customers are actually chefs, Local Line's wholesale price lists are the right upgrade. At $87/mo billed annually, it's for vendors with a real B2B book.",
       ]),
     ],
     myPick: [
@@ -652,6 +662,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
       },
     ],
     related: [
+      {
+        href: "/best/free-farm-ecommerce-platform",
+        label: "Compare three free farm stores",
+      },
       { href: "/vs/barn2door", label: "Self-sown vs Barn2Door" },
       {
         href: "/vs/facebook-marketplace",
@@ -789,7 +803,11 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Market vendors adding pre-orders",
           "Free + ~2.9% + 30c",
         ],
-        ["Local Line", "Farms adding CSA/wholesale", "From $79/mo"],
+        [
+          "Local Line",
+          "Farms adding CSA/wholesale",
+          "Core: $87/mo billed annually",
+        ],
         [
           "Barn2Door",
           "Established farms with delivery routes",
@@ -823,7 +841,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       comp("square-online", "The catch", "Generic, no local discovery", [
         "Free pre-order store bolted to your market card reader. Handles the weekly order-pickup loop fine; knows nothing about food or farms.",
       ]),
-      comp("local-line", "The catch", "~$950/yr is a lot of eggs", [
+      comp("local-line", "The catch", "$1,044/yr is a lot of eggs", [
         "The right upgrade when 'egg route' becomes 'CSA program with add-ons' or when restaurants start calling. Until then the subscription costs more than the problem.",
       ]),
       comp("barn2door", "The catch", "Built for bigger operations", [
@@ -850,7 +868,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       },
       {
         q: "Is it worth paying for a farm platform for eggs and produce?",
-        a: "Not at the start. $79-299/mo platforms (Local Line, Barn2Door) earn their fee with subscriptions, routing, and wholesale — features that matter at a scale most egg-and-veg sellers haven't reached yet.",
+        a: "Not at the start. $87-299/mo platforms (Local Line, Barn2Door) earn their fee with subscriptions, routing, and wholesale — features that matter at a scale most egg-and-veg sellers haven't reached yet.",
       },
     ],
     related: [
@@ -990,7 +1008,11 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Zero-fee storefront for all three streams",
           "Free; 0% platform fees",
         ],
-        ["Local Line", "Bouquet CSA subscriptions", "From $79/mo"],
+        [
+          "Local Line",
+          "Bouquet CSA subscriptions",
+          "Core: $87/mo billed annually",
+        ],
         ["Shopify", "Flower brands with shipping", "$39/mo + apps"],
         ["Facebook Marketplace", "Selling this week's bunches", "Free local"],
       ],
@@ -1012,7 +1034,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         "Self-sown fits the flower calendar because it's free: the store costs nothing in the off-season and unlimited listings handle every stream — weekly bouquet listings with pickup details, a wedding-inquiry page, wreath pre-orders in December.",
         "Payments settle straight to you (Bitcoin, cards via your own Stripe/Square, or cash apps), email flows for 'subscriptions open Saturday' announcements come with Herd ($21/mo, cancel anytime), and the store on open Nostr relays is yours in a way a rented platform never is.",
       ]),
-      comp("local-line", "The catch", "~$950/yr, annual billing", [
+      comp("local-line", "The catch", "$1,044/yr, annual billing", [
         "If the bouquet CSA is the business — 50+ weekly subscribers with pickup sites — Local Line's subscription machinery is the deepest here and worth the fee.",
         "For a farm selling bunches and wedding work, it's expensive depth you won't use.",
       ]),
@@ -1035,7 +1057,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
     faq: [
       {
         q: "How do flower farms sell bouquet subscriptions online?",
-        a: "Local Line has the deepest CSA-subscription tooling (~$79/mo). For smaller programs, a free Self-sown store with a signup list and email flows (Herd, $21/mo) covers it.",
+        a: "Local Line has the deepest CSA-subscription tooling ($87/mo billed annually). For smaller programs, a free Self-sown store with a signup list and email flows (Herd, $21/mo) covers it.",
       },
       {
         q: "What's the cheapest online store for a flower farm?",

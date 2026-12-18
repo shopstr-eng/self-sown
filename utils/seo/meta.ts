@@ -12,7 +12,7 @@ export const SEO_PAGE_META: Record<
   "/vs": {
     title: "Honest Comparisons: Self-sown vs Shopify, Etsy, Barn2Door & More",
     description:
-      "Head-to-head comparisons of Self-sown against Shopify, Etsy, Barn2Door, Square Online, Local Line, GrazeCart, Facebook Marketplace, and BeefMaps — with real 2026 pricing and honest verdicts.",
+      "Head-to-head comparisons of Self-sown against Shopify, Etsy, Barn2Door, GrownBy, Locally Grown, Square Online, Local Line, GrazeCart, Facebook Marketplace, and BeefMaps — with real 2026 pricing and honest verdicts.",
   },
   "/alternatives": {
     title: "Alternatives to Shopify, Etsy, Barn2Door & More (2026)",
@@ -23,6 +23,21 @@ export const SEO_PAGE_META: Record<
     title: "Best Platforms for Selling Local Food & Artisan Goods (2026)",
     description:
       "Honest 'best of' guides for farmers, ranchers, homesteaders, and makers — the best online marketplace for each audience, with real prices and genuine runner-ups.",
+  },
+  "/vs/locally-grown": {
+    title: "Self-sown vs Locally Grown: Who Pays the 3% Fee?",
+    description:
+      "Compare two $0/month farm stores. See who covers Locally Grown’s 3% fee on a $100 order and how Self-sown handles pickup payments.",
+  },
+  "/vs/grownby": {
+    title: "Self-sown vs GrownBy Free: Farm Fees and Payouts",
+    description:
+      "Compare GrownBy’s 2% co-op fee with Self-sown’s 0% mandatory platform fee, see a $100 card payout and compare packing and pickup tools.",
+  },
+  "/best/free-farm-ecommerce-platform": {
+    title: "Best Free Farm Ecommerce Platforms: Compare 3 Stores",
+    description:
+      "Compare Self-sown, GrownBy and Locally Grown for online farm orders. See who pays the fees on a $100 basket and which store fits market pickup.",
   },
   // vs pages
   "/vs/shopify": {
@@ -48,7 +63,7 @@ export const SEO_PAGE_META: Record<
   "/vs/local-line": {
     title: "Self-sown vs Local Line: Honest Comparison for Farms (2026)",
     description:
-      "Local Line starts at $79/mo billed annually plus processing. Self-sown is free with zero platform fees. Honest comparison — including where Local Line wins for food hubs.",
+      "Local Line Core normally starts at $87/mo billed annually plus processing. Self-sown is free with zero platform fees. Honest comparison — including where Local Line wins for food hubs.",
   },
   "/vs/grazecart": {
     title: "Self-sown vs GrazeCart for Ranches: Honest Comparison (2026)",
@@ -89,7 +104,7 @@ export const SEO_PAGE_META: Record<
   "/alternatives/local-line": {
     title: "5 Best Local Line Alternatives for Farms (2026)",
     description:
-      "Local Line starts at ~$950/yr billed annually. The best Local Line alternatives for farms and food hubs — from free to full-service — honestly compared.",
+      "Local Line Core normally starts at $1,044/yr billed annually. The best Local Line alternatives for farms and food hubs — from free to full-service — honestly compared.",
   },
   "/alternatives/grazecart": {
     title: "5 Best GrazeCart Alternatives for Meat & Ranch Sales (2026)",

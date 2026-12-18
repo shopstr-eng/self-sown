@@ -87,6 +87,10 @@ Agents that send `Accept: text/markdown`, `Accept: application/json`, or identif
 
 Honest comparison and best-of content (Self-sown is the publisher and says so on every page):
 
-- Platform comparisons hub: https://self-sown.com/vs — Self-sown vs Shopify, Etsy, Barn2Door, Square Online, Local Line, GrazeCart, Facebook Marketplace, and BeefMaps, with real pricing and where each competitor wins.
+- [Free farm ecommerce platforms](https://self-sown.com/best/free-farm-ecommerce-platform): Compare $0/month stores on a $100 order. Self-sown requires no transaction fee from farmers or shoppers. Donations are optional and payment processing is separate.
+- [Self-sown vs GrownBy Free](https://self-sown.com/vs/grownby): GrownBy charges a 2% co-op fee on online card and ACH orders, which farms may pass to customers.
+- [Self-sown vs Locally Grown](https://self-sown.com/vs/locally-grown): Locally Grown charges 3% per transaction, typically covered by customers.
+- [Self-sown vs Local Line](https://self-sown.com/vs/local-line): Core normally costs $87/mo billed annually ($1,044/year), excluding promotions. These comparisons were checked December 18, 2026.
+- Platform comparisons hub: https://self-sown.com/vs — Self-sown vs Shopify, Etsy, Barn2Door, Square Online, GrownBy, Locally Grown, Local Line, GrazeCart, Facebook Marketplace, and BeefMaps, with real pricing and where each competitor wins.
 - Platform alternatives hub: https://self-sown.com/alternatives — the best alternatives to each major platform for farm, food, and artisan sellers.
 - Best-of guides hub: https://self-sown.com/best — the best online marketplace or store platform for each audience: farmers, homesteaders, beef ranches, farmers market vendors, honey & preserve makers, raw milk dairies, soap & candle makers, egg & produce sellers, wool & fiber producers, and flower farms.

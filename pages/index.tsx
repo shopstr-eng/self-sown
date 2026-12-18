@@ -1141,7 +1141,7 @@ export default function StandaloneLanding() {
                     shopify: "From $39/mo",
                     barn: "From $119/mo²",
                     square: "Free, or $49+/mo",
-                    localLine: "From $79/mo³",
+                    localLine: "From $87/mo³",
                     grazeCart: "From $89/mo",
                   },
                   {
@@ -1291,9 +1291,9 @@ export default function StandaloneLanding() {
             adds up to 2% per sale when you don&apos;t use Shopify Payments.
             &sup2; Barn2Door plans start at $119/mo billed yearly (Entrepreneur)
             plus a one-time setup fee from $399, rising to $159 and $299/mo
-            (with $499 and $599 setup) on higher tiers. &sup3; Local Line plans
-            start at $79/mo billed annually. Competitor details are based on
-            publicly listed pricing and features and may change.{" "}
+            (with $499 and $599 setup) on higher tiers. &sup3; Local Line Core
+            normally costs $87/mo billed annually. Competitor details are based
+            on publicly listed pricing and features and may change.{" "}
             <Link
               href="/vs"
               className="font-semibold text-zinc-700 underline underline-offset-2 hover:text-black"

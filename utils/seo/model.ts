@@ -158,14 +158,14 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorProfile> = {
     name: "Local Line",
     url: "https://www.localline.co",
     bestFor: "food hubs and farms selling wholesale/B2B or subscription boxes",
-    price: "From $79/mo billed annually + 2.9% + 30c processing",
+    price: "Core: $87/mo billed annually + 2.9% + 30c processing",
     wins: [
       "the strongest option here for wholesale price lists and B2B ordering",
       "subscription-box tooling is built in, not bolted on",
       "food-hub features (aggregating many producers) nothing else here matches",
     ],
     gaps: [
-      "priced for real volume — $950+/yr is a hard sell for a farm just starting online",
+      "priced for real volume — $1,044/yr is a hard sell for a farm just starting online",
       "annual billing and a platform you rent, not own",
       "overkill if you sell a dozen items at a market and want pre-orders",
     ],
@@ -247,4 +247,4 @@ export const SEO_CTA = {
 
 /** Honest dating note appended to every page (rhinovoice convention). */
 export const PRICING_DISCLAIMER =
-  "We checked prices and features for everything on this page in October 2026, against each vendor's own pricing page. This stuff changes constantly, so double-check before you commit.";
+  "Prices can change. Check each provider’s terms before committing. Unless dated separately, prices reflect October 2026. Local Line figures use regular annual billing, checked December 18, 2026.";

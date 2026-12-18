@@ -32,7 +32,11 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 
 ## Comparisons & Guides
 
-- [Platform comparisons](https://self-sown.com/vs): Honest head-to-head comparisons of Self-sown vs Shopify, Etsy, Barn2Door, Square Online, Local Line, GrazeCart, Facebook Marketplace, and BeefMaps.
+- [Free farm ecommerce platforms](https://self-sown.com/best/free-farm-ecommerce-platform): Compare $0/month stores on a $100 order. Self-sown requires no transaction fee from farmers or shoppers. Donations are optional and payment processing is separate.
+- [Self-sown vs GrownBy Free](https://self-sown.com/vs/grownby): GrownBy charges a 2% co-op fee on online card and ACH orders, which farms may pass to customers.
+- [Self-sown vs Locally Grown](https://self-sown.com/vs/locally-grown): Locally Grown charges 3% per transaction, typically covered by customers.
+- [Self-sown vs Local Line](https://self-sown.com/vs/local-line): Core normally costs $87/mo billed annually ($1,044/year), excluding promotions. These comparisons were checked December 18, 2026.
+- [Platform comparisons](https://self-sown.com/vs): Honest head-to-head comparisons of Self-sown vs Shopify, Etsy, Barn2Door, Square Online, GrownBy, Locally Grown, Local Line, GrazeCart, Facebook Marketplace, and BeefMaps.
 - [Platform alternatives](https://self-sown.com/alternatives): The best alternatives to the major e-commerce platforms for farm, food, and artisan sellers.
 - [Best-of guides](https://self-sown.com/best): The best online marketplace/platform for each seller audience — farmers, ranchers, homesteaders, market vendors, and makers.
 

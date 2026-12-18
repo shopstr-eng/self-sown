@@ -96,16 +96,29 @@ export function buildStallMetaDescription(params: {
   subPage?: string;
 }): string {
   const { metaDescription, about, shopName, productTitles, subPage } = params;
-  const clip = (text: string) =>
-    text.length > 160 ? text.slice(0, 157) + "..." : text;
+  const clip = (text: string) => {
+    if (text.length <= 160) return text;
+    const prefix = text
+      .slice(0, 157)
+      .replace(/\s+\S*$/, "")
+      .trimEnd();
+    return prefix.replace(/[\uD800-\uDBFF]$/, "") + "...";
+  };
 
-  const custom = metaDescription?.trim();
+  const custom = typeof metaDescription === "string" && metaDescription.trim();
   if (custom) return clip(custom);
 
-  const bio = about?.trim();
+  const bio =
+    typeof about === "string" &&
+    about
+      // A prompt followed only by links (e.g. “Order here:”) adds no context.
+      .replace(/^[^\r\n]*:[ \t]*\r?\n(?=[ \t]*(?:https?:\/\/|www\.))/gim, " ")
+      .replace(/(?:https?:\/\/|www\.)\S+/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   if (bio) return clip(bio);
 
-  const name = shopName?.trim();
+  const name = typeof shopName === "string" && shopName.trim();
   const titles = (productTitles ?? [])
     .map((t) => t.trim())
     .filter(Boolean)

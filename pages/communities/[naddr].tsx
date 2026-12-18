@@ -37,6 +37,7 @@ export const getServerSideProps: GetServerSideProps<
       if (event) {
         const community = parseCommunityEvent(event);
         if (community) {
+          if (!community.relaysList) delete community.relaysList;
           return {
             props: {
               ogMeta: {
@@ -139,7 +140,15 @@ const SingleCommunityPage = ({
         <h1 className="mb-2 text-4xl font-bold text-black">{community.name}</h1>
         <p className="mb-8 text-lg text-gray-700">{community.description}</p>
 
-        {/* Community Feed */}
+        <h2 className="mb-2 text-2xl font-bold">Community posts</h2>
+        <p>
+          Read updates from {community.name} below. Posts load from Nostr
+          relays.{" "}
+          <a className="underline" href="/communities">
+            Browse other local food communities
+          </a>
+          .
+        </p>
         <div className="mt-8">
           <CommunityFeed community={community} />
         </div>

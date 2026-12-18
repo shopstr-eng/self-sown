@@ -1,3 +1,4 @@
+import { freeFarmComparisons } from "./free-farm";
 // Content for the /vs/<competitor> head-to-head pages. Honest by design:
 // every page says plainly where the competitor wins.
 
@@ -32,6 +33,7 @@ const vsTable = (
 });
 
 export const VS_PAGES: Record<string, SeoPageContent> = {
+  ...freeFarmComparisons,
   shopify: {
     kind: "vs",
     path: "/vs/shopify",
@@ -345,20 +347,26 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     h1: "Self-sown vs Local Line (2026)",
     metaTitle: "Self-sown vs Local Line: Honest Comparison for Farms (2026)",
     metaDescription:
-      "Local Line starts at $79/mo billed annually plus processing. Self-sown is free with zero platform fees. Honest comparison — including where Local Line wins for food hubs.",
+      "Local Line Core normally starts at $87/mo billed annually plus processing. Self-sown is free with zero platform fees. Honest comparison — including where Local Line wins for food hubs.",
     disclosure: DISCLOSURE,
     intro: [
-      "Local Line calls itself the operating system for farms and food hubs, and on the B2B side it earns the title: wholesale price lists, multi-producer food-hub aggregation, and subscription boxes are genuinely strong. It starts at $79/mo billed annually — about $950/yr — plus 2.9% + 30c processing.",
+      "Local Line calls itself the operating system for farms and food hubs, and on the B2B side it earns the title: wholesale price lists, multi-producer food-hub aggregation, and subscription boxes are genuinely strong. Core normally starts at $87/mo billed annually — $1,044/yr — plus 2.9% + 30c processing.",
       "Self-sown is free, with zero platform fees and direct payments. Different tools for different operations — here's which is which.",
     ],
     table: vsTable(
       "Local Line",
-      "From $79/mo billed annually",
+      "Core: $87/mo billed annually",
       "2.9% + 30c card processing",
       "Theirs — hosted platform, annual commitment",
       COMPETITORS["local-line"].bestFor
     ),
     sections: [
+      {
+        heading: "Which Local Line price should I budget for?",
+        paragraphs: [
+          "Local Line lists Core at $1,044/year ($87/mo) with online card processing of 2.9% plus $0.30. Its December 1–31, 2026 promotion advertised $76/mo ($916 for the year). We use the standard annual rate for comparisons. Prices checked December 18, 2026.",
+        ],
+      },
       {
         heading: "Where Local Line honestly wins",
         paragraphs: [
@@ -369,7 +377,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       {
         heading: "Where Self-sown wins",
         paragraphs: [
-          "Everything about starting. Local Line's entry is ~$950/yr committed annually; Self-sown is $0 with unlimited listings. For a farm selling direct to consumers — eggs, produce, meat, baked goods — there's no Local Line feature that justifies that gap at the start.",
+          "Everything about starting. Local Line's entry is $1,044/yr committed annually; Self-sown is $0 with unlimited listings. For a farm selling direct to consumers — eggs, produce, meat, baked goods — there's no Local Line feature that justifies that gap at the start.",
           "And again, ownership: Self-sown stores live on Nostr relays under your keys and payments settle directly to you. Local Line is a rented platform like the others.",
         ],
       },
@@ -387,7 +395,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     faq: [
       {
         q: "What does Local Line cost?",
-        a: "From $79/mo billed annually (roughly $950/yr) plus 2.9% + 30c card processing, with higher tiers for bigger operations.",
+        a: "Core: $87/mo billed annually ($1,044/yr) plus 2.9% + 30c card processing, with higher tiers for bigger operations.",
       },
       {
         q: "Does Self-sown do subscriptions or CSA boxes?",
@@ -403,6 +411,10 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       },
     ],
     related: [
+      {
+        href: "https://www.localline.co/suppliers/pricing",
+        label: "Local Line: plan prices and processing rates",
+      },
       {
         href: "/alternatives/local-line",
         label: "Best Local Line alternatives",

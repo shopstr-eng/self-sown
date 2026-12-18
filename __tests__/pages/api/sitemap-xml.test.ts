@@ -72,11 +72,13 @@ function blogEvent(pubkey: string, dTag: string, title: string) {
 function stubTables({
   stalls,
   domains,
+  communities = [],
   blogRows = [],
   listings = [],
   failDomainsQuery = false,
 }: {
-  stalls: Array<{ slug: string; pubkey: string; created_at: number }>;
+  communities?: ReturnType<typeof blogEvent>[];
+  stalls: Array<{ slug: string; pubkey: string; created_at: number | string }>;
   domains: Array<{ pubkey: string; domain: string }>;
   blogRows?: Array<{ slug: string; event: any }>;
   listings?: Array<{
@@ -103,7 +105,7 @@ function stubTables({
       return {
         rows: [...listings].sort((a, b) => b.created_at - a.created_at),
       };
-    if (sql.includes("FROM community_events")) return { rows: [] };
+    if (sql.includes("FROM community_events")) return { rows: communities };
     throw new Error(`unexpected SQL: ${sql}`);
   });
   mockFetchBlogRows.mockResolvedValue(blogRows);
@@ -145,9 +147,9 @@ describe("sitemap.xml custom-domain entries", () => {
     expect(xml).not.toContain("/stall/custom-shop");
     // The marketplace vendor view does NOT redirect — it stays put.
     expect(xml).toContain(`${SITE_URL}/marketplace/custom-shop`);
-    // A seller without a live domain keeps both platform entries.
+    // A seller without a live domain uses only its stall entry.
     expect(xml).toContain(`${SITE_URL}/stall/plain-shop`);
-    expect(xml).toContain(`${SITE_URL}/marketplace/plain-shop`);
+    expect(xml).not.toContain(`${SITE_URL}/marketplace/plain-shop`);
     expect(mockGetMembershipView).toHaveBeenCalledWith(CUSTOM_PK);
   });
 
@@ -320,7 +322,7 @@ describe("sitemap.xml custom-domain entries", () => {
     expect(xml).toContain(`${SITE_URL}/listing/prod-custom`);
   });
 
-  it("keeps stall, marketplace, and listing entries when the custom-domain query fails", async () => {
+  it("keeps canonical stall and listing entries when the custom-domain query fails", async () => {
     stubTables({
       stalls: [
         { slug: "custom-shop", pubkey: CUSTOM_PK, created_at: 1700000000 },
@@ -343,7 +345,7 @@ describe("sitemap.xml custom-domain entries", () => {
     // already-fetchable entry survives, all as platform URLs.
     expect(xml).not.toContain("shop.example.com");
     expect(xml).toContain(`${SITE_URL}/stall/custom-shop`);
-    expect(xml).toContain(`${SITE_URL}/marketplace/custom-shop`);
+    expect(xml).not.toContain(`${SITE_URL}/marketplace/custom-shop`);
     expect(xml).toContain(`${SITE_URL}/listing/prod-1`);
     // The remaining dynamic queries still ran after the failure.
     const queried = mockQuery.mock.calls.map(([sql]) => sql as string);
@@ -556,7 +558,8 @@ describe("sitemap.xml custom-domain entries", () => {
     // getMembershipView checks out its own pool connection; if it ran while
     // the sitemap still held its client, concurrent sitemap requests could
     // exhaust the pool (max 10) waiting on each other.
-    expect(callOrder).toEqual(["release", "membership"]);
+    // Both the catalogue and community reads must release their connections.
+    expect(callOrder).toEqual(["release", "release", "membership"]);
     expect(xml).not.toContain("shop.example.com");
   });
 
@@ -647,4 +650,40 @@ describe("sitemap.xml custom-domain entries", () => {
     expect(xml).toContain("/listing/Goat-Milk-Soap");
     expect(xml).not.toContain("Bug-Fix-Session");
   });
+});
+it("uses event dates, omits unknown dates and prefers both dairy stalls over duplicate vendor URLs", async () => {
+  stubTables({
+    domains: [],
+    stalls: [
+      { slug: "freemilk", pubkey: PLATFORM_PK, created_at: "1700000000" },
+      { slug: "thecalfatfootdairy", pubkey: CUSTOM_PK, created_at: "unknown" },
+    ],
+  });
+  const xml = await renderSitemap();
+  for (const slug of ["freemilk", "thecalfatfootdairy"]) {
+    expect(xml).toContain(`/stall/${slug}</loc>`);
+    expect(xml).not.toContain(`/marketplace/${slug}</loc>`);
+  }
+  expect(xml).toMatch(/freemilk<\/loc>\s*<lastmod>2023-11-14/);
+  expect(xml).not.toMatch(/(?:thecalfatfootdairy|about)<\/loc>\s*<lastmod>/);
+  for (const path of [
+    "/vs/locally-grown",
+    "/vs/grownby",
+    "/best/free-farm-ecommerce-platform",
+  ])
+    expect(xml).toContain(`${path}</loc>`);
+});
+it("only advertises communities with visible public descriptions", async () => {
+  const communities = ["visible", "held", "empty"].map((slug) => ({
+    ...blogEvent(PLATFORM_PK, slug, slug),
+    kind: 34550,
+    tags: [
+      ["d", slug],
+      ["description", slug === "empty" ? " " : "Saturday farm pickups"],
+    ],
+  }));
+  mockWithheldIds.add("id-held");
+  stubTables({ stalls: [], domains: [], communities });
+  const xml = await renderSitemap();
+  expect(xml.match(/\/communities\/naddr/g)).toHaveLength(1);
 });

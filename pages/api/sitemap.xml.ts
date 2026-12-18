@@ -11,6 +11,7 @@ import {
   titleToSlug,
   type ListingSlugCandidate,
 } from "@/utils/url-slugs";
+import { publicCommunities } from "@/utils/server/public-communities";
 import { nip19 } from "nostr-tools";
 import { SITE_URL } from "@/utils/site-url";
 import { SEO_PAGE_PATHS } from "@/utils/seo";
@@ -34,30 +35,48 @@ function xmlEscape(s: string): string {
 
 function urlEntry(
   loc: string,
-  lastmod: string,
+  lastmod: string | undefined,
   changefreq: string,
   priority: string
 ): string {
   return `  <url>
-    <loc>${xmlEscape(loc)}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <loc>${xmlEscape(loc)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
 }
 
-function toDate(createdAt: unknown, fallback: string): string {
-  if (typeof createdAt === "number" && createdAt > 0) {
-    return new Date(createdAt * 1000).toISOString().slice(0, 10);
-  }
-  return fallback;
+// Nostr epoch seconds come back as strings for PostgreSQL BIGINT.
+function toDate(value: unknown): string | undefined {
+  const seconds =
+    typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value;
+  const ms =
+    seconds instanceof Date
+      ? seconds.getTime()
+      : typeof seconds === "number" && Number.isSafeInteger(seconds)
+        ? seconds * 1000
+        : NaN;
+  if (ms > 0 && ms <= Date.now())
+    return new Date(ms).toISOString().slice(0, 10);
+  return undefined;
 }
+
+// Only date intentional content changes, never a render or rebuild.
+const updated: Record<string, string> = {
+  "/": "2026-12-18",
+  "/best": "2026-12-18",
+  "/vs": "2026-12-18",
+  "/vs/grownby": "2026-12-18",
+  "/vs/locally-grown": "2026-12-18",
+  "/vs/local-line": "2026-12-18",
+  "/alternatives/local-line": "2026-12-18",
+  "/best/free-farm-ecommerce-platform": "2026-12-18",
+};
 
 export default async function handler(
   _req: NextApiRequest,
   res: NextApiResponse
 ) {
-  const currentDate = new Date().toISOString().slice(0, 10);
   const entries: string[] = [];
   // Sellers with a LIVE custom domain (verified + TLS active + not hidden),
   // filled by the queries below. Their content is EXCLUDED from this sitemap:
@@ -92,14 +111,16 @@ export default async function handler(
 
   for (const p of staticPages) {
     entries.push(
-      urlEntry(`${BASE_URL}${p.url}`, currentDate, p.changefreq, p.priority)
+      urlEntry(`${BASE_URL}${p.url}`, updated[p.url], p.changefreq, p.priority)
     );
   }
 
   // Programmatic comparison/guide pages (/vs/*, /alternatives/*, /best/*) —
   // enumerated from the content registry so new pages appear automatically.
   for (const path of SEO_PAGE_PATHS) {
-    entries.push(urlEntry(`${BASE_URL}${path}`, currentDate, "monthly", "0.5"));
+    entries.push(
+      urlEntry(`${BASE_URL}${path}`, updated[path], "monthly", "0.5")
+    );
   }
 
   // Stall rows and live custom-domain candidates are fetched on the pooled
@@ -140,7 +161,9 @@ export default async function handler(
       // The TLS half matters: a verified-only bar would drop a seller whose
       // certificate may not exist yet while their platform URL still serves.
       const stallsResult = await client.query(
-        `SELECT slug, pubkey, created_at FROM shop_slugs ORDER BY created_at DESC LIMIT 2000`
+        `SELECT slug, s.pubkey,
+           (SELECT max(p.created_at) FROM profile_events p WHERE p.pubkey=s.pubkey AND p.kind IN (0,30019)) AS created_at
+         FROM shop_slugs s ORDER BY s.created_at DESC LIMIT 2000`
       );
       stallRows = stallsResult.rows;
       const stallPubkeys = [
@@ -199,47 +222,32 @@ export default async function handler(
          LIMIT 2000`
       );
       listingRows = listingsResult.rows;
-
-      // Community pages — encode each community definition event as naddr.
-      const communitiesResult = await client.query(
-        `SELECT pubkey, tags, created_at
-         FROM community_events
-         WHERE kind = 34550
-         ORDER BY created_at DESC
-         LIMIT 500`
-      );
-      for (const row of communitiesResult.rows) {
-        const pubkey = row.pubkey as string | null | undefined;
-        if (!pubkey) continue;
-        const tags = row.tags as Array<[string, string]> | null | undefined;
-        const dTag = tags?.find((t) => t[0] === "d")?.[1];
-        if (!dTag) continue;
-        try {
-          const naddr = nip19.naddrEncode({
-            kind: 34550,
-            pubkey,
-            identifier: dTag,
-            relays: [],
-          });
-          const lastmod = toDate(row.created_at, currentDate);
-          entries.push(
-            urlEntry(
-              `${BASE_URL}/communities/${naddr}`,
-              lastmod,
-              "weekly",
-              "0.6"
-            )
-          );
-        } catch {
-          // Skip malformed events
-        }
-      }
     } finally {
       client.release();
     }
   } catch (err) {
     console.error("sitemap.xml DB query failed:", err);
     // Fall through — static pages were already added above.
+  }
+
+  // The community feed loads client-side. Only advertise detail pages
+  // with a public description in the initial HTML.
+  for (const community of await publicCommunities()) {
+    if (!community.description.trim()) continue;
+    const naddr = nip19.naddrEncode({
+      kind: 34550,
+      pubkey: community.pubkey,
+      identifier: community.d,
+      relays: [],
+    });
+    entries.push(
+      urlEntry(
+        `${BASE_URL}/communities/${naddr}`,
+        toDate(community.createdAt),
+        "weekly",
+        "0.6"
+      )
+    );
   }
 
   // Resolve the membership half of the custom-domain gate. Deliberately AFTER
@@ -272,10 +280,10 @@ export default async function handler(
   for (const row of stallRows) {
     const slug = row.slug as string | null | undefined;
     if (!slug) continue;
-    const lastmod = toDate(row.created_at, currentDate);
+    const lastmod = toDate(row.created_at);
     // Live-custom-domain stalls are excluded: /stall/<slug> 308s to their
     // domain (sitemaps list final URLs, and GSC rejects cross-domain
-    // entries). The marketplace vendor view does NOT redirect — it stays.
+    // entries). Only use the vendor view when the platform stall redirects.
     if (!customDomainSlugs.has(slug)) {
       entries.push(
         urlEntry(
@@ -285,6 +293,7 @@ export default async function handler(
           "0.8"
         )
       );
+      continue;
     }
     entries.push(
       urlEntry(
@@ -384,7 +393,7 @@ export default async function handler(
       const winner = findListingBySlug(slug, allListingCandidates);
       if (!winner || winner.id !== id) continue;
     }
-    const lastmod = toDate(row.created_at, currentDate);
+    const lastmod = toDate(row.created_at);
     entries.push(
       urlEntry(
         `${BASE_URL}/listing/${encodeURIComponent(slug)}`,
@@ -416,7 +425,7 @@ export default async function handler(
       if (customDomainSlugs.has(slug)) continue;
       for (const post of posts) {
         const postSlug = getBlogPostSlug(post, posts);
-        const lastmod = toDate(post.updatedAt, currentDate);
+        const lastmod = toDate(post.updatedAt);
         entries.push(
           urlEntry(
             `${BASE_URL}/stall/${encodeURIComponent(

@@ -5,17 +5,27 @@ import { Input, Divider } from "@heroui/react";
 import SelfSownSpinner from "@/components/utility-components/ss-spinner";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 
-const CommunitiesDiscoveryPage = () => {
+import { publicCommunities } from "@/utils/server/public-communities";
+import type { Community } from "@/utils/types/types";
+
+export async function getServerSideProps() {
+  return { props: { initial: await publicCommunities() } };
+}
+const CommunitiesDiscoveryPage = ({
+  initial = [],
+}: {
+  initial?: Community[];
+}) => {
   const { communities, isLoading } = useContext(CommunityContext);
   const { pubkey } = useContext(SignerContext);
   const [searchQuery, setSearchQuery] = useState("");
 
   const { myCommunities, otherCommunities } = useMemo(() => {
-    const all = Array.from(communities.values());
+    const all = communities.size ? Array.from(communities.values()) : initial;
     const my = pubkey ? all.filter((c) => c.pubkey === pubkey) : [];
     const others = pubkey ? all.filter((c) => c.pubkey !== pubkey) : all;
     return { myCommunities: my, otherCommunities: others };
-  }, [communities, pubkey]);
+  }, [communities, pubkey, initial]);
 
   const filteredOtherCommunities = useMemo(() => {
     if (!searchQuery) {
@@ -36,7 +46,12 @@ const CommunitiesDiscoveryPage = () => {
         <h1 className="mb-6 text-center text-5xl font-bold text-black">
           Discover Communities
         </h1>
-        {isLoading && communities.size === 0 ? (
+        <p className="mx-auto mb-8 max-w-2xl text-center text-lg text-zinc-700">
+          Find local food buying clubs and groups run by producers. Search by
+          name or product, then visit a community to read updates and discuss
+          pickup with other members.
+        </p>
+        {isLoading && communities.size === 0 && !initial.length ? (
           <div className="flex justify-center pt-10">
             <SelfSownSpinner label="Loading communities..." />
           </div>
