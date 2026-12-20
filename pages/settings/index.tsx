@@ -1,5 +1,5 @@
+import AndroidDownloadBadges from "@/components/android-download-badges";
 import { useRouter } from "next/router";
-import Image from "next/image";
 import {
   BuildingStorefrontIcon,
   Cog6ToothIcon,
@@ -174,7 +174,7 @@ const SettingsPage = () => {
           <div className="mb-10">
             <h2 className="mb-3 text-xl font-bold text-black">Mobile App</h2>
             <div className="shadow-neo rounded-md border-2 border-black bg-white p-4">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3">
                   <div className="bg-primary-green shrink-0 rounded-md border-2 border-black p-2.5">
                     <DevicePhoneMobileIcon className="h-5 w-5 text-white" />
@@ -189,21 +189,7 @@ const SettingsPage = () => {
                     </p>
                   </div>
                 </div>
-                <a
-                  href="https://zapstore.dev/apps/com.selfsown.mobile"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Get Self-sown Vendor on Zapstore"
-                  className="inline-block shrink-0 transition-opacity hover:opacity-80"
-                >
-                  <Image
-                    src="/get-it-on-zapstore.png"
-                    alt="Get it on Zapstore"
-                    width={156}
-                    height={48}
-                    className="h-10 w-auto"
-                  />
-                </a>
+                <AndroidDownloadBadges />
               </div>
             </div>
           </div>

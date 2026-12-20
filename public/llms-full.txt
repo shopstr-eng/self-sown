@@ -78,6 +78,7 @@ Agents that send `Accept: text/markdown`, `Accept: application/json`, or identif
 - Free Food Manifesto: https://self-sown.com/manifesto
 - FAQ: https://self-sown.com/faq
 - Tap to Pay on iPhone: https://self-sown.com/tap-to-pay
+- Android app (Google Play): https://play.google.com/store/apps/details?id=com.selfsown.mobile
 - Android app (Zapstore): https://zapstore.dev/apps/com.selfsown.mobile
 - Contact: https://self-sown.com/contact
 - Source code: https://github.com/shopstr-eng/self-sown

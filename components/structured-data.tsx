@@ -1,3 +1,4 @@
+import { androidDownloads } from "@/utils/android-downloads";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { safeJsonLdString } from "@/utils/safe-json-ld";
@@ -72,7 +73,7 @@ const softwareApplicationSchema = {
   "@type": "SoftwareApplication",
   name: "Self-sown",
   url: SITE_URL,
-  downloadUrl: "https://zapstore.dev/apps/com.selfsown.mobile",
+  downloadUrl: androidDownloads.map(({ href }) => href),
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web, Android, iOS",
   description:
