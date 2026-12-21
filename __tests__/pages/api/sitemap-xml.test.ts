@@ -687,3 +687,18 @@ it("only advertises communities with visible public descriptions", async () => {
   const xml = await renderSitemap();
   expect(xml.match(/\/communities\/naddr/g)).toHaveLength(1);
 });
+
+it("omits account utility pages while keeping the newly linked comparison pages", async () => {
+  stubTables({ stalls: [], domains: [] });
+  const xml = await renderSitemap();
+  for (const utilityPath of ["/delete-account", "/orders", "/wallet"]) {
+    expect(xml).not.toContain(`${SITE_URL}${utilityPath}`);
+  }
+  for (const comparisonPath of [
+    "/vs/barn2door",
+    "/alternatives/barn2door",
+    "/alternatives/local-line",
+  ]) {
+    expect(xml).toContain(`${SITE_URL}${comparisonPath}</loc>`);
+  }
+});

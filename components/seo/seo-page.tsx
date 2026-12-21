@@ -14,6 +14,7 @@ import {
   SEO_CTA,
   type SeoPageContent,
 } from "@/utils/seo/model";
+import ComparisonLinks from "@/components/seo/comparison-links";
 
 export default function SeoPage({ page }: { page: SeoPageContent }) {
   const router = useRouter();
@@ -230,6 +231,8 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
             ))}
           </ul>
         </section>
+
+        {page.kind === "best" && <ComparisonLinks />}
 
         <section className="shadow-neo bg-primary-yellow mt-12 rounded-lg border-2 border-black p-8 text-center">
           <h2 className="text-2xl font-bold text-black">{SEO_CTA.heading}</h2>

@@ -18,6 +18,7 @@ import {
 } from "@/utils/db/db-service";
 import {
   resolveStallBranding,
+  buildStallMetaTitle,
   buildStallOgMeta,
   buildStallMetaDescription,
 } from "@/utils/storefront/stall-branding";
@@ -247,9 +248,10 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
           }
         }
 
-        const title = branding.seo?.metaTitle
-          ? branding.seo.metaTitle
-          : `${branding.shopName}: Farm-Fresh Products | Self-sown`;
+        const title = buildStallMetaTitle({
+          shopName: branding.shopName,
+          metaTitle: branding.seo?.metaTitle,
+        });
 
         // schema.org ItemList of the storefront's products so crawlers + AI
         // shopping agents can discover the stall's catalog from the SSR HTML,

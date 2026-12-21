@@ -31,6 +31,7 @@ import {
 import { WRANGLER_LIFETIME_PRICE_USD } from "@/utils/pro/constants";
 import { SITE_HOST } from "@/utils/site-url";
 import { joinClassNames } from "@/utils/class-names";
+import ComparisonLinks from "@/components/seo/comparison-links";
 
 const CONSULTATION_MAILTO = `mailto:hello@self-sown.com?subject=${encodeURIComponent(
   "Free website design consultation"
@@ -1054,7 +1055,8 @@ export default function StandaloneLanding() {
               <p className="text-zinc-600">
                 Buyers see exactly who they&apos;re buying from and how it was
                 made. You see exactly who your customers are, and we never touch
-                that data. We don&apos;t track you and we never sell your
+                that data. We use optional, privacy-conscious traffic analytics
+                as described in our Privacy Policy, and we never sell your
                 information.
               </p>
             </div>
@@ -1302,6 +1304,8 @@ export default function StandaloneLanding() {
               See all head-to-head comparisons &rarr;
             </Link>
           </p>
+
+          <ComparisonLinks />
 
           <div className="mt-8 text-center">
             <h3 className="mb-3 text-2xl font-black md:text-3xl">

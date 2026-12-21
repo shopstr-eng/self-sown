@@ -80,6 +80,7 @@ import { MintRecoveryBoot } from "@/components/utility-components/mint-recovery-
 import UpdateToast from "@/components/utility-components/update-toast";
 import { ProMembershipProvider } from "@/components/utility-components/pro-membership-context";
 import AffiliateRefTracker from "@/components/utility-components/affiliate-ref-tracker";
+import GoogleAnalytics from "@/components/analytics/google-analytics";
 import FloatingAssistant from "@/components/assistant/floating-assistant";
 import { NostrManager } from "@/utils/nostr/nostr-manager";
 import { SITE_HOST } from "@/utils/site-url";
@@ -1686,6 +1687,7 @@ function SelfSown({ props }: { props: AppProps }) {
           isCustomDomainVisit ? ssrCustomDomainOriginalPath : null
         }
       />
+      <GoogleAnalytics />
       <StructuredData />
       <PageLoadingBar />
       <AffiliateRefTracker storefrontPubkey={storefrontLoadPubkey} />

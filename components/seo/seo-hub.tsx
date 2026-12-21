@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { SEO_CTA } from "@/utils/seo/model";
+import type { ReactNode } from "react";
 
 export interface SeoHubLink {
   href: string;
@@ -18,10 +19,12 @@ export default function SeoHub({
   h1,
   blurb,
   links,
+  relatedContent,
 }: {
   h1: string;
   blurb: string;
   links: SeoHubLink[];
+  relatedContent?: ReactNode;
 }) {
   const router = useRouter();
   return (
@@ -51,6 +54,8 @@ export default function SeoHub({
             </Link>
           ))}
         </div>
+
+        {relatedContent}
 
         <section className="shadow-neo bg-primary-yellow mt-12 rounded-lg border-2 border-black p-8 text-center">
           <h2 className="text-2xl font-bold text-black">{SEO_CTA.heading}</h2>

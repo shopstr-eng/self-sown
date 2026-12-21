@@ -82,6 +82,22 @@ export function resolveStallBranding(
   return { shopName, about, image, favicon, seo };
 }
 
+/** Builds a storefront title while keeping the platform fallback on Self-sown. */
+export function buildStallMetaTitle(params: {
+  shopName: string;
+  metaTitle?: string;
+  subPage?: string;
+}): string {
+  const { shopName, metaTitle, subPage } = params;
+  const pageSuffix = subPage
+    ? `: ${subPage.charAt(0).toUpperCase() + subPage.slice(1)}`
+    : "";
+  if (metaTitle?.trim()) return `${metaTitle.trim()}${pageSuffix}`;
+  return subPage
+    ? `${shopName}${pageSuffix} | Self-sown`
+    : `${shopName}: Farm-Fresh Products | Self-sown`;
+}
+
 /**
  * Build a unique, crawler-friendly meta description (<= 160 chars) for a stall
  * or seller marketplace page. Falls back through custom SEO description →

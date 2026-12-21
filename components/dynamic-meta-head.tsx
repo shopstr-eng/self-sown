@@ -23,6 +23,7 @@ import { SEO_PAGE_META } from "@/utils/seo/meta";
 import { toOptimizedOgImageUrl } from "@/utils/og/optimize-og-image";
 import { SITE_HOST, SITE_URL, originFromHostHeader } from "@/utils/site-url";
 import { buildStallMetaDescription } from "@/utils/storefront/stall-branding";
+import { getRobotsDirective } from "@/utils/seo/robots";
 
 type MetaTagsType = {
   title: string;
@@ -310,6 +311,7 @@ const DynamicHead = ({
         shopEvents,
         profileData
       );
+  const robotsDirective = getRobotsDirective(router.pathname);
 
   // Serve crawlers a compressed, right-sized copy of the OG image via the
   // /api/og-image proxy instead of the (often multi-MB) uploaded original.
@@ -363,6 +365,9 @@ const DynamicHead = ({
       />
       <title>{metaTags.title}</title>
       <meta name="description" content={metaTags.description} />
+      {robotsDirective && (
+        <meta name="robots" content={robotsDirective} key="robots" />
+      )}
       <link rel="canonical" href={metaTags.url} key="canonical" />
       {useDefaultFavicon && (
         <link

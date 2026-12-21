@@ -6,7 +6,10 @@ import {
   buildSeoFaqJsonLd,
   buildSeoBreadcrumbJsonLd,
 } from "@/utils/seo/static-props";
-import { buildStallMetaDescription as describeShop } from "@/utils/storefront/stall-branding";
+import {
+  buildStallMetaDescription as describeShop,
+  buildStallMetaTitle,
+} from "@/utils/storefront/stall-branding";
 
 const site = "https://self-sown.com";
 const paths = [
@@ -81,4 +84,23 @@ it("preserves explicit SEO, cleans multiline bios and falls back to inventory fo
   const description = describeShop({ about: "Farm fresh milk ".repeat(18) });
   expect(description.length).toBeLessThanOrEqual(160);
   expect(description).toMatch(/(Farm|fresh|milk)\.\.\.$/);
+});
+
+it("uses Self-sown in generated stall metadata while preserving seller-written SEO", () => {
+  expect(buildStallMetaTitle({ shopName: "Family Dairy" })).toBe(
+    "Family Dairy: Farm-Fresh Products | Self-sown"
+  );
+  expect(
+    buildStallMetaTitle({
+      shopName: "Family Dairy",
+      metaTitle: "Family Dairy's chosen title",
+      subPage: "shop",
+    })
+  ).toBe("Family Dairy's chosen title: Shop");
+  expect(
+    describeShop({
+      shopName: "Family Dairy",
+      about: "",
+    })
+  ).toContain("on Self-sown.");
 });

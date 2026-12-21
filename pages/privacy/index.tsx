@@ -104,7 +104,7 @@ export default function PrivacyPolicy() {
     {
       title: "Analytics & Marketing Attribution",
       content:
-        "We collect server-side analytics to understand traffic and to attribute referrals and affiliate links. This includes your IP address, browser user-agent, referrer, and UTM campaign parameters (source, medium, campaign, term, and content). This information helps us measure where visitors come from and credit affiliates correctly. We do not use it to build advertising profiles or sell it to advertisers.",
+        "We collect server-side analytics to understand traffic and to attribute referrals and affiliate links. This includes your IP address, browser user-agent, referrer, and UTM campaign parameters (source, medium, campaign, term, and content). We also use Google Analytics 4, when you opt in, to measure page views and understand traffic sources such as organic search and referrals from AI assistants. Google receives page paths, page titles, referrer paths, and browser/device information. We remove query strings and fragments from URLs sent to Google Analytics so private tokens and other URL parameters are not included. You can accept or reject optional analytics in the site prompt, and change that choice using Privacy settings. We do not use this analytics data to build advertising profiles or sell it to advertisers.",
     },
     {
       title: "Sellers, Storefronts & Custom Domains",
