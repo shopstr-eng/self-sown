@@ -151,7 +151,7 @@
 - [Mirroring JS logic in SQL](sql-mirrors-js-gotchas.md) — Postgres \s is locale-dependent and jsonb ->> coerces non-strings; verify SQL/JS parity against a real PG before shipping.
 - [App Store Connect submission API](app-store-connect-submission-api.md) — field-location gotchas; reuse the draft submission (can't delete), screenshots uploadable, App Privacy is web-UI only.
 - [Terminal SDK privacy evidence](terminal-privacy-evidence.md) — iOS manifest and Android payment-request evidence differ; never transfer coarse/unlinked claims across platforms or invent a location TTL.
-- [Web and mobile release gate](web-mobile-release-gate.md) — state-machine/TLA and DeepSec work must be resolved and verified live before resuming the store release.
+- [Web and mobile release gate](web-mobile-release-gate.md) — owner confirmed Android checks cleared independently of Apple review; see scope before future releases.
 - [App Store Tap to Pay entitlement gate](appstore-entitlement-verification.md) — submit iOS via scripts/submit-ios.mjs; it verifies the IPA embedded profile keeps the proximity-reader entitlement + production aps-environment.
 - [Xcode 27 requires scene support](xcode27-scene-support.md) — pinning an Xcode 27 image alone can break launch; Expo's supported scene migration requires SDK 57.0.23+ or SDK 58.
 - [Mobile transport security](mobile-network-transport.md) — RN legacy fetch ignores redirect:error; initialize Expo before network guards and verify native transport before claiming encryption.
