@@ -223,3 +223,53 @@ describe("MCP storefrontSectionSchema vs domain full sections[] sanitizer", () =
     expect(missingFromSchema).toEqual([]);
   });
 });
+
+import { designTokensSchema } from "@/mcp/tools/write-tools";
+import {
+  TOKEN_CHOICES,
+  TOKEN_FLAGS,
+  TOKEN_COLORS,
+  cleanTokens,
+} from "@self-sown/domain";
+test("every global design token round-trips through MCP and the same event sanitizer", () => {
+  const tokens = Object.fromEntries([
+    ...Object.entries(TOKEN_CHOICES).map(([k, v]) => [k, v[0]]),
+    ...TOKEN_FLAGS.map((k) => [k, false]),
+    ...TOKEN_COLORS.map((k) => [k, "#222222"]),
+  ]);
+  expect(cleanTokens(designTokensSchema.parse(tokens))).toEqual(tokens);
+  expect(designTokensSchema.safeParse({ cardBorderWidth: "4px" }).success).toBe(
+    false
+  );
+});
+test.each([
+  { type: "marquee", marqueeText: "Hello", marqueeTextColor: "#eee" },
+  {
+    type: "claims",
+    claims: ["Organic", "Local", "Handmade"].map((label) => ({
+      label,
+      icon: "✓",
+    })),
+  },
+  { type: "announcement", heading: "News", dismissible: false },
+  {
+    type: "editorial",
+    imagePosition: "right",
+    image: "https://example.org/p.jpg",
+    ctaLink: "/shop",
+    ctaText: "Shop",
+  },
+  {
+    type: "collections",
+    tiles: ["Fruit", "Vegetables"].map((category) => ({
+      category,
+      image: "https://example.org/p.jpg",
+    })),
+    tileRatio: "4:5",
+  },
+])("passes $type through MCP and kind 30019", (data) => {
+  const section = { id: "test", ...data };
+  expect(
+    sanitizeHomeSection(storefrontSectionSchema.parse(section))
+  ).toMatchObject(section);
+});

@@ -1,3 +1,16 @@
+import {
+  brandSectionError,
+  brandSections,
+  readableInk,
+  type DesignTokens,
+} from "@self-sown/domain";
+import { useDebounce } from "@/utils/hooks/useDebounce";
+import {
+  ContrastWarning,
+  FontPicker,
+  TokenEditor,
+  InsertPosition,
+} from "./storefront/design-controls";
 import { duplicateStallSection } from "@self-sown/domain";
 import {
   useCallback,
@@ -343,6 +356,8 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
   const [customFontBodyName, setCustomFontBodyName] = useState("");
   const [fontUploadingHeading, setFontUploadingHeading] = useState(false);
   const [fontUploadingBody, setFontUploadingBody] = useState(false);
+  const [designTokens, setDesignTokens] = useState<DesignTokens>();
+  const [position, setPosition] = useState("");
   const [neoShadows, setNeoShadows] = useState(false);
   const [sections, setSections] = useState<StorefrontSection[]>([]);
   const sectionsDnd = useDragReorder(sections, setSections);
@@ -427,8 +442,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
     },
   });
 
-  const watchBanner = watch("banner");
-  const watchPicture = watch("picture");
+  const previewSections = useDebounce(sections, 300),
+    previewPages = useDebounce(pages, 300);
+  const watchBanner = useDebounce(watch("banner"), 300);
+  const watchPicture = useDebounce(watch("picture"), 300);
   const defaultImage = "/self-sown-black.png";
 
   // Track every settings value driving the form so we can detect when any of
@@ -478,6 +495,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
           setCustomFontHeadingName(sf.customFontHeadingName);
         if (sf.customFontBodyUrl) setCustomFontBodyUrl(sf.customFontBodyUrl);
         if (sf.customFontBodyName) setCustomFontBodyName(sf.customFontBodyName);
+        setDesignTokens(sf.designTokens);
         if (typeof sf.neoShadows === "boolean") setNeoShadows(sf.neoShadows);
         if (sf.sections) setSections(sf.sections);
         if (sf.pages) setPages(sf.pages);
@@ -613,6 +631,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
         setCustomFontHeadingName(sf.customFontHeadingName);
       if (sf.customFontBodyUrl) setCustomFontBodyUrl(sf.customFontBodyUrl);
       if (sf.customFontBodyName) setCustomFontBodyName(sf.customFontBodyName);
+      setDesignTokens(sf.designTokens);
       if (typeof sf.neoShadows === "boolean") setNeoShadows(sf.neoShadows);
       if (sf.sections) setSections(sf.sections);
       if (sf.pages) setPages(sf.pages);
@@ -839,6 +858,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
 
       setShopSlug("");
       setColorScheme(DEFAULT_COLORS);
+      setDesignTokens(undefined);
       setProductLayout("grid");
       setLandingPageStyle("hero");
       setSlugStatus("idle");
@@ -983,6 +1003,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
         customFontHeadingName,
         customFontBodyUrl,
         customFontBodyName,
+        designTokens,
         neoShadows,
         sections,
         pages,
@@ -1021,6 +1042,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
       customFontHeadingName,
       customFontBodyUrl,
       customFontBodyName,
+      designTokens,
       neoShadows,
       sections,
       pages,
@@ -1058,7 +1080,13 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
     }
   }, [isSaved, settingsSnapshot]);
 
+  const designError = brandSectionError([
+    ...sections,
+    ...pages.flatMap((p) => p.sections),
+    ...blogPageSections,
+  ]);
   const onSubmit = async (data: { [x: string]: string }) => {
+    if (designError) return;
     if (!isOnboarding && (!shopSlug || shopSlug.trim() === "")) {
       setShopSlugRequired(true);
       return;
@@ -1125,6 +1153,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
         customFontHeadingName: customFontHeadingName || undefined,
         customFontBodyUrl: customFontBodyUrl || undefined,
         customFontBodyName: customFontBodyName || undefined,
+        designTokens,
         neoShadows: neoShadows || undefined,
         sections: sections.length > 0 ? sections : undefined,
         pages: pages.length > 0 ? pages : undefined,
@@ -1829,6 +1858,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             navColors,
                             footerColors,
                             navLayout,
+                            designTokens,
                             neoShadows,
                             productLayout,
                             landingPageStyle,
@@ -1849,6 +1879,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             setNavColors(next.navColors!);
                             setFooterColors(next.footerColors!);
                             setNavLayout(next.navLayout!);
+                            setDesignTokens(next.designTokens);
                             setNeoShadows(!!next.neoShadows);
                             setProductLayout(next.productLayout!);
                             setLandingPageStyle(next.landingPageStyle!);
@@ -2010,6 +2041,14 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                           )}
                         </div>
 
+                        <ContrastWarning
+                          bg={colorScheme.background}
+                          text={colorScheme.text}
+                          fix={(text) => {
+                            setColorScheme({ ...colorScheme, text });
+                            setIsCustomColorScheme(true);
+                          }}
+                        />
                         <div className="mb-6">
                           <label className="mb-2 block text-base font-bold text-black">
                             Navbar Colors
@@ -2018,6 +2057,13 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             Override the default colors for your navigation bar.
                             Leave empty to use the general color scheme.
                           </p>
+                          <ContrastWarning
+                            bg={navColors.background || colorScheme.secondary}
+                            text={navColors.text || colorScheme.background}
+                            fix={(text) =>
+                              setNavColors((prev) => ({ ...prev, text }))
+                            }
+                          />
                           <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
                             {[
                               {
@@ -2096,6 +2142,15 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             Override the default colors for your footer. Leave
                             empty to use the general color scheme.
                           </p>
+                          <ContrastWarning
+                            bg={
+                              footerColors.background || colorScheme.secondary
+                            }
+                            text={footerColors.text || colorScheme.background}
+                            fix={(text) =>
+                              setFooterColors((prev) => ({ ...prev, text }))
+                            }
+                          />
                           <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
                             {[
                               {
@@ -2383,31 +2438,12 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                   </button>
                                 </div>
                               ) : (
-                                <Select
-                                  label="Select Google Font"
-                                  classNames={{
-                                    trigger:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white",
-                                    value: "text-base !text-black",
-                                    popoverContent:
-                                      "border-2 border-black rounded-lg bg-white",
-                                    listbox: "!text-black",
-                                    label: "text-black",
-                                  }}
-                                  variant="bordered"
-                                  selectedKeys={
-                                    fontHeading ? [fontHeading] : []
-                                  }
-                                  onChange={(e) =>
-                                    setFontHeading(e.target.value)
-                                  }
-                                >
-                                  {GOOGLE_FONT_OPTIONS.map((f) => (
-                                    <SelectItem key={f} className="text-black">
-                                      {f}
-                                    </SelectItem>
-                                  ))}
-                                </Select>
+                                <FontPicker
+                                  label="Heading"
+                                  value={fontHeading}
+                                  onChange={setFontHeading}
+                                  options={GOOGLE_FONT_OPTIONS}
+                                />
                               )}
                               {!customFontHeadingUrl && (
                                 <label className="mt-2 flex cursor-pointer items-center gap-1.5 text-xs text-gray-500 hover:text-black">
@@ -2466,27 +2502,12 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                   </button>
                                 </div>
                               ) : (
-                                <Select
-                                  label="Select Google Font"
-                                  classNames={{
-                                    trigger:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white",
-                                    value: "text-base !text-black",
-                                    popoverContent:
-                                      "border-2 border-black rounded-lg bg-white",
-                                    listbox: "!text-black",
-                                    label: "text-black",
-                                  }}
-                                  variant="bordered"
-                                  selectedKeys={fontBody ? [fontBody] : []}
-                                  onChange={(e) => setFontBody(e.target.value)}
-                                >
-                                  {GOOGLE_FONT_OPTIONS.map((f) => (
-                                    <SelectItem key={f} className="text-black">
-                                      {f}
-                                    </SelectItem>
-                                  ))}
-                                </Select>
+                                <FontPicker
+                                  label="Body"
+                                  value={fontBody}
+                                  onChange={setFontBody}
+                                  options={GOOGLE_FONT_OPTIONS}
+                                />
                               )}
                               {!customFontBodyUrl && (
                                 <label className="mt-2 flex cursor-pointer items-center gap-1.5 text-xs text-gray-500 hover:text-black">
@@ -2527,6 +2548,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                           </div>
                         </div>
 
+                        <TokenEditor
+                          value={designTokens}
+                          onChange={setDesignTokens}
+                        />
                         <div className="mb-6">
                           <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
                             <input
@@ -2546,6 +2571,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
 
                         <div className="mb-6">
                           <PageEditor
+                            palette={colorScheme}
                             pages={pages}
                             onChange={setPages}
                             navLinks={navLinks}
@@ -3851,6 +3877,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                 >
                                   <SectionEditor
                                     section={section}
+                                    palette={colorScheme}
                                     onChange={(updated) => {
                                       const newSections = [...sections];
                                       newSections[idx] = updated;
@@ -3902,9 +3929,15 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             <p className="mb-2 text-xs font-semibold tracking-wider text-gray-400 uppercase">
                               Add Section
                             </p>
+                            <InsertPosition
+                              sections={sections}
+                              value={position}
+                              onChange={setPosition}
+                            />
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                               {(
                                 [
+                                  ...brandSections,
                                   {
                                     type: "hero" as StorefrontSectionType,
                                     label: "Hero",
@@ -4032,11 +4065,29 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                           productLayout;
                                       }
                                       setNewSectionId(sectionId);
+                                      const at =
+                                        position !== ""
+                                          ? Number(position)
+                                          : st.type === "hero" ||
+                                              st.type === "announcement"
+                                            ? 0
+                                            : sections.length;
                                       if (st.type === "hero") {
-                                        setSections([newSection, ...sections]);
-                                      } else {
-                                        setSections([...sections, newSection]);
+                                        newSection.headingColor = readableInk(
+                                          colorScheme.secondary
+                                        );
+                                        newSection.subheadingColor =
+                                          newSection.headingColor;
                                       }
+                                      if (st.type === "marquee")
+                                        newSection.marqueeTextColor =
+                                          readableInk(colorScheme.primary);
+                                      setSections([
+                                        ...sections.slice(0, at),
+                                        newSection,
+                                        ...sections.slice(at),
+                                      ]);
+                                      setPosition("");
                                     }}
                                     className="group flex flex-col items-center rounded-lg border-2 border-gray-200 bg-white p-3 text-center transition-all hover:border-black hover:shadow-xs"
                                   >
@@ -4102,8 +4153,8 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                       <StorefrontPreviewPanel
                         shopName={watch("name")}
                         shopAbout={watch("about")}
-                        pictureUrl={watch("picture")}
-                        bannerUrl={watch("banner")}
+                        pictureUrl={watchPicture}
+                        bannerUrl={watchBanner}
                         colors={colorScheme}
                         productLayout={productLayout}
                         landingPageStyle={landingPageStyle}
@@ -4113,9 +4164,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                         customFontHeadingName={customFontHeadingName}
                         customFontBodyUrl={customFontBodyUrl}
                         customFontBodyName={customFontBodyName}
+                        designTokens={designTokens}
                         neoShadows={neoShadows}
-                        sections={sections}
-                        pages={pages}
+                        sections={previewSections}
+                        pages={previewPages}
                         footer={footer}
                         navLinks={navLinks}
                         navLayout={navLayout}
@@ -4205,8 +4257,8 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                   <StorefrontPreviewPanel
                     shopName={watch("name")}
                     shopAbout={watch("about")}
-                    pictureUrl={watch("picture")}
-                    bannerUrl={watch("banner")}
+                    pictureUrl={watchPicture}
+                    bannerUrl={watchBanner}
                     colors={colorScheme}
                     productLayout={productLayout}
                     landingPageStyle={landingPageStyle}
@@ -4216,9 +4268,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                     customFontHeadingName={customFontHeadingName}
                     customFontBodyUrl={customFontBodyUrl}
                     customFontBodyName={customFontBodyName}
+                    designTokens={designTokens}
                     neoShadows={neoShadows}
-                    sections={sections}
-                    pages={pages}
+                    sections={previewSections}
+                    pages={previewPages}
                     footer={footer}
                     navLinks={navLinks}
                     navLayout={navLayout}
@@ -4259,11 +4312,16 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
         )}
 
         <div className="mx-auto lg:max-w-[600px]">
+          {designError && (
+            <p role="alert" className="mb-2 text-sm text-red-800">
+              {designError}
+            </p>
+          )}
           <Button
             className={`w-full text-lg ${BLUEBUTTONCLASSNAMES}`}
             type="submit"
             size="lg"
-            isDisabled={isUploadingShopProfile}
+            isDisabled={isUploadingShopProfile || !!designError}
             isLoading={isUploadingShopProfile}
           >
             {isSaved ? "✅ Saved!" : "Save Stall"}
@@ -4321,15 +4379,21 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
         onClose={() => setIsPreviewOpen(false)}
         shopName={watch("name")}
         shopAbout={watch("about")}
-        pictureUrl={watch("picture")}
-        bannerUrl={watch("banner")}
+        pictureUrl={watchPicture}
+        bannerUrl={watchBanner}
         colors={colorScheme}
         productLayout={productLayout}
         landingPageStyle={landingPageStyle}
         fontHeading={fontHeading}
         fontBody={fontBody}
-        sections={sections}
-        pages={pages}
+        sections={previewSections}
+        pages={previewPages}
+        designTokens={designTokens}
+        neoShadows={neoShadows}
+        customFontHeadingUrl={customFontHeadingUrl}
+        customFontBodyUrl={customFontBodyUrl}
+        customFontHeadingName={customFontHeadingName}
+        customFontBodyName={customFontBodyName}
         footer={footer}
         navLinks={navLinks}
         navLayout={navLayout}
@@ -4477,6 +4541,7 @@ function SectionPreviewSvg({ type }: { type: string }) {
           />
         </svg>
       );
+    case "editorial":
     case "about":
       return (
         <svg
@@ -4525,6 +4590,7 @@ function SectionPreviewSvg({ type }: { type: string }) {
           <rect x="24" y="49" width="50" height="2" rx="1" fill="#94A3B8" />
         </svg>
       );
+    case "collections":
     case "products":
       return (
         <svg
@@ -4714,6 +4780,8 @@ function SectionPreviewSvg({ type }: { type: string }) {
           <circle cx="60" cy="50" r="2" fill="rgba(255,255,255,0.5)" />
         </svg>
       );
+    case "announcement":
+    case "claims":
     case "marquee":
       return (
         <svg

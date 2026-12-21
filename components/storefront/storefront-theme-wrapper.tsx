@@ -1,3 +1,6 @@
+import { AnnouncementStack } from "@/components/storefront/sections/brand-sections";
+import { familyPattern } from "@self-sown/domain";
+import { designCss, fontWeights } from "@/components/storefront/design-styles";
 import { useContext, useEffect, useState, useMemo } from "react";
 import Head from "next/head";
 import { sanitizeUrl } from "@braintree/sanitize-url";
@@ -39,24 +42,6 @@ const DEFAULT_COLORS: StorefrontColorScheme = {
   background: "#FFFFFF",
   text: "#000000",
 };
-
-const GOOGLE_FONT_OPTIONS = [
-  "Inter",
-  "Roboto",
-  "Open Sans",
-  "Lato",
-  "Montserrat",
-  "Poppins",
-  "Playfair Display",
-  "Merriweather",
-  "Raleway",
-  "Nunito",
-  "Oswald",
-  "Source Sans 3",
-  "PT Serif",
-  "Bitter",
-  "Crimson Text",
-];
 
 interface StorefrontThemeWrapperProps {
   sellerPubkey: string;
@@ -239,22 +224,14 @@ function StorefrontThemeWrapperInner({
 
   const googleFontsUrl = useMemo(() => {
     const fonts = new Set<string>();
-    if (
-      fontHeading &&
-      !customFontHeadingUrl &&
-      GOOGLE_FONT_OPTIONS.includes(fontHeading)
-    )
+    if (fontHeading && !customFontHeadingUrl && familyPattern.test(fontHeading))
       fonts.add(fontHeading);
-    if (
-      fontBody &&
-      !customFontBodyUrl &&
-      GOOGLE_FONT_OPTIONS.includes(fontBody)
-    )
+    if (fontBody && !customFontBodyUrl && familyPattern.test(fontBody))
       fonts.add(fontBody);
     if (customFontHeadingUrl || customFontBodyUrl) fonts.add("Poppins");
     if (fonts.size === 0) return null;
     const families = Array.from(fonts)
-      .map((f) => `family=${f.replace(/ /g, "+")}:wght@400;600;700`)
+      .map((f) => `family=${f.replace(/ /g, "+")}${fontWeights}`)
       .join("&");
     return `https://fonts.googleapis.com/css2?${families}&display=swap`;
   }, [fontHeading, fontBody, customFontHeadingUrl, customFontBodyUrl]);
@@ -491,7 +468,14 @@ function StorefrontThemeWrapperInner({
             </>
           )}
           {customFontFaceCss && <style>{customFontFaceCss}</style>}
-          <style>{themedCss}</style>
+          <style>
+            {themedCss +
+              designCss(
+                storefront?.designTokens,
+                ".storefront-themed",
+                colors.primary
+              )}
+          </style>
         </Head>
         <div
           className={joinClassNames(
@@ -505,32 +489,35 @@ function StorefrontThemeWrapperInner({
             color: "var(--sf-text)",
           }}
         >
+          <AnnouncementStack sections={storefront?.sections} colors={colors} />
+          <div style={{ height: "var(--sf-bars,0px)" }} />
           <nav
             className="fixed top-0 right-0 left-0 z-50 border-b"
             style={{
+              top: "var(--sf-bars,0px)",
               backgroundColor: navBg,
               borderColor: navAccent + "33",
             }}
           >
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2 md:px-6">
-              <a href={homeHref} className="flex items-center gap-2">
+              <a href={homeHref} className="flex min-w-0 items-center gap-2">
                 {pictureUrl && (
                   <img
                     src={pictureUrl}
                     alt={shopName}
-                    className="h-8 w-8 rounded-full object-cover"
+                    className="h-8 w-8 shrink-0 rounded-full object-cover"
                     fetchPriority="high"
                   />
                 )}
                 <FormattedText
                   as="span"
-                  className="font-heading text-lg font-bold"
+                  className="font-heading min-w-0 truncate text-lg font-bold"
                   style={{ color: navText }}
                   text={shopName}
                 />
               </a>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   onClick={() => void router.push("/cart")}
                   className="relative rounded-md p-2 transition-colors"

@@ -78,6 +78,8 @@ const WEB_EDITOR_SOURCE = fs.readFileSync(
 // STOREFRONT_SECTION_ITEM_FIELDS so the two maps can be checked against each
 // other — a new records kind needs both entries.
 const RECORDS_WEB_EDITORS: Record<string, string> = {
+  claims: "BadgeTileEditor",
+  tiles: "BadgeTileEditor",
   buttons: "SectionButtonsEditor",
   testimonials: "TestimonialEditor",
   items: "FaqEditor",

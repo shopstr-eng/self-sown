@@ -222,6 +222,7 @@ export function SectionButtons({
               key={idx}
               href={sanitizeStorefrontSectionLink(btn.href)}
               className={joinClassNames(
+                "sf-cta",
                 "font-heading inline-block rounded-lg font-bold transition-transform hover:-translate-y-0.5",
                 BUTTON_SIZE_CLASSES[btn.size || "md"] || BUTTON_SIZE_CLASSES.md
               )}

@@ -42,7 +42,12 @@ export default function SectionHero({
   return (
     <div
       className="relative overflow-hidden"
-      style={{ backgroundColor: colors.secondary }}
+      style={{
+        color: headingColor,
+        backgroundColor: section.image
+          ? colors.secondary
+          : safeColor(section.backgroundColor) || colors.secondary,
+      }}
     >
       {section.image && (
         <div className="absolute inset-0">
@@ -92,7 +97,7 @@ export default function SectionHero({
             : undefined
         }
       >
-        {shopPicture && (
+        {section.image && shopPicture && (
           <img
             src={sanitizeUrl(shopPicture)}
             alt={shopName}
@@ -135,7 +140,7 @@ export default function SectionHero({
                   {section.ctaText && (
                     <a
                       href={sanitizeStorefrontSectionLink(section.ctaLink)}
-                      className="mt-8 inline-block rounded-lg px-8 py-3 text-base font-bold transition-transform hover:-translate-y-0.5"
+                      className="sf-cta mt-8 inline-block rounded-lg px-8 py-3 text-base font-bold transition-transform hover:-translate-y-0.5"
                       style={{
                         backgroundColor: colors.primary,
                         color: buttonLabelColor(

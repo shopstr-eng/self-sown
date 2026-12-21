@@ -141,6 +141,7 @@ describe("normalizeStorefrontConfig design-field round-trip", () => {
       customFontHeadingName: "Custom Heading",
       customFontBodyUrl: "https://fonts.example.com/body.woff2",
       customFontBodyName: "Custom Body",
+      designTokens: { cardRadius: "md", buttonUppercase: false },
       neoShadows: true,
       sections: [{ id: "s1", type: "hero", heading: "Welcome" }],
       pages: [

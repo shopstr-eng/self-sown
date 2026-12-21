@@ -1,3 +1,4 @@
+import { brandSectionError } from "@self-sown/domain";
 import {
   useCallback,
   useContext,
@@ -125,6 +126,7 @@ const ProductPageTemplateForm = () => {
       colors,
       shopName: shop?.content?.name || "Stall",
       shopSlug: sf?.shopSlug,
+      designTokens: sf?.designTokens,
       fontHeading: sf?.fontHeading,
       fontBody: sf?.fontBody,
       customFontHeadingUrl: sf?.customFontHeadingUrl,
@@ -136,6 +138,11 @@ const ProductPageTemplateForm = () => {
 
   const handleSave = useCallback(async () => {
     if (!userPubkey || !signer || !nostr) return;
+    const problem = brandSectionError(productPageDefaults);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError(null);
     setIsSaving(true);
     try {

@@ -45,7 +45,7 @@ export default function StorefrontHero({
       )}
 
       <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pt-28 pb-12 text-center md:pt-32 md:pb-16">
-        {pictureUrl && (
+        {pictureUrl && bannerUrl && (
           <img
             src={sanitizeUrl(pictureUrl)}
             alt={shopName}
@@ -99,7 +99,7 @@ export default function StorefrontHero({
 
         <a
           href="#products"
-          className="mt-8 inline-block rounded-lg px-8 py-3 text-base font-bold transition-transform hover:-translate-y-0.5"
+          className="sf-cta mt-8 inline-block rounded-lg px-8 py-3 text-base font-bold transition-transform hover:-translate-y-0.5"
           style={{
             backgroundColor: colors.primary,
             color: buttonLabelColor(colors.primary, colors.secondary),

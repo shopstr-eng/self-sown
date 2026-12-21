@@ -1,3 +1,11 @@
+import {
+  brandSectionError,
+  TOKEN_CHOICES,
+  TOKEN_FLAGS,
+  TOKEN_COLORS,
+  hexPattern,
+  familyPattern,
+} from "@self-sown/domain";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
@@ -191,6 +199,10 @@ const PAGE_CONFIG_SECTION_TYPES = [
   "contact_form",
   "reviews",
   "banner_carousel",
+  "announcement",
+  "claims",
+  "editorial",
+  "collections",
   "marquee",
   "social_posts",
   "blog",
@@ -201,7 +213,50 @@ const PAGE_CONFIG_SECTION_TYPES = [
   "related_products",
 ] as const;
 
+export const designTokensSchema = z
+  .object({
+    ...Object.fromEntries(
+      Object.entries(TOKEN_CHOICES).map(([key, choices]) => [
+        key,
+        z.enum(choices).optional(),
+      ])
+    ),
+    ...Object.fromEntries(
+      TOKEN_COLORS.map((key) => [key, z.string().regex(hexPattern).optional()])
+    ),
+    ...Object.fromEntries(
+      TOKEN_FLAGS.map((key) => [key, z.boolean().optional()])
+    ),
+  })
+  .strict();
 const responsiveSectionFields = {
+  marqueeText: z.string().max(500).optional(),
+  marqueeTextColor: z.string().regex(hexPattern).optional(),
+  dismissible: z.boolean().optional(),
+  claims: z
+    .array(
+      z.object({
+        icon: z.string().max(16),
+        label: z.string().trim().min(1).max(64),
+      })
+    )
+    .min(3)
+    .max(5)
+    .optional(),
+  tiles: z
+    .array(
+      z.object({
+        category: z.string().trim().min(1).max(120),
+        image: z
+          .string()
+          .url()
+          .regex(/^https?:\/\//i),
+      })
+    )
+    .min(2)
+    .max(4)
+    .optional(),
+  tileRatio: z.enum(["1:1", "4:5", "16:9"]).optional(),
   deviceVisibility: z.enum(["mobile", "desktop"]).optional(),
   sectionFrame: z.enum(["outline", "rounded", "elevated"]).optional(),
   sectionSpacing: z.enum(["tight", "relaxed", "airy"]).optional(),
@@ -532,7 +587,7 @@ const productPageConfigSchema = z
       .array(pageConfigSectionSchema)
       .optional()
       .describe(
-        "Ordered sections for the product detail page. Include product-scoped types like 'product_description', 'product_specifications', 'product_shipping_returns', 'product_gallery', 'related_products', plus every storefront section type ('hero', 'about', 'products', 'comparison', 'banner_carousel', 'marquee', 'social_posts', 'blog', 'contact', 'contact_form', 'reviews', 'text', 'image', 'faq', 'testimonials', 'ingredients', 'story')."
+        "Ordered sections for the product detail page. Include product-scoped types like 'product_description', 'product_specifications', 'product_shipping_returns', 'product_gallery', 'related_products', plus every storefront section type ('hero', 'about', 'products', 'comparison', 'banner_carousel', 'announcement', 'editorial', 'claims', 'collections', 'marquee', 'social_posts', 'blog', 'contact', 'contact_form', 'reviews', 'text', 'image', 'faq', 'testimonials', 'ingredients', 'story')."
       ),
     themeOverrides: z
       .object({
@@ -704,6 +759,10 @@ export const storefrontSectionSchema = z.object({
       "contact_form",
       "reviews",
       "banner_carousel",
+      "announcement",
+      "claims",
+      "editorial",
+      "collections",
       "marquee",
       "social_posts",
       "blog",
@@ -1191,10 +1250,14 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
         ),
       storefrontFontHeading: z
         .string()
+        .trim()
+        .regex(familyPattern)
         .optional()
         .describe("Google Font name for headings (e.g. 'Playfair Display')"),
       storefrontFontBody: z
         .string()
+        .trim()
+        .regex(familyPattern)
         .optional()
         .describe("Google Font name for body text (e.g. 'Inter')"),
       storefrontCustomFontHeadingUrl: z
@@ -1217,8 +1280,13 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
         .string()
         .optional()
         .describe("CSS font-family name to apply for the custom body font"),
+      storefrontDesignTokens: designTokensSchema
+        .optional()
+        .describe(
+          "Global card, layout, typography and button styling. Partial updates preserve existing tokens."
+        ),
       storefrontNeoShadows: z
-        .boolean()
+        .union([z.boolean(), designTokensSchema])
         .optional()
         .describe(
           "Enable the neo-brutalist hard drop-shadow styling on storefront cards and buttons"
@@ -1323,7 +1391,7 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
         .array(storefrontSectionSchema)
         .optional()
         .describe(
-          "Ordered array of homepage sections for the section-based page builder"
+          "Ordered homepage sections. announcement uses heading and dismissible above navigation; claims takes 3–5 icon/label pairs; editorial takes image, imagePosition, subheading, heading, body, ctaText and ctaLink; collections takes 2–4 category/image tiles with tileRatio. For marquee use marqueeText and marqueeTextColor."
         ),
       storefrontPages: z
         .array(
@@ -1529,7 +1597,14 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
           storefront.customFontBodyUrl = params.storefrontCustomFontBodyUrl;
         if (params.storefrontCustomFontBodyName)
           storefront.customFontBodyName = params.storefrontCustomFontBodyName;
-        if (params.storefrontNeoShadows !== undefined)
+        const tokens =
+          params.storefrontDesignTokens ??
+          (typeof params.storefrontNeoShadows === "object"
+            ? params.storefrontNeoShadows
+            : undefined);
+        if (tokens)
+          storefront.designTokens = { ...storefront.designTokens, ...tokens };
+        if (typeof params.storefrontNeoShadows === "boolean")
           storefront.neoShadows = params.storefrontNeoShadows;
         if (params.storefrontNavColors)
           storefront.navColors = params.storefrontNavColors;
@@ -1539,6 +1614,19 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
           storefront.footerColors = params.storefrontFooterColors;
         if (params.storefrontSeoMeta)
           storefront.seoMeta = params.storefrontSeoMeta;
+        const designError = brandSectionError([
+          ...(params.storefrontSections ?? []),
+          ...(params.storefrontPages ?? []).flatMap(
+            (page: import("@self-sown/domain").StorefrontPage) => page.sections
+          ),
+          ...(params.productPageDefaults?.sections ?? []),
+        ]);
+        if (designError)
+          return errorResponse(
+            "Invalid storefront section",
+            designError,
+            startTime
+          );
         if (params.storefrontSections)
           storefront.sections = params.storefrontSections;
         if (params.storefrontPages) storefront.pages = params.storefrontPages;
@@ -1552,8 +1640,8 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
           storefront.showWalletPage = params.showWalletPage;
         if (params.showBlogPage !== undefined)
           storefront.showBlogPage = params.showBlogPage;
-        if (params.productPageDefaults)
-          storefront.productPageDefaults = params.productPageDefaults;
+        if (params.productPageDefaults?.sections)
+          storefront.productPageDefaults = params.productPageDefaults.sections;
         if (params.storefrontPaymentMethodOrder)
           storefront.paymentMethodOrder = params.storefrontPaymentMethodOrder;
         if (params.storefrontAcceptBitcoin !== undefined)

@@ -1,3 +1,4 @@
+import { brandSectionError } from "./design-tokens";
 import type {
   StorefrontColorScheme,
   StorefrontProductPageConfig,
@@ -102,6 +103,8 @@ export function validateProductPageConfig(
   ) {
     return `Meta description is too long (${PRODUCT_PAGE_META_DESCRIPTION_MAX} char max).`;
   }
+  const brandError = brandSectionError(config.sections);
+  if (brandError) return brandError;
   for (const [index, section] of (config.sections ?? []).entries()) {
     if (section.type === "product_gallery" && section.galleryImages) {
       for (const url of section.galleryImages) {

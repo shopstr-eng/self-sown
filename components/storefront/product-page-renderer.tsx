@@ -109,6 +109,7 @@ export default function ProductPageRenderer({
           shopPubkey={sellerPubkey}
           products={sellerProducts}
           currentProduct={product}
+          rhythm={storefront?.designTokens?.sectionRhythm}
           shopSlug={storefront?.shopSlug}
         />
       ))}

@@ -1,3 +1,5 @@
+import { brandSections } from "@self-sown/domain";
+import { InsertPosition } from "./design-controls";
 import { duplicateStallSection } from "@self-sown/domain";
 import { useMemo, useState } from "react";
 import {
@@ -23,6 +25,7 @@ interface PreviewContext {
   shopName?: string;
   shopSlug?: string;
   shopPicture?: string;
+  designTokens?: import("@self-sown/domain").DesignTokens;
   fontHeading?: string;
   fontBody?: string;
   customFontHeadingUrl?: string;
@@ -56,6 +59,7 @@ const PRODUCT_SECTION_TYPES: {
   { type: "story", label: "Story" },
   { type: "text", label: "Text Block" },
   { type: "image", label: "Image" },
+  ...brandSections.filter((s) => s.type !== "announcement"),
   { type: "hero", label: "Hero" },
   { type: "about", label: "About" },
   { type: "products", label: "Products" },
@@ -79,13 +83,15 @@ export default function ProductPageEditor({
   preview,
   showSizeReadout,
 }: ProductPageEditorProps) {
+  const [position, setPosition] = useState("");
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [previewDevice, setPreviewDevice] = useState<PreviewDevice>("desktop");
 
   const addSection = (type: StorefrontSectionType) => {
     onChange([
-      ...sections,
+      ...sections.slice(0, position ? Number(position) : sections.length),
       { id: `section-${Date.now()}`, type, enabled: true },
+      ...sections.slice(position ? Number(position) : sections.length),
     ]);
   };
 
@@ -160,6 +166,7 @@ export default function ProductPageEditor({
                   )}
                 >
                   <SectionEditor
+                    palette={preview?.colors}
                     section={section}
                     onChange={(updated) => {
                       const next = [...sections];
@@ -196,6 +203,11 @@ export default function ProductPageEditor({
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <InsertPosition
+              sections={sections}
+              value={position}
+              onChange={setPosition}
+            />
             {PRODUCT_SECTION_TYPES.map((st) => (
               <button
                 key={st.type}
@@ -246,6 +258,7 @@ export default function ProductPageEditor({
             <div className="overflow-hidden rounded border border-gray-200">
               <StorefrontPreviewFrame
                 colors={preview!.colors}
+                designTokens={preview?.designTokens}
                 fontHeading={preview?.fontHeading}
                 fontBody={preview?.fontBody}
                 customFontHeadingUrl={preview?.customFontHeadingUrl}
@@ -264,6 +277,8 @@ export default function ProductPageEditor({
                     shopPubkey={shopPubkey || ""}
                     shopSlug={preview!.shopSlug}
                     products={sellerProducts}
+                    previewDevice={previewDevice}
+                    rhythm={preview?.designTokens?.sectionRhythm}
                     currentProduct={sampleProduct}
                     isPreview
                   />

@@ -1,4 +1,4 @@
-import { SECTION_DESIGN_OPTIONS } from "@self-sown/domain";
+import { brandSections, SECTION_DESIGN_OPTIONS } from "@self-sown/domain";
 import type {
   StorefrontSection,
   StorefrontSectionType,
@@ -563,11 +563,77 @@ const HOME_AND_PAGE_SPECS: Partial<Record<StorefrontSectionType, FieldSpec[]>> =
       CONTENT_WIDTH_FIELD,
       ...IMAGE_SIZE_FIELDS,
     ],
+    announcement: [
+      ...HEADING_FIELDS.slice(0, 1),
+      { kind: "toggle", key: "dismissible", label: "Allow dismissal" },
+      ...STYLE_FIELDS.slice(0, 2),
+    ],
+    claims: [
+      ...HEADING_FIELDS.slice(0, 1),
+      {
+        kind: "records",
+        key: "claims",
+        label: "Claims (3–5)",
+        titleKey: "label",
+        addLabel: "Add claim",
+        fields: [
+          { kind: "text", key: "icon", label: "Icon" },
+          { kind: "text", key: "label", label: "Claim" },
+        ],
+        makeNew: () => ({ icon: "✓", label: "" }),
+      },
+      ...STYLE_FIELDS.slice(0, 2),
+    ],
+    editorial: [
+      { kind: "text", key: "heading", label: "Heading" },
+      { kind: "text", key: "subheading", label: "Eyebrow" },
+      { kind: "textarea", key: "body", label: "Body" },
+      { kind: "url", key: "image", label: "Photo URL" },
+      {
+        kind: "chips",
+        key: "imagePosition",
+        label: "Photo side",
+        options: [
+          { value: "left", label: "Left" },
+          { value: "right", label: "Right" },
+        ],
+      },
+      { kind: "text", key: "ctaText", label: "Button text" },
+      { kind: "url", key: "ctaLink", label: "Button link" },
+      ...STYLE_FIELDS.slice(0, 2),
+    ],
+    collections: [
+      ...HEADING_FIELDS.slice(0, 1),
+      {
+        kind: "chips",
+        key: "tileRatio",
+        label: "Tile aspect ratio",
+        options: ["1:1", "4:5", "16:9"].map((value) => ({
+          label: value,
+          value,
+        })),
+      },
+      {
+        kind: "records",
+        key: "tiles",
+        label: "Collections (2–4)",
+        titleKey: "category",
+        addLabel: "Add collection",
+        fields: [
+          { kind: "text", key: "category", label: "Product category" },
+          { kind: "url", key: "image", label: "Photo URL" },
+        ],
+        makeNew: () => ({ category: "", image: "" }),
+      },
+      ...STYLE_FIELDS.slice(0, 2),
+    ],
     marquee: [
+      { kind: "text", key: "marqueeText", label: "Marquee text" },
+      { kind: "color", key: "marqueeTextColor", label: "Marquee text color" },
       {
         kind: "text",
         key: "heading",
-        label: "Marquee text",
+        label: "Legacy text fallback",
         hint: "Leave empty to scroll your shop name.",
       },
       {
@@ -871,6 +937,7 @@ export const HOME_SECTION_TYPES: {
   type: StorefrontSectionType;
   label: string;
 }[] = [
+  ...brandSections,
   { type: "hero", label: "Hero" },
   { type: "about", label: "About" },
   { type: "story", label: "Our Story" },

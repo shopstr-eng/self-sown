@@ -61,7 +61,7 @@ const StallManagementPage = () => {
 
   useEffect(() => {
     const handleRouteChange = (url: string) => {
-      const urlParams = new URLSearchParams(url.split("?")[1] || "");
+      const urlParams = new URL(url, window.location.origin).searchParams;
       const tabParam = urlParams.get("tab");
       const newTab: MarketTabId =
         tabParam && (TAB_IDS as readonly string[]).includes(tabParam)
@@ -74,11 +74,12 @@ const StallManagementPage = () => {
       }
     };
 
+    if (router.isReady) handleRouteChange(router.asPath);
     router.events.on("routeChangeComplete", handleRouteChange);
     return () => {
       router.events.off("routeChangeComplete", handleRouteChange);
     };
-  }, [router, framer, hookProps.tabs]);
+  }, [router.isReady, router.asPath, router.events, hookProps.tabs]);
 
   return (
     <ProtectedRoute>
@@ -95,7 +96,23 @@ const StallManagementPage = () => {
         <div className="sticky inset-x-0 top-0 z-30 flex w-full translate-y-0 flex-col border-0 backdrop-blur-xl transition-all md:translate-y-0">
           <div className="w-full overflow-x-auto">
             <div className="mx-auto flex flex-row items-center justify-center px-4 lg:w-[90%] lg:max-w-[1600px]">
-              <Framer.Tabs {...framer.tabProps} />
+              <Framer.Tabs
+                {...framer.tabProps}
+                setSelectedTab={(selection) => {
+                  framer.tabProps.setSelectedTab(selection);
+                  void router.replace(
+                    {
+                      pathname: router.pathname,
+                      query: {
+                        ...router.query,
+                        tab: hookProps.tabs[selection[0]]!.id,
+                      },
+                    },
+                    undefined,
+                    { shallow: true, scroll: false }
+                  );
+                }}
+              />
             </div>
           </div>
         </div>

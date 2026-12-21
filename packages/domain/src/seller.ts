@@ -1,3 +1,4 @@
+import { cleanTokens, hexPattern, familyPattern } from "./design-tokens";
 import { CATEGORIES } from "./constants";
 import {
   SECTION_DESIGN_OPTIONS,
@@ -157,6 +158,10 @@ const STOREFRONT_SECTION_TYPES = new Set([
   "text",
   "image",
   "banner_carousel",
+  "announcement",
+  "claims",
+  "editorial",
+  "collections",
   "marquee",
   "social_posts",
   "contact",
@@ -293,6 +298,56 @@ function sanitizeSectionLayoutFields(section: Record<string, unknown>) {
         .filter((btn) => btn.label)
     : [];
   return {
+    ...(typeof section.marqueeText === "string"
+      ? { marqueeText: section.marqueeText.slice(0, 500) }
+      : {}),
+    ...(typeof section.marqueeTextColor === "string" &&
+    hexPattern.test(section.marqueeTextColor)
+      ? { marqueeTextColor: section.marqueeTextColor }
+      : {}),
+    ...(typeof section.dismissible === "boolean"
+      ? { dismissible: section.dismissible }
+      : {}),
+    ...(Array.isArray(section.claims)
+      ? {
+          claims: section.claims
+            .filter(isRecord)
+            .flatMap((c) =>
+              typeof c.label === "string" && c.label.trim()
+                ? [
+                    {
+                      label: c.label.slice(0, 64),
+                      icon:
+                        typeof c.icon === "string" ? c.icon.slice(0, 16) : "",
+                    },
+                  ]
+                : []
+            )
+            .slice(0, 5),
+        }
+      : {}),
+    ...(Array.isArray(section.tiles)
+      ? {
+          tiles: section.tiles
+            .filter(isRecord)
+            .flatMap((c) =>
+              typeof c.category === "string" && c.category.trim()
+                ? [
+                    {
+                      category: c.category.trim().slice(0, 120),
+                      image: typeof c.image === "string" ? c.image : "",
+                    },
+                  ]
+                : []
+            )
+            .slice(0, 4),
+        }
+      : {}),
+    ...(section.tileRatio === "1:1" ||
+    section.tileRatio === "4:5" ||
+    section.tileRatio === "16:9"
+      ? { tileRatio: section.tileRatio as "1:1" | "4:5" | "16:9" }
+      : {}),
     ...Object.fromEntries(
       Object.entries(SECTION_DESIGN_OPTIONS).flatMap(([key, choices]) => {
         const value = section[key];
@@ -368,6 +423,10 @@ function sanitizeFullSection(section: Record<string, unknown>) {
             | "text"
             | "image"
             | "banner_carousel"
+            | "announcement"
+            | "claims"
+            | "editorial"
+            | "collections"
             | "marquee"
             | "social_posts"
             | "contact"
@@ -957,132 +1016,147 @@ function normalizeStorefrontConfig(
           title: typeof page.title === "string" ? page.title : "",
           slug: typeof page.slug === "string" ? page.slug : "",
           sections: Array.isArray(page.sections)
-            ? page.sections.filter(isRecord).map((section) => ({
-                id: typeof section.id === "string" ? section.id : "",
-                type:
-                  typeof section.type === "string" &&
-                  STOREFRONT_SECTION_TYPES.has(section.type)
-                    ? (section.type as
-                        | "hero"
-                        | "about"
-                        | "story"
-                        | "products"
-                        | "testimonials"
-                        | "faq"
-                        | "ingredients"
-                        | "comparison"
-                        | "text"
-                        | "image"
-                        | "contact"
-                        | "contact_form"
-                        | "reviews"
-                        | "blog")
-                    : "text",
-                ...(typeof section.enabled === "boolean"
-                  ? { enabled: section.enabled }
-                  : {}),
-                ...(typeof section.heading === "string"
-                  ? { heading: section.heading }
-                  : {}),
-                ...(typeof section.subheading === "string"
-                  ? { subheading: section.subheading }
-                  : {}),
-                ...(typeof section.body === "string"
-                  ? { body: section.body }
-                  : {}),
-                ...(typeof section.ctaText === "string"
-                  ? { ctaText: section.ctaText }
-                  : {}),
-                ...(typeof section.headingColor === "string"
-                  ? { headingColor: section.headingColor }
-                  : {}),
-                ...(typeof section.successMessage === "string"
-                  ? { successMessage: section.successMessage }
-                  : {}),
-                ...(typeof section.contactFormMode === "string" &&
-                STOREFRONT_CONTACT_FORM_MODES.has(section.contactFormMode)
-                  ? {
-                      contactFormMode: section.contactFormMode as
-                        | "contact"
-                        | "subscription",
+            ? page.sections.filter(isRecord).map((section) =>
+                [
+                  "announcement",
+                  "claims",
+                  "editorial",
+                  "collections",
+                  "marquee",
+                ].includes(String(section.type))
+                  ? sanitizeFullSection(section)
+                  : {
+                      id: typeof section.id === "string" ? section.id : "",
+                      type:
+                        typeof section.type === "string" &&
+                        STOREFRONT_SECTION_TYPES.has(section.type)
+                          ? (section.type as
+                              | "hero"
+                              | "about"
+                              | "story"
+                              | "products"
+                              | "testimonials"
+                              | "faq"
+                              | "ingredients"
+                              | "comparison"
+                              | "text"
+                              | "image"
+                              | "contact"
+                              | "contact_form"
+                              | "reviews"
+                              | "announcement"
+                              | "claims"
+                              | "editorial"
+                              | "collections"
+                              | "marquee"
+                              | "blog")
+                          : "text",
+                      ...(typeof section.enabled === "boolean"
+                        ? { enabled: section.enabled }
+                        : {}),
+                      ...(typeof section.heading === "string"
+                        ? { heading: section.heading }
+                        : {}),
+                      ...(typeof section.subheading === "string"
+                        ? { subheading: section.subheading }
+                        : {}),
+                      ...(typeof section.body === "string"
+                        ? { body: section.body }
+                        : {}),
+                      ...(typeof section.ctaText === "string"
+                        ? { ctaText: section.ctaText }
+                        : {}),
+                      ...(typeof section.headingColor === "string"
+                        ? { headingColor: section.headingColor }
+                        : {}),
+                      ...(typeof section.successMessage === "string"
+                        ? { successMessage: section.successMessage }
+                        : {}),
+                      ...(typeof section.contactFormMode === "string" &&
+                      STOREFRONT_CONTACT_FORM_MODES.has(section.contactFormMode)
+                        ? {
+                            contactFormMode: section.contactFormMode as
+                              | "contact"
+                              | "subscription",
+                          }
+                        : {}),
+                      ...(typeof section.showNameField === "boolean"
+                        ? { showNameField: section.showNameField }
+                        : {}),
+                      ...(typeof section.showPhoneField === "boolean"
+                        ? { showPhoneField: section.showPhoneField }
+                        : {}),
+                      ...(typeof section.showMessageField === "boolean"
+                        ? { showMessageField: section.showMessageField }
+                        : {}),
+                      ...(typeof section.blogLayout === "string" &&
+                      STOREFRONT_BLOG_LAYOUTS.has(section.blogLayout)
+                        ? {
+                            blogLayout: section.blogLayout as
+                              | "featured"
+                              | "grid"
+                              | "list",
+                          }
+                        : {}),
+                      ...(Array.isArray(section.blogPostIds)
+                        ? {
+                            blogPostIds: section.blogPostIds.filter(
+                              (id): id is string => typeof id === "string"
+                            ),
+                          }
+                        : {}),
+                      ...(typeof section.blogPostLimit === "number"
+                        ? { blogPostLimit: section.blogPostLimit }
+                        : {}),
+                      ...(typeof section.blogPostMode === "string" &&
+                      STOREFRONT_BLOG_MODES.has(section.blogPostMode)
+                        ? {
+                            blogPostMode: section.blogPostMode as
+                              | "latest"
+                              | "selected",
+                          }
+                        : {}),
+                      ...(typeof section.backgroundColor === "string"
+                        ? { backgroundColor: section.backgroundColor }
+                        : {}),
+                      ...(typeof section.textColor === "string"
+                        ? { textColor: section.textColor }
+                        : {}),
+                      ...(typeof section.textAlign === "string" &&
+                      STOREFRONT_TEXT_ALIGNS.has(section.textAlign)
+                        ? {
+                            textAlign: section.textAlign as
+                              | "left"
+                              | "center"
+                              | "right",
+                          }
+                        : {}),
+                      ...(typeof section.contentWidth === "string" &&
+                      STOREFRONT_CONTENT_WIDTHS.has(section.contentWidth)
+                        ? {
+                            contentWidth: section.contentWidth as
+                              | "narrow"
+                              | "normal"
+                              | "full",
+                          }
+                        : {}),
+                      ...(typeof section.imageHeight === "string" &&
+                      STOREFRONT_IMAGE_HEIGHTS.has(section.imageHeight)
+                        ? {
+                            imageHeight: section.imageHeight as
+                              | "auto"
+                              | "short"
+                              | "medium"
+                              | "tall",
+                          }
+                        : {}),
+                      ...(typeof section.imageFit === "string" &&
+                      STOREFRONT_IMAGE_FITS.has(section.imageFit)
+                        ? { imageFit: section.imageFit as "cover" | "contain" }
+                        : {}),
+                      ...sanitizeSectionLayoutFields(section),
                     }
-                  : {}),
-                ...(typeof section.showNameField === "boolean"
-                  ? { showNameField: section.showNameField }
-                  : {}),
-                ...(typeof section.showPhoneField === "boolean"
-                  ? { showPhoneField: section.showPhoneField }
-                  : {}),
-                ...(typeof section.showMessageField === "boolean"
-                  ? { showMessageField: section.showMessageField }
-                  : {}),
-                ...(typeof section.blogLayout === "string" &&
-                STOREFRONT_BLOG_LAYOUTS.has(section.blogLayout)
-                  ? {
-                      blogLayout: section.blogLayout as
-                        | "featured"
-                        | "grid"
-                        | "list",
-                    }
-                  : {}),
-                ...(Array.isArray(section.blogPostIds)
-                  ? {
-                      blogPostIds: section.blogPostIds.filter(
-                        (id): id is string => typeof id === "string"
-                      ),
-                    }
-                  : {}),
-                ...(typeof section.blogPostLimit === "number"
-                  ? { blogPostLimit: section.blogPostLimit }
-                  : {}),
-                ...(typeof section.blogPostMode === "string" &&
-                STOREFRONT_BLOG_MODES.has(section.blogPostMode)
-                  ? {
-                      blogPostMode: section.blogPostMode as
-                        | "latest"
-                        | "selected",
-                    }
-                  : {}),
-                ...(typeof section.backgroundColor === "string"
-                  ? { backgroundColor: section.backgroundColor }
-                  : {}),
-                ...(typeof section.textColor === "string"
-                  ? { textColor: section.textColor }
-                  : {}),
-                ...(typeof section.textAlign === "string" &&
-                STOREFRONT_TEXT_ALIGNS.has(section.textAlign)
-                  ? {
-                      textAlign: section.textAlign as
-                        | "left"
-                        | "center"
-                        | "right",
-                    }
-                  : {}),
-                ...(typeof section.contentWidth === "string" &&
-                STOREFRONT_CONTENT_WIDTHS.has(section.contentWidth)
-                  ? {
-                      contentWidth: section.contentWidth as
-                        | "narrow"
-                        | "normal"
-                        | "full",
-                    }
-                  : {}),
-                ...(typeof section.imageHeight === "string" &&
-                STOREFRONT_IMAGE_HEIGHTS.has(section.imageHeight)
-                  ? {
-                      imageHeight: section.imageHeight as
-                        | "auto"
-                        | "short"
-                        | "medium"
-                        | "tall",
-                    }
-                  : {}),
-                ...(typeof section.imageFit === "string" &&
-                STOREFRONT_IMAGE_FITS.has(section.imageFit)
-                  ? { imageFit: section.imageFit as "cover" | "contain" }
-                  : {}),
-                ...sanitizeSectionLayoutFields(section),
-              }))
+              )
             : [],
         }))
         .filter((page) => page.id && page.title && page.slug)
@@ -1112,6 +1186,7 @@ function normalizeStorefrontConfig(
   const acceptsEscrow =
     typeof value.acceptsEscrow === "boolean" ? value.acceptsEscrow : undefined;
 
+  const designTokens = cleanTokens(value.designTokens);
   const normalized: StorefrontConfig = {
     ...(colorScheme ? { colorScheme } : {}),
     ...(typeof value.productLayout === "string" &&
@@ -1143,10 +1218,13 @@ function normalizeStorefrontConfig(
     ...(typeof value.customDomain === "string"
       ? { customDomain: value.customDomain }
       : {}),
-    ...(typeof value.fontHeading === "string"
+    ...(typeof value.fontHeading === "string" &&
+    familyPattern.test(value.fontHeading)
       ? { fontHeading: value.fontHeading }
       : {}),
-    ...(typeof value.fontBody === "string" ? { fontBody: value.fontBody } : {}),
+    ...(typeof value.fontBody === "string" && familyPattern.test(value.fontBody)
+      ? { fontBody: value.fontBody }
+      : {}),
     ...(sections && sections.length > 0 ? { sections } : {}),
     ...(pages && pages.length > 0 ? { pages } : {}),
     ...(footer && Object.keys(footer).length > 0 ? { footer } : {}),
@@ -1164,6 +1242,7 @@ function normalizeStorefrontConfig(
     ...(typeof value.customFontBodyName === "string"
       ? { customFontBodyName: value.customFontBodyName }
       : {}),
+    ...(designTokens ? { designTokens } : {}),
     ...(typeof value.neoShadows === "boolean"
       ? { neoShadows: value.neoShadows }
       : {}),

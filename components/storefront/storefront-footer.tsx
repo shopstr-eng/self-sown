@@ -68,7 +68,9 @@ export default function StorefrontFooterComponent({
   isPreview,
 }: StorefrontFooterProps) {
   const isCustomDomain = useIsCustomDomain();
-  const socialLinks = footer.socialLinks || [];
+  const socialLinks = (footer.socialLinks || []).filter(
+    (link) => link.url?.trim() && sanitizeStorefrontSocialLink(link.url)
+  );
   const navLinks = footer.navLinks || [];
   const showPoweredBy = footer.showPoweredBy !== false;
   const showNip05 = footer.showNip05 === true;

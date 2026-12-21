@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useRouter } from "next/router";
 import { useState, useMemo } from "react";
 import { StorefrontColorScheme } from "@/utils/types/types";
 import { ProductData } from "@/utils/parsers/product-parser-functions";
@@ -33,21 +35,34 @@ export default function StorefrontShopPage({
   products,
   colors,
 }: StorefrontShopPageProps) {
+  const category = useRouter().query.category;
   const [search, setSearch] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
-    new Set()
+    () => new Set(typeof category === "string" && category ? [category] : [])
   );
   const [selectedLocation, setSelectedLocation] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
 
+  useEffect(() => {
+    setSelectedCategories(
+      new Set(typeof category === "string" && category ? [category] : [])
+    );
+    setCurrentPage(1);
+  }, [category]);
   const availableCategories = useMemo(() => {
     const cats = new Set<string>();
     products.forEach((p) => {
       p.categories?.forEach((c) => cats.add(c));
     });
-    return CATEGORIES.filter((c) => cats.has(c));
-  }, [products]);
+    return Array.from(
+      new Set([
+        ...CATEGORIES.filter((c) => cats.has(c)),
+        ...cats,
+        ...selectedCategories,
+      ])
+    );
+  }, [products, selectedCategories]);
 
   const availableLocations = useMemo(() => {
     const locs = new Set<string>();

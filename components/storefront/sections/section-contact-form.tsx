@@ -258,7 +258,7 @@ export default function SectionContactForm({
                   <button
                     type="submit"
                     disabled={state === "submitting"}
-                    className="font-body w-full rounded-lg px-6 py-3 text-base font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="sf-cta font-body w-full rounded-lg px-6 py-3 text-base font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                     style={{
                       backgroundColor: colors.primary,
                       color: colors.background,

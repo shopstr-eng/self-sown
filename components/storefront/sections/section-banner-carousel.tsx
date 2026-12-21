@@ -178,7 +178,7 @@ export default function SectionBannerCarousel({
                       {slide.ctaText && ctaHref && (
                         <a
                           href={ctaHref}
-                          className="mt-6 inline-block rounded-lg px-8 py-3 text-base font-bold transition-transform hover:-translate-y-0.5"
+                          className="sf-cta mt-6 inline-block rounded-lg px-8 py-3 text-base font-bold transition-transform hover:-translate-y-0.5"
                           style={{
                             backgroundColor: colors.primary,
                             color: buttonLabelColor(

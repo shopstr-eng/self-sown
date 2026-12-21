@@ -44,7 +44,7 @@ export default function SectionFaq({ section, colors }: SectionFaqProps) {
               {items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="box-border w-full max-w-full min-w-0 overflow-hidden rounded-lg border"
+                  className="sf-surface box-border w-full max-w-full min-w-0 overflow-hidden rounded-lg border"
                   style={{ borderColor: colors.primary + "22" }}
                 >
                   <button

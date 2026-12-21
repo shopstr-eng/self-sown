@@ -1,3 +1,10 @@
+import {
+  TOKEN_CHOICES,
+  TOKEN_COLORS,
+  TOKEN_FLAGS,
+  cleanTokens,
+  familyPattern,
+} from "@self-sown/domain";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -137,6 +144,11 @@ export default function ThemeEditorScreen() {
   const draft = useStorefrontDesignStore((state) => state.draft);
   const update = useStorefrontDesignStore((state) => state.update);
   const session = useSessionStore((state) => state.session);
+  const setToken = (k: string, v: unknown) =>
+    update((current) => ({
+      ...current,
+      designTokens: cleanTokens({ ...current.designTokens, [k]: v }),
+    }));
   const listingsQuery = useSellerListings(session?.pubkey);
 
   return (
@@ -145,9 +157,59 @@ export default function ThemeEditorScreen() {
       description="Palette, fonts, and the overall shape of your storefront."
     >
       <PaletteEditor />
+      <SellerCard>
+        <DesignSectionTitle title="Surfaces, buttons & typography" />
+        {Object.entries(TOKEN_CHOICES).map(([key, choices]) => (
+          <OptionChips
+            key={key}
+            label={key.replace(/([A-Z])/g, " $1")}
+            value={draft.designTokens?.[key as keyof typeof TOKEN_CHOICES]}
+            options={choices.map((value) => ({ value, label: value }))}
+            onChange={(v) => setToken(key, v)}
+          />
+        ))}
+        {TOKEN_COLORS.map((k) => (
+          <ColorField
+            key={k}
+            label={k.replace(/([A-Z])/g, " $1")}
+            value={draft.designTokens?.[k]}
+            onChange={(v) => setToken(k, v)}
+          />
+        ))}
+        {TOKEN_FLAGS.map((k) => (
+          <OptionChips
+            key={k}
+            label={k.replace(/([A-Z])/g, " $1")}
+            value={draft.designTokens?.[k]?.toString()}
+            options={[
+              { value: "true", label: "On" },
+              { value: "false", label: "Off" },
+            ]}
+            onChange={(v) =>
+              setToken(k, v === undefined ? undefined : v === "true")
+            }
+          />
+        ))}
+      </SellerCard>
 
       <SellerCard>
         <DesignSectionTitle title="Fonts" />
+        {(["fontHeading", "fontBody"] as const).map((key) => (
+          <View key={key}>
+            <DesignTextField
+              label={
+                key === "fontHeading"
+                  ? "Google heading family"
+                  : "Google body family"
+              }
+              value={draft[key]}
+              onChange={(v) => update((current) => ({ ...current, [key]: v }))}
+            />
+            {draft[key] && !familyPattern.test(draft[key]) ? (
+              <DesignHint text="Use only a Google Fonts family name, without a URL." />
+            ) : null}
+          </View>
+        ))}
         <OptionChips
           label="Heading font"
           value={draft.fontHeading}

@@ -105,7 +105,9 @@ export default function StorefrontFooterNewsletter({
     "font-body flex-1 rounded-lg border px-4 py-2.5 text-sm outline-hidden transition focus:border-current";
 
   return (
-    <div className={`flex w-full max-w-md flex-col ${itemsAlign} ${textAlign}`}>
+    <div
+      className={`sf-newsletter flex w-full max-w-md flex-col ${itemsAlign} ${textAlign}`}
+    >
       {/* Form headline, not a section heading; keep it out of the heading
           outline so sparse stalls don't skip h1 -> h3. */}
       <p
@@ -159,7 +161,7 @@ export default function StorefrontFooterNewsletter({
           <button
             type="submit"
             disabled={state === "submitting"}
-            className="font-body rounded-lg px-5 py-2.5 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="sf-cta font-body rounded-lg px-5 py-2.5 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             style={{ backgroundColor: accentColor, color: bgColor }}
           >
             {state === "submitting" ? "Subscribing…" : buttonText}

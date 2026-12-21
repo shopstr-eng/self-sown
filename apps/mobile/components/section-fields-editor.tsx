@@ -1,3 +1,4 @@
+import { contrastRatio, readableInk } from "@self-sown/domain";
 import { StyleSheet, Text, View } from "react-native";
 
 import {
@@ -104,10 +105,13 @@ function RecordListFields({
           ))}
         </ListItemChrome>
       ))}
-      <AddItemButton
-        label={spec.addLabel}
-        onPress={() => onPatch(spec.key, [...items, spec.makeNew()])}
-      />
+      {items.length <
+        (spec.key === "tiles" ? 4 : spec.key === "claims" ? 5 : Infinity) && (
+        <AddItemButton
+          label={spec.addLabel}
+          onPress={() => onPatch(spec.key, [...items, spec.makeNew()])}
+        />
+      )}
     </View>
   );
 }
@@ -427,7 +431,28 @@ export function SectionFieldsEditor({
   section: StorefrontSection;
   onPatch: (key: string, value: unknown) => void;
 }) {
-  const specs = SECTION_FIELD_SPECS[section.type] ?? [];
+  const specs = (SECTION_FIELD_SPECS[section.type] ?? []).filter(
+    (spec) =>
+      section.type !== "marquee" ||
+      !("key" in spec) ||
+      !["heading", "headingColor"].includes(spec.key)
+  );
+  if (section.type === "marquee")
+    section = {
+      ...section,
+      marqueeText: section.marqueeText ?? section.heading,
+      marqueeTextColor: section.marqueeTextColor ?? section.headingColor,
+    };
+  const bg =
+    section.type === "marquee"
+      ? section.marqueeBackgroundColor
+      : section.backgroundColor;
+  const key =
+    section.type === "marquee"
+      ? "marqueeTextColor"
+      : section.type === "hero"
+        ? "headingColor"
+        : "textColor";
   return (
     <>
       <SellerCard>
@@ -438,6 +463,15 @@ export function SectionFieldsEditor({
         />
       </SellerCard>
       <SellerCard>
+        {bg && contrastRatio(bg, section[key] || "") < 4.5 ? (
+          <>
+            <DesignHint text="Contrast below WCAG AA (4.5:1)." />
+            <AddItemButton
+              label="Auto-fix text color"
+              onPress={() => onPatch(key, readableInk(bg))}
+            />
+          </>
+        ) : null}
         {specs.length === 0 ? (
           <Text style={styles.noFields}>
             This section has no editable fields on mobile yet — its web settings

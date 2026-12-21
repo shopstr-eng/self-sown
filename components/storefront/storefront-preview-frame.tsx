@@ -1,25 +1,9 @@
+import { familyPattern } from "@self-sown/domain";
+import { designCss, fontWeights } from "@/components/storefront/design-styles";
 import Head from "next/head";
 import { useMemo } from "react";
 import { StorefrontColorScheme } from "@/utils/types/types";
 import { joinClassNames } from "./sections/section-elements";
-
-const GOOGLE_FONT_OPTIONS = [
-  "Inter",
-  "Roboto",
-  "Open Sans",
-  "Lato",
-  "Montserrat",
-  "Poppins",
-  "Playfair Display",
-  "Merriweather",
-  "Raleway",
-  "Nunito",
-  "Oswald",
-  "Source Sans 3",
-  "PT Serif",
-  "Bitter",
-  "Crimson Text",
-];
 
 function getFontFormat(url: string): string {
   if (url.includes(".woff2")) return "woff2";
@@ -31,6 +15,7 @@ function getFontFormat(url: string): string {
 
 interface StorefrontPreviewFrameProps {
   colors: StorefrontColorScheme;
+  designTokens?: import("@self-sown/domain").DesignTokens;
   fontHeading?: string;
   fontBody?: string;
   customFontHeadingUrl?: string;
@@ -44,6 +29,7 @@ interface StorefrontPreviewFrameProps {
 
 export default function StorefrontPreviewFrame({
   colors,
+  designTokens,
   fontHeading,
   fontBody,
   customFontHeadingUrl,
@@ -56,22 +42,14 @@ export default function StorefrontPreviewFrame({
 }: StorefrontPreviewFrameProps) {
   const googleFontsUrl = useMemo(() => {
     const fonts = new Set<string>();
-    if (
-      fontHeading &&
-      !customFontHeadingUrl &&
-      GOOGLE_FONT_OPTIONS.includes(fontHeading)
-    )
+    if (fontHeading && !customFontHeadingUrl && familyPattern.test(fontHeading))
       fonts.add(fontHeading);
-    if (
-      fontBody &&
-      !customFontBodyUrl &&
-      GOOGLE_FONT_OPTIONS.includes(fontBody)
-    )
+    if (fontBody && !customFontBodyUrl && familyPattern.test(fontBody))
       fonts.add(fontBody);
     if (customFontHeadingUrl || customFontBodyUrl) fonts.add("Poppins");
     if (fonts.size === 0) return null;
     const families = Array.from(fonts)
-      .map((f) => `family=${f.replace(/ /g, "+")}:wght@400;600;700`)
+      .map((f) => `family=${f.replace(/ /g, "+")}${fontWeights}`)
       .join("&");
     return `https://fonts.googleapis.com/css2?${families}&display=swap`;
   }, [fontHeading, fontBody, customFontHeadingUrl, customFontBodyUrl]);
@@ -145,7 +123,10 @@ export default function StorefrontPreviewFrame({
         <Head>
           {googleFontsUrl && <link href={googleFontsUrl} rel="stylesheet" />}
           {customFontFaceCss && <style>{customFontFaceCss}</style>}
-          <style>{themedCss}</style>
+          <style>
+            {themedCss +
+              designCss(designTokens, ".sf-preview-frame", colors.primary)}
+          </style>
         </Head>
         <div className="flex w-full justify-center bg-gray-100 py-4">
           <div
@@ -167,7 +148,10 @@ export default function StorefrontPreviewFrame({
       <Head>
         {googleFontsUrl && <link href={googleFontsUrl} rel="stylesheet" />}
         {customFontFaceCss && <style>{customFontFaceCss}</style>}
-        <style>{themedCss}</style>
+        <style>
+          {themedCss +
+            designCss(designTokens, ".sf-preview-frame", colors.primary)}
+        </style>
       </Head>
       <div
         className={joinClassNames(

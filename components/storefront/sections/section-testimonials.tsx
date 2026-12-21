@@ -42,7 +42,7 @@ export default function SectionTestimonials({
                 {testimonials.map((t, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border p-6"
+                    className="sf-surface rounded-xl border p-6"
                     style={{
                       borderColor: colors.primary + "22",
                       backgroundColor: colors.background,

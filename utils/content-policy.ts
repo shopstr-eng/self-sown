@@ -25,12 +25,15 @@ export async function requirePublicContent(
   baseUrl = ""
 ): Promise<void> {
   if (!isPublicContent(event)) return;
-  const response = await fetch(`${baseUrl.replace(/\/$/, "")}/api/content/assess`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ events: [event] }),
-    signal: AbortSignal.timeout(45_000),
-  });
+  const response = await fetch(
+    `${baseUrl.replace(/\/$/, "")}/api/content/assess`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ events: [event] }),
+      signal: AbortSignal.timeout(45_000),
+    }
+  );
   if (!response.ok) throw new Error(CONTENT_POLICY_MESSAGE);
   const result = await response.json();
   if (result.allowed?.[0] !== true) throw new Error(CONTENT_POLICY_MESSAGE);
@@ -58,9 +61,12 @@ export async function filterPublicContent<T extends PublicContentEvent>(
         continue;
       }
       const result = await response.json();
-      approved.push(...batch.filter((event, index) =>
-        !isPublicContent(event) || result.allowed?.[index] === true
-      ));
+      approved.push(
+        ...batch.filter(
+          (event, index) =>
+            !isPublicContent(event) || result.allowed?.[index] === true
+        )
+      );
     } catch {
       approved.push(...batch.filter((event) => !isPublicContent(event)));
     }
@@ -68,14 +74,23 @@ export async function filterPublicContent<T extends PublicContentEvent>(
   return approved;
 }
 
-export async function requirePublicUpload(file: Blob, baseUrl = ""): Promise<void> {
-  const response = await fetch(`${baseUrl.replace(/\/$/, "")}/api/content/upload`, {
-    method: "POST",
-    headers: { "Content-Type": file.type },
-    body: file,
-    signal: AbortSignal.timeout(45_000),
-  });
-  if (!response.ok || (await response.json()).allowed !== true) {
-    throw new Error(CONTENT_POLICY_MESSAGE);
+export async function requirePublicUpload(
+  file: Blob,
+  baseUrl = ""
+): Promise<void> {
+  const response = await fetch(
+    `${baseUrl.replace(/\/$/, "")}/api/content/upload`,
+    {
+      method: "POST",
+      headers: { "Content-Type": file.type },
+      body: file,
+      signal: AbortSignal.timeout(45_000),
+    }
+  );
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result?.allowed !== true) {
+    throw new Error(
+      typeof result?.error === "string" ? result.error : CONTENT_POLICY_MESSAGE
+    );
   }
 }

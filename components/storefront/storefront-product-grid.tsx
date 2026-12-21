@@ -102,7 +102,7 @@ export default function StorefrontProductGrid({
                   getListingSlug(featuredProduct, products),
                   shopSlug
                 )}
-                className="mt-6 inline-block rounded-lg px-6 py-3 text-center font-bold transition-transform hover:-translate-y-0.5"
+                className="sf-cta mt-6 inline-block rounded-lg px-6 py-3 text-center font-bold transition-transform hover:-translate-y-0.5"
                 style={{
                   backgroundColor: colors.primary,
                   color: buttonLabelColor(colors.primary, colors.secondary),

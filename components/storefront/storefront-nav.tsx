@@ -62,18 +62,18 @@ export default function StorefrontNav({
       }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
-        <Link href={homeHref} className="flex items-center gap-3">
+        <Link href={homeHref} className="flex min-w-0 items-center gap-3">
           {pictureUrl && (
             <img
               src={sanitizeUrl(pictureUrl)}
               alt={shopName}
-              className="h-8 w-8 rounded-full object-cover"
+              className="h-8 w-8 shrink-0 rounded-full object-cover"
               fetchPriority="high"
             />
           )}
           <FormattedText
             as="span"
-            className="font-heading text-lg font-bold"
+            className="font-heading min-w-0 truncate text-lg font-bold"
             style={{ color: text }}
             text={shopName}
           />

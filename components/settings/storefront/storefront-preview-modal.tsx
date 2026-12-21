@@ -11,7 +11,15 @@ import {
 } from "@/utils/types/types";
 import StorefrontPreviewPanel from "./storefront-preview-panel";
 
-interface StorefrontPreviewModalProps {
+interface StorefrontPreviewModalProps extends Pick<
+  import("@self-sown/domain").StorefrontConfig,
+  | "designTokens"
+  | "neoShadows"
+  | "customFontHeadingName"
+  | "customFontHeadingUrl"
+  | "customFontBodyName"
+  | "customFontBodyUrl"
+> {
   isOpen: boolean;
   onClose: () => void;
   shopName: string;
@@ -45,6 +53,12 @@ export default function StorefrontPreviewModal({
   colors,
   productLayout,
   landingPageStyle,
+  designTokens,
+  neoShadows,
+  customFontHeadingUrl,
+  customFontHeadingName,
+  customFontBodyUrl,
+  customFontBodyName,
   fontHeading,
   fontBody,
   sections,
@@ -89,6 +103,14 @@ export default function StorefrontPreviewModal({
         colors={colors}
         productLayout={productLayout}
         landingPageStyle={landingPageStyle}
+        {...{
+          designTokens,
+          neoShadows,
+          customFontHeadingUrl,
+          customFontHeadingName,
+          customFontBodyUrl,
+          customFontBodyName,
+        }}
         fontHeading={fontHeading}
         fontBody={fontBody}
         sections={sections}

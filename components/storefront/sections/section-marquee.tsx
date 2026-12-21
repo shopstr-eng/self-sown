@@ -32,7 +32,9 @@ export default function SectionMarquee({
   colors,
   shopName,
 }: SectionMarqueeProps) {
-  const text = (section.heading || "").trim() || (shopName || "").trim();
+  const text =
+    (section.marqueeText ?? section.heading ?? "").trim() ||
+    (shopName || "").trim();
   const logo = section.image?.trim() ? sanitizeUrl(section.image.trim()) : "";
 
   // Nothing to show — don't render an empty strip.
@@ -40,7 +42,10 @@ export default function SectionMarquee({
 
   const background =
     safeColor(section.marqueeBackgroundColor) || colors.primary;
-  const textColor = safeColor(section.headingColor) || colors.secondary;
+  const textColor =
+    safeColor(section.marqueeTextColor) ||
+    safeColor(section.headingColor) ||
+    colors.secondary;
 
   const speed =
     typeof section.marqueeSpeed === "number" && section.marqueeSpeed > 0

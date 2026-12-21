@@ -1,3 +1,6 @@
+import { AnnouncementStack } from "@/components/storefront/sections/brand-sections";
+import { familyPattern } from "@self-sown/domain";
+import { designCss, fontWeights } from "@/components/storefront/design-styles";
 import { useState, useRef, useMemo, useEffect, type ReactNode } from "react";
 import { ShoppingCartIcon } from "@heroicons/react/24/outline";
 import {
@@ -41,11 +44,29 @@ const PLACEHOLDER_SECTION_IMAGE =
 const STALL_SENTINEL = "stall";
 
 const SECTION_PLACEHOLDERS: Record<string, Partial<StorefrontSection>> = {
+  announcement: { heading: "Your announcement" },
+  editorial: {
+    heading: "Our story",
+    body: "Tell customers what makes your goods special.",
+  },
+  claims: {
+    claims: [
+      { icon: "✓", label: "Claim one" },
+      { icon: "✓", label: "Claim two" },
+      { icon: "✓", label: "Claim three" },
+    ],
+  },
+  collections: {
+    tiles: [
+      { category: "First collection", image: PLACEHOLDER_IMAGES[0]! },
+      { category: "Second collection", image: PLACEHOLDER_IMAGES[1]! },
+    ],
+  },
   hero: {
     heading: "Welcome to Our Farm",
     subheading:
       "Sustainably raised, locally grown. Fresh from our family to yours.",
-    image: PLACEHOLDER_BANNER,
+
     ctaText: "Shop Now",
     ctaLink: "#products",
     overlayOpacity: 0.6,
@@ -249,6 +270,9 @@ export function fillSectionPlaceholders(
 
   const filled: StorefrontSection = { ...section };
 
+  if (!filled.claims && placeholders.claims)
+    filled.claims = placeholders.claims;
+  if (!filled.tiles && placeholders.tiles) filled.tiles = placeholders.tiles;
   if (!filled.heading && placeholders.heading) {
     filled.heading = placeholders.heading.replace(
       /Our Farm/g,
@@ -311,29 +335,14 @@ export function fillFooterPlaceholders(
 ): StorefrontFooter {
   return {
     // Spread first so newsletter/layout/policies (and any future footer field)
-    // survive into the preview; only text/socialLinks get placeholder fallbacks.
+    // survive into the preview; only text get placeholder fallbacks.
     ...footer,
     text:
       footer.text ||
       `${
         shopName || "Our Farm"
       }: Real food, raised right, delivered to your door.`,
-    socialLinks:
-      footer.socialLinks && footer.socialLinks.length > 0
-        ? footer.socialLinks
-        : [
-            {
-              platform: "instagram" as const,
-              url: "https://instagram.com",
-              label: "Instagram",
-            },
-            { platform: "x" as const, url: "https://x.com", label: "X" },
-            {
-              platform: "email" as const,
-              url: "mailto:hello@example-farm.com",
-              label: "Email",
-            },
-          ],
+    socialLinks: footer.socialLinks || [],
   };
 }
 
@@ -477,11 +486,11 @@ export function buildGoogleFontsUrl(
   body?: string
 ): string | null {
   const fonts = new Set<string>();
-  if (heading && GOOGLE_FONT_OPTIONS.includes(heading)) fonts.add(heading);
-  if (body && GOOGLE_FONT_OPTIONS.includes(body)) fonts.add(body);
+  if (heading && familyPattern.test(heading)) fonts.add(heading);
+  if (body && familyPattern.test(body)) fonts.add(body);
   if (fonts.size === 0) return null;
   const families = Array.from(fonts)
-    .map((f) => `family=${f.replace(/ /g, "+")}:wght@400;600;700`)
+    .map((f) => `family=${f.replace(/ /g, "+")}${fontWeights}`)
     .join("&");
   return `https://fonts.googleapis.com/css2?${families}&display=swap`;
 }
@@ -500,6 +509,7 @@ interface StorefrontPreviewPanelProps {
   customFontHeadingName?: string;
   customFontBodyUrl?: string;
   customFontBodyName?: string;
+  designTokens?: import("@self-sown/domain").DesignTokens;
   neoShadows?: boolean;
   sections: StorefrontSection[];
   pages: StorefrontPage[];
@@ -530,6 +540,7 @@ export default function StorefrontPreviewPanel({
   customFontBodyUrl,
   customFontBodyName,
   neoShadows,
+  designTokens,
   sections,
   pages,
   footer,
@@ -594,29 +605,21 @@ export default function StorefrontPreviewPanel({
     shopAbout ||
     "Welcome to our farm-fresh marketplace. Sustainably raised, locally grown produce delivered directly from our family to yours.";
   const displayPicture = pictureUrl || PLACEHOLDER_PROFILE;
-  const displayBanner = bannerUrl || PLACEHOLDER_BANNER;
+  const displayBanner = bannerUrl;
 
   const googleFontsUrl = (() => {
     const needsGoogle = !customFontHeadingUrl || !customFontBodyUrl;
     const needsPoppinsFallback = customFontHeadingUrl || customFontBodyUrl;
     if (!needsGoogle && !needsPoppinsFallback) return null;
     const fonts = new Set<string>();
-    if (
-      !customFontHeadingUrl &&
-      fontHeading &&
-      GOOGLE_FONT_OPTIONS.includes(fontHeading)
-    )
+    if (!customFontHeadingUrl && fontHeading && familyPattern.test(fontHeading))
       fonts.add(fontHeading);
-    if (
-      !customFontBodyUrl &&
-      fontBody &&
-      GOOGLE_FONT_OPTIONS.includes(fontBody)
-    )
+    if (!customFontBodyUrl && fontBody && familyPattern.test(fontBody))
       fonts.add(fontBody);
     if (needsPoppinsFallback) fonts.add("Poppins");
     if (fonts.size === 0) return null;
     const families = Array.from(fonts)
-      .map((f) => `family=${f.replace(/ /g, "+")}:wght@400;600;700`)
+      .map((f) => `family=${f.replace(/ /g, "+")}${fontWeights}`)
       .join("&");
     return `https://fonts.googleapis.com/css2?${families}&display=swap`;
   })();
@@ -675,7 +678,9 @@ export default function StorefrontPreviewPanel({
       const page = pages.find((p) => p.slug === previewPage);
       raw = page ? page.sections.filter((s) => s.enabled !== false) : [];
     } else {
-      raw = sections.filter((s) => s.enabled !== false);
+      raw = sections.filter(
+        (s) => s.enabled !== false && s.type !== "announcement"
+      );
     }
     return raw.map((s) => fillSectionPlaceholders(s, displayName));
   })();
@@ -908,7 +913,7 @@ export default function StorefrontPreviewPanel({
           <div
             ref={containerRef}
             className={joinClassNames(
-              "preview-container min-h-[600px] overflow-hidden rounded-lg shadow-2xl",
+              "preview-container min-h-[600px] overflow-clip rounded-lg shadow-2xl",
               neoShadows ? "sf-neo" : ""
             )}
             style={{
@@ -926,18 +931,33 @@ export default function StorefrontPreviewPanel({
                 color: "var(--sf-text)",
               }}
             >
-              <PreviewNav
-                shopName={displayName}
-                pictureUrl={displayPicture}
-                colors={colors}
-                navColors={navColors}
-                navLayout={navLayout}
-                navLinks={previewNavLinks}
-                currentPage={previewPage}
-                onNavClick={handleNavClick}
-                overlayHero={previewNavOverlay}
-                scrolled={previewScrolled}
-              />
+              <style>
+                {designCss(designTokens, ".preview-container", colors.primary)}
+              </style>
+              <div className="sticky top-0 z-50">
+                <AnnouncementStack
+                  sections={sections.map((s) =>
+                    s.type === "announcement"
+                      ? fillSectionPlaceholders(s, displayName)
+                      : s
+                  )}
+                  colors={colors}
+                  device={viewportWidth === "mobile" ? "mobile" : "desktop"}
+                />
+                <PreviewNav
+                  compactNav={viewportWidth !== "desktop"}
+                  shopName={displayName}
+                  pictureUrl={displayPicture}
+                  colors={colors}
+                  navColors={navColors}
+                  navLayout={navLayout}
+                  navLinks={previewNavLinks}
+                  currentPage={previewPage}
+                  onNavClick={handleNavClick}
+                  overlayHero={previewNavOverlay}
+                  scrolled={previewScrolled}
+                />
+              </div>
 
               {previewPage === STALL_SENTINEL && (
                 <div className="mx-auto max-w-6xl px-4 pt-6 pb-8 md:px-6">
@@ -987,13 +1007,15 @@ export default function StorefrontPreviewPanel({
                 <div>
                   {landingPageStyle === "classic" && (
                     <>
-                      <div className="w-full">
-                        <img
-                          src={displayBanner}
-                          alt={`${displayName} Banner`}
-                          className="h-[200px] w-full object-cover md:h-[280px]"
-                        />
-                      </div>
+                      {displayBanner && (
+                        <div className="w-full">
+                          <img
+                            src={displayBanner}
+                            alt={`${displayName} Banner`}
+                            className="h-[200px] w-full object-cover md:h-[280px]"
+                          />
+                        </div>
+                      )}
                       <div
                         className="border-b px-6 py-8"
                         style={{ borderColor: colors.primary + "33" }}
@@ -1078,6 +1100,7 @@ export default function StorefrontPreviewPanel({
                         }
                         shopPubkey="preview"
                         products={previewProducts}
+                        rhythm={designTokens?.sectionRhythm}
                         previewDevice={viewportWidth}
                         isPreview
                       />
@@ -1136,6 +1159,7 @@ export default function StorefrontPreviewPanel({
 }
 
 function PreviewNav({
+  compactNav,
   shopName,
   pictureUrl,
   colors,
@@ -1156,6 +1180,7 @@ function PreviewNav({
   currentPage: string;
   onNavClick: (link: StorefrontNavLink) => void;
   overlayHero?: boolean;
+  compactNav: boolean;
   scrolled?: boolean;
 }) {
   const bg = navColors?.background || colors.secondary;
@@ -1164,15 +1189,18 @@ function PreviewNav({
   const resolved = resolveNavLayout(navLayout);
 
   const logoNode = (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3">
       {pictureUrl && (
         <img
           src={pictureUrl}
           alt={shopName}
-          className="h-8 w-8 rounded-full object-cover"
+          className="h-8 w-8 shrink-0 rounded-full object-cover"
         />
       )}
-      <span className="font-heading text-lg font-bold" style={{ color: text }}>
+      <span
+        className="font-heading min-w-0 truncate text-lg font-bold"
+        style={{ color: text }}
+      >
         {shopName}
       </span>
     </div>
@@ -1198,7 +1226,7 @@ function PreviewNav({
   // Mock utility cluster (cart + sign-in) so the seller can see where these
   // right-justified controls land under each layout. Non-interactive preview.
   const utilityNode = (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       <div className="rounded-md p-2" style={{ color: text }}>
         <ShoppingCartIcon className="h-5 w-5" />
       </div>
@@ -1235,7 +1263,14 @@ function PreviewNav({
   };
 
   let inner: ReactNode;
-  if (resolved.mode === "stacked") {
+  if (compactNav) {
+    inner = (
+      <div className="flex items-center justify-between gap-3 px-4 py-2">
+        {logoNode}
+        {utilityNode}
+      </div>
+    );
+  } else if (resolved.mode === "stacked") {
     inner = (
       <div className="mx-auto flex max-w-6xl flex-col gap-0.5 px-4 py-2 md:px-6">
         {renderStackedRow("top")}

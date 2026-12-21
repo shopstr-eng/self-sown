@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Modal, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import {
+  ScrollView,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 import { useRouter, type Href } from "expo-router";
 
 import { duplicateStallSection } from "@self-sown/domain";
@@ -9,6 +17,7 @@ import type {
 } from "@self-sown/domain";
 
 import {
+  NumberField,
   AddItemButton,
   DesignHint,
   ListItemChrome,
@@ -42,6 +51,7 @@ export function SectionListEditor({
   const router = useRouter();
   const draft = useStorefrontDesignStore((state) => state.draft);
   const update = useStorefrontDesignStore((state) => state.update);
+  const [position, setPosition] = useState<number>();
   const [pickingType, setPickingType] = useState(false);
 
   const sections =
@@ -162,21 +172,39 @@ export function SectionListEditor({
         >
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Add a section</Text>
-            <View style={styles.typeGrid}>
-              {allowedTypes.map((entry) => (
-                <Pressable
-                  key={entry.type}
-                  onPress={() => {
-                    write([...sections, createSectionOfType(entry.type)]);
-                    setPickingType(false);
-                  }}
-                  accessibilityRole="button"
-                  style={styles.typeChip}
-                >
-                  <Text style={styles.typeChipText}>{entry.label}</Text>
-                </Pressable>
-              ))}
-            </View>
+            <ScrollView>
+              <NumberField
+                label="Insert at position"
+                min={1}
+                max={sections.length + 1}
+                value={position}
+                onChange={setPosition}
+              />
+              <View style={styles.typeGrid}>
+                {allowedTypes
+                  .filter((e) => scope === "home" || e.type !== "announcement")
+                  .map((entry) => (
+                    <Pressable
+                      key={entry.type}
+                      onPress={() => {
+                        const next = [...sections];
+                        next.splice(
+                          position ? position - 1 : sections.length,
+                          0,
+                          createSectionOfType(entry.type)
+                        );
+                        write(next);
+                        setPosition(undefined);
+                        setPickingType(false);
+                      }}
+                      accessibilityRole="button"
+                      style={styles.typeChip}
+                    >
+                      <Text style={styles.typeChipText}>{entry.label}</Text>
+                    </Pressable>
+                  ))}
+              </View>
+            </ScrollView>
           </View>
         </Pressable>
       </Modal>

@@ -1,6 +1,8 @@
 import { create } from "zustand";
 
 import {
+  brandSectionError,
+  familyPattern,
   sanitizeStorefrontConfigLinks,
   type SellerSession,
   type SellerShopProfileContent,
@@ -77,6 +79,24 @@ export const useStorefrontDesignStore = create<StorefrontDesignStore>()(
         set({
           saveError:
             "Save your stall basics first — the design lives on the stall profile.",
+        });
+        return false;
+      }
+      const draft = get().draft;
+      const error = brandSectionError([
+        ...(draft.sections ?? []),
+        ...(draft.pages ?? []).flatMap((page) => page.sections),
+        ...(draft.blogPage?.sections ?? []),
+        ...(draft.productPageDefaults ?? []),
+      ]);
+      if (
+        error ||
+        [draft.fontHeading, draft.fontBody].some(
+          (name) => name && !familyPattern.test(name)
+        )
+      ) {
+        set({
+          saveError: error || "Enter a Google Fonts family name without a URL.",
         });
         return false;
       }

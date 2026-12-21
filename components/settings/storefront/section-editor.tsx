@@ -1,3 +1,6 @@
+import { hexPattern, readableInk } from "@self-sown/domain";
+import { ContrastWarning } from "./design-controls";
+import { useDebounce } from "@/utils/hooks/useDebounce";
 import { useState, useRef, useEffect, useContext } from "react";
 import Link from "next/link";
 import { Input, Textarea, Select, SelectItem } from "@heroui/react";
@@ -32,6 +35,7 @@ import { useDragReorder } from "@/utils/hooks/useDragReorder";
 import { joinClassNames } from "@/utils/class-names";
 
 interface SectionEditorProps {
+  palette?: import("@self-sown/domain").StorefrontColorScheme;
   section: StorefrontSection;
   onChange: (updated: StorefrontSection) => void;
   onDuplicate?: () => void;
@@ -62,6 +66,10 @@ const SECTION_LABELS: Record<StorefrontSectionType, string> = {
   text: "Text Block",
   image: "Image",
   banner_carousel: "Banner Carousel",
+  announcement: "Announcement bar",
+  claims: "Trust strip",
+  collections: "Collection tiles",
+  editorial: "Split editorial",
   marquee: "Moving Banner",
   contact: "Contact",
   contact_form: "Contact Form",
@@ -88,6 +96,7 @@ const selectClassNames = {
 };
 
 export default function SectionEditor({
+  palette,
   section,
   onChange,
   onDuplicate,
@@ -135,7 +144,41 @@ export default function SectionEditor({
     return () => clearTimeout(timer);
   }, [focusToken]);
 
+  const marquee = section.type === "marquee",
+    hero = section.type === "hero";
+  const bg = marquee
+    ? section.marqueeBackgroundColor || palette?.primary
+    : section.backgroundColor ||
+      (hero
+        ? palette?.secondary
+        : ["announcement", "editorial"].includes(section.type)
+          ? palette?.primary
+          : palette?.background);
+  const ink = marquee
+    ? section.marqueeTextColor || section.headingColor || palette?.secondary
+    : hero
+      ? section.headingColor || palette?.background
+      : section.textColor ||
+        (["announcement", "editorial"].includes(section.type) && bg
+          ? readableInk(bg)
+          : palette?.text);
   const update = (fields: Partial<StorefrontSection>) => {
+    if (
+      hero &&
+      !section.image &&
+      fields.backgroundColor &&
+      hexPattern.test(fields.backgroundColor)
+    ) {
+      fields.headingColor = fields.subheadingColor = readableInk(
+        fields.backgroundColor
+      );
+    }
+    if (
+      fields.backgroundColor &&
+      hexPattern.test(fields.backgroundColor) &&
+      !section.textColor
+    )
+      fields.textColor = readableInk(fields.backgroundColor);
     onChange({ ...section, ...fields });
   };
 
@@ -187,9 +230,9 @@ export default function SectionEditor({
           >
             <span className="text-xs">{isExpanded ? "▾" : "▸"}</span>
             {SECTION_LABELS[section.type] || section.type}
-            {section.heading && (
+            {(section.marqueeText || section.heading) && (
               <span className="font-normal text-gray-400">
-                : {section.heading}
+                : {section.marqueeText || section.heading}
               </span>
             )}
           </button>
@@ -227,15 +270,73 @@ export default function SectionEditor({
               ***bold italic***
             </code>
           </p>
+          {bg && ink && (
+            <ContrastWarning
+              bg={bg}
+              text={ink}
+              fix={(color) =>
+                update(
+                  marquee
+                    ? { marqueeTextColor: color }
+                    : hero
+                      ? { headingColor: color, subheadingColor: color }
+                      : { textColor: color }
+                )
+              }
+            />
+          )}
           <Input
-            label="Heading"
+            label={
+              marquee
+                ? "Marquee text"
+                : section.type === "announcement"
+                  ? "Announcement"
+                  : "Heading"
+            }
             classNames={{ inputWrapper: inputWrapperClass }}
             variant="bordered"
-            value={section.heading || ""}
-            onChange={(e) => update({ heading: e.target.value })}
+            value={
+              marquee
+                ? (section.marqueeText ?? section.heading ?? "")
+                : section.heading || ""
+            }
+            onChange={(e) =>
+              update(
+                marquee
+                  ? { marqueeText: e.target.value, heading: undefined }
+                  : { heading: e.target.value }
+              )
+            }
           />
 
-          {["hero", "products", "blog", "social_posts"].includes(
+          {section.type === "announcement" && (
+            <label className="flex gap-2">
+              <input
+                type="checkbox"
+                checked={!!section.dismissible}
+                onChange={(e) => update({ dismissible: e.target.checked })}
+              />
+              Allow dismissal
+            </label>
+          )}
+          {["claims", "collections"].includes(section.type) && (
+            <BadgeTileEditor section={section} update={update} />
+          )}
+          {section.type === "editorial" && (
+            <>
+              <Input
+                label="Button text"
+                value={section.ctaText || ""}
+                onChange={(e) => update({ ctaText: e.target.value })}
+              />
+              <Input
+                label="Button link"
+                value={section.ctaLink || ""}
+                onChange={(e) => update({ ctaLink: e.target.value })}
+              />
+            </>
+          )}
+          {["hero", "editorial", "products", "blog", "social_posts"].includes(
             section.type
           ) && (
             <Input
@@ -248,6 +349,7 @@ export default function SectionEditor({
           )}
 
           {[
+            "editorial",
             "about",
             "story",
             "text",
@@ -267,7 +369,7 @@ export default function SectionEditor({
             />
           )}
 
-          {["hero", "about", "image"].includes(section.type) && (
+          {["hero", "about", "editorial", "image"].includes(section.type) && (
             <div>
               <div className="flex items-center gap-3">
                 <Input
@@ -296,12 +398,15 @@ export default function SectionEditor({
             </div>
           )}
 
-          {section.type === "about" && (
+          {(section.type === "about" || section.type === "editorial") && (
             <Select
               label="Image Position"
               classNames={selectClassNames}
               variant="bordered"
-              selectedKeys={[section.imagePosition || "right"]}
+              selectedKeys={[
+                section.imagePosition ||
+                  (section.type === "editorial" ? "left" : "right"),
+              ]}
               onChange={(e) =>
                 update({ imagePosition: e.target.value as "left" | "right" })
               }
@@ -474,9 +579,8 @@ export default function SectionEditor({
           {section.type === "marquee" && (
             <>
               <p className="text-xs text-gray-500">
-                The banner scrolls your Heading text (above) across the full
-                width of your storefront. Leave the Heading blank to show your
-                shop name.
+                The banner scrolls across your storefront. Leave the text blank
+                to show your shop name.
               </p>
               <div>
                 <div className="flex items-center gap-3">
@@ -546,23 +650,41 @@ export default function SectionEditor({
                   <input
                     type="color"
                     aria-label="Banner text color"
-                    value={section.headingColor || "#ffffff"}
-                    onChange={(e) => update({ headingColor: e.target.value })}
+                    value={
+                      (section.marqueeTextColor ?? section.headingColor) ||
+                      "#ffffff"
+                    }
+                    onChange={(e) =>
+                      update({
+                        headingColor: undefined,
+                        marqueeTextColor: e.target.value,
+                      })
+                    }
                     className="h-10 w-12 shrink-0 cursor-pointer rounded-md border-2 border-black bg-white p-1"
                   />
                   <Input
                     classNames={{ inputWrapper: inputWrapperClass }}
                     variant="bordered"
-                    value={section.headingColor || ""}
+                    value={
+                      (section.marqueeTextColor ?? section.headingColor) || ""
+                    }
                     onChange={(e) =>
-                      update({ headingColor: e.target.value || undefined })
+                      update({
+                        headingColor: undefined,
+                        marqueeTextColor: e.target.value || undefined,
+                      })
                     }
                     placeholder="Default (theme secondary)"
                   />
-                  {section.headingColor && (
+                  {(section.marqueeTextColor ?? section.headingColor) && (
                     <button
                       type="button"
-                      onClick={() => update({ headingColor: undefined })}
+                      onClick={() =>
+                        update({
+                          headingColor: undefined,
+                          marqueeTextColor: undefined,
+                        })
+                      }
                       className="shrink-0 text-xs text-gray-500 underline"
                     >
                       Reset
@@ -2244,7 +2366,7 @@ function BannerSlidesEditor({
             </div>
           </div>
           {slide.image && (
-            <img
+            <DelayedImage
               src={slide.image}
               alt=""
               className="h-24 w-full rounded-md object-cover"
@@ -2366,7 +2488,7 @@ function IngredientEditor({
                 </span>
               )}
               {mode === "image" && item.image && (
-                <img
+                <DelayedImage
                   src={item.image}
                   alt={item.name}
                   className="h-10 w-10 rounded-full object-cover"
@@ -2979,7 +3101,7 @@ function BlogPostOrderList({
           </span>
           <span className="text-xs text-gray-400">&#9776;</span>
           {post.image && (
-            <img
+            <DelayedImage
               src={post.image}
               alt={post.title}
               className="h-8 w-8 shrink-0 rounded object-cover"
@@ -3257,7 +3379,7 @@ function GalleryImageEditor({
               ⋮⋮
             </button>
             {url && /^https?:\/\/|^data:image\//i.test(url) && (
-              <img
+              <DelayedImage
                 src={url}
                 alt=""
                 className="h-10 w-10 shrink-0 rounded object-cover"
@@ -3427,6 +3549,146 @@ function SocialPostsEditor({
       >
         + Add Social Post
       </button>
+    </div>
+  );
+}
+
+function DelayedImage({
+  src,
+  ...props
+}: React.ImgHTMLAttributes<HTMLImageElement>) {
+  const url = useDebounce(src, 300);
+  return <img {...props} src={url} />;
+}
+function BadgeTileEditor({
+  section: s,
+  update,
+}: {
+  section: StorefrontSection;
+  update: (v: Partial<StorefrontSection>) => void;
+}) {
+  const claims = s.claims || [],
+    tiles = s.tiles || [];
+  if (s.type === "claims")
+    return (
+      <div className="space-y-3">
+        <p className="text-sm">Add 3–5 short claims with an icon or symbol.</p>
+        {claims.map((item, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <Input
+              className="max-w-24"
+              label="Icon"
+              maxLength={16}
+              value={item.icon}
+              onValueChange={(icon) =>
+                update({
+                  claims: claims.map((c, j) => (i === j ? { ...c, icon } : c)),
+                })
+              }
+            />
+            <Input
+              label="Claim"
+              maxLength={64}
+              value={item.label}
+              onValueChange={(label) =>
+                update({
+                  claims: claims.map((c, j) => (i === j ? { ...c, label } : c)),
+                })
+              }
+            />
+            <button
+              type="button"
+              onClick={() =>
+                update({ claims: claims.filter((_, j) => j !== i) })
+              }
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        {claims.length < 5 && (
+          <button
+            type="button"
+            className="text-sm font-bold underline"
+            onClick={() =>
+              update({ claims: [...claims, { icon: "✓", label: "" }] })
+            }
+          >
+            Add claim
+          </button>
+        )}
+      </div>
+    );
+  return (
+    <div className="space-y-3">
+      <label>
+        Tile aspect ratio{" "}
+        <select
+          value={s.tileRatio || "1:1"}
+          onChange={(e) =>
+            update({
+              tileRatio: e.target.value as StorefrontSection["tileRatio"],
+            })
+          }
+        >
+          {["1:1", "4:5", "16:9"].map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+      </label>
+      <p className="text-sm">
+        Add 2–4 photos. Match each category to your product listings.
+      </p>
+      {tiles.map((tile, i) => {
+        const patch = (image: string) =>
+          update({
+            tiles: tiles.map((t, j) => (i === j ? { ...t, image } : t)),
+          });
+        return (
+          <div key={i} className="space-y-2 rounded-lg border p-3">
+            <Input
+              label="Category"
+              maxLength={120}
+              value={tile.category}
+              onValueChange={(category) =>
+                update({
+                  tiles: tiles.map((t, j) =>
+                    i === j ? { ...t, category } : t
+                  ),
+                })
+              }
+            />
+            <Input label="Photo URL" value={tile.image} onValueChange={patch} />
+            <div className="flex justify-between">
+              <FileUploaderButton
+                className="font-bold"
+                imgCallbackOnUpload={patch}
+              >
+                Upload photo
+              </FileUploaderButton>
+              <button
+                type="button"
+                onClick={() =>
+                  update({ tiles: tiles.filter((_, j) => j !== i) })
+                }
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        );
+      })}
+      {tiles.length < 4 && (
+        <button
+          type="button"
+          className="text-sm font-bold underline"
+          onClick={() =>
+            update({ tiles: [...tiles, { category: "", image: "" }] })
+          }
+        >
+          Add collection
+        </button>
+      )}
     </div>
   );
 }

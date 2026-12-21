@@ -1,3 +1,5 @@
+import { brandSections } from "@self-sown/domain";
+import { InsertPosition } from "./design-controls";
 import { duplicateStallSection } from "@self-sown/domain";
 import { Input } from "@heroui/react";
 import {
@@ -11,6 +13,7 @@ import { useState } from "react";
 import type { ProductData } from "@/utils/parsers/product-parser-functions";
 
 interface PageEditorProps {
+  palette?: import("@self-sown/domain").StorefrontColorScheme;
   pages: StorefrontPage[];
   onChange: (pages: StorefrontPage[]) => void;
   navLinks: StorefrontNavLink[];
@@ -24,6 +27,8 @@ interface PageEditorProps {
 }
 
 const SECTION_TYPES: { type: StorefrontSectionType; label: string }[] = [
+  ...brandSections.filter((s) => s.type !== "announcement"),
+  { type: "marquee", label: "Moving Banner" },
   { type: "hero", label: "Hero" },
   { type: "about", label: "About" },
   { type: "story", label: "Our Story" },
@@ -52,6 +57,7 @@ const inputWrapperClass =
   "border-2 border-gray-300 rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-black";
 
 export default function PageEditor({
+  palette,
   pages,
   onChange,
   navLinks,
@@ -63,6 +69,7 @@ export default function PageEditor({
   blogPageSections = [],
   onBlogPageSectionsChange,
 }: PageEditorProps) {
+  const [position, setPosition] = useState("");
   const [expandedPage, setExpandedPage] = useState<string | null>(null);
   const [slugErrors, setSlugErrors] = useState<Record<string, string>>({});
 
@@ -144,6 +151,7 @@ export default function PageEditor({
       <div className="space-y-2">
         {sectionList.map((section, idx) => (
           <SectionEditor
+            palette={palette}
             key={section.id}
             section={section}
             onChange={(updated) => {
@@ -178,6 +186,11 @@ export default function PageEditor({
       </div>
 
       <div className="flex flex-wrap gap-2">
+        <InsertPosition
+          sections={sectionList}
+          value={position}
+          onChange={setPosition}
+        />
         {SECTION_TYPES.filter(
           (st) => st.type !== "contact_form" || hasSellerEmail
         ).map((st) => (
@@ -186,12 +199,18 @@ export default function PageEditor({
             type="button"
             onClick={() =>
               onSectionsChange([
-                ...sectionList,
+                ...sectionList.slice(
+                  0,
+                  position ? Number(position) : sectionList.length
+                ),
                 {
                   id: `section-${Date.now()}`,
                   type: st.type,
                   enabled: true,
                 },
+                ...sectionList.slice(
+                  position ? Number(position) : sectionList.length
+                ),
               ])
             }
             className="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 hover:border-black hover:text-black"

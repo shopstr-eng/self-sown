@@ -160,6 +160,10 @@ export type StorefrontSectionType =
   | "text"
   | "image"
   | "banner_carousel"
+  | "announcement"
+  | "claims"
+  | "editorial"
+  | "collections"
   | "marquee"
   | "contact"
   | "contact_form"
@@ -374,12 +378,18 @@ export interface StorefrontSection {
   bannerAutoplay?: boolean;
   bannerInterval?: number;
   // Marquee section: a full-width strip that continuously scrolls text and/or a
-  // logo. `heading` holds the banner text (falls back to the shop/brand name
+  // logo. `marqueeText` (legacy `heading`) holds the banner text (falls back to the shop/brand name
   // when empty); the shared `image` field holds an optional logo rendered inline
-  // with the text; `headingColor` is the text color and `marqueeBackgroundColor`
+  // with the text; `marqueeTextColor` (legacy `headingColor`) is the text color and `marqueeBackgroundColor`
   // the strip background (both default to the storefront theme). marqueeSpeed is
   // seconds per full scroll loop; marqueeDirection is the scroll direction
   // ("left" = default, content scrolls toward the left).
+  marqueeText?: string;
+  marqueeTextColor?: string;
+  dismissible?: boolean;
+  claims?: { icon: string; label: string }[];
+  tiles?: { category: string; image: string }[];
+  tileRatio?: "1:1" | "4:5" | "16:9";
   marqueeBackgroundColor?: string;
   marqueeSpeed?: number;
   marqueeDirection?: "left" | "right";
@@ -610,7 +620,43 @@ const sectionEditableFields = {
     "imageHeight",
     "imageFit",
   ],
+  announcement: [
+    ...sharedDesignFields,
+    "heading",
+    "backgroundColor",
+    "textColor",
+    "dismissible",
+  ],
+  claims: [
+    ...sharedDesignFields,
+    "heading",
+    "backgroundColor",
+    "textColor",
+    "claims",
+  ],
+  editorial: [
+    ...sharedDesignFields,
+    "heading",
+    "subheading",
+    "body",
+    "image",
+    "imagePosition",
+    "ctaText",
+    "ctaLink",
+    "backgroundColor",
+    "textColor",
+  ],
+  collections: [
+    ...sharedDesignFields,
+    "heading",
+    "tiles",
+    "tileRatio",
+    "backgroundColor",
+    "textColor",
+  ],
   marquee: [
+    "marqueeText",
+    "marqueeTextColor",
     ...sharedDesignFields,
     "heading",
     "image",
@@ -991,6 +1037,8 @@ export const STOREFRONT_SPECIFICATION_ITEM_FIELDS: ExhaustiveFieldList<
 // item contract a records editor must cover.
 export const STOREFRONT_SECTION_ITEM_FIELDS: Record<string, readonly string[]> =
   {
+    claims: ["icon", "label"],
+    tiles: ["category", "image"],
     buttons: STOREFRONT_SECTION_BUTTON_FIELDS,
     testimonials: STOREFRONT_TESTIMONIAL_FIELDS,
     items: STOREFRONT_FAQ_ITEM_FIELDS,
@@ -1078,6 +1126,7 @@ export interface StorefrontConfig {
   customFontHeadingName?: string;
   customFontBodyUrl?: string;
   customFontBodyName?: string;
+  designTokens?: import("./design-tokens").DesignTokens;
   neoShadows?: boolean;
   sections?: StorefrontSection[];
   pages?: StorefrontPage[];
@@ -1151,6 +1200,7 @@ const storefrontConfigDesignKeys = [
   "customFontHeadingName",
   "customFontBodyUrl",
   "customFontBodyName",
+  "designTokens",
   "neoShadows",
   "sections",
   "pages",

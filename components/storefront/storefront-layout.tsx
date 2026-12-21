@@ -1,3 +1,6 @@
+import { AnnouncementStack } from "@/components/storefront/sections/brand-sections";
+import { familyPattern } from "@self-sown/domain";
+import { designCss, fontWeights } from "@/components/storefront/design-styles";
 import { useContext, useEffect, useState, useMemo } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -85,24 +88,6 @@ function basicStorefront(sf: StorefrontConfig): StorefrontConfig {
     customDomain: sf.customDomain,
   };
 }
-
-const GOOGLE_FONT_OPTIONS = [
-  "Inter",
-  "Roboto",
-  "Open Sans",
-  "Lato",
-  "Montserrat",
-  "Poppins",
-  "Playfair Display",
-  "Merriweather",
-  "Raleway",
-  "Nunito",
-  "Oswald",
-  "Source Sans 3",
-  "PT Serif",
-  "Bitter",
-  "Crimson Text",
-];
 
 /** Crawler-facing product summary for the SSR text block (pre-hydration). */
 export type SsrProductSummary = {
@@ -306,7 +291,9 @@ export default function StorefrontLayout({
       if (page) return page.sections.filter((s) => s.enabled !== false);
     }
     if (storefront.sections) {
-      return storefront.sections.filter((s) => s.enabled !== false);
+      return storefront.sections.filter(
+        (s) => s.enabled !== false && s.type !== "announcement"
+      );
     }
     return [];
   }, [
@@ -721,17 +708,17 @@ export default function StorefrontLayout({
   });
 
   const logoNode = (
-    <Link href={homeHref} className="flex items-center gap-2">
+    <Link href={homeHref} className="flex min-w-0 items-center gap-2">
       {pictureUrl && (
         <img
           src={sanitizeUrl(pictureUrl)}
           alt={shopName}
-          className="h-8 w-8 rounded-full object-cover"
+          className="h-8 w-8 shrink-0 rounded-full object-cover"
           fetchPriority="high"
         />
       )}
       <span
-        className="font-heading text-lg font-bold"
+        className="font-heading min-w-0 truncate text-lg font-bold"
         style={{ color: navText }}
       >
         {shopName}
@@ -740,7 +727,7 @@ export default function StorefrontLayout({
   );
 
   const utilityNode = (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       <button
         onClick={() => void router.push("/cart")}
         className="relative rounded-md p-2 transition-colors"
@@ -997,7 +984,10 @@ export default function StorefrontLayout({
             }
           }
         `}</style>
-        <style>{themedCss}</style>
+        <style>
+          {themedCss +
+            designCss(storefront.designTokens, ".sf-layout", colors.primary)}
+        </style>
       </Head>
       <div
         className={joinClassNames(
@@ -1011,6 +1001,8 @@ export default function StorefrontLayout({
           color: "var(--sf-text)",
         }}
       >
+        <AnnouncementStack sections={storefront.sections} colors={colors} />
+        <div style={{ height: "var(--sf-bars,0px)" }} />
         <nav
           className={joinClassNames(
             "fixed top-0 right-0 left-0 z-50 border-b transition-[background-color,border-color,transform] duration-300",
@@ -1018,6 +1010,7 @@ export default function StorefrontLayout({
             navHiddenNow ? "-translate-y-full" : undefined
           )}
           style={{
+            top: "var(--sf-bars,0px)",
             backgroundColor: navTransparentNow ? "transparent" : navBg,
             borderColor: navTransparentNow ? "transparent" : navAccent + "33",
           }}
@@ -1036,7 +1029,7 @@ export default function StorefrontLayout({
               </div>
             </div>
           ) : navLayoutResolved.logoPosition === "center" ? (
-            <div className="mx-auto grid h-full max-w-6xl grid-cols-3 items-center px-4 md:px-6">
+            <div className="mx-auto grid h-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center px-4 md:px-6 lg:grid-cols-3">
               <div
                 className={joinClassNames(
                   "hidden items-center lg:flex",
@@ -1046,7 +1039,7 @@ export default function StorefrontLayout({
               >
                 {desktopNavLinkItems}
               </div>
-              <div className="flex justify-center">{logoNode}</div>
+              <div className="flex min-w-0 lg:justify-center">{logoNode}</div>
               <div className="flex justify-end">{utilityNode}</div>
             </div>
           ) : (
@@ -1336,11 +1329,11 @@ export default function StorefrontLayout({
             {activeSections.length > 0 ? (
               <div
                 className={
-                  hasNav &&
                   !transparentNav &&
                   (currentPage ||
                     activeSections[0]?.type === "hero" ||
-                    activeSections[0]?.type === "banner_carousel")
+                    activeSections[0]?.type === "banner_carousel" ||
+                    landingStyle === "hero")
                     ? navPadClass
                     : ""
                 }
@@ -1357,6 +1350,8 @@ export default function StorefrontLayout({
                     shopPicture={pictureUrl}
                     shopPubkey={shopPubkey}
                     products={sellerProducts}
+                    rhythm={storefront.designTokens?.sectionRhythm}
+                    shopPath={`${homeHref.replace(/\/$/, "")}/shop`}
                     shopSlug={shopSlug}
                   />
                 ))}
@@ -1420,14 +1415,13 @@ function buildGoogleFontsUrl(
   customBodyUrl?: string
 ): string | null {
   const fonts = new Set<string>();
-  if (heading && !customHeadingUrl && GOOGLE_FONT_OPTIONS.includes(heading))
+  if (heading && !customHeadingUrl && familyPattern.test(heading))
     fonts.add(heading);
-  if (body && !customBodyUrl && GOOGLE_FONT_OPTIONS.includes(body))
-    fonts.add(body);
+  if (body && !customBodyUrl && familyPattern.test(body)) fonts.add(body);
   if (customHeadingUrl || customBodyUrl) fonts.add("Poppins");
   if (fonts.size === 0) return null;
   const families = Array.from(fonts)
-    .map((f) => `family=${f.replace(/ /g, "+")}:wght@400;600;700`)
+    .map((f) => `family=${f.replace(/ /g, "+")}${fontWeights}`)
     .join("&");
   return `https://fonts.googleapis.com/css2?${families}&display=swap`;
 }

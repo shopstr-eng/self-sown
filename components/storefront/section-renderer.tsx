@@ -1,3 +1,4 @@
+import BrandSection from "./sections/brand-sections";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import { ProductData } from "@/utils/parsers/product-parser-functions";
 import SectionHero from "./sections/section-hero";
@@ -35,6 +36,8 @@ interface SectionRendererProps {
   isPreview?: boolean;
   previewDevice?: "desktop" | "tablet" | "mobile";
   currentProduct?: ProductData;
+  rhythm?: import("@self-sown/domain").DesignTokens["sectionRhythm"];
+  shopPath?: string;
   shopSlug?: string;
 }
 
@@ -48,6 +51,8 @@ export default function SectionRenderer({
   isPreview,
   previewDevice,
   currentProduct,
+  rhythm,
+  shopPath,
   shopSlug,
 }: SectionRendererProps) {
   if (section.enabled === false) return null;
@@ -62,6 +67,7 @@ export default function SectionRenderer({
     isPreview,
     previewDevice,
     currentProduct,
+    shopPath,
     shopSlug,
   });
   if (!body) return null;
@@ -82,6 +88,8 @@ export default function SectionRenderer({
       <div
         style={bandStyle}
         className={[
+          frame ? "sf-surface" : "",
+          spacing ? "" : "sf-rhythm",
           visibility === "mobile"
             ? "md:hidden"
             : visibility === "desktop"
@@ -107,8 +115,12 @@ export default function SectionRenderer({
       </div>
     );
   }
-  if (!bandStyle) return body;
-  return <div style={bandStyle}>{body}</div>;
+  if (!bandStyle && !rhythm) return body;
+  return (
+    <div className={rhythm ? "sf-rhythm" : undefined} style={bandStyle}>
+      {body}
+    </div>
+  );
 }
 
 function renderSectionBody({
@@ -121,9 +133,26 @@ function renderSectionBody({
   isPreview,
   previewDevice,
   currentProduct,
+  shopPath,
   shopSlug,
 }: SectionRendererProps) {
   switch (section.type) {
+    case "editorial":
+    case "claims":
+    case "collections":
+    case "announcement":
+      return (
+        <BrandSection
+          section={section}
+          colors={colors}
+          shopPath={
+            shopPath ??
+            (shopSlug ? `/stall/${encodeURIComponent(shopSlug)}/shop` : "/shop")
+          }
+          mobile={previewDevice === "mobile"}
+          preview={isPreview}
+        />
+      );
     case "hero":
       return (
         <SectionHero
