@@ -298,7 +298,10 @@ describe("purchase-tools owner scoping", () => {
 
     expect(calls).toHaveLength(1);
     expect(calls[0]!.text).toContain("WHERE seller_pubkey = $1");
-    expect(calls[0]!.params).toEqual(["seller-pubkey", 10, 5]);
+    expect(calls[0]!.params).toEqual(["seller-pubkey", 10, 5, null]);
+    await listMcpOrdersAsSeller("seller-pubkey", 10, 5, "completed");
+    expect(calls[1]!.text).toMatch(/order_status = \$4.*LIMIT/);
+    expect(calls[1]!.params).toEqual(["seller-pubkey", 10, 5, "delivered"]);
   });
 
   it("updateMcpOrderStatus refuses a non-participant without running UPDATE", async () => {
@@ -312,6 +315,17 @@ describe("purchase-tools owner scoping", () => {
 
     expect(result).toBeNull();
     expect(calls.some((c) => /UPDATE mcp_orders/.test(c.text))).toBe(false);
+  });
+
+  it("binds delivered when the seller marks an order completed", async () => {
+    const calls = recordingPool([
+      [/SELECT \* FROM mcp_orders/, [order]],
+      [/UPDATE mcp_orders/, [{ ...order, order_status: "delivered" }]],
+    ]);
+    await updateMcpOrderStatus("order-1", "completed", order.seller_pubkey);
+    expect(calls.find((c) => /UPDATE mcp_orders/.test(c.text))?.params).toEqual(
+      ["delivered", "order-1", order.seller_pubkey]
+    );
   });
 
   it("updateMcpOrderStatus scopes the UPDATE to the actor's owner column", async () => {

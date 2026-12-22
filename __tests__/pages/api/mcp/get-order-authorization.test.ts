@@ -132,9 +132,15 @@ function createResponse() {
 }
 
 async function run(
-  callerPubkey: string
+  callerPubkey: string,
+  audience = "seller"
 ): Promise<ReturnType<typeof createResponse>> {
-  mockAuthenticateRequest.mockResolvedValue({ id: 1, pubkey: callerPubkey });
+  mockAuthenticateRequest.mockResolvedValue({
+    id: 1,
+    pubkey: callerPubkey,
+    audience,
+    permissions: "read_write",
+  });
   const res = createResponse();
   await createOrderHandler(createRequest(), res as unknown as NextApiResponse);
   return res;
@@ -182,4 +188,9 @@ describe("GET /api/mcp/create-order?orderId= authorization", () => {
     const res = await run(SELLER_PK);
     expect(res.statusCode).toBe(404);
   });
+});
+
+test("shopping credentials may read purchases but not sales for the same account", async () => {
+  expect((await run(SELLER_PK, "shopping")).statusCode).toBe(403);
+  expect((await run(BUYER_PK, "shopping")).statusCode).toBe(200);
 });

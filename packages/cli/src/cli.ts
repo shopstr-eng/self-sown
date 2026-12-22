@@ -26,17 +26,20 @@ const USAGE = `selfsown — shop the Self-Sown marketplace from a terminal
 
 Usage:
   selfsown onboard --name <agent-name> [--save]
-  selfsown search <query> [--category c] [--seller pubkey] [--availability in_stock] [--location loc] [--limit n] [--offset n]
+  selfsown search <query> [--category c] [--seller pubkey] [--availability in_stock] [--location loc] [--limit n] [--offset n] [--cursor value]
   selfsown product <product-id>
   selfsown product --slug <slug> --pubkey <seller-pubkey>
   selfsown checkout create --product <id> [--quantity n] [--email e] [--payment-method m]
       [--variant id] [--size s] [--volume v] [--weight w] [--bulk-units u]
       [--discount-code code] [--mint-url url] [--cashu-token token]
       [--fiat-method m] [--subscription-frequency f] [--shipping-address '{"zip":"..."}']
-  selfsown checkout list [--limit n] [--offset n]
+  selfsown checkout list [--limit n] [--offset n] [--cursor value]
   selfsown checkout status <session-id>
   selfsown checkout complete <session-id>
   selfsown calendar <list|code|book|manage|change|cancel|rsvp|dashboard|preview|save|publish|cancelBooking> --seller <hex> [--input <json-file or ->]
+  selfsown checkout retry <session-id> [--input file|-]
+  selfsown tools [name] [--public]    List tools or inspect live parameters
+  selfsown call <name> [--input file|-] [--public]    Run an MCP tool
   selfsown version
 
 Global flags:
@@ -46,8 +49,8 @@ Global flags:
   --help             Show this help
 
 Catalog commands are public. Checkout commands need a key — onboard mints a
-free shopping key for any agent, no membership required. Calendar management requires a full seller key. Other seller tools live
-in the MCP server (see the mcpEndpoint field returned by onboard).
+free shopping key for any agent, no membership required. Calendar management requires a full seller key. Use tools and call for listings, storefront settings, orders and messages.
+Use --public to ignore credentials. Signatures and payment approvals still apply.
 Output is JSON on stdout; errors are JSON on stderr, exit 1 (2 for usage).`;
 
 export class CliError extends Error {
@@ -92,6 +95,7 @@ export interface ParsedArgs {
 
 /** Flags that never take a value — they must not swallow the next token. */
 const BOOLEAN_FLAGS: ReadonlySet<string> = new Set([
+  "public",
   "save",
   "raw",
   "help",
@@ -222,6 +226,15 @@ function resolveConnection(
   const explicitBase = stringFlag(flags, "base-url") ?? env[BASE_URL_ENV];
   const directKey = stringFlag(flags, "api-key") ?? env[API_KEY_ENV];
   if (directKey !== undefined && directKey.trim() !== "") {
+    if (
+      !hasFlag(flags, "api-key") &&
+      validateBaseUrl(explicitBase ?? DEFAULT_BASE_URL) !==
+        validateBaseUrl(env[BASE_URL_ENV] ?? DEFAULT_BASE_URL)
+    )
+      throw new CliError(
+        "Environment key does not match this --base-url. Set SELF_SOWN_BASE_URL for this credential.",
+        { usage: true }
+      );
     return {
       baseUrl: validateBaseUrl(explicitBase ?? DEFAULT_BASE_URL),
       apiKey: directKey.trim(),
@@ -276,6 +289,7 @@ async function apiRequest(
   let response: Response;
   try {
     response = await fetchImpl(request.url, {
+      redirect: "error",
       method: request.method,
       headers,
       body: request.body ? JSON.stringify(request.body) : undefined,
@@ -398,7 +412,13 @@ async function runSearch(
   }
   const params = new URLSearchParams();
   params.set("q", query);
-  for (const flag of ["category", "seller", "availability", "location"]) {
+  for (const flag of [
+    "category",
+    "seller",
+    "availability",
+    "location",
+    "cursor",
+  ]) {
     const value = stringFlag(flags, flag);
     if (value) params.set(flag, value);
   }
@@ -507,6 +527,8 @@ async function runCheckout(
       if (limit !== undefined) params.set("limit", String(limit));
       const offset = intFlag(flags, "offset", 0);
       if (offset !== undefined) params.set("offset", String(offset));
+      const cursor = stringFlag(flags, "cursor");
+      if (cursor) params.set("cursor", cursor);
       const query = params.toString();
       return apiRequest(ctx.fetchImpl, {
         method: "GET",
@@ -527,6 +549,19 @@ async function runCheckout(
         apiKey,
       });
     }
+    case "retry": {
+      const id = positionals[2];
+      if (!id || !/^[-a-zA-Z0-9_]+$/.test(id))
+        throw new CliError("checkout retry requires a session id", {
+          usage: true,
+        });
+      return apiRequest(ctx.fetchImpl, {
+        method: "POST",
+        url: `${ctx.baseUrl}/api/ucp/checkout/sessions/${id}/retry`,
+        apiKey,
+        body: readInput(flags),
+      });
+    }
     case "complete": {
       const sessionId = positionals[2];
       if (!sessionId) {
@@ -542,9 +577,152 @@ async function runCheckout(
     }
     default:
       throw new CliError(
-        `unknown checkout subcommand "${subcommand ?? ""}" — expected create, list, status, or complete`,
+        `unknown checkout subcommand "${subcommand ?? ""}" — expected create, list, status, retry, or complete`,
         { usage: true }
       );
+  }
+}
+
+function readInput(flags: ParsedArgs["flags"]): Record<string, unknown> {
+  const file = stringFlag(flags, "input");
+  if (file === undefined) return {};
+  try {
+    const obj = JSON.parse(readFileSync(file === "-" ? 0 : file, "utf8"));
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
+  } catch {
+    /* Don't echo private input. */
+  }
+  throw new CliError("Expected a JSON object from --input file or stdin", {
+    usage: true,
+  });
+}
+
+// Self-sown's Streamable HTTP endpoint negotiates JSON responses. Keep one
+// session for discovery + invocation and never replay a call on expiry.
+async function runTool(
+  ctx: CommandContext,
+  positionals: string[],
+  flags: ParsedArgs["flags"]
+) {
+  const [cmd, name] = positionals;
+  if (
+    (cmd === "call" && !name) ||
+    positionals.length > 2 ||
+    Object.keys(flags).some(
+      (k) =>
+        ![
+          "api-key",
+          "base-url",
+          "public",
+          "raw",
+          ...(cmd === "call" ? ["input"] : []),
+        ].includes(k)
+    )
+  )
+    throw new CliError("Use tools [name] or call <name> [--input file|-]", {
+      usage: true,
+    });
+  const args = readInput(flags);
+  const headers: Record<string, string> = {
+    Accept: "application/json, text/event-stream",
+    "Content-Type": "application/json",
+  };
+  if (ctx.apiKey) headers.Authorization = `Bearer ${ctx.apiKey}`;
+  const url = ctx.baseUrl + "/api/mcp";
+  let sequence = 0;
+  async function rpc(method: string, params: Record<string, unknown> = {}) {
+    const notification = method === "notifications/initialized";
+    const id = notification ? undefined : ++sequence;
+    const res = await ctx.fetchImpl(url, {
+      method: "POST",
+      redirect: "error",
+      headers: { ...headers },
+      body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+    });
+    if (!res.ok)
+      throw new CliError(`MCP ${method} returned HTTP ${res.status}`, {
+        status: res.status,
+        retryAfterSeconds: Number(res.headers.get("retry-after")) || undefined,
+      });
+    if (notification) return;
+    const data = await res.text().then((text) => {
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new CliError("Invalid MCP JSON");
+      }
+    });
+    if (data.error)
+      throw new CliError(data.error.message || "MCP request failed", {
+        code: String(data.error.code),
+      });
+    if (data.id !== id || !data.result)
+      throw new CliError("Invalid MCP response");
+    if (method === "initialize") {
+      const session = res.headers.get("mcp-session-id");
+      if (!session) throw new CliError("Missing MCP session");
+      headers["Mcp-Session-Id"] = session;
+      headers["MCP-Protocol-Version"] = data.result.protocolVersion;
+    }
+    return data.result;
+  }
+  try {
+    await rpc("initialize", {
+      protocolVersion: "2025-06-18",
+      clientInfo: { name: "selfsown", version: CLI_VERSION },
+      capabilities: {},
+    });
+    await rpc("notifications/initialized");
+    const tools = [];
+    const seen = new Set<string>();
+    let cursor: string | undefined;
+    do {
+      const page = await rpc("tools/list", { cursor });
+      tools.push(...page.tools);
+      cursor = page.nextCursor;
+      if (cursor) {
+        if (seen.has(cursor)) throw new CliError("Repeated discovery cursor");
+        seen.add(cursor);
+      }
+    } while (cursor);
+    if (!name)
+      return tools.map(({ name, description }) => ({ name, description }));
+    const tool = tools.find((t) => t.name === name);
+    if (!tool)
+      throw new CliError(
+        "Unknown or unavailable tool for this credential. Run selfsown tools.",
+        { code: "TOOL_UNAVAILABLE" }
+      );
+    if (cmd === "tools") return tool;
+    for (const k of Object.keys(args))
+      if (!Object.hasOwn(tool.inputSchema?.properties ?? {}, k))
+        throw new CliError("Unknown parameter. Check selfsown tools " + name, {
+          usage: true,
+        });
+    const result = await rpc("tools/call", { name, arguments: args });
+    if (result.isError)
+      throw new CliError(result.content?.[0]?.text || "MCP tool failed", {
+        code: "TOOL_ERROR",
+      });
+    if (result.structuredContent !== undefined) return result.structuredContent;
+    if (result.content?.length === 1 && result.content[0].type === "text") {
+      try {
+        return JSON.parse(result.content[0].text);
+      } catch {
+        /* Retain non-JSON content blocks. */
+      }
+    }
+    return result;
+  } finally {
+    if (headers["Mcp-Session-Id"])
+      await ctx
+        .fetchImpl(url, {
+          method: "DELETE",
+          headers,
+          redirect: "error",
+          signal: AbortSignal.timeout(5000),
+        })
+        .catch(() => {});
   }
 }
 
@@ -580,13 +758,14 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
     }
 
     if (
+      command !== "tools" &&
+      command !== "call" &&
       command !== "onboard" &&
       command !== "search" &&
       command !== "product" &&
       command !== "calendar" &&
       command !== "checkout"
     ) {
-      err(USAGE);
       throw new CliError(`unknown command "${command}"`, { usage: true });
     }
 
@@ -595,6 +774,8 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
     // only gates authenticated checkout calls — an existing saved key must
     // not block searching or onboarding against another host.
     const { baseUrl, apiKey }: CliConnection =
+      ((command === "tools" || command === "call") &&
+        !hasFlag(flags, "public")) ||
       command === "checkout" ||
       (command === "calendar" &&
         ["dashboard", "preview", "save", "publish", "cancelBooking"].includes(
@@ -608,6 +789,28 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
                 DEFAULT_BASE_URL
             ),
           };
+    let endpoint: URL;
+    try {
+      endpoint = new URL(baseUrl);
+    } catch {
+      throw new CliError("Invalid --base-url", { usage: true });
+    }
+    if (
+      endpoint.username ||
+      endpoint.password ||
+      endpoint.search ||
+      endpoint.hash ||
+      (endpoint.protocol !== "https:" &&
+        !["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname) &&
+        (apiKey ||
+          command === "onboard" ||
+          command === "calendar" ||
+          command === "call"))
+    )
+      throw new CliError(
+        "Use HTTPS or local loopback without embedded credentials or query parameters.",
+        { usage: true }
+      );
     const ctx: CommandContext = {
       fetchImpl,
       baseUrl,
@@ -619,22 +822,18 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
 
     let result: unknown;
     switch (command) {
+      case "tools":
+      case "call":
+        result = await runTool(ctx, positionals, flags);
+        break;
       case "calendar": {
-        const file = stringFlag(flags, "input"),
-          seller = stringFlag(flags, "seller"),
+        const seller = stringFlag(flags, "seller"),
           action = positionals[1];
         if (!action || !seller)
           throw new CliError("calendar requires action and --seller", {
             usage: true,
           });
-        let data: Record<string, unknown> = {};
-        if (file) {
-          try {
-            data = JSON.parse(readFileSync(file === "-" ? 0 : file, "utf8"));
-          } catch {
-            throw new CliError("Expected JSON input", { usage: true });
-          }
-        }
+        const data = readInput(flags);
         result = await apiRequest(fetchImpl, {
           method: "POST",
           url: `${baseUrl}/api/calendar`,

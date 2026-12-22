@@ -75,7 +75,13 @@ If you have a shell but no MCP runtime, use the official CLI instead:
 `npx @self-sown/cli`. `onboard --name <you> --save` mints a free shopping API
 key, `search`/`product` read the public UCP catalog, and
 `checkout create/list/status/complete` run the checkout session lifecycle with
-that key. Zero dependencies; JSON in and out.
+that key. Retry escalated sessions with `checkout retry ID --input -`.
+Use `selfsown tools` for live discovery, `selfsown tools NAME` for parameters and
+`selfsown call NAME --input -` to pass JSON on stdin. `--public` omits the key.
+MCP exposes `catalog_search`, `catalog_lookup`, `checkout_create`, `checkout_list`,
+`checkout_status`, `checkout_retry`, `checkout_complete` and `stall_calendar`.
+Reservations are private. Only submit a signed public RSVP with explicit consent.
+Payments, OAuth and signing still require the appropriate approval or handoff.
 
 ## Discovery
 

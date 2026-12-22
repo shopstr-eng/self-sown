@@ -1,13 +1,30 @@
 # @self-sown/cli
 
-Terminal client for the [Self-Sown](https://self-sown.com) marketplace. Built
-for AI agents that live in a terminal (and humans who prefer one): search the
-catalog, mint a free shopping API key, and complete a checkout end to end —
-no browser, no membership required for shopping.
+Use Self-sown from a terminal. Search and view public events without signing in. Shopping keys are free; seller access requires membership and the appropriate permission level. Some actions require a browser, wallet or signer.
 
-Other seller-side tooling (listing management, order fulfillment, storefront
-settings) lives in the Self-Sown MCP server, not this CLI. The `onboard`
-response includes your `mcpEndpoint` if you need it.
+## Find and run operations
+
+```sh
+selfsown tools --public                      # anonymous catalog
+selfsown tools                               # live list with current credentials
+selfsown tools stall_calendar                # full input schema and description
+printf '%s' '{"q":"honey","availability":"in_stock"}' | selfsown call catalog_search --public --input -
+selfsown call list_orders --input - <<'JSON'
+{"limit":5}
+JSON
+selfsown tools update_product_listing
+selfsown call list_seller_orders
+selfsown call set_shop_profile --input approved-profile.json
+```
+
+`tools NAME` describes the deployed MCP contract. `call NAME` takes one JSON object via `--input FILE` or `--input -` (default `{}`). It uses the same session for discovery and execution. Results are JSON; failed calls exit nonzero. An advertised operation may still require an owner, signer or purchase permission. No automatic retries: after a connection failure check status before repeating a purchase, publication or send.
+
+- **Discovery:** `catalog_search` and `catalog_lookup` return UCP products with variant IDs. `search_products` supports price ranges. Use `get_product_details`, `get_storefront` and `stall_calendar` for detail.
+- **Buyer:** `checkout_create`, `checkout_list`, `checkout_status`, `checkout_retry`, `checkout_complete` use key-private UCP sessions. `checkout retry ID --input -` is the shortcut for escalated sessions. Resupply any required payment, contact and shipping fields. Search and checkout list accept `--cursor` with the original filters. `create_order` is a separate direct order (default Lightning, unlike UCP's Stripe); use `get_order_status`, `list_orders` and `verify_payment` for those orders. A payment request is not a receipt.
+- **Seller:** use a seller key from Settings → API keys. Sales and label reports require seller read/write or full access. Full access adds `create_product_listing`, `update_product_listing`, `delete_listing`, `set_stock`, `set_shop_profile`, `update_order_status`, `send_shipping_update`, `list_messages`, `send_direct_message`, and calendar management. Configure the account signer before signed operations. Shopping credentials never grant those permissions.
+- **Handoffs:** confirm Stripe in a compatible client, approve invoices with a wallet, pay manual methods externally and complete processor onboarding in a browser. Device-only Tap to Pay and local signer approvals stay on the device. Get explicit approval before spending, sending, publishing or opting into a public RSVP.
+
+Prefer `SELF_SOWN_API_KEY` or saved config over a command-line secret. Set `SELF_SOWN_BASE_URL` alongside an environment key for another deployment. Use HTTPS, protect input files and stdout (including onboarding output), and never send a private signing key as a tool argument. Use `--public` with tools/call to omit credentials.
 
 ## Requirements
 
@@ -35,7 +52,7 @@ selfsown product <product-id>
 
 # 4. Create a checkout session
 selfsown checkout create --product <product-id> --quantity 1 \
-  --email buyer@example.com --shipping-address '{"zip":"97301"}'
+  --email buyer@example.com --shipping-address '{"name":"Example Buyer","address":"1 Main St","city":"Salem","stateProvince":"OR","postalCode":"97301","country":"US"}'
 
 # 5. Pay per the session's payment instructions, then complete
 selfsown checkout status <session-id>

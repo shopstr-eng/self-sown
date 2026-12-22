@@ -1,3 +1,4 @@
+import { registerCheckout } from "@/mcp/tools/ucp";
 import { registerCalendar } from "@/mcp/tools/calendar";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { randomUUID } from "crypto";
@@ -170,7 +171,7 @@ export function registerPurchaseTools(
 
   reg(
     "create_order",
-    "Place an order for a product. Supports Bitcoin payment methods: lightning (Bitcoin Lightning invoice) or cashu (ecash tokens). Supports selecting product specifications (size, volume, weight, bulk bundle) and providing a shipping address. To start a recurring Subscribe & Save order, pass subscriptionFrequency (only for products that offer subscriptions); recurring orders are billed via Stripe regardless of the chosen Bitcoin paymentMethod. Requires a shopping or seller API key.",
+    "Place an order for a product. Supports stripe (confirm with Stripe), fiat (pay externally), lightning (Bitcoin Lightning invoice) or cashu (ecash tokens). Supports selecting product specifications (size, volume, weight, bulk bundle) and providing a shipping address. To start a recurring Subscribe & Save order, pass subscriptionFrequency (only for products that offer subscriptions); recurring orders are billed via Stripe regardless of the chosen Bitcoin paymentMethod. Requires a shopping or seller API key.",
     {
       productId: z.string().describe("The product event ID to purchase"),
       // Bounded like limit/offset below: quantity multiplies unit price into
@@ -231,11 +232,18 @@ export function registerPurchaseTools(
         .describe(
           "Buyer email for order confirmation. Required when starting a recurring subscription (subscriptionFrequency)."
         ),
+      fiatMethod: z
+        .string()
+        .trim()
+        .min(1)
+        .max(100)
+        .optional()
+        .describe("Seller manual payment option for fiat"),
       paymentMethod: z
-        .enum(["lightning", "cashu"])
+        .enum(["lightning", "cashu", "stripe", "fiat"])
         .optional()
         .describe(
-          "Payment method: lightning (default, Bitcoin Lightning invoice) or cashu (ecash tokens)"
+          "Payment method: lightning (default, Bitcoin Lightning invoice), cashu (ecash tokens), stripe or fiat"
         ),
       mintUrl: z
         .string()
@@ -265,6 +273,7 @@ export function registerPurchaseTools(
         shippingAddress,
         discountCode,
         buyerEmail,
+        fiatMethod,
         paymentMethod,
         mintUrl,
         cashuToken,
@@ -291,6 +300,7 @@ export function registerPurchaseTools(
           shippingAddress,
           discountCode,
           buyerEmail,
+          fiatMethod,
           paymentMethod,
           mintUrl,
           cashuToken,
@@ -340,6 +350,7 @@ export function registerPurchaseTools(
             shippingAddress,
             discountCode,
             buyerEmail,
+            fiatMethod,
             paymentMethod: subscriptionFrequency
               ? "stripe"
               : paymentMethod || "lightning",
@@ -383,11 +394,12 @@ export function registerPurchaseTools(
 
   // Buyer-side x402 tooling (pay any HTTP 402 lnbtc challenge, including
   // this marketplace's own, from the stored Cashu wallet).
+  registerCheckout(server, apiKey, token);
   registerX402Tools(reg, apiKey);
 
   reg(
     "get_order_status",
-    "Check the status of an existing order. Works for orders you bought (as buyer) or sold (as seller). Requires a shopping or seller API key.",
+    "Check the status of an existing order. Buyers can read their purchases. Sales require a seller key with order access. Requires a shopping or seller API key.",
     {
       orderId: z.string().describe("The order ID to check"),
     },
@@ -397,7 +409,7 @@ export function registerPurchaseTools(
 
       try {
         const orderRes = await fetch(
-          `${baseUrl}/api/mcp/create-order?orderId=${orderId}`,
+          `${baseUrl}/api/mcp/create-order?orderId=${encodeURIComponent(orderId)}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         const data = await orderRes.json();
@@ -554,7 +566,7 @@ export function registerPurchaseTools(
 
   reg(
     "get_payment_methods",
-    "Get available payment methods for a specific seller. Shows which Bitcoin payment options (lightning, cashu) the seller accepts, along with any payment method discounts.",
+    "Get available payment methods for a specific seller. Lists Bitcoin options, connected Stripe and manual fiat options with seller discounts. Checkout validates eligibility.",
     {
       sellerPubkey: z.string().describe("The seller's public key (hex)"),
     },
@@ -562,7 +574,7 @@ export function registerPurchaseTools(
       const startTime = Date.now();
 
       try {
-        const { fetchAllProfilesFromDb } =
+        const { fetchAllProfilesFromDb, getStripeConnectAccount } =
           await import("@/utils/db/db-service");
         const profiles = await fetchAllProfilesFromDb();
         const { pickLatestSellerProfileEvent } =
@@ -615,11 +627,21 @@ export function registerPurchaseTools(
           description: "Pay with Cashu ecash tokens",
         });
 
-        const discounts = content.paymentMethodDiscounts || {};
-        const bitcoinDiscount = discounts.bitcoin
-          ? { bitcoin: discounts.bitcoin }
-          : null;
-
+        const stripe = await getStripeConnectAccount(sellerPubkey);
+        if (stripe?.charges_enabled)
+          methods.push({
+            method: "stripe",
+            available: true,
+            description: "Confirm payment through Stripe",
+          });
+        if (Array.isArray(content.fiat_options) && content.fiat_options.length)
+          methods.push({
+            method: "fiat",
+            available: true,
+            options: content.fiat_options,
+            description: "Pay the seller externally",
+          });
+        const discounts = content.paymentMethodDiscounts;
         return {
           content: [
             {
@@ -629,7 +651,10 @@ export function registerPurchaseTools(
                   sellerPubkey,
                   sellerName: content.name || content.display_name || null,
                   paymentMethods: methods,
-                  discounts: bitcoinDiscount,
+                  discounts:
+                    discounts && Object.keys(discounts).length
+                      ? discounts
+                      : null,
                   _meta: {
                     responseTimeMs: Date.now() - startTime,
                     dataSource: "cached_db",
@@ -884,10 +909,17 @@ export function registerPurchaseTools(
         .optional()
         .describe("Offset for pagination (default 0)"),
       status: z
-        .string()
+        .enum([
+          "pending",
+          "confirmed",
+          "shipped",
+          "delivered",
+          "completed",
+          "cancelled",
+        ])
         .optional()
         .describe(
-          "Filter by order status: pending, confirmed, shipped, delivered, cancelled"
+          "Filter by order status: pending, confirmed, shipped, delivered (also accepts completed), cancelled"
         ),
     },
     async (params) => {
@@ -898,23 +930,22 @@ export function registerPurchaseTools(
         const { listMcpOrdersAsSeller, formatOrderForResponse } =
           await import("@/mcp/tools/purchase-tools");
 
-        let orders = await listMcpOrdersAsSeller(
+        const orders = await listMcpOrdersAsSeller(
           apiKey.pubkey,
           params.limit || 50,
-          params.offset || 0
+          params.offset || 0,
+          params.status
         );
-
-        if (params.status) {
-          orders = orders.filter((o) => o.order_status === params.status);
-        }
-
         return {
           content: [
             {
               type: "text" as const,
               text: JSON.stringify(
                 {
-                  orders: orders.map(formatOrderForResponse),
+                  orders: orders.map((order) => ({
+                    ...formatOrderForResponse(order),
+                    buyerPubkey: order.buyer_pubkey,
+                  })),
                   total: orders.length,
                   _meta: {
                     responseTimeMs: Date.now() - startTime,

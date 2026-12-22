@@ -302,6 +302,7 @@ function parseProductEvent(event: NostrEvent, includeContent = false) {
       variant: t[3] || undefined,
     }));
 
+  const handling = Number(getTagValue(tags, "handling_time")?.trim() || NaN);
   const pickupLocations = getAllTagValues(tags, "pickup_location");
 
   return {
@@ -323,6 +324,20 @@ function parseProductEvent(event: NostrEvent, includeContent = false) {
     currency,
     shippingType,
     shippingCost,
+    handlingTimeDays:
+      Number.isFinite(handling) && handling >= 0
+        ? Math.floor(handling)
+        : undefined,
+    shipsToCountries: getAllTagValues(tags, "ships_to"),
+    ...(includeContent && {
+      pageConfig: (() => {
+        try {
+          return JSON.parse(getTagValue(tags, "page_config") || "null");
+        } catch {
+          return null;
+        }
+      })(),
+    }),
     quantity: getTagValue(tags, "quantity")
       ? Number(getTagValue(tags, "quantity"))
       : undefined,

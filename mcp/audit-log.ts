@@ -45,6 +45,7 @@ const SENSITIVE_KEY_PATTERNS = [
   /message/i,
   /^content$/i,
   /address/i,
+  /^buyerEmail$/i,
   /invoice/i,
   /bolt11/i,
   /^file/i,

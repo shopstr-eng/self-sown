@@ -114,18 +114,24 @@ export async function listMcpOrders(
   }
 }
 
+// Both public spellings represent the single terminal fulfillment state in Postgres.
+function storedStatus(status: string) {
+  return status === "completed" ? "delivered" : status;
+}
+
 export async function listMcpOrdersAsSeller(
   sellerPubkey: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
+  status?: string
 ): Promise<McpOrder[]> {
   const pool = getDbPool();
   let client;
   try {
     client = await pool.connect();
     const result = await client.query(
-      `SELECT * FROM mcp_orders WHERE seller_pubkey = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3`,
-      [sellerPubkey, limit, offset] as any[]
+      `SELECT * FROM mcp_orders WHERE seller_pubkey = $1 AND ($4::text IS NULL OR order_status = $4) ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
+      [sellerPubkey, limit, offset, status ? storedStatus(status) : null]
     );
     return result.rows;
   } finally {
@@ -179,7 +185,7 @@ export async function updateMcpOrderStatus(
        WHERE order_id = $2
          AND ${ownerColumn} = $3
        RETURNING *`,
-      [orderStatus, orderId, actorPubkey]
+      [storedStatus(orderStatus), orderId, actorPubkey]
     );
     if (result.rows.length === 0) return null;
     return result.rows[0];

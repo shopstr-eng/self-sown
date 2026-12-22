@@ -1,3 +1,4 @@
+import { registerCatalog } from "./tools/ucp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerReadTools } from "./tools/read-tools";
 import { registerResources } from "./resources";
@@ -18,6 +19,7 @@ export function createMcpServer(context?: ToolContext): McpServer {
   );
 
   registerReadTools(server, context);
+  registerCatalog(server, context);
   registerResources(server);
 
   return server;

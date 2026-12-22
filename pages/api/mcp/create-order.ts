@@ -1,5 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { authenticateRequest, initializeApiKeysTable } from "@/utils/mcp/auth";
+import {
+  authenticateRequest,
+  initializeApiKeysTable,
+  canUseSellerReadTools,
+} from "@/utils/mcp/auth";
 import { recordRequest } from "@/utils/mcp/metrics";
 import {
   getMcpOrder,
@@ -442,7 +446,12 @@ export default async function handler(
     if (req.method === "GET") {
       const { orderId } = req.query;
       if (orderId && typeof orderId === "string") {
-        return await handleGetOrder(res, orderId, apiKey.pubkey);
+        return await handleGetOrder(
+          res,
+          orderId,
+          apiKey.pubkey,
+          canUseSellerReadTools(apiKey)
+        );
       }
       return await handleListOrders(req, res, apiKey.pubkey);
     }
@@ -739,7 +748,8 @@ function formatCreateOrderResult(
 async function handleGetOrder(
   res: NextApiResponse,
   orderId: string,
-  callerPubkey: string
+  callerPubkey: string,
+  allowSeller: boolean
 ) {
   try {
     const order = await getMcpOrder(orderId);
@@ -750,7 +760,7 @@ async function handleGetOrder(
     // Buyer OR seller may read the order; a third party's key still gets 403.
     if (
       order.buyer_pubkey !== callerPubkey &&
-      order.seller_pubkey !== callerPubkey
+      (!allowSeller || order.seller_pubkey !== callerPubkey)
     ) {
       return res
         .status(403)

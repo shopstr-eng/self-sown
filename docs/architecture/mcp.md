@@ -13,10 +13,23 @@ Model Context Protocol server lets AI agents participate as buyers and sellers â
 
 ## Tools (categories)
 
-- **Read** (any key): product/company search & details, reviews, discount-code check, payment methods. Responses include subscription info, variant options, herdshare agreements, pickup locations, required customer info, payment method discounts, free shipping.
-- **Purchase** (`read_write`+): `create_order` (stripe/lightning/cashu/fiat), `verify_payment`, `get_order_status`, `list_orders`, full subscription CRUD, `list_seller_orders`, `get_email_analytics` (seller-private email-flow engagement + conversion stats), `get_notifications`.
+- **Read** (public catalog; payment methods require a key): product/company search & details, reviews, discount-code check, payment methods. Responses include subscription info, variant options, herdshare agreements, pickup locations, required customer info, payment method discounts, free shipping.
+- **Purchase** (shopping or seller `read_write`+): `create_order` (stripe/lightning/cashu/fiat), `verify_payment`, `get_order_status`, `list_orders`, seller read/write or full access for `list_seller_orders`, `get_email_analytics` (seller-private email-flow engagement + conversion stats), `get_notifications`.
 - **Write** (`full_access` + stored nsec): profile/shop kinds (0/30019), product CRUD (30402), reviews (31555 + NIP-22 replies via 1111), community posts, NIP-17 DMs, relay/blossom config (10002/10063), media upload (24242), discount codes, Cashu wallet ops (7375/17375), order/shipping/address updates, message read state, email-flow management.
-- **Not exposed via MCP**: Shippo shipping-label purchase and return-label generation are seller-dashboard actions (Herd-gated, billed to the seller's own connected Shippo account) and are intentionally **not** agent tools. Agents can still read and update order shipping status/addresses through the write tools above. See `docs/architecture/features.md` â†’ "Shipping Labels (Shippo, Herd-gated)".
+- **Shipping:** `purchase_shipping_label` buys an outbound label for an eligible owned order after authorization. Shippo OAuth and return label setup remain dashboard actions.
+
+## Web/mobile and terminal coverage
+
+The CLI previously offered only catalog and checkout shortcuts plus calendar actions. `selfsown tools [NAME]` and `selfsown call NAME --input -` now use the deployed tools/list and tools/call, including seller features. See `packages/cli/README.md` for commands and approval handoffs. `cli-parity.test.ts` snapshots names and inputs; review changes against the service contracts before updating it.
+
+| Workflow | Coverage and remaining app handoffs |
+| --- | --- |
+| Discovery | `catalog_search` and `catalog_lookup` expose UCP filters, cursor, variant IDs and inventory alongside existing price search. Product details include shipping destinations, handling and page configuration. |
+| Checkout | `checkout_*` delegates create/list/status/retry/complete to the original key-private routes. Direct `create_order` now includes Stripe, manual fiat and `fiatMethod`; payment confirmation stays with the provider. |
+| Listings and stall | Existing signed listing CRUD, stock, shop layout, policies and domain tools are accessible from the terminal. Use the app for visual editing and OAuth. |
+| Orders | Buyer history and verification are separate from seller-only sales, shipping and fulfillment. Reports cover agent orders, not every encrypted app conversation. |
+| Messaging | Full seller signer required for encrypted message read/send and read markers. No automatic dispatch. |
+| Calendar | `stall_calendar` includes discovery, verified reminders, private reservations and signed event sync. Direct CLI guest commands also support anonymous web bookings. |
 
 ## Payment methods
 
@@ -32,11 +45,11 @@ Model Context Protocol server lets AI agents participate as buyers and sellers â
 - `POST /api/mcp/onboard` â€” zero-touch registration. Generates a Nostr keypair when `pubkey` omitted (returns `nsec`); reuses identity when provided. Always returns `npub`. Rate-limited 10/IP/hour.
 - `GET /api/mcp/status` â€” health + metrics (`utils/mcp/metrics.ts`).
 - **Pricing in protocol**: Every product response has structured `pricing` block. Order creation returns HTTP 402 with payment instructions when Stripe is required.
-- **Response metadata**: All MCP tool responses include `_meta` (`responseTimeMs`, `dataSource`, `dataFreshness`, `resultCount`); HTTP responses include `X-Response-Time`.
+- **Response metadata**: Many MCP tool responses include `_meta` (`responseTimeMs`, `dataSource`, `dataFreshness`, `resultCount`); HTTP responses include `X-Response-Time`.
 
 ## CLI (terminal agents)
 
-`packages/cli` (`@self-sown/cli` on npm, bin `selfsown`) is the zero-dependency terminal client for agents without an MCP runtime. It wraps the public UCP catalog endpoints plus the Bearer-authed checkout session lifecycle, and `onboard` mints free `shopping`-audience keys via `POST /api/mcp/onboard`. Seller tooling stays in MCP; the CLI is shopping-only. Saved keys live at `~/.config/selfsown/config.json` (mode 0600) and are origin-bound to the base URL that minted them.
+`packages/cli` (`@self-sown/cli` on npm, bin `selfsown`) is the zero-dependency terminal client for agents without an MCP runtime. It wraps the public UCP catalog endpoints plus the Bearer-authed checkout session lifecycle, and `onboard` mints free `shopping`-audience keys via `POST /api/mcp/onboard`. The CLI also calls the live MCP tool registry with the current key, including seller operations. Saved keys live at `~/.config/selfsown/config.json` (mode 0600) and are origin-bound to the base URL that minted them.
 
 ## Self-host (Wrangler)
 

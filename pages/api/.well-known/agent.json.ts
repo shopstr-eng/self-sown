@@ -20,11 +20,15 @@ export default function handler(_req: NextApiRequest, res: NextApiResponse) {
     cli: {
       package: "@self-sown/cli",
       install: "npm install -g @self-sown/cli",
+      discovery: "selfsown tools [name]",
+      invoke: "selfsown call <name> --input -",
       quickstart: "npx @self-sown/cli onboard --name my-agent --save",
       documentation: `${baseUrl}/developers`,
     },
     logo: `${baseUrl}/self-sown-black.png`,
     capabilities: {
+      discovery:
+        "Use MCP tools/list for the complete key-specific schemas, including catalog_search, catalog_lookup, checkout_create, checkout_list, checkout_status, checkout_retry and checkout_complete. Seller actions require a seller credential.",
       tools: [
         {
           name: "search_products",
@@ -142,9 +146,19 @@ export default function handler(_req: NextApiRequest, res: NextApiResponse) {
           permissions: "read",
         },
         {
+          name: "stall_calendar",
+          description:
+            "Public list, private guest bookings and verified reminders, opt-in signed RSVPs and seller calendar editing. Inspect tools/list for action-specific inputs.",
+          parameters: {
+            seller: { type: "string", required: true },
+            action: { type: "string", required: true },
+          },
+          permissions: "read",
+        },
+        {
           name: "create_order",
           description:
-            "Place an order for a product. Supports multiple payment methods. Requires read_write or full_access API key.",
+            "Place an order with a shopping key or purchase-enabled seller key. Recurring orders require Stripe and buyerEmail.",
           parameters: {
             productId: {
               type: "string",
@@ -156,6 +170,12 @@ export default function handler(_req: NextApiRequest, res: NextApiResponse) {
               optional: true,
               description: "Quantity to order (default 1)",
             },
+            selectedSize: { type: "string", optional: true },
+            selectedWeight: { type: "string", optional: true },
+            selectedVolume: { type: "string", optional: true },
+            selectedBulkUnits: { type: "integer", optional: true },
+            shippingAddress: { type: "object", optional: true },
+            subscriptionFrequency: { type: "string", optional: true },
             buyerEmail: {
               type: "string",
               optional: true,
@@ -170,7 +190,7 @@ export default function handler(_req: NextApiRequest, res: NextApiResponse) {
               type: "string",
               optional: true,
               description:
-                "Payment method: stripe (default), lightning, cashu, or fiat",
+                "Payment method: stripe, lightning (MCP default), cashu, or fiat",
             },
             mintUrl: {
               type: "string",

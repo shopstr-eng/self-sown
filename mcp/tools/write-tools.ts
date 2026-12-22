@@ -3363,7 +3363,7 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
       orderId: z.string().describe("The order ID to update"),
       status: z
         .enum(["confirmed", "shipped", "delivered", "completed", "cancelled"])
-        .describe("New order status"),
+        .describe("New order status (completed is stored as delivered)"),
       buyerPubkey: z
         .string()
         .optional()
@@ -3462,7 +3462,7 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
               ["p", order.buyer_pubkey, relayHint],
               ["subject", subjectMap[params.status] || "order-info"],
               ["order", params.orderId],
-              ["status", params.status],
+              ["status", updatedOrder.order_status],
               ["b", order.buyer_pubkey],
             ];
             if (params.productAddress) {
@@ -3538,7 +3538,7 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
         return successResponse(
           {
             orderId: params.orderId,
-            status: params.status,
+            status: updatedOrder.order_status,
             orderUpdated: true,
             notificationSent,
           },

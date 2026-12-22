@@ -44,3 +44,11 @@ none of which typecheck or happy-path tests catch.
 
 **How to apply:** any future publishable package or bin in this repo; copy
 packages/cli as the template.
+
+## CLI and agent compatibility
+
+Keep generic terminal operations tied to live MCP discovery, not a second static command catalog. A lost session after a write is an indeterminate result, not authorization to try again.
+
+**Why:** Deployments and installed CLI versions can be updated independently. A failed response may already have charged a buyer, booked a guest or notified a customer.
+
+**How to apply:** Discover and invoke on the same authenticated session, keep existing shortcuts compatible, and require callers to check state before repeating a side effect.

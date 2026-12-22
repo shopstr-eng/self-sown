@@ -380,3 +380,105 @@ describe("error handling", () => {
     expect(calls).toHaveLength(0);
   });
 });
+
+describe("MCP discovery and delegation", () => {
+  function server(isError = false) {
+    return makeHarness({
+      env: { SELF_SOWN_API_KEY: "ss_fixture" },
+      responder: ({ init }) => {
+        if (init.method === "DELETE") return makeResponse(204, "");
+        const { id, method, params } = JSON.parse(init.body!);
+        if (method === "initialize")
+          return makeResponse(
+            200,
+            { id, result: { protocolVersion: "2025-06-18" } },
+            { "mcp-session-id": "s1" }
+          );
+        if (method === "notifications/initialized")
+          return makeResponse(202, "");
+        if (method === "tools/list")
+          return makeResponse(200, {
+            id,
+            result: params.cursor
+              ? {
+                  tools: [
+                    {
+                      name: "future_tool",
+                      inputSchema: {
+                        properties: { example: { type: "number" } },
+                      },
+                    },
+                  ],
+                }
+              : { tools: [], nextCursor: "next" },
+          });
+        return makeResponse(200, {
+          id,
+          result: {
+            isError,
+            content: [
+              {
+                type: "text",
+                text: isError ? "Permission denied" : '{"answer":42}',
+              },
+            ],
+          },
+        });
+      },
+    });
+  }
+  it("uses live paginated schemas even for new operations and closes sessions", async () => {
+    const h = server();
+    expect(await main(["call", "future_tool"], h.io)).toBe(0);
+    expect(JSON.parse(h.stdout[0]!)).toEqual({ answer: 42 });
+    expect(h.calls[4]?.init.headers).toMatchObject({
+      "Mcp-Session-Id": "s1",
+      Authorization: "Bearer ss_fixture",
+    });
+    expect(JSON.parse(h.calls[4]!.init.body!).params).toEqual({
+      name: "future_tool",
+      arguments: {},
+    });
+    expect(h.calls.at(-1)?.init.method).toBe("DELETE");
+  });
+  it("shows the tool schema without credentials or invocation", async () => {
+    const h = server();
+    expect(await main(["tools", "future_tool", "--public"], h.io)).toBe(0);
+    expect(JSON.parse(h.stdout[0]!).inputSchema.properties.example.type).toBe(
+      "number"
+    );
+    expect(h.calls.every((c) => !c.init.headers?.Authorization)).toBe(true);
+    expect(h.calls).toHaveLength(5);
+  });
+  it("does not invoke unregistered tools or retry rejected calls", async () => {
+    const h = server(true);
+    expect(await main(["call", "set_shop_profile"], h.io)).toBe(1);
+    expect(h.calls).toHaveLength(5);
+    expect(await main(["call", "future_tool"], h.io)).toBe(1);
+    expect(h.calls).toHaveLength(11);
+    expect(h.stdout).toHaveLength(0);
+    expect(h.stderr.join("")).not.toContain("ss_fixture");
+  });
+  it("blocks an accidental environment key redirect", async () => {
+    const h = server();
+    expect(
+      await main(["tools", "--base-url", "https://other.example"], h.io)
+    ).toBe(2);
+    expect(h.calls).toHaveLength(0);
+  });
+  it("supports checkout retry and opaque cursors", async () => {
+    const h = makeHarness({ env: { SELF_SOWN_API_KEY: "ss_test" } });
+    expect(await main(["checkout", "retry", "cs_1"], h.io)).toBe(0);
+    expect(h.calls[0]?.url).toMatch(/sessions\/cs_1\/retry$/);
+    expect(await main(["checkout", "list", "--cursor", "page=2"], h.io)).toBe(
+      0
+    );
+    expect(h.calls[1]?.url).toContain("cursor=page%3D2");
+  });
+});
+
+it("reports a malformed HTTP endpoint as a usage error", async () => {
+  const h = makeHarness();
+  expect(await main(["tools", "--base-url", "https://bad host"], h.io)).toBe(2);
+  expect(h.calls).toHaveLength(0);
+});

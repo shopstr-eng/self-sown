@@ -170,7 +170,22 @@ describe("MCP order-listing pagination bounds", () => {
       arguments: { limit: 50, offset: 5 },
     });
     expect(result.isError).toBeFalsy();
-    expect(mockListMcpOrdersAsSeller).toHaveBeenCalledWith(PUBKEY, 50, 5);
+    expect(mockListMcpOrdersAsSeller).toHaveBeenCalledWith(
+      PUBKEY,
+      50,
+      5,
+      undefined
+    );
+    await client.callTool({
+      name: "list_seller_orders",
+      arguments: { limit: 3, offset: 9, status: "shipped" },
+    });
+    expect(mockListMcpOrdersAsSeller).toHaveBeenLastCalledWith(
+      PUBKEY,
+      3,
+      9,
+      "shipped"
+    );
   });
 
   it.each([
