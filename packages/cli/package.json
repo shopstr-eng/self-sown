@@ -1,6 +1,6 @@
 {
   "name": "@self-sown/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Terminal client for the Self-Sown marketplace — lets AI agents and humans search the catalog, get a free shopping API key, and complete checkouts from the command line.",
   "license": "GPL-3.0-only",
   "repository": {

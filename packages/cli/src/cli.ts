@@ -15,7 +15,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-export const CLI_VERSION = "0.1.0";
+export const CLI_VERSION = "0.2.0";
 
 const DEFAULT_BASE_URL = "https://self-sown.com";
 const API_KEY_ENV = "SELF_SOWN_API_KEY";
