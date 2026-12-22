@@ -9,7 +9,13 @@ test("organization and introductions agree on the marketplace", () => {
   expect(organizationSchema.parentOrganization.name).toBe(
     "Shopstr Markets Inc."
   );
-  expect(organizationSchema).not.toHaveProperty("foundingDate");
+  expect(organizationSchema.foundingDate).toBe("2025");
+  expect(organizationSchema.sameAs).toContain(
+    "https://www.g2.com/products/self-sown/reviews"
+  );
+  expect(organizationSchema.sameAs).toContain(
+    "https://www.crunchbase.com/organization/self-sown"
+  );
   expect(organizationSchema.sameAs).toContain(
     "https://zapstore.dev/apps/com.selfsown.mobile"
   );
@@ -33,10 +39,26 @@ test("community eligibility looks at server-visible copy", () => {
     expect(indexableCommunity({ name: "CAFD Crew", description })).toBe(false);
   expect(
     indexableCommunity({
+      name: "Farm Community",
+      description:
+        "Calf at Foot Dairy enjoyers meet to share local food, farm updates, seasonal events, and practical ways to support nearby producers.",
+    })
+  ).toBe(true);
+  expect(
+    indexableCommunity({
       name: "CAFD Crew",
       description: "Calf at Foot Dairy enjoyers",
     })
-  ).toBe(true);
+  ).toBe(false);
+  for (const name of ["CAFD Crew", "naughties' garden", "Milk Market Maxis"]) {
+    expect(
+      indexableCommunity({
+        name,
+        description:
+          "This is a detailed community description with enough text to otherwise qualify for indexing.",
+      })
+    ).toBe(false);
+  }
 });
 const url = "https://self-sown.com/about";
 test.each([

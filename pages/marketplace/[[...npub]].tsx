@@ -1,3 +1,4 @@
+import Head from "next/head";
 import HomeFeed from "@/components/home/home-feed";
 import { useEffect } from "react";
 import { GetServerSideProps } from "next";
@@ -14,6 +15,10 @@ import parseTags from "@/utils/parsers/product-parser-functions";
 import { joinClassNames } from "@/utils/class-names";
 import { buildStallMetaDescription } from "@/utils/storefront/stall-branding";
 import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
+import { getMembershipView } from "@/utils/pro/membership";
+import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-domain-redirect";
+import { customDomainHostFromHeader } from "@/utils/site-url";
+import { isThinSellerMarketplaceSlug } from "@/utils/seo/thin-seller-pages";
 
 type SsrProduct = { id: string; title: string };
 
@@ -23,6 +28,7 @@ type MarketplacePageProps = {
   ssrSellerName: string;
   ssrSellerAbout: string;
   ssrProducts: SsrProduct[];
+  noindex?: boolean;
   focusedPubkey: string;
   setFocusedPubkey: (value: string) => void;
   selectedSection: string;
@@ -73,6 +79,9 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         } as OgMetaProps,
         initialFocusedPubkey: "",
         ssrSellerName: "",
+        ssrSellerAbout: "",
+        ssrProducts: [],
+        noindex: false,
       },
     };
   }
@@ -166,12 +175,29 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       return { notFound: true };
     }
 
-    // Use the canonical slug in ogMeta.url so the canonical tag always
-    // points at the slug URL regardless of which identifier was requested.
+    // Platform seller profiles share their content with /stall/<slug>; use the
+    // stall URL unless that stall redirects to a verified active custom domain.
     const canonicalSlug = identifier.startsWith("npub1") ? null : identifier;
-    const canonicalUrl = canonicalSlug
-      ? `/marketplace/${canonicalSlug}`
-      : urlPath;
+    let canonicalUrl = canonicalSlug ? `/stall/${canonicalSlug}` : urlPath;
+    if (canonicalSlug) {
+      try {
+        const membership = await getMembershipView(pubkey);
+        const customDomainRedirect = await resolvePlatformStallRedirect({
+          servedOnCustomDomain: !!customDomainHostFromHeader(
+            context.req.headers["x-ss-custom-domain-host"]
+          ),
+          sellerHidden: membership.isHidden,
+          pubkey,
+          publicPath: "",
+          rawQuery: "",
+        });
+        if (customDomainRedirect)
+          canonicalUrl = `/marketplace/${canonicalSlug}`;
+      } catch (error) {
+        console.error("Marketplace canonical lookup failed:", error);
+      }
+    }
+    const noindex = isThinSellerMarketplaceSlug(canonicalSlug || identifier);
     const productTitles = ssrProducts.map((p) => p.title);
     setPublicCatalogCacheHeaders(context.req, context.res);
     return {
@@ -194,6 +220,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         ssrSellerName,
         ssrSellerAbout,
         ssrProducts,
+        noindex,
       },
     };
   } catch (error) {
@@ -212,6 +239,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       ssrSellerName: "",
       ssrSellerAbout: "",
       ssrProducts: [],
+      noindex: false,
     },
   };
 };
@@ -225,6 +253,7 @@ export default function SellerView({
   ssrSellerAbout = "",
   ssrProducts = [],
   initialFocusedPubkey = "",
+  noindex = false,
 }: MarketplacePageProps) {
   // Seed the client focus from the SSR-resolved pubkey. The client-side
   // slug→pubkey resolution in MarketplacePage depends on the seller's profile
@@ -248,6 +277,11 @@ export default function SellerView({
   const isSeller = !!(focusedPubkey || initialFocusedPubkey);
   return (
     <>
+      {noindex && (
+        <Head>
+          <meta name="robots" content="noindex, follow" key="robots" />
+        </Head>
+      )}
       {isSeller && ssrSellerName ? (
         <h1 className="sr-only">{ssrSellerName} — Self-sown Stall</h1>
       ) : (

@@ -68,6 +68,7 @@ import {
   applyCustomDomainHref,
   useIsCustomDomain,
 } from "@/utils/storefront/custom-domain-context";
+import { correctKnownStallCopy } from "@/utils/storefront/stall-branding";
 
 const DEFAULT_COLORS: StorefrontColorScheme = {
   primary: "#FFD23F",
@@ -213,7 +214,9 @@ export default function StorefrontLayout({
 
   const profile = profileContext.profileData.get(shopPubkey);
   const shopName = shop?.content?.name || profile?.content?.name || "Stall";
-  const shopAbout = shop?.content?.about || profile?.content?.about || "";
+  const shopAbout = correctKnownStallCopy(
+    shop?.content?.about || profile?.content?.about || ""
+  );
   const bannerUrl = shop?.content?.ui?.banner || "";
   const pictureUrl =
     shop?.content?.ui?.picture || profile?.content?.picture || "";
@@ -640,7 +643,9 @@ export default function StorefrontLayout({
                 {ssrShopName}
               </h1>
               {ssrShopAbout && (
-                <p className="mt-2 text-lg text-gray-700">{ssrShopAbout}</p>
+                <p className="mt-2 text-lg text-gray-700">
+                  {correctKnownStallCopy(ssrShopAbout)}
+                </p>
               )}
               {ssrProducts && ssrProducts.length > 0 && (
                 <section className="mt-8">

@@ -24,6 +24,13 @@ type ProfileContent = {
   picture?: string;
 };
 
+export function correctKnownStallCopy(text: string): string {
+  return text.replace(
+    /\bRearchitecing the food system\b/gi,
+    "Rearchitecting the food system"
+  );
+}
+
 export type ResolvedStallBranding = {
   /** Stall name → user (Nostr profile) name → "Stall". */
   shopName: string;
@@ -65,7 +72,7 @@ export function resolveStallBranding(
 
   const stallAbout = shopContent?.about || "";
   const userAbout = profileContent?.about || "";
-  const about = stallAbout || userAbout;
+  const about = correctKnownStallCopy(stallAbout || userAbout);
 
   const stallIcon = shopContent?.ui?.picture || "";
   const stallBanner = shopContent?.ui?.banner || "";
@@ -121,12 +128,14 @@ export function buildStallMetaDescription(params: {
     return prefix.replace(/[\uD800-\uDBFF]$/, "") + "...";
   };
 
-  const custom = typeof metaDescription === "string" && metaDescription.trim();
+  const custom =
+    typeof metaDescription === "string" &&
+    correctKnownStallCopy(metaDescription).trim();
   if (custom) return clip(custom);
 
   const bio =
     typeof about === "string" &&
-    about
+    correctKnownStallCopy(about)
       // A prompt followed only by links (e.g. “Order here:”) adds no context.
       .replace(/^[^\r\n]*:[ \t]*\r?\n(?=[ \t]*(?:https?:\/\/|www\.))/gim, " ")
       .replace(/(?:https?:\/\/|www\.)\S+/gi, " ")

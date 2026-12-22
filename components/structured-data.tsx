@@ -16,6 +16,7 @@ export const organizationSchema = {
   "@type": "Organization",
   name: "Self-sown",
   legalName: "Self-sown LLC",
+  foundingDate: "2025",
   url: SITE_URL,
   parentOrganization: {
     "@type": "Organization",
@@ -38,6 +39,8 @@ export const organizationSchema = {
     "https://github.com/shopstr-eng/self-sown",
     "https://www.youtube.com/@self-sown",
     "https://njump.me/self-sown@self-sown.com",
+    "https://www.g2.com/products/self-sown/reviews",
+    "https://www.crunchbase.com/organization/self-sown",
     ...androidDownloads
       .filter(({ store }) => store === "Zapstore")
       .map(({ href }) => href),

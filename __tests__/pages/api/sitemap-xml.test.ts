@@ -153,6 +153,23 @@ describe("sitemap.xml custom-domain entries", () => {
     expect(mockGetMembershipView).toHaveBeenCalledWith(CUSTOM_PK);
   });
 
+  it("omits the specifically thin marketplace seller page from the sitemap", async () => {
+    stubTables({
+      stalls: [
+        {
+          slug: "naughtygoatco",
+          pubkey: CUSTOM_PK,
+          created_at: 1700000000,
+        },
+      ],
+      domains: [{ pubkey: CUSTOM_PK, domain: "naughtygoat.co" }],
+    });
+
+    const xml = await renderSitemap();
+
+    expect(xml).not.toContain(`${SITE_URL}/marketplace/naughtygoatco`);
+  });
+
   it("excludes a custom-domain stall's blog posts from the platform sitemap", async () => {
     stubTables({
       stalls: [
@@ -681,7 +698,12 @@ it("only advertises communities with visible public descriptions", async () => {
     kind: 34550,
     tags: [
       ["d", slug],
-      ["description", slug === "empty" ? " " : "Saturday farm pickups"],
+      [
+        "description",
+        slug === "empty"
+          ? " "
+          : "Saturday farm pickups bring nearby families together to buy fresh food from local farms and makers throughout the growing season.",
+      ],
     ],
   }));
   mockWithheldIds.add("id-held");

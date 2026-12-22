@@ -22,6 +22,7 @@ import { parseBlogPostEvent, type BlogPost } from "@self-sown/domain";
 import { findBlogPostBySlug } from "@/utils/url-slugs";
 import { eventToBlogOgMeta } from "@/utils/og/blog-og";
 import {
+  correctKnownStallCopy,
   resolveStallBranding,
   buildStallMetaTitle,
   buildStallOgMeta,
@@ -164,14 +165,15 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
         try {
           const c = JSON.parse(shopEvent.content);
           ssrShopName = c.name || "";
-          ssrShopAbout = c.about || "";
+          ssrShopAbout = correctKnownStallCopy(c.about || "");
         } catch {}
       }
       if ((!ssrShopName || !ssrShopAbout) && profileEvent) {
         try {
           const c = JSON.parse(profileEvent.content);
           if (!ssrShopName) ssrShopName = c.display_name || c.name || "";
-          if (!ssrShopAbout) ssrShopAbout = c.about || "";
+          if (!ssrShopAbout)
+            ssrShopAbout = correctKnownStallCopy(c.about || "");
         } catch {}
       }
 

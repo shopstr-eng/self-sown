@@ -18,6 +18,7 @@ import { nip19 } from "nostr-tools";
 import { SITE_URL } from "@/utils/site-url";
 import { SEO_PAGE_PATHS } from "@/utils/seo";
 import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
+import { isThinSellerMarketplaceSlug } from "@/utils/seo/thin-seller-pages";
 import { getMembershipView } from "@/utils/pro/membership";
 import {
   filterAllowedPublicEvents,
@@ -283,6 +284,7 @@ export default async function handler(
       );
       continue;
     }
+    if (isThinSellerMarketplaceSlug(slug)) continue;
     entries.push(
       urlEntry(
         `${BASE_URL}/marketplace/${encodeURIComponent(slug)}`,

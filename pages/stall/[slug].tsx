@@ -17,6 +17,7 @@ import {
   fetchProductByDTagAndPubkey,
 } from "@/utils/db/db-service";
 import {
+  correctKnownStallCopy,
   resolveStallBranding,
   buildStallMetaTitle,
   buildStallOgMeta,
@@ -144,14 +145,15 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
         try {
           const c = JSON.parse(shopEvent.content);
           ssrShopName = c.name || "";
-          ssrShopAbout = c.about || "";
+          ssrShopAbout = correctKnownStallCopy(c.about || "");
         } catch {}
       }
       if ((!ssrShopName || !ssrShopAbout) && profileEvent) {
         try {
           const c = JSON.parse(profileEvent.content);
           if (!ssrShopName) ssrShopName = c.display_name || c.name || "";
-          if (!ssrShopAbout) ssrShopAbout = c.about || "";
+          if (!ssrShopAbout)
+            ssrShopAbout = correctKnownStallCopy(c.about || "");
         } catch {}
       }
 

@@ -10,6 +10,8 @@ import {
   fetchProductsByPubkeyFromDb,
   getShopSlugByPubkey,
 } from "@/utils/db/db-service";
+import { getMembershipView } from "@/utils/pro/membership";
+import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-domain-redirect";
 
 jest.mock(
   "@/components/home/home-feed",
@@ -30,6 +32,12 @@ jest.mock("@/utils/db/db-service", () => ({
 jest.mock("@/utils/parsers/product-parser-functions", () => ({
   __esModule: true,
   default: jest.fn(),
+}));
+jest.mock("@/utils/pro/membership", () => ({
+  getMembershipView: jest.fn(),
+}));
+jest.mock("@/utils/storefront/stall-custom-domain-redirect", () => ({
+  resolvePlatformStallRedirect: jest.fn(),
 }));
 
 const renderSellerView = (props: Partial<Parameters<typeof SellerView>[0]>) => {
@@ -79,11 +87,17 @@ describe("SellerView SSR pubkey seeding", () => {
 
 describe("marketplace vendor SSR slug resolution", () => {
   const ctx = (slug: string) =>
-    ({ query: { npub: [slug] } }) as unknown as Parameters<
-      typeof getServerSideProps
-    >[0];
+    ({
+      query: { npub: [slug] },
+      req: { headers: {} },
+      res: { headersSent: false, setHeader: jest.fn() },
+    }) as unknown as Parameters<typeof getServerSideProps>[0];
 
   beforeEach(() => {
+    jest
+      .mocked(getMembershipView)
+      .mockResolvedValue({ isHidden: false } as never);
+    jest.mocked(resolvePlatformStallRedirect).mockResolvedValue(null);
     jest.mocked(fetchShopProfileByPubkeyFromDb).mockResolvedValue({
       content: JSON.stringify({ name: "Free Milk" }),
     } as never);
@@ -99,6 +113,26 @@ describe("marketplace vendor SSR slug resolution", () => {
     const result = await getServerSideProps(ctx("freemilk"));
     expect(result).not.toHaveProperty("notFound");
     expect(result).not.toHaveProperty("redirect");
+    expect((result as any).props.ogMeta.url).toBe("/stall/freemilk");
+  });
+
+  it("keeps the marketplace canonical when the platform stall redirects to a live custom domain", async () => {
+    jest.mocked(fetchShopPubkeyBySlug).mockResolvedValue("shop-pubkey");
+    jest.mocked(getShopSlugByPubkey).mockResolvedValue("freemilk");
+    jest
+      .mocked(resolvePlatformStallRedirect)
+      .mockResolvedValue("https://freemilk.example");
+
+    const result = await getServerSideProps(ctx("freemilk"));
+    expect((result as any).props.ogMeta.url).toBe("/marketplace/freemilk");
+  });
+
+  it("marks the named thin seller marketplace page noindex", async () => {
+    jest.mocked(fetchShopPubkeyBySlug).mockResolvedValue("shop-pubkey");
+    jest.mocked(getShopSlugByPubkey).mockResolvedValue("naughtygoatco");
+
+    const result = await getServerSideProps(ctx("naughtygoatco"));
+    expect((result as any).props.noindex).toBe(true);
   });
 
   it("falls back to the profile-name slug when no shop slug matches", async () => {
