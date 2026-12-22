@@ -1023,11 +1023,10 @@ export default function StandaloneLanding() {
               <span className="mb-4 block text-4xl">0%</span>
               <h3 className="mb-2 text-xl font-bold">No Mandatory Fees</h3>
               <p className="text-zinc-600">
-                Barn2Door charges $119 to $299 a month plus 2.9% + 30 cents per
-                transaction. At $200 a month, that is $2,400 a year in
-                subscription fees before you sell a single item. On Self-sown
-                that is $0. You can choose to donate to support the platform,
-                but it is always your call.
+                Barn2Door Entrepreneur costs $99 a month billed yearly, plus
+                $399 setup. That’s $1,587 before service, merchant and card fees.
+                On Self-sown Free, setup and the annual subscription cost $0.
+                Donations are optional.
               </p>
               <p className="mt-3 text-sm text-zinc-500">
                 That 0% is Self-sown&apos;s own fee. Bitcoin payments have no
@@ -1136,13 +1135,13 @@ export default function StandaloneLanding() {
                     barn: "$399+ setup¹²",
                     square: "0%¹",
                     localLine: "0%¹",
-                    grazeCart: "0%¹",
+                    grazeCart: "Ask for quote",
                   },
                   {
                     feature: "Monthly subscription",
                     ss: "Free, or $21 Herd",
-                    shopify: "From $39/mo",
-                    barn: "From $119/mo²",
+                    shopify: "From $29/mo annual",
+                    barn: "From $99/mo²",
                     square: "Free, or $49+/mo",
                     localLine: "From $87/mo³",
                     grazeCart: "From $89/mo",
@@ -1292,11 +1291,11 @@ export default function StandaloneLanding() {
           <p className="mt-4 text-center text-xs text-zinc-500">
             &sup1; Standard card-processing fees apply on all platforms; Shopify
             adds up to 2% per sale when you don&apos;t use Shopify Payments.
-            &sup2; Barn2Door plans start at $119/mo billed yearly (Entrepreneur)
+            &sup2; Barn2Door plans start at $99/mo billed yearly (Entrepreneur)
             plus a one-time setup fee from $399, rising to $159 and $299/mo
             (with $499 and $599 setup) on higher tiers. &sup3; Local Line Core
             normally costs $87/mo billed annually. Competitor details are based
-            on publicly listed pricing and features and may change.{" "}
+            on public prices and may change. Barn2Door also lists service and merchant fees.{" "}
             <Link
               href="/vs"
               className="font-semibold text-zinc-700 underline underline-offset-2 hover:text-black"
@@ -1306,6 +1305,7 @@ export default function StandaloneLanding() {
           </p>
 
           <ComparisonLinks />
+          <p className="mt-6 text-center font-bold underline"><Link href="/research/farm-ecommerce-cost-teardown-2026">Compare first-year and renewal costs for 12 stores</Link></p>
 
           <div className="mt-8 text-center">
             <h3 className="mb-3 text-2xl font-black md:text-3xl">
@@ -1336,6 +1336,7 @@ export default function StandaloneLanding() {
             <h2 className="mb-4 text-3xl font-black md:text-4xl">
               Simple Pricing for Sellers
             </h2>
+            <Link href="/pricing" className="mb-3 inline-block font-bold underline">Compare plans, limits and card costs</Link>
             <p className="mx-auto max-w-2xl text-zinc-600">
               Start selling for free. Upgrade to Herd when you want a fully
               custom stall and pro tools, or go Wrangler for one-time lifetime

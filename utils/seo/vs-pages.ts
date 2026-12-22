@@ -1,3 +1,5 @@
+import { castiron, homegrown, research } from "./farm-guides";
+import { byline, examples, sources } from "./farm-costs";
 import { freeFarmComparisons } from "./free-farm";
 // Content for the /vs/<competitor> head-to-head pages. Honest by design:
 // every page says plainly where the competitor wins.
@@ -34,6 +36,8 @@ const vsTable = (
 
 export const VS_PAGES: Record<string, SeoPageContent> = {
   ...freeFarmComparisons,
+  castiron,
+  homegrown,
   shopify: {
     kind: "vs",
     path: "/vs/shopify",
@@ -50,7 +54,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     table: vsTable(
       "Shopify",
       "From $39/mo, before apps",
-      "Card processing ~2.9% + 30c; 2% extra per sale off Shopify Payments",
+      "Card processing 2.9% + 30c; 2% extra per sale off Shopify Payments",
       "Theirs — a policy change or frozen account ends your store",
       COMPETITORS.shopify.bestFor
     ),
@@ -193,48 +197,32 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     h1: "Self-sown vs Barn2Door (2026)",
     metaTitle: "Self-sown vs Barn2Door: Real Cost & Honest Comparison (2026)",
     metaDescription:
-      "Barn2Door costs $119-299/mo plus a $399-599 setup fee. Self-sown is free with zero platform fees. An honest comparison for farms — including where Barn2Door wins.",
-    disclosure: DISCLOSURE,
+      "Barn2Door costs $99-299/mo plus a $399-599 setup fee. Self-sown is free with zero platform fees. An honest comparison for farms — including where Barn2Door wins.",
+    disclosure: byline,
     intro: [
-      "Barn2Door is the farm-specific incumbent, and parts of it are genuinely excellent. It's also one of the most expensive ways a small farm can sell online: Entrepreneur is $119/mo billed annually with a $399 setup fee, Business is $159/mo with a $499 setup fee, and Scale is $299/mo with a $599 setup fee. That's over $1,800 in year one before your first order.",
-      "Self-sown is free — unlimited listings, no platform fees — with an optional $21/mo Herd plan for custom domains, email flows, and shipping labels. Here's the honest trade.",
+      "Choose Self-sown Free for straightforward farm pickup. Choose Barn2Door Business if you need assisted onboarding and routing integration. Entrepreneur starts at $99/month billed yearly plus $399 setup, before service, merchant and card fees.",
     ],
     table: vsTable(
       "Barn2Door",
-      "$119-299/mo billed annually + $399-599 setup",
-      "Card processing on top; ~2.9% + 30c typical",
+      "$99-299/mo billed annually + $399-599 setup",
+      "Card processing on top; 2.9% + 30c plus merchant fees",
       "Theirs — it's a hosted platform you rent annually",
       COMPETITORS.barn2door.bestFor
     ),
     sections: [
+      examples("barn", "local"),
       {
-        heading: "Where Barn2Door honestly wins",
+        heading: "When to pay for farm operations",
         paragraphs: [
-          'Depth and hand-holding. Subscriptions, sell-by-weight, delivery routing, and pick-pack workflows are mature, and a real human migrates your products and trains you during onboarding. If you run a $300k/yr farm with delivery routes and you value "someone else sets it up" above all else, Barn2Door is built for you and priced accordingly.',
+          "Entrepreneur includes sell-by-weight and subscriptions. Business adds a dedicated onboarding manager, multiple price sheets and routing integration. Ask for a demonstration with your actual delivery stops before choosing the higher tier.",
+          "Self-sown supports weight variants with prices set in advance. If you charge by final packed weight, compare that workflow before committing. Test a single pickup cycle and reconcile open orders before switching.",
         ],
       },
-      {
-        heading: "Where Self-sown wins",
-        paragraphs: [
-          "Price — and it's not close. Barn2Door's entry tier costs more per year ($1,827) than most market farms spend on packaging. Self-sown is free, and even our fully-loaded Herd plan is $168/yr — about a tenth of Barn2Door's entry. For a farm testing online sales for the first time, that difference decides whether the experiment happens at all.",
-          "Ownership too: Self-sown listings live on Nostr relays under your keys, so the store you build is yours. Barn2Door is a rented silo like the rest of the hosted platforms — leave, and you start over.",
-        ],
-      },
-      {
-        heading: "Who should pay Barn2Door",
-        paragraphs: [
-          "A farm already doing serious volume that wants white-glove migration and deep fulfillment features will get its money's worth. A farm that's pre-revenue online should not sign an annual $1,800 commitment to find out whether their customers will order on the internet. Start free, learn, then buy depth only if you outgrow it.",
-        ],
-      },
-    ],
-    myPick: [
-      "First online store, or volume under ~$50k/yr online: Self-sown, free. Spend the $1,800 on feed.",
-      "Established farm with complex delivery logistics and budget for onboarding: Barn2Door earns its fee.",
     ],
     faq: [
       {
         q: "What does Barn2Door actually cost in year one?",
-        a: "Entrepreneur is $119/mo billed annually ($1,428) plus a $399 setup fee — $1,827 before processing fees. Business ($159/mo + $499) is $2,407; Scale ($299/mo + $599) is $4,187.",
+        a: "Entrepreneur is $99/mo billed annually ($1,188) plus a $399 setup fee — $1,587 for setup and subscription before all other fees. Business ($159/mo + $499) is $2,407; Scale ($299/mo + $599) is $4,187.",
       },
       {
         q: "Does Self-sown have sell-by-weight like Barn2Door?",
@@ -242,14 +230,16 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Can I switch from Barn2Door to Self-sown?",
-        a: "Yes. You'll re-enter your products (there's no Barn2Door importer), but since Self-sown is free, most farms run both during the transition.",
+        a: "Yes. You'll re-enter your products (there's no Barn2Door importer), but since Self-sown is free, you can test one pickup date before changing links.",
       },
       {
         q: "Why is Self-sown so much cheaper — what's the catch?",
-        a: "No catch, different architecture. Because listings live on open Nostr relays and payments go directly to you, we don't carry the infrastructure or the custody risk that subscription platforms price for. We make money on the optional Herd plan, not on your sales.",
+        a: "Self-sown offers a basic stall without a subscription. Herd adds customization and marketing. Card processing still applies and donations are optional.",
       },
     ],
     related: [
+      research,
+      ...sources("free", "barn", "local"),
       { href: "/alternatives/barn2door", label: "Best Barn2Door alternatives" },
       {
         href: "/best/online-marketplace-for-farmers",
@@ -268,16 +258,16 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     h1: "Self-sown vs Square Online (2026)",
     metaTitle: "Self-sown vs Square Online for Farm & Food Sellers (2026)",
     metaDescription:
-      "Square Online's free plan takes ~2.9% + 30c online; Self-sown is free with zero platform fees and direct payments. Honest comparison, including where Square wins.",
+      "Square Online's free plan takes 3.3% + 30c online; Self-sown is free with zero platform fees and direct payments. Honest comparison, including where Square wins.",
     disclosure: DISCLOSURE,
     intro: [
-      "Square Online is the best free plan in conventional e-commerce, full stop: $0/mo, pay only processing (about 2.9% + 30c online), and if you already take cards at the farmers market with a Square reader, your inventory and your online store live in the same account. That's a genuinely strong offer.",
+      "Square Online is the best free plan in conventional e-commerce, full stop: $0/mo, pay only processing (3.3% + 30c online), and if you already take cards at the farmers market with a Square reader, your inventory and your online store live in the same account. That's a genuinely strong offer.",
       "Self-sown is also free — but with zero platform fees, direct payments (Bitcoin, your own Stripe or Square account, or cash apps), and a store you own on open Nostr relays. The difference isn't price; it's who holds the keys.",
     ],
     table: vsTable(
       "Square Online",
       "$0/mo free plan; Plus $49/mo; Premium $149/mo",
-      "~2.9% + 30c online processing on the free plan",
+      "3.3% + 30c online processing on the free plan",
       "Theirs — Square holds your funds and can hold them longer",
       COMPETITORS["square-online"].bestFor
     ),
@@ -314,7 +304,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Which is actually cheaper?",
-        a: "Both are $0/mo. Square Online charges ~2.9% + 30c online processing on the free plan; on Self-sown, card processing is whatever your own Stripe/Square account charges and Bitcoin payments have no processing fee at all.",
+        a: "Both are $0/mo. Square Online charges 3.3% + 30c online processing on the free plan; on Self-sown, card processing is whatever your own Stripe/Square account charges and Bitcoin payments have no processing fee at all.",
       },
       {
         q: "Does Square Online work for selling food?",
@@ -348,10 +338,9 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     metaTitle: "Self-sown vs Local Line: Honest Comparison for Farms (2026)",
     metaDescription:
       "Local Line Core normally starts at $87/mo billed annually plus processing. Self-sown is free with zero platform fees. Honest comparison — including where Local Line wins for food hubs.",
-    disclosure: DISCLOSURE,
+    disclosure: byline,
     intro: [
-      "Local Line calls itself the operating system for farms and food hubs, and on the B2B side it earns the title: wholesale price lists, multi-producer food-hub aggregation, and subscription boxes are genuinely strong. Core normally starts at $87/mo billed annually — $1,044/yr — plus 2.9% + 30c processing.",
-      "Self-sown is free, with zero platform fees and direct payments. Different tools for different operations — here's which is which.",
+      "For direct pickup orders, Self-sown Free avoids a fixed subscription. Local Line Core costs $1,044 a year and includes two price lists. If shops and households buy at different prices, test the wholesale workflow before switching.",
     ],
     table: vsTable(
       "Local Line",
@@ -361,36 +350,14 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       COMPETITORS["local-line"].bestFor
     ),
     sections: [
+      examples("local", "barn"),
       {
-        heading: "Which Local Line price should I budget for?",
+        heading: "Run a wholesale test",
         paragraphs: [
-          "Local Line lists Core at $1,044/year ($87/mo) with online card processing of 2.9% plus $0.30. Its December 1–31, 2026 promotion advertised $76/mo ($916 for the year). We use the standard annual rate for comparisons. Prices checked December 18, 2026.",
+          "Take one restaurant order and one household order for the same crop. Compare case pricing, minimums and pickup instructions. Local Line includes migration help. Verify which plan supports the number of price lists and producers you need.",
+          "If both buyers use the same retail price, Self-sown lets you manage listings and pickup orders without a subscription. Herd adds a custom domain and email automation for $168 per year.",
         ],
       },
-      {
-        heading: "Where Local Line honestly wins",
-        paragraphs: [
-          "Wholesale and food hubs. If you sell to restaurants and grocers on separate price lists, or you're a hub aggregating twenty producers into one storefront, Local Line's tooling is the deepest on this list and the monthly fee is a rounding error against a wholesale book. Nothing else here — including us — matches that.",
-          "Its subscription-box machinery is also built-in and mature, which matters if recurring boxes are your whole business.",
-        ],
-      },
-      {
-        heading: "Where Self-sown wins",
-        paragraphs: [
-          "Everything about starting. Local Line's entry is $1,044/yr committed annually; Self-sown is $0 with unlimited listings. For a farm selling direct to consumers — eggs, produce, meat, baked goods — there's no Local Line feature that justifies that gap at the start.",
-          "And again, ownership: Self-sown stores live on Nostr relays under your keys and payments settle directly to you. Local Line is a rented platform like the others.",
-        ],
-      },
-      {
-        heading: "The dividing line",
-        paragraphs: [
-          "Consumers vs wholesale. Direct-to-consumer farm store: Self-sown, free. Wholesale book or food hub with real B2B complexity: Local Line earns its fee. Some farms end up running both — free consumer storefront here, wholesale there.",
-        ],
-      },
-    ],
-    myPick: [
-      "Selling direct to eaters: Self-sown, free, and only upgrade to Herd ($21/mo) if the extras pay for themselves.",
-      "Selling to restaurants, grocers, or running a multi-farm hub: Local Line is worth the subscription.",
     ],
     faq: [
       {
@@ -411,10 +378,9 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       },
     ],
     related: [
-      {
-        href: "https://www.localline.co/suppliers/pricing",
-        label: "Local Line: plan prices and processing rates",
-      },
+      research,
+      ...sources("free", "local", "barn"),
+
       {
         href: "/alternatives/local-line",
         label: "Best Local Line alternatives",

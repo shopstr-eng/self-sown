@@ -1,3 +1,4 @@
+import { pricing, teardown } from "./farm-reports";
 // Aggregation layer for the comparison/guide pages: one registry keyed by
 // path, consumed by the route components, dynamic-meta-head (titles),
 // sitemap.xml, proxy.ts agent negotiation, and page-content.ts (markdown
@@ -9,7 +10,7 @@ import { VS_PAGES } from "./vs-pages";
 import { ALTERNATIVES_PAGES } from "./alternatives-pages";
 import { GUIDES } from "./guides";
 
-const HUB_PAGES: Record<string, SeoPageContent> = {};
+const HUB_PAGES: Record<string, SeoPageContent> = { pricing, teardown };
 
 // Keyed by PATH ("/vs/shopify"), not slug: VS_PAGES and ALTERNATIVES_PAGES
 // share the same slugs ("shopify" etc.), so a naive spread of the
@@ -25,6 +26,8 @@ export const SEO_PAGES: Record<string, SeoPageContent> = Object.fromEntries(
 
 /** All SEO page paths, for the sitemap. Hub indexes are included. */
 export const SEO_PAGE_PATHS: string[] = [
+  pricing.path,
+  teardown.path,
   "/vs",
   ...Object.values(VS_PAGES).map((p) => p.path),
   "/alternatives",
@@ -67,6 +70,7 @@ export function seoPageToMarkdown(page: SeoPageContent, site: string): string {
   for (const section of page.sections) {
     parts.push(`## ${section.heading}`);
     for (const p of section.paragraphs ?? []) parts.push(p);
+    if (section.table) parts.push(tableToMarkdown(section.table));
     if (section.bullets)
       parts.push(section.bullets.map((b) => `- ${b}`).join("\n"));
   }

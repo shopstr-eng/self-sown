@@ -14,6 +14,7 @@ export interface SeoTable {
 }
 
 export interface SeoSection {
+  table?: SeoTable;
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
@@ -32,7 +33,7 @@ export interface SeoPick {
 }
 
 export interface SeoPageContent {
-  kind: "vs" | "alternatives" | "best";
+  kind: "vs" | "alternatives" | "best" | "pricing" | "research";
   /** Full path, e.g. /vs/shopify */
   path: string;
   h1: string;
@@ -122,14 +123,14 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorProfile> = {
     url: "https://www.barn2door.com",
     bestFor: "established farms that want white-glove onboarding",
     price:
-      "$119-$299/mo billed annually (Entrepreneur/Business/Scale) plus a $399-$599 one-time setup fee",
+      "$99-$299/mo billed annually (Entrepreneur/Business/Scale) plus a $399-$599 one-time setup fee",
     wins: [
       "deep farm-specific features: subscriptions, sell-by-weight, delivery routing",
       "real humans onboard you and migrate your products",
       "built only for farms, so the defaults make sense for food",
     ],
     gaps: [
-      "the entry price is real farm money: over $1,800 in year one before a single sale",
+      "the entry price is real farm money: at least $1,587 in year one before a single sale",
       "annual billing means you're committed long before you know it fits",
       "a hosted silo like the others — your store and customer data live in theirs",
     ],
@@ -141,7 +142,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorProfile> = {
     bestFor:
       "sellers who run a market-booth POS and online store from one account",
     price:
-      "Free plan $0/mo + about 2.9% + 30c online processing; Plus $49/mo; Premium $149/mo",
+      "Free plan $0/mo + 3.3% + 30c online processing; Plus $49/mo; Premium $149/mo",
     wins: [
       "the free plan is genuinely free — best zero-dollar way to take card orders online",
       "unified in-person + online: card reader at the market, same inventory online",
@@ -247,4 +248,4 @@ export const SEO_CTA = {
 
 /** Honest dating note appended to every page (rhinovoice convention). */
 export const PRICING_DISCLAIMER =
-  "Prices can change. Check each provider’s terms before committing. Unless dated separately, prices reflect October 2026. Local Line figures use regular annual billing, checked December 18, 2026.";
+  "Prices can change. Check each provider’s terms before committing. Unless dated separately, prices reflect October 2026. Annual cost examples use regular rates checked December 21, 2026.";

@@ -44,46 +44,23 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
           ))}
         </div>
 
-        {page.table && (
-          <div className="shadow-neo mt-8 overflow-x-auto rounded-lg border-2 border-black bg-white">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="bg-primary-yellow border-b-2 border-black">
-                  {page.table.columns.map((c, i) => (
-                    <th
-                      key={i}
-                      className="px-4 py-3 font-bold text-black"
-                      scope="col"
-                    >
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {page.table.rows.map((row, i) => (
-                  <tr
-                    key={i}
-                    className="border-b border-zinc-200 last:border-0"
-                  >
-                    {row.map((cell, j) => (
-                      <td
-                        key={j}
-                        className={joinClassNames(
-                          "px-4 py-3 align-top",
-                          j === 0 ? "font-bold text-black" : "text-zinc-700"
-                        )}
-                      >
-                        {cell}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {page.kind === "pricing" && (
+          <div className="mt-6 flex flex-wrap gap-4">
+            {[
+              { href: SEO_CTA.buttonHref, label: "Start selling free" },
+              ...page.related.slice(0, 1),
+            ].map((link) => (
+              <Link
+                className="shadow-neo bg-primary-yellow rounded-lg border-2 border-black px-4 py-3 font-bold text-black"
+                href={link.href}
+                key={link.href}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         )}
-
+        {page.table && <CostTable table={page.table} />}
         {page.sections.map((section, i) => (
           <section key={i} className="mt-10">
             <h2 className="mb-4 text-2xl font-bold text-black">
@@ -96,6 +73,7 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
                 </p>
               ))}
             </div>
+            {section.table && <CostTable table={section.table} />}
             {section.bullets && (
               <ul className="mt-3 list-disc space-y-2 pl-6 text-lg text-zinc-800">
                 {section.bullets.map((b, j) => (
@@ -259,6 +237,71 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
           {PRICING_DISCLAIMER}
         </p>
       </div>
+    </div>
+  );
+}
+
+function CostTable({ table }: { table: NonNullable<SeoPageContent["table"]> }) {
+  const wide = table.columns.length > 3;
+  return (
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={table.columns.join(", ")}
+      className="shadow-neo mt-6 overflow-x-auto rounded-lg border-2 border-black bg-white"
+    >
+      <table className="w-full text-left text-sm">
+        <thead className={wide ? "max-sm:sr-only" : undefined}>
+          <tr className="bg-primary-yellow border-b-2 border-black">
+            {table.columns.map((c, i) => (
+              <th
+                key={i}
+                className="px-4 py-3 font-bold text-black"
+                scope="col"
+              >
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, i) => (
+            <tr
+              key={i}
+              className={joinClassNames(
+                "border-b border-zinc-200 last:border-0",
+                wide ? "max-sm:block" : ""
+              )}
+            >
+              {row.map((cell, j) => (
+                <td
+                  key={j}
+                  className={joinClassNames(
+                    "px-4 py-3 align-top",
+                    j === 0 ? "font-bold text-black" : "text-zinc-700",
+                    wide
+                      ? "max-sm:flex max-sm:justify-between max-sm:gap-3"
+                      : "",
+                    wide && j === 0 ? "max-sm:bg-primary-yellow" : ""
+                  )}
+                >
+                  {wide && table.columns[j] && (
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 font-semibold sm:hidden"
+                    >
+                      {table.columns[j]}
+                    </span>
+                  )}
+                  <span className={wide ? "max-sm:text-right" : undefined}>
+                    {cell}
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

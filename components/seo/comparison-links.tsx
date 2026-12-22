@@ -19,6 +19,21 @@ export const COMPARISON_LINKS = [
     description:
       "Compare options for farm food sales, fulfillment, and subscriptions.",
   },
+  {
+    href: "/vs/homegrown",
+    label: "Self-sown vs. Homegrown",
+    description: "Compare seasonal pickup and year-round subscriptions.",
+  },
+  {
+    href: "/vs/castiron",
+    label: "Self-sown vs. Castiron",
+    description: "Check account availability before moving your bakery.",
+  },
+  {
+    href: "/alternatives/castiron",
+    label: "Castiron alternatives",
+    description: "Compare four options for your next bake.",
+  },
 ] as const;
 
 export default function ComparisonLinks() {

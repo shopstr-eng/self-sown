@@ -8,6 +8,36 @@ export const SEO_PAGE_META: Record<
   string,
   { title: string; description: string }
 > = {
+  "/pricing": {
+    title: "Self-sown Pricing: Free, Herd and Wrangler",
+    description:
+      "Compare US web plans, unlimited listings, card costs, the Herd trial and Wrangler self-hosting. See year-one and renewal costs for farm sellers.",
+  },
+  "/research/farm-ecommerce-cost-teardown-2026": {
+    title: "Farm Ecommerce Costs in 2026: 12 Platforms Compared",
+    description:
+      "Compare setup, renewal, processor and buyer fees for 12 online stores at $25,000, $100,000 and $250,000 in annual sales.",
+  },
+  "/vs/castiron": {
+    title: "Self-sown vs Castiron for Home Bakers",
+    description:
+      "Check Castiron availability, invoice migration and pickup options before moving a bakery menu to Self-sown.",
+  },
+  "/vs/homegrown": {
+    title: "Self-sown vs Homegrown: Pickup Orders and Annual Costs",
+    description:
+      "Compare Homegrown annual and monthly rates with a Self-sown stall for a seasonal farm or local food business.",
+  },
+  "/alternatives/castiron": {
+    title: "Four Castiron Alternatives for Local Food Sellers",
+    description:
+      "Compare Self-sown, Homegrown, Hotplate and Square for pickup, delivery and bakery drops. Move orders without losing track of deposits.",
+  },
+  "/best/cottage-bakery-sourdough-preorders": {
+    title: "Sourdough Preorders: A Cottage Bakery Pickup Guide",
+    description:
+      "Plan a limited bread drop, set aside walk-up inventory and compare what customers pay for a $20 bread order.",
+  },
   // Hubs
   "/vs": {
     title: "Honest Comparisons: Self-sown vs Shopify, Etsy, Barn2Door & More",
@@ -53,12 +83,12 @@ export const SEO_PAGE_META: Record<
   "/vs/barn2door": {
     title: "Self-sown vs Barn2Door: Real Cost & Honest Comparison (2026)",
     description:
-      "Barn2Door costs $119-299/mo plus a $399-599 setup fee. Self-sown is free with zero platform fees. An honest comparison for farms — including where Barn2Door wins.",
+      "Barn2Door costs $99-299/mo plus a $399-599 setup fee. Self-sown is free with zero platform fees. An honest comparison for farms — including where Barn2Door wins.",
   },
   "/vs/square-online": {
     title: "Self-sown vs Square Online for Farm & Food Sellers (2026)",
     description:
-      "Square Online's free plan takes ~2.9% + 30c online; Self-sown is free with zero platform fees and direct payments. Honest comparison, including where Square wins.",
+      "Square Online's free plan takes 3.3% + 30c online; Self-sown is free with zero platform fees and direct payments. Honest comparison, including where Square wins.",
   },
   "/vs/local-line": {
     title: "Self-sown vs Local Line: Honest Comparison for Farms (2026)",
@@ -94,7 +124,7 @@ export const SEO_PAGE_META: Record<
   "/alternatives/barn2door": {
     title: "5 Best Barn2Door Alternatives: Honest Cost Comparison (2026)",
     description:
-      "Barn2Door costs $1,800+ in year one. The best Barn2Door alternatives for farms — from free (Self-sown) to full-service — honestly compared.",
+      "Barn2Door starts at $1,587 for setup and a year of service before fees. The best Barn2Door alternatives for farms — from free (Self-sown) to full-service — honestly compared.",
   },
   "/alternatives/square-online": {
     title: "5 Best Square Online Alternatives for Local Sellers (2026)",

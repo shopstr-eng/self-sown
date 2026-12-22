@@ -30,7 +30,7 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 ## Marketplace
 
 - [Marketplace](https://self-sown.com/marketplace): Browse all live product listings from local producers.
-- [Pricing](https://self-sown.com/#pricing): Seller plans — free tier, Herd subscription, and Wrangler lifetime self-hosting.
+- [Pricing](https://self-sown.com/pricing): Seller plans — free tier, Herd subscription, and Wrangler lifetime self-hosting.
 - [Cart](https://self-sown.com/cart): Guest or Nostr-key checkout with multi-payment support.
 
 ## Comparisons & Guides
@@ -38,6 +38,11 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 - [Free farm ecommerce platforms](https://self-sown.com/best/free-farm-ecommerce-platform): Compare $0/month stores on a $100 order. Self-sown requires no transaction fee from farmers or shoppers. Donations are optional and payment processing is separate.
 - [Self-sown vs GrownBy Free](https://self-sown.com/vs/grownby): GrownBy charges a 2% co-op fee on online card and ACH orders, which farms may pass to customers.
 - [Self-sown vs Locally Grown](https://self-sown.com/vs/locally-grown): Locally Grown charges 3% per transaction, typically covered by customers.
+- [2026 farm ecommerce costs: 12 platforms](https://self-sown.com/research/farm-ecommerce-cost-teardown-2026)
+- [Self-sown vs Homegrown](https://self-sown.com/vs/homegrown)
+- [Self-sown vs Castiron](https://self-sown.com/vs/castiron)
+- [Castiron alternatives](https://self-sown.com/alternatives/castiron)
+- [Cottage bakery sourdough preorders](https://self-sown.com/best/cottage-bakery-sourdough-preorders)
 - [Self-sown vs Local Line](https://self-sown.com/vs/local-line): Core normally costs $87/mo billed annually ($1,044/year), excluding promotions. These comparisons were checked December 18, 2026.
 - [Platform comparisons](https://self-sown.com/vs): Honest head-to-head comparisons of Self-sown vs Shopify, Etsy, Barn2Door, Square Online, GrownBy, Locally Grown, Local Line, GrazeCart, Facebook Marketplace, and BeefMaps.
 - [Platform alternatives](https://self-sown.com/alternatives): The best alternatives to the major e-commerce platforms for farm, food, and artisan sellers.

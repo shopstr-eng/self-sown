@@ -1723,6 +1723,8 @@ function SelfSown({ props }: { props: AppProps }) {
                               !isMachineReadableRoute(router.asPath) &&
                               router.pathname !== "/" &&
                               router.pathname !== "/vendor-guide" &&
+                              router.pathname !== "/pricing" &&
+                              !router.pathname.startsWith("/research/") &&
                               router.pathname !== "/faq" &&
                               router.pathname !== "/terms" &&
                               router.pathname !== "/privacy" &&
@@ -1861,6 +1863,8 @@ function App(props: AppProps) {
 // Route patterns (ctx.pathname) whose server HTML is identical for every
 // visitor: no cookies, auth, or per-user data are read during SSR.
 const PUBLIC_CACHEABLE_ROUTES = new Set([
+  "/pricing",
+  "/research/farm-ecommerce-cost-teardown-2026",
   "/",
   "/about",
   "/alternatives",

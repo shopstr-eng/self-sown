@@ -44,6 +44,8 @@ const SEO_HUB_CRUMBS: Record<
   SeoPageContent["kind"],
   { name: string; path: string }
 > = {
+  pricing: { name: "Home", path: "/" },
+  research: { name: "Home", path: "/" },
   vs: { name: "Comparisons", path: "/vs" },
   alternatives: { name: "Alternatives", path: "/alternatives" },
   best: { name: "Guides", path: "/best" },
@@ -60,15 +62,19 @@ export function buildSeoBreadcrumbJsonLd(
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      ...(hub.path === "/"
+        ? []
+        : [
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: hub.name,
+              item: `${siteUrl}${hub.path}`,
+            },
+          ]),
       {
         "@type": "ListItem",
-        position: 2,
-        name: hub.name,
-        item: `${siteUrl}${hub.path}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
+        position: hub.path === "/" ? 2 : 3,
         name: page.h1.replace(/\s*\(\d{4}\)\s*$/, ""),
         item: `${siteUrl}${page.path}`,
       },

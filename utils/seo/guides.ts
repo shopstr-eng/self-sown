@@ -1,3 +1,4 @@
+import { bakeryGuide } from "./farm-guides";
 import { freeFarmGuide } from "./free-farm";
 // Content for the /best/<slug> listicle guides, modeled on the
 // rhinovoice.app/best/* layout: disclosure, comparison table, narrative,
@@ -46,6 +47,7 @@ const comp = (
 };
 
 export const GUIDES: Record<string, SeoPageContent> = {
+  "cottage-bakery-sourdough-preorders": bakeryGuide,
   "free-farm-ecommerce-platform": freeFarmGuide,
   "online-marketplace-for-farmers": {
     kind: "best",
@@ -70,13 +72,13 @@ export const GUIDES: Record<string, SeoPageContent> = {
         [
           "Barn2Door",
           "Established farms wanting full-service",
-          "$119-299/mo + $399-599 setup",
+          "$99-299/mo + $399-599 setup",
         ],
         ["Local Line", "Wholesale & food hubs", "Core: $87/mo billed annually"],
         [
           "Square Online",
           "Market booth + online pre-orders",
-          "Free + ~2.9% + 30c",
+          "Free + 3.3% + 30c",
         ],
         ["Facebook Marketplace", "Free local reach", "Free local; 10% shipped"],
       ],
@@ -85,7 +87,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       {
         heading: "Why the fee structure matters more than the sticker",
         paragraphs: [
-          "Farm margins run 10-20%. A platform taking 10% of each order (marketplace fees) or $1,800/yr upfront (farm platforms) isn't a cost line — it's your profit line. The options below split into three honest camps: free-and-yours, expensive-and-deep, and free-but-not-a-store.",
+          "Farm margins run 10-20%. A platform taking 10% of each order (marketplace fees) or $1,587/yr upfront (farm platforms) isn't a cost line — it's your profit line. The options below split into three honest camps: free-and-yours, expensive-and-deep, and free-but-not-a-store.",
         ],
       },
       {
@@ -100,9 +102,9 @@ export const GUIDES: Record<string, SeoPageContent> = {
         "Self-sown is the free marketplace-plus-store built for exactly this: unlimited listings, a browsable local-food marketplace, order management, and payments that settle directly to you — Bitcoin (Lightning/Cashu), cards through your own Stripe or Square account, or Venmo/Zelle/cash.",
         "Because listings live on open Nostr relays, the store and the customer list are yours: no frozen accounts, no category bans, no take-it-or-leave-it terms updates. Custom domains, email flows, and shipping labels sit on the optional Herd plan ($21/mo).",
       ]),
-      comp("barn2door", "Dealbreaker for some", "$1,827 minimum in year one", [
+      comp("barn2door", "Dealbreaker for some", "$1,587 minimum in year one", [
         "The full-service incumbent: subscriptions, sell-by-weight, delivery routing, and humans who migrate your products and train you. For an established farm doing real online volume, it's the depth play.",
-        "For a farm's first online season, the annual $119-299/mo commitment plus setup fee is a heavy bet to place before you know your customers will order online.",
+        "For a farm's first online season, the annual $99-299/mo commitment plus setup fee is a heavy bet to place before you know your customers will order online.",
       ]),
       comp("local-line", "Dealbreaker for some", "$1,044/yr, annual billing", [
         "The wholesale specialist: restaurant/grocer price lists and multi-farm food-hub tooling that nothing else here matches. If B2B is your business, this is the one.",
@@ -134,11 +136,11 @@ export const GUIDES: Record<string, SeoPageContent> = {
     faq: [
       {
         q: "What is the cheapest way for a farmer to sell online?",
-        a: "Self-sown (free, no platform fees) or Square Online (free + ~2.9% processing). Facebook Marketplace is free for local pickup but isn't a store.",
+        a: "Self-sown (free, no platform fees) or Square Online (free + 3.3% processing). Facebook Marketplace is free for local pickup but isn't a store.",
       },
       {
         q: "Is Barn2Door worth it for a small farm?",
-        a: "Usually not — $1,800+ in year one is hard to justify below meaningful online volume. Start free; buy depth when a specific feature demands it.",
+        a: "Usually not — $1,587+ in year one is hard to justify below meaningful online volume. Start free; buy depth when a specific feature demands it.",
       },
       {
         q: "Can I take card payments without a subscription?",
@@ -179,7 +181,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         [
           "Square Online",
           "Homesteads already using Square at markets",
-          "Free + ~2.9% + 30c",
+          "Free + 3.3% + 30c",
         ],
         ["Etsy", "The handmade half of the homestead", "~10% per sale"],
         [
@@ -232,7 +234,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
     faq: [
       {
         q: "What's the best free e-commerce platform for a homestead?",
-        a: "Self-sown — free unlimited listings across every category with no platform fees. Square Online is also free but takes ~2.9% + 30c and is a generic checkout rather than a marketplace.",
+        a: "Self-sown — free unlimited listings across every category with no platform fees. Square Online is also free but takes 3.3% + 30c and is a generic checkout rather than a marketplace.",
       },
       {
         q: "Can I sell both food and crafts in one store?",
@@ -278,8 +280,8 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Free; Herd $21/mo optional",
         ],
         ["BeefMaps", "Being found by beef buyers", "Directory listing"],
-        ["Barn2Door", "Full-service farm platform", "$119-299/mo + setup"],
-        ["Square Online", "Simple free checkout", "Free + ~2.9% + 30c"],
+        ["Barn2Door", "Full-service farm platform", "$99-299/mo + setup"],
+        ["Square Online", "Simple free checkout", "Free + 3.3% + 30c"],
       ],
     },
     sections: [
@@ -310,7 +312,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         "The discovery half of the stack: a map of Rancher Direct Certified ranches that beef buyers actually browse. A listing is close to a no-brainer.",
         "It sends you a buyer and steps aside — no cart, no payments, no orders. Point the listing at a real store or you're taking orders by text message.",
       ]),
-      comp("barn2door", "Watch for", "$1,827+ year one", [
+      comp("barn2door", "Watch for", "$1,587+ year one", [
         "The full farm platform: subscriptions, routing, sell-by-weight support, white-glove onboarding. For a ranch at serious volume it can pay for itself.",
         "For a first direct-sales season it's an expensive way to learn.",
       ]),
@@ -366,7 +368,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         [
           "Square Online",
           "Unifying booth POS + online pre-orders",
-          "Free + ~2.9% + 30c",
+          "Free + 3.3% + 30c",
         ],
         [
           "Self-sown (ours)",
@@ -401,7 +403,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         "Your store lives in Square's ecosystem",
         [
           "The honest top pick for pure convenience: free online ordering on the same account and inventory as your market card reader. Pre-orders for market pickup work out of the box, and there is nothing to integrate.",
-          "The trade: a generic store with no local-food discovery, ~2.9% + 30c online processing, and a platform that can hold your funds when its risk bots get nervous about food. For many vendors that's a fine trade — convenience is worth something.",
+          "The trade: a generic store with no local-food discovery, 3.3% + 30c online processing, and a platform that can hold your funds when its risk bots get nervous about food. For many vendors that's a fine trade — convenience is worth something.",
         ]
       ),
       us("None — free listings, 0% platform fees", [
@@ -439,7 +441,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       },
       {
         q: "What's the cheapest option?",
-        a: "Self-sown and Square Online are both $0/mo. Square takes ~2.9% + 30c online; on Self-sown card processing is whatever your own Stripe/Square account charges, and Bitcoin payments have no processing fee.",
+        a: "Self-sown and Square Online are both $0/mo. Square takes 3.3% + 30c online; on Self-sown card processing is whatever your own Stripe/Square account charges, and Bitcoin payments have no processing fee.",
       },
     ],
     related: [
@@ -476,7 +478,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Free; 0% platform fees",
         ],
         ["Etsy", "Reaching gift & pantry buyers", "~10% per sale"],
-        ["Square Online", "Market vendors adding online", "Free + ~2.9% + 30c"],
+        ["Square Online", "Market vendors adding online", "Free + 3.3% + 30c"],
         ["Shopify", "Building a pantry brand", "$39/mo + apps"],
         [
           "Facebook Marketplace",
@@ -579,7 +581,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         [
           "Barn2Door",
           "Low-moderate — farm-specific, same hosted risk",
-          "$119-299/mo + setup",
+          "$99-299/mo + setup",
         ],
         [
           "Square Online",
@@ -618,7 +620,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       ]),
       comp("barn2door", "The catch", "Same hosted-model risk, higher price", [
         "Full-service farm e-commerce with subscriptions (natural fit for weekly milk pickups) and delivery routing.",
-        "$1,827+ year one, and the same structural exposure: hosted store, processed payments, terms of service.",
+        "$1,587+ year one, and the same structural exposure: hosted store, processed payments, terms of service.",
       ]),
       comp("square-online", "The catch", "Processor risk reviews", [
         "Free and convenient — and the single most common villain in raw-dairy fund-hold stories. Square's risk systems flag restricted-adjacent food categories, and dairy money gets held.",
@@ -704,11 +706,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Free; 0% platform fees",
         ],
         ["Shopify", "Building a standalone candle/soap brand", "$39/mo + apps"],
-        [
-          "Square Online",
-          "Craft-fair POS + online store",
-          "Free + ~2.9% + 30c",
-        ],
+        ["Square Online", "Craft-fair POS + online store", "Free + 3.3% + 30c"],
         [
           "Facebook Marketplace",
           "Local pickup sales",
@@ -760,7 +758,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       },
       {
         q: "What's the cheapest place to sell handmade soap online?",
-        a: "Self-sown: free listings, zero platform fees. Square Online is $0/mo + ~2.9% processing. Etsy costs roughly 10%+ per order all-in.",
+        a: "Self-sown: free listings, zero platform fees. Square Online is $0/mo + 3.3% processing. Etsy costs roughly 10%+ per order all-in.",
       },
       {
         q: "How do I get repeat buyers off Etsy without violating its rules?",
@@ -801,7 +799,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         [
           "Square Online",
           "Market vendors adding pre-orders",
-          "Free + ~2.9% + 30c",
+          "Free + 3.3% + 30c",
         ],
         [
           "Local Line",
@@ -811,7 +809,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         [
           "Barn2Door",
           "Established farms with delivery routes",
-          "$119-299/mo + setup",
+          "$99-299/mo + setup",
         ],
       ],
     },
@@ -914,7 +912,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
           "Raw fleece & local sales",
           "Free local; 10% shipped",
         ],
-        ["Square Online", "Fiber-festival POS + online", "Free + ~2.9% + 30c"],
+        ["Square Online", "Fiber-festival POS + online", "Free + 3.3% + 30c"],
       ],
     },
     sections: [
@@ -1001,7 +999,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         [
           "Square Online",
           "Market bunches + pre-orders on a POS",
-          "Free + ~2.9% + 30c",
+          "Free + 3.3% + 30c",
         ],
         [
           "Self-sown (ours)",
@@ -1061,7 +1059,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       },
       {
         q: "What's the cheapest online store for a flower farm?",
-        a: "Self-sown (free, zero platform fees) or Square Online (free + ~2.9% processing). Both cost nothing in the off-season, which matters for a seasonal business.",
+        a: "Self-sown (free, zero platform fees) or Square Online (free + 3.3% processing). Both cost nothing in the off-season, which matters for a seasonal business.",
       },
       {
         q: "Can I take wedding deposits online?",

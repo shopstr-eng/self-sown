@@ -45,6 +45,8 @@ describe("isSelfHostBlockedPage", () => {
 
   it("blocks the platform comparison/guide pages (platform marketing, not storefront content)", () => {
     for (const p of [
+      "/pricing",
+      "/research/farm-ecommerce-cost-teardown-2026",
       "/vs",
       "/vs/shopify",
       "/alternatives",

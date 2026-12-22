@@ -1,3 +1,5 @@
+import { castironAlternatives, research } from "./farm-guides";
+import { byline, examples, sources } from "./farm-costs";
 // Content for the /alternatives/<competitor> listicle pages.
 
 import {
@@ -42,6 +44,7 @@ const comp = (
 };
 
 export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
+  castiron: castironAlternatives,
   shopify: {
     kind: "alternatives",
     path: "/alternatives/shopify",
@@ -65,12 +68,12 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         [
           "Square Online",
           "Pairing a market POS with online orders",
-          "Free + ~2.9% + 30c online",
+          "Free + 3.3% + 30c online",
         ],
         [
           "Barn2Door",
           "Established farms wanting white-glove setup",
-          "$119-299/mo + setup fee",
+          "$99-299/mo + setup fee",
         ],
         [
           "Etsy",
@@ -103,7 +106,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       ]),
       comp("barn2door", "Standout", "White-glove farm onboarding", [
         "The farm-specific incumbent: subscriptions, sell-by-weight, delivery routing, and humans who set it all up. If you're an established farm with budget, it's the depth play.",
-        "At $119-299/mo billed annually plus a $399-599 setup fee, it's the opposite of a low-risk experiment.",
+        "At $99-299/mo billed annually plus a $399-599 setup fee, it's the opposite of a low-risk experiment.",
       ]),
       comp("etsy", "Standout", "Built-in handmade buyer traffic", [
         "For soap, candles, fiber, and craft, Etsy's search audience is unmatched — a new shop can sell the day it opens.",
@@ -126,7 +129,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     faq: [
       {
         q: "What's the cheapest Shopify alternative?",
-        a: "Self-sown and Square Online are both $0/mo. Square takes ~2.9% + 30c online processing; Self-sown takes no platform fee at all, and Bitcoin payments have no processing fee.",
+        a: "Self-sown and Square Online are both $0/mo. Square takes 3.3% + 30c online processing; Self-sown takes no platform fee at all, and Bitcoin payments have no processing fee.",
       },
       {
         q: "Can I migrate my Shopify products?",
@@ -270,14 +273,13 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     h1: "The best Barn2Door alternatives for farms (2026)",
     metaTitle: "5 Best Barn2Door Alternatives: Honest Cost Comparison (2026)",
     metaDescription:
-      "Barn2Door costs $1,800+ in year one. The best Barn2Door alternatives for farms — from free (Self-sown) to full-service — honestly compared.",
-    disclosure: DISCLOSURE,
+      "Barn2Door starts at $1,587 for setup and a year of service before fees. The best Barn2Door alternatives for farms — from free (Self-sown) to full-service — honestly compared.",
+    disclosure: byline,
     intro: [
-      "Barn2Door is good software with a hard price: $119-299/mo billed annually plus a $399-599 setup fee — $1,827 minimum in year one. Farms start looking for alternatives at renewal time, or right after the sales call.",
-      "Here's the honest landscape, cheapest first.",
+      "For direct pickup, try Self-sown Free. Choose Square if you already run its market POS, Local Line for wholesale, GrazeCart for packed weights or Shopify for a custom app stack. Compare the recurring bill before deciding whether to leave Barn2Door.",
     ],
     table: {
-      columns: ["Option", "Best for", "Year-one cost"],
+      columns: ["Option", "Best for", "Plan only, before processing"],
       rows: [
         [
           "Self-sown (ours)",
@@ -287,10 +289,11 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         ["Square Online", "Market booth + online orders", "$0 + processing"],
         ["Local Line", "Wholesale & food hubs", "$1,044/yr"],
         ["GrazeCart", "Sell-by-weight meat", "$1,068/yr Starter"],
-        ["Shopify", "General-purpose DIY", "~$470/yr + apps"],
+        ["Shopify", "General-purpose DIY", "$348/yr annual Basic + apps"],
       ],
     },
     sections: [
+      examples("barn", "local"),
       {
         heading: "What Barn2Door's fee actually buys",
         paragraphs: [
@@ -308,7 +311,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         "No farm features, no discovery — it's a checkout with a storefront attached.",
       ]),
       comp("local-line", "Standout", "Wholesale & food hubs", [
-        "If what you actually wanted from Barn2Door was wholesale price lists or multi-farm hub tooling, Local Line is the specialist and slightly cheaper.",
+        "If what you actually wanted from Barn2Door was wholesale price lists or multi-farm hub tooling, compare Local Line’s plans and producer access.",
         "Still $1,044/yr billed annually, so the same question applies: are you doing B2B volume that justifies it?",
       ]),
       comp("grazecart", "Standout", "Sell-by-weight meat", [
@@ -321,7 +324,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       ]),
     ],
     myPick: [
-      "Default answer: Self-sown free. It covers what 80% of farms actually use, and the $1,800 stays in the farm.",
+      "Default answer: Self-sown free. Test it with your usual pickup and payment methods.",
       "If you truly need routing + catch-weight + white-glove onboarding: Barn2Door or GrazeCart, eyes open about the annual bill.",
     ],
     actionSteps: [
@@ -332,7 +335,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     faq: [
       {
         q: "What's the cheapest Barn2Door alternative?",
-        a: "Self-sown ($0, no platform fees) and Square Online ($0/mo + processing). Barn2Door's entry is $1,827 in year one; even Self-sown's fully-loaded Herd plan is $168/yr.",
+        a: "Self-sown ($0, no platform fees) and Square Online ($0/mo + processing). Barn2Door's setup and first annual plan start at $1,587 before fees; even Self-sown's fully-loaded Herd plan is $168/yr.",
       },
       {
         q: "Which alternative has sell-by-weight?",
@@ -340,10 +343,12 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Can I switch mid-season?",
-        a: "Yes — nothing stops you running a free Self-sown store alongside Barn2Door and moving customers over gradually. Most farms transition in a few weeks.",
+        a: "Yes — nothing stops you running a free Self-sown store alongside Barn2Door and moving customers over gradually. Finish outstanding orders before closing the old account.",
       },
     ],
     related: [
+      research,
+      ...sources("free", "barn", "local", "square", "shopify", "graze"),
       {
         href: "/best/free-farm-ecommerce-platform",
         label: "Compare three free farm stores",
@@ -382,11 +387,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         ],
         ["Shopify", "Full DIY brand control", "$39/mo + apps"],
         ["Etsy", "Handmade goods needing traffic", "~10% per sale"],
-        [
-          "Barn2Door",
-          "Farm-depth features + onboarding",
-          "$119-299/mo + setup",
-        ],
+        ["Barn2Door", "Farm-depth features + onboarding", "$99-299/mo + setup"],
         [
           "Facebook Marketplace",
           "Free local pickup sales",
@@ -437,7 +438,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Is Square Online really free?",
-        a: "$0/mo, yes — you pay ~2.9% + 30c online processing per sale. Plus ($49/mo) and Premium ($149/mo) add features like a custom domain and lower rates.",
+        a: "$0/mo, yes — you pay 3.3% + 30c online processing per sale. Plus ($49/mo) and Premium ($149/mo) add features like a custom domain and lower rates.",
       },
       {
         q: "What's the best alternative with marketplace discovery?",
@@ -463,26 +464,26 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     metaTitle: "5 Best Local Line Alternatives for Farms (2026)",
     metaDescription:
       "Local Line Core normally starts at $1,044/yr billed annually. The best Local Line alternatives for farms and food hubs — from free to full-service — honestly compared.",
-    disclosure: DISCLOSURE,
+    disclosure: byline,
     intro: [
-      "Local Line is the food-hub specialist: wholesale price lists, multi-producer aggregation, subscription boxes. Farms look for alternatives when they're paying $1,044/yr (billed annually) for B2B machinery their direct-to-consumer store doesn't use.",
-      "Here's the field, honestly assessed.",
+      "Choose Self-sown Free for a simple retail stall, Square for market POS or GrazeCart for catch-weight meat. If separate wholesale lists drive repeat orders, test them on the replacement store before canceling Local Line.",
     ],
     table: {
       columns: ["Option", "Best for", "Cost"],
       rows: [
         ["Self-sown (ours)", "Direct-to-consumer farm stores", "Free; 0% fees"],
-        ["Barn2Door", "Full-service farm platform", "$119-299/mo + setup"],
+        ["Barn2Door", "Full-service farm platform", "$99-299/mo + setup"],
         ["Square Online", "Simple store + market POS", "Free + processing"],
         ["GrazeCart", "Sell-by-weight meat", "$89/mo Starter"],
         ["Shopify", "DIY everything", "$39/mo + apps"],
       ],
     },
     sections: [
+      examples("local", "barn"),
       {
         heading: "First, check whether you used the B2B features",
         paragraphs: [
-          "This is the whole decision. If wholesale price lists or hub aggregation were paying their way, leaving Local Line means giving up the best version of those features on the market. If you were using it as a consumer storefront, you were driving a freight truck to the farmers market — the alternatives are all cheaper.",
+          "This is the whole decision. If wholesale price lists or hub aggregation were paying their way, leaving Local Line means giving up the best version of those features on the market. If you were using it as a consumer storefront, you were driving a freight truck to the farmers market — compare annual fees with the staff time saved.",
         ],
       },
     ],
@@ -524,10 +525,12 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Can I keep wholesale on Local Line and move retail off?",
-        a: "Yes, and several farms do exactly that: Local Line for the restaurant accounts, a free Self-sown store for everyone else.",
+        a: "Yes. One possible split is Local Line for the restaurant accounts, a free Self-sown store for everyone else.",
       },
     ],
     related: [
+      research,
+      ...sources("free", "local", "barn", "square", "shopify", "graze"),
       { href: "/vs/local-line", label: "Self-sown vs Local Line, in depth" },
       {
         href: "/best/online-marketplace-for-farmers",
@@ -559,7 +562,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         [
           "Barn2Door",
           "Full farm platform with meat features",
-          "$119-299/mo + setup",
+          "$99-299/mo + setup",
         ],
         ["BeefMaps", "Being found by beef buyers", "Directory listing"],
         ["Shopify", "DIY with apps", "$39/mo + apps"],
@@ -581,7 +584,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       ]),
       comp("barn2door", "Standout", "Full farm operations", [
         "The other farm-grade platform: subscriptions, routing, sell-by-weight support, and human onboarding.",
-        "Even pricier than GrazeCart — $1,827+ in year one — so it's for established operations, not experiments.",
+        "Even pricier than GrazeCart — $1,587+ in year one — so it's for established operations, not experiments.",
       ]),
       comp("beefmaps", "Standout", "Beef-buyer discovery", [
         "Not a store — a directory of rancher-direct beef with a certification badge buyers trust. Whatever store you choose, a BeefMaps listing sends high-intent buyers to it.",
@@ -648,7 +651,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         ["Square Online", "Market vendors taking cards", "Free + processing"],
         ["Etsy", "Handmade goods with shipping", "~10% per sale"],
         ["Shopify", "Full online brand", "$39/mo + apps"],
-        ["Barn2Door", "Established farms", "$119-299/mo + setup"],
+        ["Barn2Door", "Established farms", "$99-299/mo + setup"],
       ],
     },
     sections: [
@@ -729,7 +732,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       rows: [
         ["Self-sown (ours)", "Store (where the sale happens)", "Free; 0% fees"],
         ["GrazeCart", "Store, meat-specific", "$89/mo Starter"],
-        ["Barn2Door", "Store, full farm platform", "$119-299/mo + setup"],
+        ["Barn2Door", "Store, full farm platform", "$99-299/mo + setup"],
         ["Square Online", "Store, free checkout", "Free + processing"],
         ["Facebook Marketplace", "Discovery, local feed", "Free local"],
       ],
