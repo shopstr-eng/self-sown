@@ -1,3 +1,4 @@
+import { indexNowKey } from "@/utils/seo/indexnow";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { nip19 } from "nostr-tools";
@@ -825,6 +826,18 @@ async function routeRequest(request: NextRequest) {
   const selfHostEnabled = /^(1|true|yes|on)$/i.test(
     (process.env.SS_SELF_HOST ?? process.env.MM_SELF_HOST ?? "").trim()
   );
+  // IndexNow keys are public proof of control, scoped to the apex only.
+  const key = indexNowKey();
+  if (key && pathname === `/${key}.txt`) {
+    if (selfHostEnabled || hostStripPort(hostname) !== SITE_HOST)
+      return new NextResponse(null, { status: 404 });
+    return new NextResponse(key, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
   const selfHostSlug = (
     process.env.SS_SELF_HOST_SLUG ??
     process.env.MM_SELF_HOST_SLUG ??

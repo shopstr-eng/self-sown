@@ -10,7 +10,8 @@ import {
   WRANGLER_LIFETIME_PRICE_CENTS,
 } from "@/utils/pro/constants";
 
-const organizationSchema = {
+export const organizationSchema = {
+  "@id": `${SITE_URL}/#organization`,
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Self-sown",
@@ -24,7 +25,6 @@ const organizationSchema = {
   logo: `${SITE_URL}/self-sown-black.png`,
   description:
     "Self-sown is a decentralized, permissionless marketplace connecting local food producers and artisans directly with consumers. Zero platform fees, direct payments via Bitcoin and traditional methods.",
-  foundingDate: "2024",
   contactPoint: {
     "@type": "ContactPoint",
     email: "hello@self-sown.com",
@@ -38,6 +38,9 @@ const organizationSchema = {
     "https://github.com/shopstr-eng/self-sown",
     "https://www.youtube.com/@self-sown",
     "https://njump.me/self-sown@self-sown.com",
+    ...androidDownloads
+      .filter(({ store }) => store === "Zapstore")
+      .map(({ href }) => href),
   ],
   founder: [
     {

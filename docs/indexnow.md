@@ -1,0 +1,8 @@
+# Bing and IndexNow for self-sown.com
+
+The site does not automatically submit URLs. Before publishing a change, an operator can capture the currently live pages with `pnpm exec tsx scripts/indexnow.ts --baseline /tmp/before.json / /about`. Use a new snapshot filename outside the repository and retain it through deployment. Use Node 22 with the development dependencies installed.
+
+1. In Bing Webmaster Tools, add the canonical property and verify ownership using the DNS record provided by Bing or import a verified Search Console property. Check the property and submit the live sitemap only when authorized. IndexNow is separate from Bing account ownership.
+2. Configure `INDEXNOW_KEY` on the production server and operator machine with the same dedicated IndexNow key (8–128 letters, digits or hyphens). This is **public** proof, not a password. Never reuse credentials. After publishing, check that `https://self-sown.com/<key>.txt` serves just the key without a redirect. Without configuration the proof is disabled.
+3. After deployment and cache refresh, run `pnpm exec tsx scripts/indexnow.ts --dry-run /tmp/before.json / /about` and inspect the changes. Use only reviewed public paths. Previously unseen paths count as new. Pages must be live on the apex, in its sitemap, and canonical, indexable HTML. No local or preview content is submitted.
+4. Only with explicit approval, replace `--dry-run` with `--send` for the reviewed paths. The command rechecks the live responses, verifies the deployed proof, and updates the snapshot on HTTP 200 or 202. Acceptance does not guarantee indexing. The snapshot compares visible server text, title and description, not client state. No scheduled jobs or deployment hooks send notifications.

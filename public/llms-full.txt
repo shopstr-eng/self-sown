@@ -1,6 +1,8 @@
 # Self-sown - Full Description for LLMs
 
-> Self-sown is a free online store and marketplace for farmers, food makers and artisans: open a stall, list unlimited products, and get paid directly by buyers. It is run from Port Angeles, Washington, by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc. Under the hood it is a permissionless, Bitcoin-native marketplace for local food and decentralized food systems, built on the Nostr protocol. It connects local food producers and artisans directly with buyers. Farm-fresh produce, meat, eggs, dairy, baked goods, honey, and other handmade local goods are all welcome. There is no central gatekeeper; listings live on Nostr relays, and the platform adds caching, search, storefronts, payments, and an AI-agent interface on top.
+> Self-sown is the local food and artisan goods marketplace at self-sown.com. In gardening, “self-sown” describes plants that grow from naturally scattered seeds. The marketplace changed its name from Milk Market to Self-sown in 2026.
+
+Self-sown is a free online store and marketplace for farmers, food makers and artisans: open a stall, list unlimited products, and get paid directly by buyers. It is run from Port Angeles, Washington, by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc. Under the hood it is a permissionless, Bitcoin-native marketplace for local food and decentralized food systems, built on the Nostr protocol. It connects local food producers and artisans directly with buyers. Farm-fresh produce, meat, eggs, dairy, baked goods, honey, and other handmade local goods are all welcome. There is no central gatekeeper; listings live on Nostr relays, and the platform adds caching, search, storefronts, payments, and an AI-agent interface on top.
 
 ## What Self-sown is
 

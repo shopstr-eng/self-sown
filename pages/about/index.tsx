@@ -1,3 +1,4 @@
+import { organizationSchema } from "@/components/structured-data";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -25,49 +26,7 @@ export default function AboutPage() {
               url: `${SITE_URL}/about`,
               description:
                 "Self-sown is a decentralized marketplace connecting local food producers directly with consumers. Learn about our mission for food sovereignty, zero-fee commerce, and supporting local producers.",
-              mainEntity: {
-                "@type": "Organization",
-                name: "Self-sown",
-                legalName: "Self-sown LLC",
-                parentOrganization: {
-                  "@type": "Organization",
-                  name: "Shopstr Markets Inc.",
-                  legalName: "Shopstr Markets Inc.",
-                },
-                url: SITE_URL,
-                logo: `${SITE_URL}/self-sown-black.png`,
-                foundingDate: "2024",
-                description:
-                  "Decentralized, permissionless marketplace connecting local food producers directly with consumers. Zero mandatory platform fees, direct payments via Bitcoin and traditional methods.",
-                founder: [
-                  {
-                    "@type": "Person",
-                    name: "Cristian Alvarez-Hernandez",
-                    description:
-                      "Co-founder of Self-sown, which he runs with his partner Zoé Marin.",
-                  },
-                  {
-                    "@type": "Person",
-                    name: "Zoé Marin",
-                    description:
-                      "Co-founder of Self-sown, which she runs with her partner Cristian Alvarez-Hernandez.",
-                  },
-                ],
-                address: {
-                  "@type": "PostalAddress",
-                  addressLocality: "Port Angeles",
-                  addressRegion: "WA",
-                  addressCountry: "US",
-                },
-                areaServed: {
-                  "@type": "Country",
-                  name: "United States",
-                },
-                sameAs: [
-                  "https://github.com/shopstr-eng/self-sown",
-                  "https://www.youtube.com/@self-sown",
-                ],
-              },
+              mainEntity: organizationSchema,
             }),
           }}
         />
@@ -92,9 +51,14 @@ export default function AboutPage() {
           <section className="mb-12">
             <h2 className="mb-4 text-2xl font-black">Our Mission</h2>
             <p className="mb-4 text-lg text-zinc-700">
-              Self-sown exists to restore the direct connection between local
-              food producers and the people they feed. We believe everyone
-              deserves access to fresh, high-quality food &mdash; from
+              Self-sown is the local food and artisan goods marketplace at
+              self-sown.com. In gardening, “self-sown” describes plants that
+              grow from naturally scattered seeds. The marketplace changed its
+              name from Milk Market to Self-sown in 2026.
+            </p>
+            <p className="mb-4 text-lg text-zinc-700">
+              We connect producers directly with their customers. We believe
+              everyone deserves access to fresh, high-quality food &mdash; from
               farm-fresh produce and dairy to meat, eggs, and handmade goods
               &mdash; without middlemen inflating prices or dictating what you
               can buy.

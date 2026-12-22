@@ -224,3 +224,18 @@ describe("proxy() marketing-page negotiation — custom domains fall through", (
     }
   );
 });
+
+it("serves IndexNow proof only at the platform root", async () => {
+  const saved = process.env.INDEXNOW_KEY;
+  try {
+    process.env.INDEXNOW_KEY = "public-proof-1234";
+    const path = "/public-proof-1234.txt";
+    expect(await (await proxy(buildRequest(SITE_HOST, path))).text()).toBe(
+      "public-proof-1234"
+    );
+    expect((await proxy(buildRequest("farm.example", path))).status).toBe(404);
+  } finally {
+    if (saved === undefined) delete process.env.INDEXNOW_KEY;
+    else process.env.INDEXNOW_KEY = saved;
+  }
+});

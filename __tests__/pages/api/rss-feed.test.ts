@@ -1,9 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
+const mockQuery = jest.fn();
 const fetchAllProductsFromDb = jest.fn();
 const filterAllowedPublicEvents = jest.fn();
 
 jest.mock("@/utils/db/db-service", () => ({
+  getDbPool: () => ({ query: (...args: unknown[]) => mockQuery(...args) }),
   fetchAllProductsFromDb: (...args: unknown[]) =>
     fetchAllProductsFromDb(...args),
 }));
@@ -45,12 +47,13 @@ async function render() {
   return body;
 }
 
-describe("/rss.xml", () => {
-  beforeEach(() => {
-    fetchAllProductsFromDb.mockReset();
-    filterAllowedPublicEvents.mockReset();
-  });
+beforeEach(() => {
+  mockQuery.mockReset().mockResolvedValue({ rows: [] });
+  fetchAllProductsFromDb.mockReset();
+  filterAllowedPublicEvents.mockReset();
+});
 
+describe("/rss.xml", () => {
   it("leaves out off-topic and moderation-withheld listings", async () => {
     fetchAllProductsFromDb.mockResolvedValue([
       listing("eggs", "Pasture Eggs", ["eggs"]),
@@ -77,4 +80,60 @@ describe("/rss.xml", () => {
       { deadlineMs: 1000 }
     );
   });
+});
+
+test("uses direct verified TLS domains, preserves GUIDs and keeps hidden sellers on platform", async () => {
+  const honey = listing("honey", "Honey Cajeta", ["honey"]);
+  const other = {
+    ...listing("other", "Baked Bread", ["bread"]),
+    pubkey: "b".repeat(64),
+  };
+  fetchAllProductsFromDb.mockResolvedValue([honey, other]);
+  filterAllowedPublicEvents.mockImplementation((events) => events);
+  mockQuery
+    .mockResolvedValueOnce({
+      rows: [
+        { pubkey: honey.pubkey, domain: "naughtygoat.co", membership: null },
+        {
+          pubkey: other.pubkey,
+          domain: "hidden.example",
+          membership: { current_period_end: "2020-01-01" },
+        },
+      ],
+    })
+    .mockResolvedValueOnce({
+      rows: [
+        { ...honey, title: "Honey Cajeta" },
+        { ...other, title: "Baked Bread" },
+      ],
+    });
+  const xml = await render();
+  expect(mockQuery.mock.calls[0][0]).toMatch(
+    /verified=true AND d.tls_status='active'/
+  );
+  expect(xml).toContain(
+    "<link>https://naughtygoat.co/listing/Honey-Cajeta</link>"
+  );
+  expect(xml).toContain('<guid isPermaLink="false">honey</guid>');
+  expect(xml).not.toContain("hidden.example");
+  expect(xml).toContain("/listing/Baked-Bread</link>");
+  expect(mockQuery).toHaveBeenCalledTimes(2);
+});
+
+test("does not link another seller’s slug when domain lookup fails", async () => {
+  const honey = listing("honey", "Honey Cajeta", ["honey"]);
+  fetchAllProductsFromDb.mockResolvedValue([honey]);
+  filterAllowedPublicEvents.mockImplementation((events) => events);
+  mockQuery.mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce({
+    rows: [
+      { id: "new", pubkey: "b".repeat(64), title: "Honey Cajeta" },
+      { ...honey, title: "Honey Cajeta" },
+    ],
+  });
+  const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    expect(await render()).toContain("/listing/honey</link>");
+  } finally {
+    spy.mockRestore();
+  }
 });

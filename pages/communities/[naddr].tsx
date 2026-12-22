@@ -1,3 +1,5 @@
+import Head from "next/head";
+import { indexableCommunity } from "@/utils/seo/community-index";
 import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { nip19 } from "nostr-tools";
@@ -28,7 +30,7 @@ export const getServerSideProps: GetServerSideProps<
 
   try {
     const decoded = nip19.decode(naddrStr);
-    if (decoded.type === "naddr") {
+    if (decoded.type === "naddr" && decoded.data.kind === 34550) {
       const { pubkey, identifier } = decoded.data;
       const event = await fetchCommunityByPubkeyAndIdentifier(
         pubkey,
@@ -79,7 +81,7 @@ const SingleCommunityPage = ({
     if (naddr && typeof naddr === "string" && communities.size > 0) {
       try {
         const decoded = nip19.decode(naddr);
-        if (decoded.type === "naddr") {
+        if (decoded.type === "naddr" && decoded.data.kind === 34550) {
           const { pubkey, identifier } = decoded.data;
           for (const c of communities.values()) {
             if (c.pubkey === pubkey && c.d === identifier) {
@@ -116,6 +118,11 @@ const SingleCommunityPage = ({
 
   return (
     <div className="flex min-h-screen flex-col bg-white pt-20">
+      {(!ssrCommunity || !indexableCommunity(ssrCommunity)) && (
+        <Head>
+          <meta name="robots" content="noindex, follow" key="robots" />
+        </Head>
+      )}
       <div className="container mx-auto max-w-3xl px-4 py-8">
         {/* Community Header - Neo-brutalist Banner */}
         <div className="shadow-neo mb-8 overflow-hidden rounded-lg border-4 border-black">

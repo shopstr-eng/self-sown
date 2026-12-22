@@ -1,3 +1,5 @@
+import { discoveryListingsSql } from "@/utils/server/discovery-listings";
+import { indexableCommunity } from "@/utils/seo/community-index";
 import type { NextApiRequest, NextApiResponse } from "next";
 import {
   getDbPool,
@@ -63,7 +65,8 @@ function toDate(value: unknown): string | undefined {
 
 // Only date intentional content changes, never a render or rebuild.
 const updated: Record<string, string> = {
-  "/": "2026-12-18",
+  "/": "2026-12-21",
+  "/about": "2026-12-21",
   "/best": "2026-12-18",
   "/vs": "2026-12-18",
   "/vs/grownby": "2026-12-18",
@@ -196,30 +199,7 @@ export default async function handler(
       // URL the listing page itself settles on — a raw d-tag URL 404s there
       // (SSR resolves only naddr / event id / title slug), which is exactly
       // the dead-sitemap-entries bug this query shape fixes.
-      const listingsResult = await client.query(
-        `SELECT pe.id, pe.pubkey, pe.created_at, pe.title,
-                pe.kind, pe.tags, pe.content
-         FROM (
-           SELECT DISTINCT ON (p.pubkey, d.d_tag)
-             p.id, p.pubkey, p.created_at, p.kind, p.tags, p.content,
-             (SELECT elem->>1 FROM jsonb_array_elements(p.tags) elem
-              WHERE elem->>0 = 'title' LIMIT 1) AS title
-           FROM product_events p,
-           LATERAL (
-             SELECT COALESCE(
-               (SELECT elem->>1
-                FROM jsonb_array_elements(p.tags) elem
-                WHERE elem->>0 = 'd'
-                LIMIT 1),
-               p.id
-             ) AS d_tag
-           ) d
-           WHERE p.kind = 30402
-           ORDER BY p.pubkey, d.d_tag, p.created_at DESC, p.id DESC
-         ) pe
-         ORDER BY pe.created_at DESC, pe.id DESC
-         LIMIT 2000`
-      );
+      const listingsResult = await client.query(discoveryListingsSql);
       listingRows = listingsResult.rows;
     } finally {
       client.release();
@@ -232,7 +212,7 @@ export default async function handler(
   // The community feed loads client-side. Only advertise detail pages
   // with a public description in the initial HTML.
   for (const community of await publicCommunities()) {
-    if (!community.description.trim()) continue;
+    if (!indexableCommunity(community)) continue;
     const naddr = nip19.naddrEncode({
       kind: 34550,
       pubkey: community.pubkey,

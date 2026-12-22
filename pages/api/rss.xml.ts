@@ -1,9 +1,17 @@
+import { discoveryListingsSql } from "@/utils/server/discovery-listings";
+import { isValidDomain } from "@/utils/db/custom-domains";
+import { membershipView } from "@/utils/pro/membership-status";
+import type { ProMembershipRow } from "@/utils/pro/constants";
 import type { NextApiRequest, NextApiResponse } from "next";
-import { fetchAllProductsFromDb } from "@/utils/db/db-service";
+import { getDbPool, fetchAllProductsFromDb } from "@/utils/db/db-service";
 import parseTags, {
   ProductData,
 } from "@/utils/parsers/product-parser-functions";
-import { getListingSlug } from "@/utils/url-slugs";
+import {
+  findListingBySlug,
+  type ListingSlugCandidate,
+  getListingSlug,
+} from "@/utils/url-slugs";
 import { SITE_URL } from "@/utils/site-url";
 import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
 import {
@@ -20,6 +28,29 @@ function escapeXml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+async function feedOrigins(keys: string[]) {
+  const origins = new Map<string, string>();
+  try {
+    const { rows } = await getDbPool().query<{
+      pubkey: string;
+      domain: string;
+      membership: ProMembershipRow | null;
+    }>(
+      `SELECT d.pubkey, d.domain, row_to_json(m) AS membership FROM custom_domains d
+       LEFT JOIN pro_memberships m ON m.pubkey=d.pubkey
+       WHERE d.pubkey=ANY($1) AND d.verified=true AND d.tls_status='active'`,
+      [keys]
+    );
+    for (const { pubkey, domain, membership } of rows) {
+      if (isValidDomain(domain) && !membershipView(pubkey, membership).isHidden)
+        origins.set(pubkey, `https://${domain.trim().toLowerCase()}`);
+    }
+  } catch (err) {
+    console.error("RSS domain lookup failed; keeping platform links", err);
+  }
+  return origins;
 }
 
 export default async function handler(
@@ -48,12 +79,45 @@ export default async function handler(
         ): entry is { event: (typeof events)[number]; data: ProductData } =>
           !!entry.data
       );
-    const allParsed = parsed.map((entry) => entry.data);
+    const keys = [...new Set(parsed.map(({ event }) => event.pubkey))];
+    const origins = keys.length
+      ? await feedOrigins(keys)
+      : new Map<string, string>();
+    // Include withheld listings in collision checks only, never in the feed.
+    let catalog: ListingSlugCandidate[] = [];
+    if (keys.length) {
+      try {
+        const { rows } = await getDbPool().query<ListingSlugCandidate>(
+          `SELECT id, pubkey, title FROM (${discoveryListingsSql}) catalog ORDER BY created_at DESC, id DESC`
+        );
+        catalog = rows.map(({ id, pubkey, title }) => ({
+          id,
+          pubkey,
+          title: title || "",
+        }));
+      } catch (err) {
+        console.error("RSS slug lookup failed; using direct listing IDs", err);
+      }
+    }
 
     items = parsed
       .map(({ event, data }) => {
-        const slug = getListingSlug(data, allParsed) || event.id;
-        const link = `${BASE_URL}/listing/${slug}`;
+        const current = catalog.find((row) => row.id === event.id);
+        const slug = current
+          ? getListingSlug(
+              current,
+              catalog.filter((r) => r.pubkey === current.pubkey)
+            )
+          : event.id;
+        const target =
+          slug !== "." &&
+          slug !== ".." &&
+          findListingBySlug(slug, catalog)?.id === event.id
+            ? slug
+            : event.id;
+        const link = escapeXml(
+          `${origins.get(event.pubkey) ?? BASE_URL}/listing/${encodeURIComponent(target)}`
+        );
         const title = escapeXml(data.title || "Untitled listing");
         const description = escapeXml(
           data.summary || "A local food listing on Self-sown."
@@ -86,8 +150,8 @@ export default async function handler(
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Self-sown - Local Food Listings</title>
-    <link>${BASE_URL}/marketplace</link>
-    <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+    <link>${escapeXml(BASE_URL)}/marketplace</link>
+    <atom:link href="${escapeXml(BASE_URL)}/rss.xml" rel="self" type="application/rss+xml" />
     <description>Recent product listings from local food producers on Self-sown, where farmers and makers sell directly to their buyers.</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>

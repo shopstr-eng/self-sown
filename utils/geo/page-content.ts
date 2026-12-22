@@ -66,7 +66,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
       "List your products in minutes and keep 100% of every sale, with zero platform fees. Free forever, and no one can shut your store down. Built for local food producers, farmers, and artisan makers, with payments in Bitcoin, cards, or cash.",
     markdown: `# Self-sown
 
-Self-sown is the online store built for farmers, food makers, and artisan producers who are tired of handing over 2.9% and 30 cents per sale plus $39 to $2,300 a month just to run their own store. List your products in minutes, get paid directly, and keep everything you earn. Because it runs on Nostr, an open and decentralized network, your store and customer list belong to you, and no one can freeze your account or shut you down.
+Self-sown is the local food and artisan goods marketplace at self-sown.com. In gardening, “self-sown” describes plants that grow from naturally scattered seeds. List your products in minutes, get paid directly, and keep everything you earn. Because it runs on Nostr, an open and decentralized network, your store and customer list belong to you, and no one can freeze your account or shut you down.
 
 ## What you can buy and sell
 Farm-fresh produce, meat, eggs, dairy, baked goods, honey, preserves, and other local and handmade goods.
@@ -88,7 +88,7 @@ Use the Model Context Protocol server at \`${SITE}/api/mcp\`. See [/llms.txt](${
       "Self-sown connects farmers, food makers, and artisans directly with the people they feed, with no middlemen and no mandatory platform fees.",
     markdown: `# About Self-sown
 
-Self-sown exists to restore the direct connection between local food producers and the people they feed. Farmers, food makers, and artisans sell meat, eggs, produce, dairy, baked goods, honey, preserves, and handmade goods straight to their customers, set their own prices, and get paid directly.
+Self-sown is the local food and artisan goods marketplace at self-sown.com. In gardening, “self-sown” describes plants that grow from naturally scattered seeds. The marketplace changed its name from Milk Market to Self-sown in 2026. Farmers, food makers, and artisans sell meat, eggs, produce, dairy, baked goods, honey, preserves, and handmade goods straight to their customers, set their own prices, and get paid directly.
 
 Anyone can open a stall without asking permission. Under the hood, listings live on Nostr, an open network, so a producer's store and customer list belong to them and no single company can remove them.
 
