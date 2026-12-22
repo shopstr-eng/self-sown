@@ -1,3 +1,4 @@
+import { useSellerSource, sellerCreated } from "@/components/analytics/seller-source";
 import { useEffect, useRef, useState, useContext, type FormEvent } from "react";
 import { useRouter } from "next/router";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
@@ -15,6 +16,7 @@ type AccountSetup =
 
 export default function OAuthSuccess() {
   const router = useRouter();
+  const discovery = useSellerSource();
   const { newSigner } = useContext(SignerContext);
   const relays = useContext(RelaysContext);
   const started = useRef(false);
@@ -87,6 +89,7 @@ export default function OAuthSuccess() {
       const destination = credentials.flow === "seller" ? "/settings"
         : credentials.isNewUser && localStorage.getItem("buyerOnlySignup") !== null
           ? "/onboarding/user-type" : "/marketplace";
+      if (credentials.isNewUser && credentials.flow === "seller") sellerCreated(credentials.pubkey, discovery.source);
       setSetup({ status: "complete" });
       setPassphrase("");
       setConfirmation("");
@@ -104,7 +107,8 @@ export default function OAuthSuccess() {
       {!credentials ? (setup.status === "failed"
         ? <a className="underline" href="/marketplace">Return to sign-in to try again.</a>
         : <p>{setup.status === "complete" ? "Account secured. Opening your account…" : "Preparing secure sign-in…"}</p>) : (
-        <form onSubmit={finish} className="flex flex-col gap-4">
+        <form onSubmit={(event) => void finish(event)} className="flex flex-col gap-4">
+          {credentials.isNewUser && credentials.flow === "seller" && discovery.field}
           <label>Local unlock passphrase
             <input className="mt-1 w-full border-2 border-black p-2" type="password" autoComplete="new-password" minLength={12} required value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
           </label>

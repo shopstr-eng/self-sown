@@ -155,10 +155,14 @@ describe("new-account onboarding step", () => {
   });
 
   it("Shopify migrate path skips user-type and lands on choose-plan", async () => {
+    const created = jest.fn();
+    window.addEventListener("ss:seller-created", created);
     setRouter({ query: { migrate: "shopify", plan: "pro" } });
     const user = userEvent.setup();
     renderWithSigner(<NewAccount />);
 
+    await user.selectOptions(screen.getByRole("combobox"), "chatgpt");
+    expect(created).not.toHaveBeenCalled();
     await user.type(screen.getByPlaceholderText(/Enter a passphrase/i), "pw");
     await user.click(screen.getByRole("button", { name: /Next/i }));
 
@@ -167,6 +171,9 @@ describe("new-account onboarding step", () => {
         "/onboarding/choose-plan?type=seller&migrate=shopify&plan=pro"
       );
     });
+    expect(created).toHaveBeenCalledTimes(1);
+    expect(created.mock.calls[0][0].detail).toBe("chatgpt");
+    window.removeEventListener("ss:seller-created", created);
   });
 
   it("seller-flow sign-up skips user-type and lands on /settings", async () => {

@@ -82,7 +82,17 @@ beforeEach(() => {
 
 describe("oauth-success post-login routing", () => {
   it("seller flow lands on /settings for a new user", async () => {
+    const created = jest.fn();
+    window.addEventListener("ss:seller-created", created);
+    (setLocalStorageDataOnSignIn as jest.Mock).mockRejectedValueOnce(new Error("storage failed"));
     await renderWithParams({ isNewUser: "true", flow: "seller" });
+    await screen.findByText("storage failed");
+    expect(created).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "other_ai" } });
+    fireEvent.click(screen.getByRole("button", {name: "Save and continue"}));
+    await waitFor(() => expect(created).toHaveBeenCalledTimes(1));
+    expect(created.mock.calls[0][0].detail).toBe("other_ai");
+    window.removeEventListener("ss:seller-created", created);
     await waitFor(() => {
       expect(currentRouter.replace).toHaveBeenCalledWith("/settings");
     });

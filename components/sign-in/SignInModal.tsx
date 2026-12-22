@@ -1,3 +1,4 @@
+import { useSellerSource, sellerCreated } from "@/components/analytics/seller-source";
 import { useEffect, useState, useContext } from "react";
 import {
   Modal,
@@ -56,6 +57,7 @@ export default function SignInModal({
   // selection step and send them straight to the buyer profile step. On the main
   // site, the destination depends on which flow opened the modal (see below).
   const isCustomStall = !!sellerBranding;
+  const discovery = useSellerSource();
   // On a custom stall, mirror the storefront's typography (like the contact
   // capture popup) so the sign-in / sign-up steps feel native to the shop.
   const bodyFontStyle =
@@ -345,6 +347,9 @@ export default function SignInModal({
       localStorage.setItem("authProvider", "email");
       localStorage.setItem("authEmail", email);
 
+      if (isEmailSignUp && sellerFlow && !isCustomStall && response.status === 201 && data.success === true && data.pubkey === pubkey) {
+        sellerCreated(pubkey, discovery.source);
+      }
       if (isEmailSignUp && data.recoveryKey) {
         setPendingSignUpSigner(signer);
         setRecoveryKey(data.recoveryKey);
@@ -1206,6 +1211,7 @@ export default function SignInModal({
                     </div>
                   </div>
 
+                  {isEmailSignUp && sellerFlow && !isCustomStall && discovery.field}
                   <div>
                     <label className="mb-2 block text-sm font-bold text-black">
                       Email:

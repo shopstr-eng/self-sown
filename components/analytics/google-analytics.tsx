@@ -1,3 +1,8 @@
+import {
+  enableSignupMeasurement,
+  signupEvent,
+  validSource,
+} from "./seller-source";
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { useRouter } from "next/router";
@@ -40,34 +45,104 @@ export function isGa4HostAllowed(
   hostname: string,
   override = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID
 ): boolean {
-  if (override?.trim()) return true;
+  if (override?.trim() && ["localhost", "127.0.0.1"].includes(hostname))
+    return true;
   return ["self-sown.com", "www.self-sown.com"].includes(
     hostname.toLowerCase()
   );
 }
 
-/** Keep query strings and fragments (which may contain private tokens) out of GA. */
-export function sanitizeAnalyticsLocation(
-  value: string,
-  origin: string
-): string {
+const referrals: Record<string, string> = {
+  "chatgpt.com": "chatgpt",
+  "chat.openai.com": "chatgpt",
+  "perplexity.ai": "perplexity",
+  "claude.ai": "claude",
+  "gemini.google.com": "gemini",
+  "copilot.microsoft.com": "copilot",
+  "copilot.com": "copilot",
+  "google.com": "google",
+  "bing.com": "bing",
+  "duckduckgo.com": "duckduckgo",
+};
+function referringHost(value: string) {
   try {
-    const url = new URL(value, origin);
-    return `${url.origin}${url.pathname}`;
+    const url = new URL(value);
+    if (!/^https?:$/.test(url.protocol)) return "";
+    const host = url.hostname.replace(/^www\./, "");
+    return Object.hasOwn(referrals, host) ? host : "";
   } catch {
-    return origin;
+    return "";
   }
 }
-
-function installGtagQueue(): void {
-  window.dataLayer = window.dataLayer || [];
-  window.gtag =
-    window.gtag ||
-    ((...args: unknown[]) => {
-      window.dataLayer!.push(args);
-    });
+const referralKey = "ss:referral";
+function observedHost() {
+  const host = referringHost(document.referrer);
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(referralKey) || "null");
+    if (
+      (!host || location.pathname === "/auth/oauth-success") &&
+      saved &&
+      (location.pathname === "/auth/oauth-success" ||
+        document.referrer.startsWith(location.origin + "/") ||
+        !document.referrer) &&
+      Date.now() - saved.at < 1800000 &&
+      typeof saved.host === "string" &&
+      Object.hasOwn(referrals, saved.host)
+    )
+      return String(saved.host);
+    if (host)
+      sessionStorage.setItem(
+        referralKey,
+        JSON.stringify({ host, at: Date.now() })
+      );
+    else sessionStorage.removeItem(referralKey);
+  } catch {
+    /* no cross-document attribution when storage is blocked */
+  }
+  return host;
 }
-
+// Never forward dynamic paths, arbitrary titles or external URL paths.
+export function sanitizeAnalyticsLocation(value: string, origin: string) {
+  try {
+    const url = new URL(value, origin);
+    if (url.origin !== origin) {
+      const host = referringHost(value);
+      return host ? `https://${host}/` : "";
+    }
+    const path = url.pathname;
+    if (
+      /^\/(?:about|privacy|terms|faq|marketplace|pricing|contact|vendor-guide|developers|tap-to-pay|best|vs|alternatives|convert|(?:vs|alternatives)\/(?:barn2door|local-line|shopify|grownby|locally-grown))?$/.test(
+        path
+      )
+    )
+      return origin + path;
+    const group = path.split("/")[1];
+    if (
+      [
+        "best",
+        "alternatives",
+        "vs",
+        "stall",
+        "listing",
+        "onboarding",
+        "communities",
+        "blog",
+        "guides",
+      ].includes(group ?? "")
+    )
+      return origin + "/" + group;
+  } catch {
+    /* redact */
+  }
+  return origin + "/private";
+}
+function installGtagQueue() {
+  window.dataLayer ??= [];
+  window.gtag ??= function () {
+    // Google consumes the array-like Arguments object, not an Array.
+    window.dataLayer!.push(arguments);
+  };
+}
 function AnalyticsConsentBanner({
   onChoose,
 }: {
@@ -80,8 +155,9 @@ function AnalyticsConsentBanner({
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-800">
-          Optional Google Analytics helps us understand page visits and referral
-          sources. We do not send URL query strings or fragments.
+          Optional Google Analytics helps us understand visits, referrals and
+          seller signups, including optional discovery answers. We do not send
+          URL query strings or fragments.
         </p>
         <div className="flex shrink-0 flex-wrap gap-2">
           <button
@@ -115,105 +191,130 @@ export default function GoogleAnalytics() {
   const measurementId = getGa4MeasurementId();
   const [consent, setConsent] = useState<ConsentChoice>("unknown");
   const [hostAllowed, setHostAllowed] = useState(false);
-  const previousPage = useRef<string | null>(null);
-  const configuredId = useRef<string | null>(null);
-
+  const previousPage = useRef("");
+  const configured = useRef(false);
+  const [queueReady, setQueueReady] = useState(false);
+  const active = useRef(false);
+  const referral = useRef("");
   useEffect(() => {
-    setHostAllowed(
-      isGa4HostAllowed(
-        window.location.hostname,
-        process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID
-      )
-    );
-  }, []);
-
+    if (!measurementId || !isGa4HostAllowed(location.hostname)) return;
+    setHostAllowed(true);
+    const sync = () => {
+      try {
+        const value = localStorage.getItem(CONSENT_KEY);
+        setConsent(
+          value === "granted" || value === "denied" ? value : "unknown"
+        );
+      } catch {
+        setConsent("unknown");
+      }
+    };
+    sync();
+    const listener = (e: StorageEvent) => {
+      if (e.key === null || e.key === CONSENT_KEY) sync();
+    };
+    window.addEventListener("storage", listener);
+    return () => window.removeEventListener("storage", listener);
+  }, [measurementId]);
   useEffect(() => {
-    const saved = window.localStorage.getItem(CONSENT_KEY);
-    if (saved === "granted" || saved === "denied") setConsent(saved);
-  }, []);
-
-  useEffect(() => {
-    if (
-      !measurementId ||
-      !hostAllowed ||
-      consent !== "granted" ||
-      !router.isReady
-    )
+    if (!hostAllowed || !measurementId || !router.isReady) return;
+    const flag = `ga-disable-${measurementId}`;
+    if (consent !== "granted") {
+      if (active.current) {
+        Reflect.set(window, flag, true);
+        window.gtag?.("consent", "update", DENIED_CONSENT);
+        enableSignupMeasurement(false);
+        active.current = false;
+        setQueueReady(false);
+        previousPage.current = "";
+        referral.current = "";
+      }
+      if (consent === "denied" || configured.current)
+        try {
+          sessionStorage.removeItem(referralKey);
+        } catch {
+          /* optional */
+        }
       return;
-
+    }
     installGtagQueue();
-    if (configuredId.current !== measurementId) {
-      window.gtag!("consent", "default", DENIED_CONSENT);
-      window.gtag!("consent", "update", GRANTED_CONSENT);
-      window.gtag!("js", new Date());
-      // Page views are sent manually on initial load and Next.js transitions.
-      // Disable automatic load views here; also disable history-based page
-      // views in this GA4 stream's Enhanced Measurement settings to prevent
-      // duplicate route-transition events.
-      window.gtag!("config", measurementId, {
-        send_page_view: false,
-        page_location: sanitizeAnalyticsLocation(
-          window.location.href,
-          window.location.origin
-        ),
-        page_referrer: document.referrer
-          ? sanitizeAnalyticsLocation(document.referrer, window.location.origin)
-          : "",
-      });
-      configuredId.current = measurementId;
-    }
-
-    const sendPageView = (path: string, referrer: string) => {
-      const pageLocation = sanitizeAnalyticsLocation(
+    const tag = window.gtag!;
+    const params = (path: string, ref: string) => {
+      const page_location =
+        sanitizeAnalyticsLocation(path, location.origin) ||
+        location.origin + "/private";
+      const page_path = new URL(page_location).pathname;
+      return {
+        page_location,
+        page_path,
+        page_title: "Self-sown " + page_path,
+        page_referrer: ref,
+        observed_source: referrals[referral.current] || "unknown",
+      };
+    };
+    const view = (path: string) => {
+      const fields = params(
         path,
-        window.location.origin
+        previousPage.current ||
+          (referral.current ? `https://${referral.current}/` : "")
       );
-      const pageReferrer = referrer
-        ? sanitizeAnalyticsLocation(referrer, window.location.origin)
-        : "";
-      if (previousPage.current === pageLocation) return;
-      window.gtag!("event", "page_view", {
-        page_location: pageLocation,
-        page_path: new URL(pageLocation).pathname,
-        page_title: document.title,
-        ...(pageReferrer ? { page_referrer: pageReferrer } : {}),
+      tag("event", "page_view", fields);
+      previousPage.current = fields.page_location;
+    };
+    if (!active.current) {
+      Reflect.set(window, flag, false);
+      referral.current = observedHost();
+      if (!configured.current) tag("consent", "default", DENIED_CONSENT);
+      tag("consent", "update", GRANTED_CONSENT);
+      if (!configured.current) {
+        tag("js", new Date());
+        configured.current = true;
+      }
+      tag("config", measurementId, {
+        send_page_view: false,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        ...params(
+          location.href,
+          referral.current ? `https://${referral.current}/` : ""
+        ),
       });
-      previousPage.current = pageLocation;
-    };
-
-    if (!previousPage.current) {
-      sendPageView(window.location.href, document.referrer);
+      enableSignupMeasurement(true);
+      active.current = true;
+      view(location.href);
+      setQueueReady(true);
     }
-    const handleRouteChange = (url: string) => {
-      sendPageView(url, previousPage.current || document.referrer);
+    const signup = (event: Event) => {
+      const source = validSource((event as CustomEvent).detail);
+      tag("event", "sign_up", {
+        ...params(previousPage.current, ""),
+        role: "seller",
+        ...(source ? { self_reported_source: source } : {}),
+      });
     };
-    router.events.on("routeChangeComplete", handleRouteChange);
-    return () => router.events.off("routeChangeComplete", handleRouteChange);
-  }, [consent, hostAllowed, measurementId, router]);
-
-  useEffect(() => {
-    if (consent !== "denied" || !window.gtag) return;
-    window.gtag("consent", "update", DENIED_CONSENT);
-  }, [consent]);
-
-  const chooseConsent = (choice: Exclude<ConsentChoice, "unknown">) => {
-    window.localStorage.setItem(CONSENT_KEY, choice);
-    if (choice === "granted") installGtagQueue();
+    window.addEventListener(signupEvent, signup);
+    router.events.on("routeChangeComplete", view);
+    return () => {
+      router.events.off("routeChangeComplete", view);
+      window.removeEventListener(signupEvent, signup);
+    };
+  }, [consent, hostAllowed, measurementId, router.events, router.isReady]);
+  const chooseConsent = (choice: ConsentChoice) => {
+    try {
+      if (choice === "unknown") localStorage.removeItem(CONSENT_KEY);
+      else localStorage.setItem(CONSENT_KEY, choice);
+    } catch {
+      /* current document only */
+    }
     setConsent(choice);
   };
-
-  const openPreferences = () => {
-    window.localStorage.removeItem(CONSENT_KEY);
-    window.gtag?.("consent", "update", DENIED_CONSENT);
-    previousPage.current = null;
-    setConsent("unknown");
-  };
+  const openPreferences = () => chooseConsent("unknown");
 
   if (!measurementId || !hostAllowed) return null;
 
   return (
     <>
-      {consent === "granted" && (
+      {consent === "granted" && router.isReady && queueReady && (
         <Script
           id="ga4-library"
           src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}

@@ -1,4 +1,9 @@
-import { useState, useEffect } from "react";
+import {
+  useSellerSource,
+  finishRole,
+} from "@/components/analytics/seller-source";
+import { SignerContext } from "@/components/utility-components/nostr-context-provider";
+import { useState, useEffect, useContext } from "react";
 import { useRouter } from "next/router";
 import { Card, CardBody, Button, Image } from "@heroui/react";
 import { BLUEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
@@ -6,6 +11,8 @@ import { joinClassNames } from "@/utils/class-names";
 
 const UserTypeSelection = () => {
   const router = useRouter();
+  const discovery = useSellerSource();
+  const { pubkey } = useContext(SignerContext);
   const preselect = router.query.preselect as string | undefined;
   const [selectedType, setSelectedType] = useState<"seller" | "buyer" | null>(
     preselect === "seller" ? "seller" : null
@@ -35,6 +42,7 @@ const UserTypeSelection = () => {
           Number.isFinite(markedAt) &&
           Date.now() - markedAt < BUYER_ONLY_SIGNUP_TTL_MS
         ) {
+          finishRole(pubkey, false, "");
           router.replace("/onboarding/market-profile?type=buyer");
           return;
         }
@@ -58,6 +66,7 @@ const UserTypeSelection = () => {
   }, [preselect, migrate, router]);
 
   const handleNext = () => {
+    finishRole(pubkey, selectedType === "seller", discovery.source);
     if (selectedType === "seller") {
       // Skip the pre-value plan step unless a plan deep-link pre-selected
       // one — Free needs no decision, and paid upgrades happen later from
@@ -137,6 +146,7 @@ const UserTypeSelection = () => {
               </button>
             </div>
 
+            {selectedType === "seller" && discovery.field}
             <div className="flex justify-center">
               <Button
                 className={BLUEBUTTONCLASSNAMES}

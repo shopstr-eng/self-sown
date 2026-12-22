@@ -24,3 +24,7 @@ Access check: signed-out ChatGPT had no Temporary Chat option. Perplexity in inc
 No installation is needed to collect. To score, run `python3 report.py baseline` or `python3 report.py after` from this folder on a clean copy of the pack. Raw responses are only counted with date, region, mode and source record. Manual metrics use reviewed answers; `unmeasured` means no denominator. No data is sent. Use a fresh export folder each time so deleted answers cannot persist.
 
 For OpenAEO, `brand.json` and `prompts.md` sit at the audit root. The report exports nonempty answers to `exports/baseline/answers/ChatGPT-1/p28.md` etc. Sample suffixes prevent overwrites; branded answers are separate. Run `python3 /path/to/openaeo/skills/openaeo/scripts/score_answers.py . --answers exports/baseline/answers --out results-baseline.json` (replace baseline with after for wave two). Review its suggested matches and recommendations manually; raw name matching is not an endorsement. Use the CSV for source-panel-only links and the report for pooled engine counts. Keep exports private.
+
+## Website attribution checks
+
+See [AI referrals and seller signups](seller-attribution.md) for GA4 setup, verification, and the weekly and monthly review. Website sessions are separate from answer visibility.

@@ -1,4 +1,9 @@
-import { useState, useEffect, useContext } from "react";
+import {
+  useSellerSource,
+  sellerCreated,
+  awaitRole,
+} from "@/components/analytics/seller-source";
+import { useState, useEffect, useContext, useRef } from "react";
 import { useRouter } from "next/router";
 import {
   ArrowLongRightIcon,
@@ -19,6 +24,10 @@ import { hasPendingImportDraft } from "@/utils/migrations/site-design";
 
 const Keys = () => {
   const router = useRouter();
+  const creating = useRef(false);
+  const discovery = useSellerSource();
+  const directSeller =
+    router.query.flow === "seller" || router.query.migrate === "shopify";
 
   // Logic from new-account.tsx (no npub, no viewState)
   const [privateKey, setPrivateKey] = useState<string>("");
@@ -34,7 +43,7 @@ const Keys = () => {
   // page with the import wizard auto-opened.
   useEffect(() => {
     if (!router.isReady) return;
-    if (!isLoggedIn) return;
+    if (!isLoggedIn || creating.current) return;
     const migrate = router.query.migrate as string | undefined;
     if (migrate === "shopify") {
       router.replace("/settings/stall?tab=products&migrate=shopify");
@@ -59,14 +68,14 @@ const Keys = () => {
       relaysContext.readRelayList &&
       relaysContext.writeRelayList
     ) {
-      setLocalStorageDataOnSignIn({
+      return setLocalStorageDataOnSignIn({
         signer,
         relays: relaysContext.relayList,
         readRelays: relaysContext.readRelayList,
         writeRelays: relaysContext.writeRelayList,
       });
     } else {
-      setLocalStorageDataOnSignIn({ signer });
+      return setLocalStorageDataOnSignIn({ signer });
     }
   };
 
@@ -82,6 +91,7 @@ const Keys = () => {
 
   // Logic from new-account.tsx (no copy handlers)
   const handleNext = async () => {
+    if (isLoggedIn || creating.current) return;
     if (passphrase === "" || passphrase === null) {
       setShowFailureModal(true);
     } else {
@@ -89,12 +99,20 @@ const Keys = () => {
         privateKey,
         passphrase
       );
-      const signer = newSigner!("nsec", {
-        encryptedPrivKey: encryptedPrivKey,
-        pubkey,
-      });
-      await signer.getPubKey();
-      saveSigner(signer);
+      creating.current = true;
+      try {
+        const signer = newSigner!("nsec", {
+          encryptedPrivKey: encryptedPrivKey,
+          pubkey,
+        });
+        await signer.getPubKey();
+        await saveSigner(signer);
+      } catch (error) {
+        creating.current = false;
+        throw error;
+      }
+      if (directSeller) sellerCreated(pubkey, discovery.source);
+      else awaitRole(pubkey);
       const migrate = router.query.migrate as string | undefined;
       const plan = router.query.plan as string | undefined;
       const planSuffix = plan ? `&plan=${encodeURIComponent(plan)}` : "";
@@ -211,6 +229,7 @@ const Keys = () => {
                 />
               </div>
 
+              {directSeller && discovery.field}
               {/* Button styling from keys.tsx (mt-4, BLUEBUTTON, ml-1 icon) */}
               <div className="mt-4 flex justify-center">
                 <Button
