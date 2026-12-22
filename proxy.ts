@@ -59,11 +59,13 @@ export const CUSTOM_DOMAIN_PLATFORM_PASSTHROUGH = [
   // {{review_link}} deep-links from flow emails open the review modal there.
   "/orders/",
   "/orders",
+  "/calendar",
   "/settings/",
   "/settings",
 ];
 
 const CUSTOM_DOMAIN_API_ALLOWLIST = [
+  "/api/calendar",
   "/api/storefront/",
   // UCP (Universal Commerce Protocol) public catalog endpoints. On a seller's
   // custom domain these are host-scoped to that seller (resolved + membership-

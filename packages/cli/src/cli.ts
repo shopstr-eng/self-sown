@@ -3,7 +3,7 @@
  *
  * Audience model: catalog endpoints are public; checkout endpoints take a
  * Bearer API key. Any agent can mint a FREE shopping key via `onboard`
- * (no membership required). Seller tooling stays in the MCP server.
+ * (no membership required). Calendar management accepts seller keys.
  *
  * Zero runtime dependencies; Node >= 18 (global fetch). All logic is
  * exported for tests — the published bin (bin/selfsown.js) is a thin shim
@@ -36,6 +36,7 @@ Usage:
   selfsown checkout list [--limit n] [--offset n]
   selfsown checkout status <session-id>
   selfsown checkout complete <session-id>
+  selfsown calendar <list|code|book|manage|change|cancel|rsvp|dashboard|preview|save|publish|cancelBooking> --seller <hex> [--input <json-file or ->]
   selfsown version
 
 Global flags:
@@ -45,7 +46,7 @@ Global flags:
   --help             Show this help
 
 Catalog commands are public. Checkout commands need a key — onboard mints a
-free shopping key for any agent, no membership required. Seller tooling lives
+free shopping key for any agent, no membership required. Calendar management requires a full seller key. Other seller tools live
 in the MCP server (see the mcpEndpoint field returned by onboard).
 Output is JSON on stdout; errors are JSON on stderr, exit 1 (2 for usage).`;
 
@@ -582,6 +583,7 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
       command !== "onboard" &&
       command !== "search" &&
       command !== "product" &&
+      command !== "calendar" &&
       command !== "checkout"
     ) {
       err(USAGE);
@@ -593,7 +595,11 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
     // only gates authenticated checkout calls — an existing saved key must
     // not block searching or onboarding against another host.
     const { baseUrl, apiKey }: CliConnection =
-      command === "checkout"
+      command === "checkout" ||
+      (command === "calendar" &&
+        ["dashboard", "preview", "save", "publish", "cancelBooking"].includes(
+          positionals[1] ?? ""
+        ))
         ? resolveConnection(flags, env, configPath, readConfig)
         : {
             baseUrl: validateBaseUrl(
@@ -613,6 +619,30 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
 
     let result: unknown;
     switch (command) {
+      case "calendar": {
+        const file = stringFlag(flags, "input"),
+          seller = stringFlag(flags, "seller"),
+          action = positionals[1];
+        if (!action || !seller)
+          throw new CliError("calendar requires action and --seller", {
+            usage: true,
+          });
+        let data: Record<string, unknown> = {};
+        if (file) {
+          try {
+            data = JSON.parse(readFileSync(file === "-" ? 0 : file, "utf8"));
+          } catch {
+            throw new CliError("Expected JSON input", { usage: true });
+          }
+        }
+        result = await apiRequest(fetchImpl, {
+          method: "POST",
+          url: `${baseUrl}/api/calendar`,
+          apiKey,
+          body: { input: { ...data, action, seller } },
+        });
+        break;
+      }
       case "onboard":
         result = await runOnboard(ctx, flags);
         break;

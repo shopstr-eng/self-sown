@@ -19,7 +19,7 @@ const KINDS: Record<DeletionCategory, number[]> = {
 };
 // Only owner-scoped, non-financial data. Money/recovery records are not cascaded away.
 const OWNED: Record<DeletionCategory, [string, string][]> = {
-  content: [["scheduled_blog_posts", "pubkey"]],
+  content: [["scheduled_blog_posts", "pubkey"], ["seller_calendars", "seller"]],
   messages: [["seller_order_states", "seller_pubkey"]],
   contacts: [["notification_emails", "pubkey"], ["popup_email_captures", "seller_pubkey"], ["email_flows", "seller_pubkey"]],
   analytics: [["email_flow_clicks", "seller_pubkey"], ["email_flow_opens", "seller_pubkey"],

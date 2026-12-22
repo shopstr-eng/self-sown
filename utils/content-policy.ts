@@ -1,7 +1,7 @@
 // Browser-safe contract. Private messages, payments, reports and relay settings
 // are deliberately outside public-content moderation.
 export const PUBLIC_CONTENT_KINDS: ReadonlySet<number> = new Set([
-  0, 1, 1111, 30009, 30019, 30023, 30402, 31555, 34550,
+  0, 1, 1111, 30009, 30019, 30023, 30402, 31555, 31922, 31923, 31924, 34550,
 ]);
 
 export const CONTENT_POLICY_MESSAGE =

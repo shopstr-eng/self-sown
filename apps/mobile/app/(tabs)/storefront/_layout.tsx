@@ -17,6 +17,7 @@ export default function StorefrontStackLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: "Stall" }} />
+      <Stack.Screen name="calendar" options={{ title: "Events & bookings" }} />
       <Stack.Screen
         name="discounts"
         options={{ title: "Discount codes", headerBackTitle: "Stall" }}

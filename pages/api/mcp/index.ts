@@ -1,3 +1,4 @@
+import { registerCalendar } from "@/mcp/tools/calendar";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { randomUUID } from "crypto";
 import { z } from "zod/v4";
@@ -1201,6 +1202,7 @@ export default async function handler(
             }
           : undefined
       );
+      registerCalendar(server, apiKey ?? undefined);
       if (apiKey && token) {
         registerPurchaseTools(server, apiKey, token);
         if (canUseSellerWriteTools(apiKey)) {

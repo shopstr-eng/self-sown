@@ -10,6 +10,7 @@ import {
   KeyIcon,
   EnvelopeIcon,
   NewspaperIcon,
+  CalendarDaysIcon,
   CreditCardIcon,
   TruckIcon,
   MapPinIcon,
@@ -56,6 +57,14 @@ const SettingsPage = () => {
       icon: EnvelopeIcon,
       iconBg: "bg-slate-600",
       route: "/settings/email-flows",
+    },
+    {
+      id: "calendar",
+      title: "Events & bookings",
+      description: "Manage stall events, availability and reservations",
+      icon: CalendarDaysIcon,
+      iconBg: "bg-slate-600",
+      route: "/settings/calendar",
     },
     {
       id: "blog",

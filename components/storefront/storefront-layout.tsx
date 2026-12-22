@@ -1,3 +1,4 @@
+import { StallCalendar } from "../calendar/web";
 import { AnnouncementStack } from "@/components/storefront/sections/brand-sections";
 import { familyPattern } from "@self-sown/domain";
 import { designCss, fontWeights } from "@/components/storefront/design-styles";
@@ -103,6 +104,7 @@ interface StorefrontLayoutProps {
   ssrShopName?: string;
   ssrShopAbout?: string;
   ssrStoreUrl?: string;
+  calendar?: import("../../utils/calendar/model").PublicCalendar | null;
   ssrProducts?: SsrProductSummary[];
 }
 
@@ -113,6 +115,7 @@ export default function StorefrontLayout({
   ssrShopAbout,
   ssrStoreUrl,
   ssrProducts,
+  calendar,
 }: StorefrontLayoutProps) {
   const shopMapContext = useContext(ShopMapContext);
   const productContext = useContext(ProductContext);
@@ -669,6 +672,9 @@ export default function StorefrontLayout({
                     ))}
                   </ul>
                 </section>
+              )}
+              {calendar && (
+                <StallCalendar seller={shopPubkey} initial={calendar} />
               )}
             </main>
           </div>
@@ -1381,6 +1387,9 @@ export default function StorefrontLayout({
           </>
         )}
 
+        {!currentPage && (
+          <StallCalendar seller={shopPubkey} initial={calendar} />
+        )}
         <StorefrontFooterComponent
           footer={defaultFooter}
           colors={colors}

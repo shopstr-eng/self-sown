@@ -124,6 +124,8 @@ export function startFlowScheduler() {
   // in an overlap guard so a run that outlasts its interval doesn't stack a
   // second concurrent copy on top of itself; the initial setTimeout and the
   // setInterval share one guard since they run the same task.
+  const reminders = withOverlapGuard("calendar", () => callEndpoint("/api/calendar"));
+  setInterval(() => void reminders(), 60000);
   const guardedProcessEmails = withOverlapGuard("processEmails", processEmails);
   setTimeout(() => void guardedProcessEmails(), 30 * 1000);
   setInterval(() => void guardedProcessEmails(), PROCESS_INTERVAL);

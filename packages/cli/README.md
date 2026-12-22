@@ -5,7 +5,7 @@ for AI agents that live in a terminal (and humans who prefer one): search the
 catalog, mint a free shopping API key, and complete a checkout end to end —
 no browser, no membership required for shopping.
 
-Seller-side tooling (listing management, order fulfillment, storefront
+Other seller-side tooling (listing management, order fulfillment, storefront
 settings) lives in the Self-Sown MCP server, not this CLI. The `onboard`
 response includes your `mcpEndpoint` if you need it.
 
@@ -80,3 +80,20 @@ const exitCode = await main(["search", "honey"]);
 ## License
 
 GPL-3.0-only — see LICENSE.
+
+## Stall calendar (also MCP `stall_calendar`)
+
+Use `selfsown calendar ACTION --seller HEX [--input -]`. Pass extra fields as a JSON object on stdin, not in shell history. MCP takes those same fields plus `action` and `seller` directly. `list` is public; use a purchase-capable key for guest actions on MCP and a full-access seller key for owner actions. Never include guest details in a public event or RSVP.
+
+- `dashboard` returns the owner's version, design, series, reservations, slots and pending signatures. `preview` and `save` take the **whole** `series` array, `design` and current `version`; preserve other entries when editing. For an empty calendar:
+
+```sh
+selfsown calendar save --seller "$SELLER" --input - <<'JSON'
+{"version":0,"design":{"layout":"cards","heading":"Farm visits"},"series":[{"id":"walk","title":"Farm walk","zone":"America/Los_Angeles","start":"2030-05-01T10:00","end":"2030-05-01T11:00","repeat":"weekly","count":8,"capacity":5,"questions":[{"label":"Name","required":true}]}]}
+JSON
+```
+
+- `publish` uses the seller's authorized signer, or accepts `signed` matching the pending templates. Repeat until pending is empty. `cancelBooking` takes a reservation `id`. Remove an event from `series` to cancel it after resolving active reservations. Use `exceptions` keyed by occurrence number with a full replacement or null for one cancellation.
+- `list` returns slots. `book` takes the slot `key`, `from` in Unix seconds, ordered `answers`, and a fresh cryptographically random 32-byte hex `token`. Store it privately; reuse only for retrying or managing that booking. Private link: `/calendar#SELLER.TOKEN`.
+- For reminders first request `code` with that token, `contact` (email or E.164 phone) and `consent:true`. Include those fields, the delivered `code` as a string and `offsets:[1440,60]` in `book`. Use 1–10 distinct future offsets in minutes, or `[]` for none.
+- `manage` and `cancel` take the token. `change` takes it plus the desired contact and reminder settings, with a new code if the contact changes. Include a slot key, from and answers to move. Omitted contact and offsets clear them. `rsvp` takes an explicitly approved public signed kind 31925 in `signed:[event]`; it does not reserve space.

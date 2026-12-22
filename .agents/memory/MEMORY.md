@@ -163,3 +163,4 @@
 - [Agent Markdown copies are indexable](agent-markdown-indexable.md) — never noindex AI-crawler copies; canonical Link header instead (none on custom domains: host is forgeable).
 - [Company entity structure](company-entity-structure.md) — Self-sown LLC is the legal entity, wholly owned by Shopstr Markets Inc.; never replace the LLC.
 - [Public page cache allowlist](public-page-cache-allowlist.md) — only allowlisted anonymous info pages drop no-store; must Vary on Accept+User-Agent; skip custom domains.
+- [Calendar privacy](calendar-privacy.md) — NIP-52 attendance intent is public and opt-in, independent of a guest reservation or the seller’s online signer.

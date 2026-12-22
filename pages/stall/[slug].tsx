@@ -1,3 +1,4 @@
+import { publicView } from "@/utils/calendar/store";
 import { useCallback, useContext } from "react";
 import { useRouter } from "next/router";
 import { ShopMapContext } from "@/utils/context/context";
@@ -49,6 +50,7 @@ type ShopPageProps = {
   ssrShopName: string;
   ssrShopAbout: string;
   ssrStoreUrl: string;
+  calendar?: Awaited<ReturnType<typeof publicView>>;
   ssrProducts: SsrProductSummary[];
 };
 
@@ -133,9 +135,10 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
         return { redirect: { destination: redirectDest, permanent: true } };
       }
 
-      const [shopEvent, profileEvent] = await Promise.all([
+      const [shopEvent, profileEvent, calendar] = await Promise.all([
         fetchShopProfileByPubkeyFromDb(pubkey),
         fetchProfileByPubkeyFromDb(pubkey),
+        membership.isHidden ? null : publicView(pubkey).catch(() => null),
       ]);
 
       // Always extract shop name/about for SSR content (crawlers + bots)
@@ -238,6 +241,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
                     ],
                   },
                   shopPubkey: pubkey,
+                  calendar,
                   ssrShopName,
                   ssrShopAbout,
                   ssrStoreUrl: canonicalStallUrl,
@@ -300,6 +304,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
               ...(jsonLd ? { jsonLd } : {}),
             },
             shopPubkey: pubkey,
+            calendar,
             ssrShopName: branding.shopName || ssrShopName,
             ssrShopAbout: branding.about || ssrShopAbout,
             ssrStoreUrl: canonicalStallUrl,
@@ -343,6 +348,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
             ...(identityJsonLd ? { jsonLd: [identityJsonLd] } : {}),
           },
           shopPubkey: pubkey,
+          calendar,
           ssrShopName,
           ssrShopAbout,
           ssrStoreUrl: canonicalStallUrl,
@@ -379,6 +385,7 @@ export default function ShopPage({
   ssrShopAbout,
   ssrStoreUrl,
   ssrProducts,
+  calendar,
 }: ShopPageProps) {
   const router = useRouter();
   const { slug } = router.query;
@@ -435,6 +442,7 @@ export default function ShopPage({
       ssrShopAbout={ssrShopAbout}
       ssrStoreUrl={ssrStoreUrl || undefined}
       ssrProducts={ssrProducts}
+      calendar={calendar}
     />
   );
 }

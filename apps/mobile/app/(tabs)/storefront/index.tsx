@@ -207,7 +207,11 @@ export default function StorefrontScreen() {
               pubkey: session.pubkey,
               slug: savedSlug,
             },
-            await createSignedStorefrontSlugAuthEvent(session, "POST", savedSlug)
+            await createSignedStorefrontSlugAuthEvent(
+              session,
+              "POST",
+              savedSlug
+            )
           );
           savedSlug = slugResponse.slug;
           setSlugState({
@@ -456,6 +460,13 @@ export default function StorefrontScreen() {
         <ActionButton
           label="Email flows"
           onPress={() => router.push("/storefront/email-flows")}
+          variant="secondary"
+        />
+        <ActionButton
+          label="Events & bookings"
+          onPress={() =>
+            router.push("/storefront/calendar" as import("expo-router").Href)
+          }
           variant="secondary"
         />
         <ActionButton

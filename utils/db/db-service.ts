@@ -2412,6 +2412,15 @@ async function initializeTables(): Promise<void> {
       // transaction — never outside it (see withSchemaDdlLock contract).
       await ensureMobileNotificationSchema(client);
       await ensurePrivacySchema(client);
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS seller_calendars (
+          seller text PRIMARY KEY, state jsonb NOT NULL DEFAULT '{}', due bigint
+        );
+        CREATE INDEX IF NOT EXISTS calendars_due ON seller_calendars(due);
+        CREATE TABLE IF NOT EXISTS booking_codes (
+          id text PRIMARY KEY, digest text NOT NULL, expires bigint NOT NULL
+        )
+      `);
       // Durable public-content decisions, keyed by the digest of exactly the
       // assessed payload, so public reads stop re-running the AI classifier.
       await client.query(`
