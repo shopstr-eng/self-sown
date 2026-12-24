@@ -246,6 +246,8 @@ const NON_COLOR_VALUES = {
     "nowrap",
     "balance",
     "pretty",
+    // Quoted CSS property name in style objects (`"text-transform": value`).
+    "transform",
   ]),
   "text-shadow": new Set(["2xs", "xs", "sm", "md", "lg", "none"]),
   bg: new Set([
@@ -311,6 +313,11 @@ const NON_COLOR_VALUES = {
     "e",
     // CSS value (`box-sizing: border-box`) inside <style> template strings.
     "box",
+    // Quoted CSS property names in style objects (`"border-radius": value`).
+    "radius",
+    "width",
+    "style",
+    "color",
     "solid",
     "dashed",
     "dotted",

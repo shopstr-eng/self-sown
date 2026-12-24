@@ -21,8 +21,8 @@ describe("lookupByHost negative caching", () => {
     const a = await lookupByHost("", "resolve.example");
     const b = await lookupByHost("", "resolve.example");
 
-    expect(a).toEqual({ slug: "farm", pubkey: "pk1" });
-    expect(b).toEqual({ slug: "farm", pubkey: "pk1" });
+    expect(a).toEqual({ slug: "farm", pubkey: "pk1", tlsActive: false });
+    expect(b).toEqual({ slug: "farm", pubkey: "pk1", tlsActive: false });
     // Second call served from cache.
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

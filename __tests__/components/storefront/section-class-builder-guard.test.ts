@@ -953,8 +953,29 @@ const NON_CLASS_TEMPLATE_ALLOWLIST: Array<{
   // as a class).
   {
     file: "pages/auth/oauth-success.tsx",
-    snippet: "email || pubkey",
+    snippet: "signer.oauthEmail || signer.pubkey",
     reason: "identity fallback in OAuth passphrase derivation string",
+  },
+  // Booking-management URL, button text, aria-label text and a query string.
+  {
+    file: "components/calendar/visitor.tsx",
+    snippet: 'typeof location === "undefined" ? "" : origin || location.origin',
+    reason: "origin of the booking-management link URL",
+  },
+  {
+    file: "components/calendar/visitor.tsx",
+    snippet: 'link ? "Move here" : "Book"',
+    reason: "booking button label text",
+  },
+  {
+    file: "components/settings/pro-membership-section.tsx",
+    snippet: 'item.receiptUrl ? "receipt" : "invoice PDF"',
+    reason: "document name in a link aria-label",
+  },
+  {
+    file: "components/settings/shop-profile-form.tsx",
+    snippet: "qs ? `?${qs}` :",
+    reason: "query string on the onboarding redirect URL",
   },
   // Credential labels in recovery-form display text.
   {

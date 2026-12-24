@@ -1,3 +1,4 @@
+import { joinClassNames } from "@/utils/class-names";
 interface ProBadgeProps {
   size?: "sm" | "md" | "lg";
   variant?: "trial" | "active" | "lifetime";
@@ -19,7 +20,11 @@ export default function ProBadge({
         : "Herd";
   return (
     <span
-      className={`${size === "sm" ? "text-xs" : size === "md" ? "text-sm" : "text-base"} font-medium ${className ?? ""}`}
+      className={joinClassNames(
+        size === "sm" ? "text-xs" : size === "md" ? "text-sm" : "text-base",
+        "font-medium",
+        className
+      )}
     >
       {label}
     </span>

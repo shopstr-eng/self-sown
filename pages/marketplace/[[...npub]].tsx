@@ -1,3 +1,4 @@
+import { joinClassNames } from "@/utils/class-names";
 import Head from "next/head";
 import HomeFeed from "@/components/home/home-feed";
 import { useEffect } from "react";
@@ -328,7 +329,10 @@ export default function SellerView({
         </section>
       )}
       <div
-        className={`flex min-h-screen flex-col bg-white ${isSeller ? "pt-20" : ""}`}
+        className={joinClassNames(
+          "flex min-h-screen flex-col bg-white",
+          isSeller && "pt-20"
+        )}
       >
         <HomeFeed
           focusedPubkey={focusedPubkey}

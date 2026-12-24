@@ -1,3 +1,4 @@
+import { joinClassNames } from "@/utils/class-names";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import {
@@ -389,7 +390,11 @@ const ProMembershipSection = () => {
                     {history.map((item) => (
                       <tr
                         key={`${item.source}-${item.id}`}
-                        className={`relative border-b border-gray-200 last:border-b-0 ${item.receiptUrl || item.invoicePdfUrl ? "cursor-pointer transition-colors focus-within:bg-yellow-50 hover:bg-gray-50 active:bg-yellow-100" : ""}`}
+                        className={joinClassNames(
+                          "relative border-b border-gray-200 last:border-b-0",
+                          (item.receiptUrl || item.invoicePdfUrl) &&
+                            "cursor-pointer transition-colors focus-within:bg-yellow-50 hover:bg-gray-50 active:bg-yellow-100"
+                        )}
                       >
                         <td className="py-2 pr-4 text-black">
                           {formatDate(item.paidAt) ?? "—"}

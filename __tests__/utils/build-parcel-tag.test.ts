@@ -15,6 +15,12 @@ import {
   republishProductWithParcel,
 } from "@/utils/nostr/nostr-helper-functions";
 
+// Moderation has its own suites; here every listing is allowed through to signing.
+jest.mock("@/utils/content-policy", () => ({
+  requirePublicContent: jest.fn(),
+  requirePublicUpload: jest.fn(),
+}));
+
 describe("buildParcelTag", () => {
   it("returns null when weight is missing, empty, zero, or non-numeric", () => {
     expect(buildParcelTag({ weightOz: "" })).toBeNull();

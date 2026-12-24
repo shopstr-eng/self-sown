@@ -9,6 +9,11 @@ import {
 import { verifyEvent } from "nostr-tools";
 import { DEFAULT_SELLER_RELAYS, BLASTR_RELAY } from "@self-sown/domain";
 
+// Moderation has its own suites; here every event is allowed through.
+jest.mock("@/utils/server/content-moderation", () => ({
+  assertPublicEventAllowed: jest.fn(),
+}));
+
 const mockPublish = jest.fn();
 const mockClose = jest.fn();
 

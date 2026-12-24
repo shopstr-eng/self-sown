@@ -327,7 +327,7 @@ export default function GoogleAnalytics() {
         <button
           type="button"
           onClick={openPreferences}
-          className="fixed right-3 bottom-3 z-[99] rounded border border-zinc-400 bg-white px-2 py-1 text-xs text-zinc-700 shadow-sm hover:bg-zinc-50"
+          className="fixed right-3 bottom-3 z-[99] rounded border border-zinc-400 bg-white px-2 py-1 text-xs text-zinc-700 shadow-xs hover:bg-zinc-50"
         >
           Privacy settings
         </button>

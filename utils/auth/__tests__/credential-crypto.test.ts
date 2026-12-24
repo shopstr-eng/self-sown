@@ -99,19 +99,23 @@ describe("email nsec encryption", () => {
 
   it("a v2 blob is NOT decryptable via the legacy scheme (server pepper bound)", () => {
     const blob = encryptEmailNsec(NSEC, EMAIL, PASSWORD);
-    // Anyone holding only the DB row + repo salts gets nothing: the v2 hex
-    // format isn't even a parseable CryptoJS blob, so the legacy decrypt
-    // throws outright.
+    // Anyone holding only the DB row + repo salts gets nothing. A wrong-key
+    // CryptoJS decrypt either throws or yields junk, depending on the random
+    // ciphertext, so assert on what must never come out: the nsec.
     expect(blob.startsWith("U2FsdGVkX1")).toBe(false);
-    expect(() =>
-      CryptoJS.AES.decrypt(
+    let out = "";
+    try {
+      out = CryptoJS.AES.decrypt(
         blob,
         CryptoJS.PBKDF2(EMAIL + PASSWORD, EMAIL_AUTH_SALT, {
           keySize: 256 / 32,
           iterations: 1000,
         }).toString()
-      ).toString(CryptoJS.enc.Utf8)
-    ).toThrow();
+      ).toString(CryptoJS.enc.Utf8);
+    } catch {
+      // Malformed output is also a failed decrypt.
+    }
+    expect(out).not.toBe(NSEC);
   });
 });
 
@@ -130,17 +134,21 @@ describe("oauth nsec encryption", () => {
 
   it("a v2 blob does not decrypt with the legacy provider-derived key", () => {
     const blob = encryptOauthNsec(NSEC);
-    // The v2 hex format isn't a parseable CryptoJS blob — the legacy
-    // provider-derived key attempt throws rather than yielding the nsec.
-    expect(() =>
-      CryptoJS.AES.decrypt(
+    // A wrong-key CryptoJS decrypt either throws or yields junk (often ""),
+    // depending on the random ciphertext. It must never yield the nsec.
+    let out = "";
+    try {
+      out = CryptoJS.AES.decrypt(
         blob,
         CryptoJS.PBKDF2("google-g-123", OAUTH_AUTH_SALT, {
           keySize: 256 / 32,
           iterations: 1000,
         }).toString()
-      ).toString(CryptoJS.enc.Utf8)
-    ).toThrow();
+      ).toString(CryptoJS.enc.Utf8);
+    } catch {
+      // Malformed output is also a failed decrypt.
+    }
+    expect(out).not.toBe(NSEC);
   });
 });
 

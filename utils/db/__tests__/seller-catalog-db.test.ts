@@ -1,6 +1,11 @@
 /** @jest-environment node */
 import { catalogEvent } from "../../../packages/domain/src/__fixtures__/seller-catalog";
 
+// Moderation has its own suites; this one covers inventory persistence.
+jest.mock("@/utils/server/content-moderation", () => ({
+  ...jest.requireActual("@/utils/server/content-moderation"),
+  assertPublicEventAllowed: jest.fn(),
+}));
 jest.setTimeout(180000);
 const suite = process.env.RUN_TESTCONTAINERS === "1" ? describe : describe.skip;
 suite("seller catalog inventory persistence", () => {

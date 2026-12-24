@@ -300,6 +300,10 @@ const ADVISORY_EXEMPT_BRANCHES = [
   // Self-host blocked-billing-API 404: billing/Connect paths are never
   // /api/mcp*, so the advisory predicate cannot fire.
   "json:Not available on this instance",
+  // IndexNow key file (apex /<key>.txt) and its off-host 404: static
+  // plain-text proof of ownership, never under /api/mcp*.
+  "response:Content-Type",
+  "response:Content-Type",
   // Self-host misconfiguration 503 (plain text). Can be served under
   // /api/mcp, where the stamp is the documented budget for that endpoint and
   // no limiter state exists to under- or over-report.

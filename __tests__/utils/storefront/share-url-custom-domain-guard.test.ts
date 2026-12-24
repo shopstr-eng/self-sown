@@ -62,8 +62,8 @@ const ALLOWLIST: Record<string, string> = {
     "self-host proxy: maps root-mapped paths onto the internal /stall/<slug> rewrite target",
   "utils/storefront/custom-domain-context.tsx":
     "strips the /stall/<slug> prefix when already rendering on a custom domain",
-  "utils/storefront-links.ts":
-    "prefixes persisted in-storefront links for relative navigation, never an absolute share URL",
+  "pages/marketplace/[[...npub]].tsx":
+    "canonical layer for seller pages; resolvePlatformStallRedirect swaps in the verified custom domain",
   "pages/stall/[slug].tsx":
     "canonical/OG layer for the stall page itself; switches on customHost explicitly",
   "pages/stall/[...stallPath].tsx":
@@ -100,6 +100,8 @@ const ALLOWLIST: Record<string, string> = {
   "components/storefront/themed-blog.tsx": "in-storefront relative navigation",
   "components/storefront/themed-stall-orders.tsx":
     "in-storefront relative navigation",
+  "components/storefront/section-renderer.tsx":
+    "in-storefront relative link to the stall's shop page",
   "components/storefront/sections/section-blog.tsx":
     "in-storefront relative navigation",
   "components/storefront/sections/section-related-products.tsx":

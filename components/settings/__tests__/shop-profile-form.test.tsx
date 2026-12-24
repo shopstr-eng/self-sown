@@ -146,11 +146,13 @@ describe("ShopProfileForm", () => {
       await screen.findByDisplayValue("My Awesome Shop")
     ).toBeInTheDocument();
 
-    const picture = screen.getByAltText("Stall Logo");
-    const banner = screen.getByAltText("Stall Banner Image");
-    expect(picture).toHaveAttribute(
-      "src",
-      "https://existing.image/picture.png"
+    // The preview images follow the form values after a short debounce.
+    const banner = await screen.findByAltText("Stall Banner Image");
+    await waitFor(() =>
+      expect(screen.getByAltText("Stall Logo")).toHaveAttribute(
+        "src",
+        "https://existing.image/picture.png"
+      )
     );
     expect(banner).toHaveAttribute("src", "https://existing.image/banner.png");
   });
@@ -169,9 +171,11 @@ describe("ShopProfileForm", () => {
     act(() => {
       fireEvent.click(screen.getByTestId("upload-picture-btn"));
     });
-    expect(await screen.findByAltText("Stall Logo")).toHaveAttribute(
-      "src",
-      "https://new.image/url"
+    await waitFor(() =>
+      expect(screen.getByAltText("Stall Logo")).toHaveAttribute(
+        "src",
+        "https://new.image/url"
+      )
     );
   });
 
@@ -245,7 +249,7 @@ describe("ShopProfileForm", () => {
     expect(
       await screen.findByText("This input exceed maxLength of 50.")
     ).toBeInTheDocument();
-  });
+  }, 30_000); // types hundreds of characters one keystroke at a time
 
   test("submits the form when Enter is pressed on the Save button", async () => {
     mockCreateNostrShopEvent.mockResolvedValue({});

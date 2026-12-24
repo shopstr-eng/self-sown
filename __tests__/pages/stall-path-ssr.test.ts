@@ -89,7 +89,7 @@ function ctx(
   return {
     query: { stallPath: path },
     req: { headers },
-    res: {},
+    res: { setHeader: jest.fn(), getHeader: jest.fn() },
   } as unknown as GetServerSidePropsContext;
 }
 

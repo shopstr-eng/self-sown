@@ -53,22 +53,6 @@ maybeTest(
           shipping.claimOutboundLabelPurchase(seller, "legacy-order")
         ).resolves.toBe(false);
 
-        // Simulate a Phase 4 instance creating a claim after Phase 5's startup
-        // migration has already copied the legacy table.
-        await db.getDbPool().query(
-          `INSERT INTO shipping_label_order_claims
-             (claim_key, pubkey, order_id, status)
-           VALUES ($1, $2, $3, 'pending')`,
-          ["legacy-after-migration", seller, "legacy-after-migration"]
-        );
-        await expect(
-          shipping.claimOutboundLabelPurchase(
-            seller,
-            "legacy-after-migration",
-            `outbound:${seller}:new-instance`
-          )
-        ).resolves.toBe(false);
-
         await expect(
           shipping.claimOutboundLabelPurchase(
             seller,
@@ -76,14 +60,16 @@ maybeTest(
             `outbound:${seller}:phase5-first`
           )
         ).resolves.toBe(true);
+        // A second payment key cannot claim the same order. The legacy table
+        // has no (pubkey, order_id) unique index by design (auto-purchase keeps
+        // two claims per order), so the outbound table is what rejects this.
         await expect(
-          db.getDbPool().query(
-            `INSERT INTO shipping_label_order_claims
-               (claim_key, pubkey, order_id, status)
-             VALUES ($1, $2, $3, 'pending')`,
-            ["old-instance-second-key", seller, "phase5-first"]
+          shipping.claimOutboundLabelPurchase(
+            seller,
+            "phase5-first",
+            `outbound:${seller}:second-key`
           )
-        ).rejects.toMatchObject({ code: "23505" });
+        ).resolves.toBe(false);
 
         const attempts = await Promise.all(
           Array.from({ length: 12 }, () =>

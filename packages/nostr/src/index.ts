@@ -270,16 +270,23 @@ export function deserializeSellerSession(raw: string): SellerSession | null {
       !parsed ||
       typeof parsed.pubkey !== "string" ||
       typeof parsed.nsec !== "string" ||
-      (parsed.authMethod !== "email" && parsed.authMethod !== "nsec" &&
-       parsed.authMethod !== "google" && parsed.authMethod !== "apple" &&
-       parsed.authMethod !== "bunker")
+      (parsed.authMethod !== "email" &&
+        parsed.authMethod !== "nsec" &&
+        parsed.authMethod !== "google" &&
+        parsed.authMethod !== "apple" &&
+        parsed.authMethod !== "bunker")
     ) {
       return null;
     }
 
-    if (parsed.authMethod === "bunker" &&
-        (!parsed.bunker || typeof parsed.bunker.clientNsec !== "string" ||
-         typeof parsed.bunker.pubkey !== "string" || !Array.isArray(parsed.bunker.relays))) return null;
+    if (
+      parsed.authMethod === "bunker" &&
+      (!parsed.bunker ||
+        typeof parsed.bunker.clientNsec !== "string" ||
+        typeof parsed.bunker.pubkey !== "string" ||
+        !Array.isArray(parsed.bunker.relays))
+    )
+      return null;
     return {
       authMethod: parsed.authMethod,
       pubkey: parsed.pubkey,
@@ -310,7 +317,8 @@ export function signEventTemplate(
   session: SellerSession,
   eventTemplate: EventTemplate
 ): Event {
-  if (session.authMethod === "bunker") throw new SellerNostrError("Remote signing requires signSellerEvent.");
+  if (session.authMethod === "bunker")
+    throw new SellerNostrError("Remote signing requires signSellerEvent.");
   return finalizeEvent(eventTemplate, getPrivKeyBytes(session.nsec));
 }
 
@@ -418,33 +426,57 @@ export function createSignedSellerActionAuthEvent(
 }
 
 export async function createSignedSellerActionAuthEventAsync(
-  session: SellerSession, action: SellerActionAuthTag, binding?: SellerActionAuthBinding
+  session: SellerSession,
+  action: SellerActionAuthTag,
+  binding?: SellerActionAuthBinding
 ): Promise<Event> {
-  return signSellerEvent(session, createSellerActionAuthEventTemplate(session.pubkey, action, binding));
+  return signSellerEvent(
+    session,
+    createSellerActionAuthEventTemplate(session.pubkey, action, binding)
+  );
 }
 
 export async function createSignedStripeConnectAuthEventAsync(
-  session: SellerSession, binding?: SellerActionAuthBinding
+  session: SellerSession,
+  binding?: SellerActionAuthBinding
 ): Promise<Event> {
-  return createSignedSellerActionAuthEventAsync(session, "stripe-connect", binding);
+  return createSignedSellerActionAuthEventAsync(
+    session,
+    "stripe-connect",
+    binding
+  );
 }
 
 export async function createSignedSquareOAuthAuthEventAsync(
-  session: SellerSession, binding?: SellerActionAuthBinding
+  session: SellerSession,
+  binding?: SellerActionAuthBinding
 ): Promise<Event> {
-  return createSignedSellerActionAuthEventAsync(session, "square-oauth", binding);
+  return createSignedSellerActionAuthEventAsync(
+    session,
+    "square-oauth",
+    binding
+  );
 }
 
 export async function createSignedStorefrontSlugAuthEventAsync(
-  session: SellerSession, method: "POST" | "DELETE", slug?: string
+  session: SellerSession,
+  method: "POST" | "DELETE",
+  slug?: string
 ): Promise<Event> {
   if (method === "POST" && !slug?.trim()) {
-    throw new SellerNostrError("A storefront slug is required to authorize registration.");
+    throw new SellerNostrError(
+      "A storefront slug is required to authorize registration."
+    );
   }
-  return createSignedSellerActionAuthEventAsync(session, "storefront-slug-write", {
-    method, path: "/api/storefront/register-slug",
-    fields: method === "POST" ? { slug } : undefined,
-  });
+  return createSignedSellerActionAuthEventAsync(
+    session,
+    "storefront-slug-write",
+    {
+      method,
+      path: "/api/storefront/register-slug",
+      fields: method === "POST" ? { slug } : undefined,
+    }
+  );
 }
 
 export function createSignedStorefrontSlugAuthEvent(
@@ -727,11 +759,7 @@ export async function deleteSellerListing(params: {
     )
   );
 
-  await publishAndCacheEvent(
-    params.baseUrl,
-    params.session,
-    deleteEvent
-  );
+  await publishAndCacheEvent(params.baseUrl, params.session, deleteEvent);
   await deleteCachedEvents(params.baseUrl, params.session, [params.eventId]);
 
   return deleteEvent;
@@ -752,12 +780,19 @@ export async function uploadSellerListingMedia(params: {
 
   const fileBytes = params.bytes;
   const uploadBytes = Uint8Array.from(fileBytes);
-  const assessment = await fetch(joinUrl(params.baseUrl, "/api/content/upload"), {
-    method: "POST",
-    headers: { "Content-Type": params.mimeType },
-    body: params.uploadBody ?? new Blob([uploadBytes], { type: params.mimeType }),
-  });
-  if (!assessment.ok || (await assessment.json()).allowed !== true) {
+  const assessment = await fetch(
+    joinUrl(params.baseUrl, "/api/content/upload"),
+    {
+      method: "POST",
+      headers: { "Content-Type": params.mimeType },
+      body:
+        params.uploadBody ?? new Blob([uploadBytes], { type: params.mimeType }),
+    }
+  );
+  if (
+    !assessment.ok ||
+    ((await assessment.json()) as { allowed?: boolean }).allowed !== true
+  ) {
     throw new SellerNostrError(
       "Image withheld: safety checks failed or could not assess it. Use a JPEG, PNG or WebP image up to 5 MB."
     );
@@ -845,9 +880,13 @@ export async function cacheSignedEvent(
 
   if (!response.ok) {
     if (response.status === 422) {
-      throw new SellerNostrError("Content withheld by Self-sown's safety rules. Adult content, unlawful activity and graphic violence are prohibited; unassessable content is withheld.");
+      throw new SellerNostrError(
+        "Content withheld by Self-sown's safety rules. Adult content, unlawful activity and graphic violence are prohibited; unassessable content is withheld."
+      );
     }
-    throw new SellerNostrError("Could not verify and save the content. Nothing was published; please try again.");
+    throw new SellerNostrError(
+      "Could not verify and save the content. Nothing was published; please try again."
+    );
   }
 }
 

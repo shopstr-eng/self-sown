@@ -1,8 +1,12 @@
 /** @jest-environment node */
 
-jest.mock("react-native", () => ({
-  Alert: { alert: jest.fn() },
-}));
+jest.mock(
+  "react-native",
+  () => ({
+    Alert: { alert: jest.fn() },
+  }),
+  { virtual: true }
+);
 
 import { confirmSellerListingDeletion } from "../../apps/mobile/lib/confirm-listing-deletion";
 

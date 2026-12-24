@@ -8,7 +8,10 @@ import {
 } from "../server/content-moderation";
 import { getSelfHostConfig } from "../self-host/config";
 import { ensureMobileNotificationSchema } from "./mobile-notification-schema";
-import { ensurePrivacySchema, filterSuppressedCacheEvents } from "../privacy/schema";
+import {
+  ensurePrivacySchema,
+  filterSuppressedCacheEvents,
+} from "../privacy/schema";
 import {
   ensureRegulationsSchema,
   ensureRegulationsVectorSupport,
@@ -641,8 +644,8 @@ async function initializeTables(): Promise<void> {
 
       CREATE INDEX IF NOT EXISTS idx_message_events_pubkey ON message_events(pubkey);
       CREATE INDEX IF NOT EXISTS idx_message_events_created_at ON message_events(created_at DESC);
-      CREATE INDEX IF NOT EXISTS idx_message_events_is_read ON message_events(is_read);
-      CREATE INDEX IF NOT EXISTS idx_message_events_order_id ON message_events(order_id);
+      -- is_read/order_id indexes are created below, after those columns are
+      -- added to databases that predate them.
       CREATE INDEX IF NOT EXISTS idx_message_events_tags_p ON message_events USING gin (tags jsonb_path_ops);
 
       -- Server-trusted seller order state. The encrypted NIP-17 payload is
@@ -2609,7 +2612,6 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
     }
     // For events that should only keep the latest version per pubkey
     if (shouldKeepOnlyLatest(event.kind)) {
-
       // Delete older events from the same pubkey with the same kind
       const deleteQuery = {
         text: `DELETE FROM ${table} WHERE pubkey = $1 AND kind = $2`,
@@ -2632,7 +2634,6 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
         ] as any[],
       };
       await client.query(insertQuery);
-
     } else if (isReviewEvent(event.kind)) {
       // For reviews, keep only the latest per pubkey per product
 
@@ -2667,7 +2668,6 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
         ] as any[],
       };
       await client.query(insertQuery);
-
     } else {
       // For other events, use the normal upsert behavior
       const query = {
@@ -2704,7 +2704,12 @@ export async function cacheEvent(event: NostrEvent): Promise<void> {
         if (tag[0] === "size" && tag[1] && tag[2]?.trim())
           quantities.set(`size:${tag[1]}`, Number(tag[2]));
       }
-      await initializeProductEventStock(event.id, event.pubkey, quantities, client);
+      await initializeProductEventStock(
+        event.id,
+        event.pubkey,
+        quantities,
+        client
+      );
     }
     await client.query("COMMIT");
   } catch (error) {
@@ -2842,10 +2847,16 @@ async function cacheEventsTransaction(events: NostrEvent[]): Promise<void> {
   try {
     client = await dbPool.connect();
     await client.query("BEGIN");
-    const permittedIds = new Set((await filterSuppressedCacheEvents(client, events)).map(event => event.id));
+    const permittedIds = new Set(
+      (await filterSuppressedCacheEvents(client, events)).map(
+        (event) => event.id
+      )
+    );
 
     for (const [table, candidates] of eventsByTable.entries()) {
-      const tableEvents = candidates.filter(event => permittedIds.has(event.id));
+      const tableEvents = candidates.filter((event) =>
+        permittedIds.has(event.id)
+      );
       if (!tableEvents.length) continue;
       // Group events by type
       const latestOnlyEvents = tableEvents.filter((e) =>
@@ -3322,9 +3333,11 @@ export async function fetchAllProductsPageFromDb(
     client.release();
     client = undefined;
 
-    const events = (await filterAllowedPublicEvents(result.rows, {
-      deadlineMs: MARKETPLACE_LIST_DEADLINE_MS,
-    })).map((row) => ({
+    const events = (
+      await filterAllowedPublicEvents(result.rows, {
+        deadlineMs: MARKETPLACE_LIST_DEADLINE_MS,
+      })
+    ).map((row) => ({
       id: row.id,
       pubkey: row.pubkey,
       created_at: row.created_at,
@@ -3333,7 +3346,10 @@ export async function fetchAllProductsPageFromDb(
       content: row.content,
       sig: row.sig,
     }));
-    return { events, nextOffset: result.rows.length === limit ? offset + limit : null };
+    return {
+      events,
+      nextOffset: result.rows.length === limit ? offset + limit : null,
+    };
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch products from database:", error);
     return { events: [], nextOffset: null };
@@ -3395,16 +3411,21 @@ export async function fetchProductsByPubkeyPageFromDb(
     client.release();
     client = undefined;
 
-    const events = (await filterAllowedPublicEvents(result.rows)).map((row) => ({
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    }));
-    return { events, nextOffset: result.rows.length === limit ? offset + limit : null };
+    const events = (await filterAllowedPublicEvents(result.rows)).map(
+      (row) => ({
+        id: row.id,
+        pubkey: row.pubkey,
+        created_at: row.created_at,
+        kind: row.kind,
+        tags: row.tags,
+        content: row.content,
+        sig: row.sig,
+      })
+    );
+    return {
+      events,
+      nextOffset: result.rows.length === limit ? offset + limit : null,
+    };
   } catch (error) {
     logSwallowedDbOutage(
       "Failed to fetch products by pubkey from database:",
@@ -8154,10 +8175,17 @@ export async function fetchProductByListingSlug(
 // assessing the content again (fail closed, never fail open).
 setModerationDecisionStore({
   async loadDecisions(keys, policyVersion) {
-    const decisions = new Map<string, { allowed: boolean; recheckAt: number }>();
+    const decisions = new Map<
+      string,
+      { allowed: boolean; recheckAt: number }
+    >();
     if (!keys.length) return decisions;
     await ensureTablesInitialized();
-    const result = await getDbPool().query<{ key: string; allowed: boolean; recheck_at: Date }>(
+    const result = await getDbPool().query<{
+      key: string;
+      allowed: boolean;
+      recheck_at: Date;
+    }>(
       `SELECT key, allowed, recheck_at FROM content_moderation_decisions
        WHERE key = ANY($1) AND policy_version = $2`,
       [keys, policyVersion]

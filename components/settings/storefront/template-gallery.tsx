@@ -117,7 +117,7 @@ export default function TemplateGallery({
                     {[1, 2, 3].map((n) => (
                       <span
                         key={n}
-                        className="flex-1 rounded-sm"
+                        className="flex-1 rounded-xs"
                         style={{
                           background: n === 1 ? primary : secondary + "33",
                           flexGrow: n === 1 && t.layout === "featured" ? 3 : 1,

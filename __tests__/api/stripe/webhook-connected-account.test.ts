@@ -1532,7 +1532,8 @@ describe("POST /api/stripe/subscription-webhook — orphaned/failed renewal look
       .join("\n");
     expect(errCalls).toContain("ORPHANED_SUBSCRIPTION_PAYMENT");
     expect(errCalls).toContain(SUB_ID);
-    expect(errCalls).toContain("buyer@example.com");
+    // Buyer email is PII: kept out of logs, delivered only in the ops alert.
+    expect(errCalls).not.toContain("buyer@example.com");
     // Ops must be alerted with the reconciliation details, not just logged.
     expect(mockSendOrphanedSubscriptionPaymentAlert).toHaveBeenCalledTimes(1);
     expect(mockSendOrphanedSubscriptionPaymentAlert).toHaveBeenCalledWith(

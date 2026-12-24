@@ -302,9 +302,22 @@ async function waitForTables(tableNames: string[]): Promise<void> {
   throw new Error(`Timed out waiting for tables: ${tableNames.join(", ")}`);
 }
 
+/** The route only buys labels for the seller's own confirmed orders. */
+async function seedConfirmedOrder(orderId: string): Promise<void> {
+  await db.getDbPool().query(
+    `INSERT INTO seller_order_states
+       (seller_pubkey, order_id, source_message_id, status)
+     VALUES ($1, $2, $3, 'confirmed')`,
+    [SELLER_PK, orderId, `source-${orderId}`]
+  );
+}
+
 /** Deletes every row the synthetic seller could have touched. */
 async function cleanupTestRows(): Promise<void> {
   const pool = db.getDbPool();
+  await pool.query(`DELETE FROM seller_order_states WHERE seller_pubkey = $1`, [
+    SELLER_PK,
+  ]);
   await pool.query(
     `DELETE FROM shipping_label_order_claims WHERE pubkey = $1`,
     [SELLER_PK]
@@ -384,7 +397,8 @@ maybeIt(
       pubkey: SELLER_PK,
       accessToken: "oauth.test-token",
     });
-    await shipping.rememberShipmentOwner(routeShipmentId, SELLER_PK);
+    await shipping.rememberShipmentOwner(routeShipmentId, SELLER_PK, orderId);
+    await seedConfirmedOrder(orderId);
 
     const [routeResult, autoResult] = await Promise.all([
       invokeBuyLabelRoute({
@@ -453,7 +467,8 @@ maybeIt(
       pubkey: SELLER_PK,
       accessToken: "oauth.test-token",
     });
-    await shipping.rememberShipmentOwner(routeShipmentId, SELLER_PK);
+    await shipping.rememberShipmentOwner(routeShipmentId, SELLER_PK, orderId);
+    await seedConfirmedOrder(orderId);
 
     // Simulate a fully settled earlier purchase: permanent claim marker +
     // history row.
