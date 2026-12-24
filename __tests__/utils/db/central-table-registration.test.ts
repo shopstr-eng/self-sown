@@ -67,7 +67,7 @@ describe("central table registration", () => {
     expect(centralSource).toContain(
       'import { ensureMobileNotificationSchema } from "./mobile-notification-schema"'
     );
-    expect(centralSource).toContain('import { ensurePrivacySchema');
+    expect(centralSource).toMatch(/import \{\s*ensurePrivacySchema\b/);
     expect(centralSource).toContain('from "./regulations-schema"');
     expect(centralSource).toContain("ensureRegulationsSchema,");
     const initialization = centralSource.slice(

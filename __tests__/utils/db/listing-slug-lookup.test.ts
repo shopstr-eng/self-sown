@@ -91,6 +91,9 @@ function productRow(overrides: {
   };
 }
 
+// pg is mocked above; db-service only needs a URL to be present.
+process.env.DATABASE_URL ||= "postgres://mock@127.0.0.1/mock";
+
 beforeEach(() => {
   mockState.clients = [];
   mockState.rows = [];

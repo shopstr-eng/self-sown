@@ -272,6 +272,9 @@ importers:
       '@types/jest':
         specifier: 30.0.0
         version: 30.0.0
+      '@types/jsdom':
+        specifier: 21.1.7
+        version: 21.1.7
       '@types/node':
         specifier: 25.9.1
         version: 25.9.1
@@ -311,6 +314,9 @@ importers:
       jest-environment-node:
         specifier: 30.5.0
         version: 30.5.0
+      jsdom:
+        specifier: 26.1.0
+        version: 26.1.0
       pg-mem:
         specifier: 3.0.14
         version: 3.0.14

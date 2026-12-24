@@ -59,7 +59,15 @@ export {};
 type DbServiceModule = typeof import("@/utils/db/db-service");
 type BroadcastModule = typeof import("@/utils/email/blog-broadcast");
 
-// THE ONLY MOCK: the SendGrid boundary. Per-recipient outcomes are keyed by
+// Moderation calls an AI service, which CI does not have; it has its own suites.
+jest.mock("@/utils/server/content-moderation", () => ({
+  ...jest.requireActual("@/utils/server/content-moderation"),
+  assertPublicEventAllowed: jest.fn(),
+  assessPublicEvent: jest.fn(async () => true),
+  filterAllowedPublicEvents: jest.fn(async (events: unknown[]) => events),
+}));
+
+// Besides that, the only mock is the SendGrid boundary. Per-recipient outcomes are keyed by
 // the `to` address so the concurrent send workers (SEND_CONCURRENCY) can't
 // make the simulated failure pattern order-dependent.
 const mockSendDetailed: jest.Mock = jest.fn(async () => ({
