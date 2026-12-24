@@ -226,7 +226,6 @@ export default function MarketProfileScreen() {
       <ScreenTitle
         eyebrow="Market profile"
         title="Edit your market profile"
-        description="Your public Nostr profile buyers see across marketplaces: name, picture, Lightning address, and payment options."
       />
 
       <SellerCard

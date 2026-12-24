@@ -445,7 +445,9 @@ describe("SignInModal", () => {
       expect(
         screen.getByRole("heading", { name: "Happy Cow Dairy" })
       ).toBeInTheDocument();
-      expect(screen.getByText(/New to Happy Cow Dairy\?/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /^Sign Up$/i })
+      ).toBeInTheDocument();
 
       const logo = screen.getByAltText("Happy Cow Dairy logo");
       expect(logo).toHaveAttribute("src", "https://example.com/happy-cow.png");

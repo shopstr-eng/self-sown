@@ -427,7 +427,7 @@ function MarketplacePage({
   return (
     <div className="mx-auto w-full bg-white">
       {/* Filter Bar Section */}
-      <div className="flex max-w-[100%] flex-col bg-white px-6 py-6">
+      <div className="flex max-w-full flex-col bg-white px-4 py-6">
         {focusedPubkey != "" && !isFetchingShop ? (
           <div className="flex flex-col gap-4">
             <h2 className="text-2xl font-bold text-black sm:text-3xl">

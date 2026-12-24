@@ -188,7 +188,7 @@ export default function ProductCard({
   const contentBody = (
     <div className="flex h-full flex-col">
       {/* Image Section */}
-      <div className="relative h-64 w-full overflow-hidden border-b-4 border-black bg-gray-200">
+      <div className="relative h-64 w-full overflow-hidden border-b-4 border-black bg-gray-200 [&_.carousel-control]:top-auto [&_.carousel-control]:bottom-4 [&_.carousel-control.left-4]:left-[calc(50%-3.25rem)] [&_.carousel-control.right-4]:right-[calc(50%-3.25rem)]">
         <ImageCarousel
           images={productData.images}
           classname="w-full h-full object-cover"
@@ -202,7 +202,7 @@ export default function ProductCard({
           <>
             {/* Title row with actions */}
             <div className="flex items-start justify-between gap-2">
-              <h3 className="line-clamp-2 min-w-0 flex-1 text-xl leading-snug font-bold text-black">
+              <h3 className="line-clamp-2 min-h-14 min-w-0 flex-1 text-xl leading-snug font-bold text-black">
                 {productData.title}
               </h3>
               <div className="relative z-10 flex shrink-0 items-center gap-1">
@@ -291,19 +291,13 @@ export default function ProductCard({
                 )}
                 {router.pathname === "/settings/stall" &&
                   productData.status === "active" && (
-                    <Chip className="shrink-0 border-2 border-black bg-green-500 text-xs font-bold text-white">
-                      Active
-                    </Chip>
+                    <span className="text-sm text-gray-600">Active</span>
                   )}
                 {productData.status === "sold" && (
-                  <Chip className="shrink-0 border-2 border-black bg-red-500 text-xs font-bold text-white">
-                    Sold
-                  </Chip>
+                  <span className="text-sm font-semibold">Sold</span>
                 )}
                 {productData.status === "soon" && (
-                  <Chip className="shrink-0 border-2 border-black bg-yellow-500 text-xs font-bold text-black">
-                    Soon
-                  </Chip>
+                  <span className="text-sm text-gray-600">Coming soon</span>
                 )}
               </div>
             )}
@@ -314,7 +308,7 @@ export default function ProductCard({
             ) : (
               <div className="flex items-center justify-start rounded-md bg-black/10 px-2 py-1">
                 <span className="text-sm font-bold text-yellow-600">
-                  ⚡ {productData.price} {productData.currency}
+                  {productData.price} {productData.currency}
                 </span>
               </div>
             )}
@@ -323,7 +317,7 @@ export default function ProductCard({
 
         {/* Vendor – supporting text */}
         <div
-          className="relative z-10 mb-2"
+          className="relative z-10 mb-2 min-h-10"
           data-profile-dropdown
           onClick={(e) => {
             e.stopPropagation();
@@ -350,12 +344,10 @@ export default function ProductCard({
         {/* Location */}
         {router.pathname !== "/" && (
           <div className="mt-auto pt-2">
-            <Chip
-              startContent={locationAvatar(productData.location)}
-              className="bg-primary-green max-w-full truncate border-2 border-black text-xs font-semibold text-white"
-            >
+            <div className="flex min-h-6 items-center gap-2 text-sm text-gray-700">
+              {locationAvatar(productData.location)}
               <span className="truncate">{productData.location}</span>
-            </Chip>
+            </div>
           </div>
         )}
       </div>

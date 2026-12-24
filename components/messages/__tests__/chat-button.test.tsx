@@ -87,7 +87,7 @@ describe("ChatButton Component", () => {
       unreadSpans.find((span) => span.className.includes("rounded-full"))
     ).toBeUndefined();
 
-    const container = avatar.closest("div.cursor-pointer");
+    const container = avatar.closest("button");
     expect(container).not.toHaveClass("bg-primary-yellow");
   });
 
@@ -113,18 +113,14 @@ describe("ChatButton Component", () => {
     };
     render(<ChatButton {...propsAsOpened} />);
 
-    const container = screen
-      .getByTestId("profile-avatar")
-      .closest("div.cursor-pointer");
-    expect(container).toHaveClass("bg-primary-yellow shadow-neo");
+    const container = screen.getByTestId("profile-avatar").closest("button");
+    expect(container).toHaveClass("bg-primary-yellow");
   });
 
   test("calls handleClickChat with the correct pubkey on click", () => {
     render(<ChatButton {...defaultProps} />);
 
-    const container = screen
-      .getByTestId("profile-avatar")
-      .closest("div.cursor-pointer");
+    const container = screen.getByTestId("profile-avatar").closest("button");
     expect(container).toBeInTheDocument();
     if (container) {
       fireEvent.click(container);

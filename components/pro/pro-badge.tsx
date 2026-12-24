@@ -1,5 +1,3 @@
-import { Chip } from "@heroui/react";
-
 interface ProBadgeProps {
   size?: "sm" | "md" | "lg";
   variant?: "trial" | "active" | "lifetime";
@@ -20,13 +18,10 @@ export default function ProBadge({
         ? "Wrangler"
         : "Herd";
   return (
-    <Chip
-      size={size}
-      color={variant === "trial" ? "warning" : "success"}
-      variant="flat"
-      className={className}
+    <span
+      className={`${size === "sm" ? "text-xs" : size === "md" ? "text-sm" : "text-base"} font-medium ${className ?? ""}`}
     >
       {label}
-    </Chip>
+    </span>
   );
 }

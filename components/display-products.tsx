@@ -6,7 +6,6 @@ import ProductCard from "./utility-components/product-card";
 import DisplayProductModal from "./display-product-modal";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { Button, Pagination } from "@heroui/react";
-import SelfSownSpinner from "./utility-components/ss-spinner";
 import { useRouter } from "next/router";
 import parseTags, {
   ProductData,
@@ -43,6 +42,7 @@ const DisplayProducts = ({
   searchBarRef?: React.RefObject<HTMLDivElement | null>;
 }) => {
   const [productEvents, setProductEvents] = useState<ProductData[]>([]);
+  const [filtersReady, setFiltersReady] = useState(false);
   const [isProductsLoading, setIsProductLoading] = useState(true);
   const productEventContext = useContext(ProductContext);
   const followsContext = useContext(FollowsContext);
@@ -195,6 +195,7 @@ const DisplayProducts = ({
     });
 
     setFilteredProducts(filtered);
+    setFiltersReady(!isProductsLoading && authedSellers !== null);
     const newTotalPages = Math.max(
       1,
       Math.ceil(filtered.length / itemsPerPage)
@@ -231,6 +232,7 @@ const DisplayProducts = ({
     selectedCategories,
     focusedPubkey,
     isInitialized,
+    isProductsLoading,
     authedSellers,
     userPubkey,
   ]);
@@ -324,19 +326,48 @@ const DisplayProducts = ({
     }
   };
 
+  const pending = !filtersReady || productEventContext.isLoading;
+  const grid =
+    "grid max-w-full grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] justify-items-stretch gap-4 pb-6";
   return (
     <>
       <div className="w-full bg-white px-4 md:pl-4">
-        {!isMyListings && isProductsLoading ? (
-          <div className="mt-6 mb-6 flex items-center justify-center">
-            <SelfSownSpinner />
+        {pending && filteredProducts.length === 0 && (
+          <div
+            role="status"
+            aria-label="Loading products"
+            className={`${grid} motion-safe:animate-pulse`}
+          >
+            {Array.from({ length: 6 }, (_, i) => (
+              <div
+                key={i}
+                className="overflow-hidden rounded-md border-4 border-gray-200 sm:max-w-sm"
+              >
+                <div className="h-64 bg-gray-200" />
+                <div className="space-y-3 p-4">
+                  {router.pathname !== "/" && (
+                    <>
+                      <div className="h-14 w-4/5 rounded bg-gray-100" />
+                      <div className="h-6 w-24 bg-gray-200" />
+                    </>
+                  )}
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 rounded-full bg-gray-200" />
+                    <div className="h-4 w-1/2 bg-gray-100" />
+                  </div>
+                  {router.pathname !== "/" && (
+                    <div className="mt-7 h-5 w-1/3 bg-gray-100" />
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
-        ) : null}
+        )}
         {filteredProducts.length > 0 && (
           <>
             {/* Product cards render h3 titles; keep an h2 in the outline. */}
             <h2 className="sr-only">Products</h2>
-            <div className="grid max-w-full grid-cols-[repeat(auto-fill,minmax(280px,1fr))] justify-items-stretch gap-4 overflow-x-hidden pb-6">
+            <div className={grid}>
               {getCurrentPageProducts().map(
                 (productData: ProductData, index) => (
                   <ProductCard
@@ -374,31 +405,22 @@ const DisplayProducts = ({
             </div>
           </>
         )}
-        {!isMyListings &&
-          !isProductsLoading &&
-          filteredProducts.length === 0 && (
-            <div className="mt-20 flex grow items-center justify-center py-10">
-              <div className="bg-primary-green shadow-neo w-full max-w-lg rounded-lg border-4 border-black p-8 text-center">
-                <p className="text-3xl font-bold text-white">
-                  No products found...
-                </p>
-                <p className="mt-4 text-lg text-white">
-                  Try changing your search or clearing some filters.
-                </p>
-              </div>
+        {!isMyListings && !pending && filteredProducts.length === 0 && (
+          <div className="mt-20 flex grow items-center justify-center py-10">
+            <div className="w-full max-w-lg p-6 text-center text-black">
+              <p className="text-2xl font-bold">No products found</p>
+              <p className="mt-2 text-gray-600">
+                Try changing your search or clearing some filters.
+              </p>
             </div>
-          )}
+          </div>
+        )}
         {isMyListings &&
-          !isProductsLoading &&
+          !pending &&
           !productEvents.some((product) => product.pubkey === userPubkey) && (
             <div className="mt-20 flex grow items-center justify-center py-10">
-              <div className="bg-primary-green shadow-neo w-full max-w-lg rounded-lg border-4 border-black p-8 text-center">
-                <p className="text-3xl font-bold text-white">
-                  No products found...
-                </p>
-                <p className="mt-4 text-lg text-white">
-                  Try adding a new listing!
-                </p>
+              <div className="w-full max-w-lg p-6 text-center text-black">
+                <p className="text-2xl font-bold">No listings yet</p>
                 <Button
                   className={`${WHITEBUTTONCLASSNAMES} mt-6`}
                   onClick={() => void router.push("?addNewListing")}

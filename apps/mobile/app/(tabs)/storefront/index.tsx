@@ -352,16 +352,8 @@ export default function StorefrontScreen() {
 
   return (
     <ScreenScrollView>
-      <ScreenTitle
-        eyebrow="Stall basics"
-        title="Edit the seller storefront core"
-        description="Update your shop name, description, notification email, and public address."
-      />
-
-      <SellerCard
-        title="Current storefront state"
-        description="Advanced storefront theme, sections, policies, and media editing remain intentionally deferred."
-      >
+      <ScreenTitle title="Storefront" />
+      <SellerCard title="Storefront status">
         {storefrontLoadErrorMessage ? (
           <Text style={styles.errorText}>{storefrontLoadErrorMessage}</Text>
         ) : null}
@@ -378,7 +370,7 @@ export default function StorefrontScreen() {
         </Text>
       </SellerCard>
 
-      <SellerCard title="Vendor storefront form">
+      <SellerCard title="Shop details">
         <SellerField
           label="Stall name"
           value={draft.shopName}
@@ -431,10 +423,7 @@ export default function StorefrontScreen() {
         />
       </SellerCard>
 
-      <SellerCard
-        title="Stall design"
-        description="Customize your storefront's theme, sections, pages, footer, email popup, and SEO — the same tools as web settings."
-      >
+      <SellerCard title="Stall design">
         <ActionButton
           label="Design & customization"
           onPress={() => router.push("/storefront/design")}
@@ -442,10 +431,7 @@ export default function StorefrontScreen() {
         />
       </SellerCard>
 
-      <SellerCard
-        title="Discount codes"
-        description="Create and manage the codes buyers can apply at checkout for product or shipping discounts."
-      >
+      <SellerCard title="Discount codes">
         <ActionButton
           label="Manage discount codes"
           onPress={() => router.push("/storefront/discounts")}
@@ -453,10 +439,7 @@ export default function StorefrontScreen() {
         />
       </SellerCard>
 
-      <SellerCard
-        title="Marketing"
-        description="Reach your customers with automated email flows, blog posts, communities, and the AI assistant."
-      >
+      <SellerCard title="Marketing">
         <ActionButton
           label="Email flows"
           onPress={() => router.push("/storefront/email-flows")}

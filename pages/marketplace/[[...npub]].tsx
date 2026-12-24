@@ -12,7 +12,6 @@ import {
   getShopSlugByPubkey,
 } from "@/utils/db/db-service";
 import parseTags from "@/utils/parsers/product-parser-functions";
-import { joinClassNames } from "@/utils/class-names";
 import { buildStallMetaDescription } from "@/utils/storefront/stall-branding";
 import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
 import { getMembershipView } from "@/utils/pro/membership";
@@ -285,8 +284,17 @@ export default function SellerView({
       {isSeller && ssrSellerName ? (
         <h1 className="sr-only">{ssrSellerName} — Self-sown Stall</h1>
       ) : (
-        <h1 className="sr-only">
-          Self-sown — local food &amp; artisan goods marketplace
+        <h1
+          className={
+            isSeller
+              ? "sr-only"
+              : "bg-white px-4 pt-24 text-3xl font-bold text-black sm:text-4xl"
+          }
+        >
+          <span className="sr-only">
+            Self-sown — local food &amp; artisan goods{" "}
+          </span>
+          Marketplace
         </h1>
       )}
       {/* SSR-rendered seller intro: in the initial HTML for crawlers and bots
@@ -319,21 +327,8 @@ export default function SellerView({
           </div>
         </section>
       )}
-      {!focusedPubkey && !initialFocusedPubkey && (
-        <div className="flex h-auto w-full items-center justify-center bg-black bg-cover bg-center pt-20">
-          <img
-            src="/free-the-food.png"
-            alt="Free the Food — Self-sown Banner"
-            className="max-h-[300px] w-full items-center justify-center object-contain py-8"
-            fetchPriority="high"
-          />
-        </div>
-      )}
       <div
-        className={joinClassNames(
-          "flex h-full min-h-screen flex-col bg-white",
-          focusedPubkey || initialFocusedPubkey ? "pt-20" : ""
-        )}
+        className={`flex min-h-screen flex-col bg-white ${isSeller ? "pt-20" : ""}`}
       >
         <HomeFeed
           focusedPubkey={focusedPubkey}

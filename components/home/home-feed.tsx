@@ -51,7 +51,7 @@ const HomeFeed = ({
           <img
             src={sanitizeUrl(shopBannerURL)}
             alt="Stall Banner"
-            className="max-h-[210px] w-full items-center justify-center object-cover"
+            className="h-[clamp(132px,20vw,210px)] w-full object-cover"
             fetchPriority="high"
           />
         </div>

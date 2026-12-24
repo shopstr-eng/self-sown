@@ -348,17 +348,17 @@ describe("PayButton Component", () => {
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(screen.getByText("Payment failed!")).toBeVisible();
+      expect(within(modal).getByText(/Payment failed\./)).toBeVisible();
     });
 
-    expect(screen.getByText(/No routes could be found/)).toBeVisible();
+    expect(within(modal).getByText(/Check your balance/)).toBeVisible();
     expect(publishProofEvent).not.toHaveBeenCalled();
     expect(localStorageMock.getItem("tokens")).toBe(
       JSON.stringify(initialTokens)
     );
   });
 
-  test("closes payment failed modal", async () => {
+  test("shows payment errors inside the original dialog until closed", async () => {
     const mockInvoice = "lnbc100n...";
     mockCreateMeltQuote.mockResolvedValue({ amount: 100, fee_reserve: 2 });
     mockGetKeySets.mockResolvedValue([{ id: "00d0a1b24d1c1a53" }]);
@@ -380,15 +380,18 @@ describe("PayButton Component", () => {
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(screen.getByText("Payment failed!")).toBeVisible();
+      expect(within(modal).getByText(/Payment failed\./)).toBeVisible();
     });
 
-    const failedModal = screen.getByRole("dialog", { name: /payment failed/i });
-    const closeButton = within(failedModal).getByLabelText("Close");
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(modal).getByRole("alert")).toHaveTextContent(
+      "Payment failed."
+    );
+    const closeButton = within(modal).getByLabelText("Close");
     fireEvent.click(closeButton);
 
     await waitFor(() => {
-      expect(screen.queryByText("Payment failed!")).not.toBeInTheDocument();
+      expect(screen.queryByText(/Payment failed\./)).not.toBeInTheDocument();
     });
   });
 

@@ -1,11 +1,6 @@
 import { useContext, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import {
-  BoltIcon,
-  CheckCircleIcon,
-  InformationCircleIcon,
-  XCircleIcon,
-} from "@heroicons/react/24/outline";
+import { BoltIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
 import {
   Button,
   Textarea,
@@ -68,6 +63,7 @@ const PayButton = () => {
   });
 
   const handleTogglePayModal = () => {
+    setPaymentFailed(false);
     payReset();
     setShowPayModal(!showPayModal);
   };
@@ -285,7 +281,10 @@ const PayButton = () => {
     <div>
       <Button
         className={WHITEBUTTONCLASSNAMES + " m-2"}
-        onClick={() => setShowPayModal(!showPayModal)}
+        onClick={() => {
+          setIsPaid(false);
+          setShowPayModal(!showPayModal);
+        }}
         startContent={<BoltIcon className="h-6 w-6" />}
       >
         Pay
@@ -382,80 +381,16 @@ const PayButton = () => {
                   </p>
                 </div>
               )}
+              {paymentFailed && (
+                <p
+                  role="alert"
+                  className="rounded-md bg-red-50 p-3 text-sm text-red-800"
+                >
+                  Payment failed. Check your balance and the payment route
+                  before retrying with a new invoice or changing mints.
+                </p>
+              )}
             </ModalBody>
-
-            {paymentFailed ? (
-              <>
-                <Modal
-                  backdrop="blur"
-                  isOpen={paymentFailed}
-                  onClose={() => setPaymentFailed(false)}
-                  classNames={{
-                    body: "py-6 bg-white",
-                    backdrop: "bg-black/50 backdrop-opacity-60",
-                    header: "border-b-4 border-black bg-white rounded-t-md",
-                    footer: "border-t-4 border-black bg-white rounded-b-md",
-                    closeButton: "hover:bg-black/5 active:bg-white/10",
-                    wrapper: "items-center justify-center",
-                    base: "border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-md",
-                  }}
-                  isDismissable={true}
-                  scrollBehavior={"normal"}
-                  placement={"center"}
-                  size="2xl"
-                >
-                  <ModalContent>
-                    <ModalHeader className="flex items-center justify-center font-bold text-black">
-                      <XCircleIcon className="h-6 w-6 text-red-500" />
-                      <div className="ml-2">Payment failed!</div>
-                    </ModalHeader>
-                    <ModalBody className="flex flex-col overflow-hidden text-black">
-                      <div className="flex items-center justify-center">
-                        No routes could be found, or you don&apos;t have enough
-                        funds. Please try again with a new invoice, or change
-                        your mint in settings.
-                      </div>
-                    </ModalBody>
-                  </ModalContent>
-                </Modal>
-              </>
-            ) : null}
-
-            {isPaid ? (
-              <>
-                <Modal
-                  backdrop="blur"
-                  isOpen={isPaid}
-                  onClose={() => setIsPaid(false)}
-                  classNames={{
-                    body: "py-6 bg-white",
-                    backdrop: "bg-black/50 backdrop-opacity-60",
-                    header: "border-b-4 border-black bg-white rounded-t-md",
-                    footer: "border-t-4 border-black bg-white rounded-b-md",
-                    closeButton: "hover:bg-black/5 active:bg-white/10",
-                    wrapper: "items-center justify-center",
-                    base: "border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-md",
-                  }}
-                  isDismissable={true}
-                  scrollBehavior={"normal"}
-                  placement={"center"}
-                  size="2xl"
-                >
-                  <ModalContent>
-                    <ModalHeader className="flex items-center justify-center font-bold text-black">
-                      <CheckCircleIcon className="h-6 w-6 text-green-500" />
-                      <div className="ml-2">Invoice successfully paid!</div>
-                    </ModalHeader>
-                    <ModalBody className="flex flex-col overflow-hidden text-black">
-                      <div className="flex items-center justify-center">
-                        Check your external Lightning wallet for your sats.
-                      </div>
-                    </ModalBody>
-                  </ModalContent>
-                </Modal>
-              </>
-            ) : null}
-
             <ModalFooter>
               <Button
                 className="px-4 py-2 font-bold hover:underline"
@@ -478,6 +413,18 @@ const PayButton = () => {
           </form>
         </ModalContent>
       </Modal>
+      {isPaid && (
+        <p role="status" className="mt-2 text-sm">
+          Invoice paid. Check your Lightning wallet.{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => setIsPaid(false)}
+          >
+            Dismiss
+          </button>
+        </p>
+      )}
     </div>
   );
 };

@@ -6168,7 +6168,7 @@ export default function ProductInvoiceCard({
                   <h4 className="font-semibold text-gray-700">
                     Cost Breakdown
                   </h4>
-                  <div className="space-y-2 border-l-2 border-gray-200 pl-3">
+                  <div className="space-y-2 pl-3">
                     <div className="text-sm font-medium">
                       {productData.title}
                     </div>
@@ -6268,7 +6268,7 @@ export default function ProductInvoiceCard({
                                     productData.currency
                                   )}
                                 </span>
-                                <span className="rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">
+                                <span className="text-sm font-medium text-green-800">
                                   {badgeLabel}
                                 </span>
                               </span>
@@ -6303,40 +6303,6 @@ export default function ProductInvoiceCard({
                       </span>
                     </div>
                   )}
-                  <div className="flex justify-between border-t pt-2 font-semibold">
-                    <span>
-                      {isSubscription && subscriptionFrequency
-                        ? "Total (recurring):"
-                        : "Total:"}
-                    </span>
-                    <span>
-                      {formatWithCommas(
-                        discountedTotal + salesTaxNative,
-                        productData.currency
-                      )}
-                      {isSubscription && subscriptionFrequency && (
-                        <span className="text-sm font-normal text-purple-600">
-                          /
-                          {subscriptionFrequency === "weekly"
-                            ? "wk"
-                            : subscriptionFrequency === "every_2_weeks"
-                              ? "2wk"
-                              : subscriptionFrequency === "monthly"
-                                ? "mo"
-                                : subscriptionFrequency === "every_2_months"
-                                  ? "2mo"
-                                  : subscriptionFrequency === "quarterly"
-                                    ? "qtr"
-                                    : subscriptionFrequency}
-                        </span>
-                      )}
-                      {!isSatsCurrency && satsEstimate != null && (
-                        <span className="ml-2 text-sm font-normal text-gray-500">
-                          ≈ {formatWithCommas(satsEstimate, "sats")}
-                        </span>
-                      )}
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -6359,6 +6325,40 @@ export default function ProductInvoiceCard({
                 <h2 className="text-2xl font-bold">
                   {stripeClientSecret ? "Card Payment" : "Lightning Invoice"}
                 </h2>
+              </div>
+              <div className="mb-5 flex min-h-10 justify-between gap-3 border-t pt-2 font-semibold tabular-nums">
+                <span>
+                  {isSubscription && subscriptionFrequency
+                    ? "Total (recurring):"
+                    : "Total:"}
+                </span>
+                <span>
+                  {formatWithCommas(
+                    discountedTotal + salesTaxNative,
+                    productData.currency
+                  )}
+                  {isSubscription && subscriptionFrequency && (
+                    <span className="text-sm font-normal text-purple-600">
+                      /
+                      {subscriptionFrequency === "weekly"
+                        ? "wk"
+                        : subscriptionFrequency === "every_2_weeks"
+                          ? "2wk"
+                          : subscriptionFrequency === "monthly"
+                            ? "mo"
+                            : subscriptionFrequency === "every_2_months"
+                              ? "2mo"
+                              : subscriptionFrequency === "quarterly"
+                                ? "qtr"
+                                : subscriptionFrequency}
+                    </span>
+                  )}
+                  {!isSatsCurrency && satsEstimate != null && (
+                    <span className="ml-2 text-sm font-normal text-gray-500">
+                      ≈ {formatWithCommas(satsEstimate, "sats")}
+                    </span>
+                  )}
+                </span>
               </div>
               <div className="flex flex-col items-center">
                 {escrowBackupWarning ? (
@@ -6468,6 +6468,23 @@ export default function ProductInvoiceCard({
     );
   }
 
+  const orderTotal = (
+    <div className="flex min-h-10 justify-between gap-3 border-t pt-2 font-semibold tabular-nums">
+      <span>Total:</span>
+      <span>
+        {formatWithCommas(
+          discountedTotal + salesTaxNative,
+          productData.currency
+        )}
+        {!isSatsCurrency && satsEstimate != null && (
+          <span className="ml-2 text-sm font-normal text-gray-500">
+            ≈ {formatWithCommas(satsEstimate, "sats")}
+          </span>
+        )}
+      </span>
+    </div>
+  );
+
   return (
     <div className="flex min-h-screen w-full overflow-x-hidden bg-white text-black">
       <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-col lg:flex-row">
@@ -6519,7 +6536,7 @@ export default function ProductInvoiceCard({
             <div className="border-t pt-4">
               <div className="space-y-3">
                 <h4 className="font-semibold text-gray-700">Cost Breakdown</h4>
-                <div className="space-y-2 border-l-2 border-gray-200 pl-3">
+                <div className="space-y-2 pl-3">
                   <div className="text-sm font-medium">{productData.title}</div>
                   {appliedDiscount > 0 ? (
                     <>
@@ -6603,7 +6620,7 @@ export default function ProductInvoiceCard({
                                   productData.currency
                                 )}
                               </span>
-                              <span className="rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">
+                              <span className="text-sm font-medium text-green-800">
                                 {badgeLabel}
                               </span>
                             </span>
@@ -6636,20 +6653,7 @@ export default function ProductInvoiceCard({
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between border-t pt-2 font-semibold">
-                  <span>Total:</span>
-                  <span>
-                    {formatWithCommas(
-                      discountedTotal + salesTaxNative,
-                      productData.currency
-                    )}
-                    {!isSatsCurrency && satsEstimate != null && (
-                      <span className="ml-2 text-sm font-normal text-gray-500">
-                        ≈ {formatWithCommas(satsEstimate, "sats")}
-                      </span>
-                    )}
-                  </span>
-                </div>
+                {!formType && orderTotal}
               </div>
             </div>
 
@@ -6747,10 +6751,7 @@ export default function ProductInvoiceCard({
                     <h3 className="text-lg font-semibold">
                       Email for Order Updates
                     </h3>
-                    <p className="text-sm text-gray-500">
-                      Enter your email to receive order confirmations and
-                      updates.
-                    </p>
+
                     <Input
                       variant="bordered"
                       fullWidth={true}
@@ -6842,6 +6843,7 @@ export default function ProductInvoiceCard({
                 <div className="mt-6 space-y-3 border-t pt-6">
                   <h3 className="mb-4 text-xl font-bold">Payment Method</h3>
 
+                  {orderTotal}
                   {(() => {
                     const sellerStorefront =
                       sellerShopProfile?.content?.storefront;
@@ -7208,6 +7210,15 @@ export default function ProductInvoiceCard({
                   </div>
                 </>
               )}
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
             <ModalFooter className="flex justify-center gap-2">
               <Button
@@ -7241,7 +7252,8 @@ export default function ProductInvoiceCard({
       {/* Modals */}
       <Modal
         backdrop="blur"
-        isOpen={showFiatTypeOption}
+        disableAnimation
+        isOpen={showFiatTypeOption && !showFiatPaymentInstructions}
         onClose={() => setShowFiatTypeOption(false)}
         classNames={{
           wrapper: "shadow-neo",
@@ -7292,6 +7304,15 @@ export default function ProductInvoiceCard({
                   ))}
               </Select>
             </div>
+            <FailureModal
+              inline
+              bodyText={failureText}
+              isOpen={showFailureModal}
+              onClose={() => {
+                setShowFailureModal(false);
+                setFailureText("");
+              }}
+            />
           </ModalBody>
         </ModalContent>
       </Modal>
@@ -7300,7 +7321,15 @@ export default function ProductInvoiceCard({
 
       <FailureModal
         bodyText={failureText}
-        isOpen={showFailureModal}
+        isOpen={
+          showFailureModal &&
+          !showFiatPaymentInstructions &&
+          !showFiatTypeOption &&
+          !walletRecovery.isOpen &&
+          !hasTimedOut &&
+          !isOpen &&
+          cashuStartedAtMs === null
+        }
         onClose={() => {
           setShowFailureModal(false);
           setFailureText("");
@@ -7310,7 +7339,14 @@ export default function ProductInvoiceCard({
       {/* Stripe Timeout Modal */}
       <FailureModal
         bodyText="The payment window has timed out. Please try again if you'd like to complete your purchase."
-        isOpen={hasTimedOut}
+        isOpen={
+          hasTimedOut &&
+          !showFiatPaymentInstructions &&
+          !showFiatTypeOption &&
+          !isOpen &&
+          !walletRecovery.isOpen &&
+          cashuStartedAtMs === null
+        }
         onClose={() => {
           setHasTimedOut(false);
           setStripeTimeoutSeconds(STRIPE_TIMEOUT_SECONDS);

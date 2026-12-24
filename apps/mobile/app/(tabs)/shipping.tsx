@@ -134,11 +134,7 @@ export default function SellerShippingScreen() {
 
   return (
     <ScreenScrollView>
-      <ScreenTitle
-        eyebrow="Seller shipping"
-        title="Shipping"
-        description="Connect your carrier account, set dispatch defaults, and access purchased labels."
-      />
+      <ScreenTitle title="Shipping" />
 
       {query.isError ? (
         <Text style={styles.error}>

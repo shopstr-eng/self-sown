@@ -1,4 +1,7 @@
-import { useSellerSource, sellerCreated } from "@/components/analytics/seller-source";
+import {
+  useSellerSource,
+  sellerCreated,
+} from "@/components/analytics/seller-source";
 import { useEffect, useState, useContext } from "react";
 import {
   Modal,
@@ -347,7 +350,14 @@ export default function SignInModal({
       localStorage.setItem("authProvider", "email");
       localStorage.setItem("authEmail", email);
 
-      if (isEmailSignUp && sellerFlow && !isCustomStall && response.status === 201 && data.success === true && data.pubkey === pubkey) {
+      if (
+        isEmailSignUp &&
+        sellerFlow &&
+        !isCustomStall &&
+        response.status === 201 &&
+        data.success === true &&
+        data.pubkey === pubkey
+      ) {
         sellerCreated(pubkey, discovery.source);
       }
       if (isEmailSignUp && data.recoveryKey) {
@@ -460,7 +470,8 @@ export default function SignInModal({
     <>
       <Modal
         backdrop="blur"
-        isOpen={isOpen}
+        disableAnimation
+        isOpen={isOpen && !showRecoveryKeyModal}
         onClose={() => {
           setShowBunkerSignIn(false);
           setIsBunkerConnecting(false);
@@ -474,6 +485,7 @@ export default function SignInModal({
           setIsNcryptsec(false);
           setNcryptsecError("");
           setShowSignInOptions(false);
+          setShowFailureModal(false);
           setShowSignUpOptions(false);
           setShowEmailSignIn(false);
           setShowNostrSignUpOptions(false);
@@ -521,15 +533,6 @@ export default function SignInModal({
 
                 {/* Action buttons */}
                 <div className="flex w-full max-w-md flex-col space-y-4">
-                  <div className="text-center">
-                    <p className="mb-2 text-lg font-bold text-black">
-                      New to {brandName}?
-                    </p>
-                    <p className="mb-4 text-sm text-black">
-                      Sign up to get started!
-                    </p>
-                  </div>
-
                   <Button
                     className={`${WHITEBUTTONCLASSNAMES} w-full text-lg`}
                     onClick={() => setShowSignUpOptions(true)}
@@ -539,7 +542,7 @@ export default function SignInModal({
                   </Button>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   <Button
@@ -614,7 +617,7 @@ export default function SignInModal({
                   </Button>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   {/* Nostr Sign-up */}
@@ -664,7 +667,7 @@ export default function SignInModal({
                   </Button>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   {/* Bunker Sign-up */}
@@ -745,7 +748,7 @@ export default function SignInModal({
                   </div>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   {/* nsec / ncryptsec Sign-up */}
@@ -877,7 +880,7 @@ export default function SignInModal({
                   </div>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   {/* New Account Creation */}
@@ -966,7 +969,7 @@ export default function SignInModal({
                   </Button>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   <Button
@@ -977,7 +980,7 @@ export default function SignInModal({
                   </Button>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   {/* Bunker Sign-in */}
@@ -1058,7 +1061,7 @@ export default function SignInModal({
                   </div>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
                 </div>
 
@@ -1211,7 +1214,10 @@ export default function SignInModal({
                     </div>
                   </div>
 
-                  {isEmailSignUp && sellerFlow && !isCustomStall && discovery.field}
+                  {isEmailSignUp &&
+                    sellerFlow &&
+                    !isCustomStall &&
+                    discovery.field}
                   <div>
                     <label className="mb-2 block text-sm font-bold text-black">
                       Email:
@@ -1304,7 +1310,7 @@ export default function SignInModal({
                   </div>
 
                   <div className="text-center text-xs font-bold text-black">
-                    ------ or ------
+                    or
                   </div>
 
                   <Button
@@ -1321,17 +1327,19 @@ export default function SignInModal({
                 </div>
               </div>
             )}
+            <FailureModal
+              inline
+              bodyText={failureText}
+              isOpen={showFailureModal}
+              onClose={() => {
+                setShowFailureModal(false);
+                setFailureText("");
+              }}
+            />
           </ModalBody>
         </ModalContent>
       </Modal>
-      <FailureModal
-        bodyText={failureText}
-        isOpen={showFailureModal}
-        onClose={() => {
-          setShowFailureModal(false);
-          setFailureText("");
-        }}
-      />
+
       <RecoveryKeyModal
         isOpen={showRecoveryKeyModal}
         onClose={() => {

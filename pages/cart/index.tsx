@@ -14,7 +14,6 @@ import {
 import {
   PlusIcon,
   MinusIcon,
-  ShoppingBagIcon,
   XCircleIcon,
   InformationCircleIcon,
   TruckIcon,
@@ -156,6 +155,7 @@ export default function Component() {
     };
   }, [cartRouter.isReady, cartRouter.query._sf, sfSellerPubkey]);
 
+  const [cartReady, setCartReady] = useState(false);
   const [products, setProducts] = useState<ProductData[]>([]);
   const [satPrices, setSatPrices] = useState<{ [key: string]: number | null }>(
     {}
@@ -438,6 +438,7 @@ export default function Component() {
         cartList = filtered;
       }
 
+      if (!isCancelled) setCartReady(true);
       if (!isCancelled && cartList.length > 0) {
         setProducts(cartList);
         const initialSubSelections: {
@@ -1174,7 +1175,24 @@ export default function Component() {
                 </p>
               </div>
             )}
-            {products.length > 0 ? (
+            {!cartReady ? (
+              <div
+                role="status"
+                aria-label="Loading cart"
+                className="min-h-[60vh] space-y-4 motion-safe:animate-pulse"
+              >
+                {[0, 1].map((i) => (
+                  <div key={i} className="flex gap-6 rounded-md bg-white p-6">
+                    <div className="size-24 rounded bg-gray-200" />
+                    <div className="flex-1 space-y-4">
+                      <div className="h-6 w-2/3 bg-gray-200" />
+                      <div className="h-4 w-1/3 bg-gray-100" />
+                    </div>
+                    <div className="h-6 w-16 bg-gray-200" />
+                  </div>
+                ))}
+              </div>
+            ) : products.length > 0 ? (
               <>
                 <div className="space-y-4">
                   {Object.entries(productsBySeller).map(
@@ -1619,6 +1637,11 @@ export default function Component() {
                       </div>
                     )}
                   <div className="flex flex-col items-end gap-4">
+                    {uniformHandlingDays !== undefined && (
+                      <p className="text-sm font-bold text-green-700">
+                        {formatHandlingTime(uniformHandlingDays)}
+                      </p>
+                    )}
                     <p className="text-2xl font-bold">
                       Subtotal ({products.length}{" "}
                       {products.length === 1 ? "item" : "items"}):{" "}
@@ -1646,27 +1669,16 @@ export default function Component() {
                       disabled={hasSubscriptionStripeConflict}
                       size="lg"
                     >
-                      Proceed To Checkout
+                      Checkout
                     </Button>
-                    {uniformHandlingDays !== undefined && (
-                      <p className="text-sm font-bold text-green-700">
-                        {formatHandlingTime(uniformHandlingDays)}
-                      </p>
-                    )}
                   </div>
                 </div>
               </>
             ) : (
               <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-md border-4 border-black bg-white py-16 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-                <div className="mb-8 flex items-center justify-center rounded-full border-4 border-black bg-gray-100 p-8">
-                  <ShoppingBagIcon className="h-16 w-16 text-black" />
-                </div>
-                <h2 className="mb-4 text-center text-3xl font-bold text-black">
-                  Your cart is empty . . .
+                <h2 className="mb-6 text-center text-2xl font-bold text-black">
+                  Your cart is empty
                 </h2>
-                <p className="mb-6 max-w-md text-center text-black/70">
-                  Go add some items to your cart!
-                </p>
                 <Button
                   className={BLUEBUTTONCLASSNAMES}
                   size="lg"

@@ -649,6 +649,15 @@ const ChatPanel = ({
                       );
                     }}
                   />
+                  <FailureModal
+                    inline
+                    bodyText={failureText}
+                    isOpen={showFailureModal}
+                    onClose={() => {
+                      setShowFailureModal(false);
+                      setFailureText("");
+                    }}
+                  />
                 </ModalBody>
                 <ModalFooter>
                   <Button
@@ -667,7 +676,7 @@ const ChatPanel = ({
           </Modal>
           <FailureModal
             bodyText={failureText}
-            isOpen={showFailureModal}
+            isOpen={showFailureModal && !(showShippingModal || showReviewModal)}
             onClose={() => {
               setShowFailureModal(false);
               setFailureText("");
@@ -816,6 +825,15 @@ const ChatPanel = ({
                           )}
                         </div>
                       )}
+                    />
+                    <FailureModal
+                      inline
+                      bodyText={failureText}
+                      isOpen={showFailureModal}
+                      onClose={() => {
+                        setShowFailureModal(false);
+                        setFailureText("");
+                      }}
                     />
                   </ModalBody>
                   <ModalFooter>

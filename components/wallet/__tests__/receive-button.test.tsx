@@ -132,7 +132,7 @@ describe("ReceiveButton", () => {
     expect(await within(modal).findByText(errorMessage)).toBeVisible();
   });
 
-  test("successfully receives a valid token and closes the success modal", async () => {
+  test("successfully receives a valid token and closes the success notice", async () => {
     const user = userEvent.setup();
     const mockProofs = [
       {
@@ -166,19 +166,17 @@ describe("ReceiveButton", () => {
     });
     fireEvent.click(submitButton);
 
-    const successModal = await screen.findByText("Token successfully claimed!");
-    expect(successModal).toBeInTheDocument();
+    const successModal = await screen.findByRole("status");
+    expect(successModal).toHaveTextContent("Token received.");
 
-    const closeButton = screen.getByRole("button", { name: /close/i });
+    const closeButton = screen.getByRole("button", { name: /dismiss/i });
     fireEvent.click(closeButton);
     await waitFor(() => {
-      expect(
-        screen.queryByText("Token successfully claimed!")
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/Token received\./)).not.toBeInTheDocument();
     });
   });
 
-  test("shows an error modal for spent tokens and closes it", async () => {
+  test("shows an inline error for spent tokens and closes it", async () => {
     const user = userEvent.setup();
     mockGetDecodedToken.mockReturnValue({
       mint: "https://testmint.com",
@@ -210,17 +208,22 @@ describe("ReceiveButton", () => {
     });
     fireEvent.click(submitButton);
 
-    const errorModal = await screen.findByText("Spent token!");
-    expect(errorModal).toBeInTheDocument();
+    const errorModal = await screen.findByText(
+      "This token has already been redeemed."
+    );
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(receiveModal).getByRole("alert")).toBe(errorModal);
 
     const closeButton = screen.getByRole("button", { name: /close/i });
     fireEvent.click(closeButton);
     await waitFor(() => {
-      expect(screen.queryByText("Spent token!")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("This token has already been redeemed.")
+      ).not.toBeInTheDocument();
     });
   });
 
-  test("shows an error modal for duplicate tokens and closes it", async () => {
+  test("shows an inline error for duplicate tokens and closes it", async () => {
     const user = userEvent.setup();
     const mockProof = {
       id: "test",
@@ -256,17 +259,22 @@ describe("ReceiveButton", () => {
       within(receiveModal).getByRole("button", { name: /Receive/i })
     );
 
-    const errorModal = await screen.findByText("Duplicate token!");
-    expect(errorModal).toBeInTheDocument();
+    const errorModal = await screen.findByText(
+      "This token is already in your wallet."
+    );
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(receiveModal).getByRole("alert")).toBe(errorModal);
 
     const closeButton = screen.getByRole("button", { name: /close/i });
     fireEvent.click(closeButton);
     await waitFor(() => {
-      expect(screen.queryByText("Duplicate token!")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("This token is already in your wallet.")
+      ).not.toBeInTheDocument();
     });
   });
 
-  test("shows an error modal for invalid token strings and closes it", async () => {
+  test("shows an inline error for invalid token strings and closes it", async () => {
     const user = userEvent.setup();
     mockGetDecodedToken.mockImplementation(() => {
       throw new Error("Invalid token");
@@ -284,13 +292,16 @@ describe("ReceiveButton", () => {
       within(receiveModal).getByRole("button", { name: /Receive/i })
     );
 
-    const errorModal = await screen.findByText("Invalid token!");
-    expect(errorModal).toBeInTheDocument();
+    const errorModal = await screen.findByText("Enter a valid Cashu token.");
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(receiveModal).getByRole("alert")).toBe(errorModal);
 
     const closeButton = screen.getByRole("button", { name: /close/i });
     fireEvent.click(closeButton);
     await waitFor(() => {
-      expect(screen.queryByText("Invalid token!")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Enter a valid Cashu token.")
+      ).not.toBeInTheDocument();
     });
   });
 

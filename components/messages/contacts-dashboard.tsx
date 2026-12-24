@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { Input, Button } from "@heroui/react";
 import { copyToClipboard } from "@/utils/clipboard";
 import { joinClassNames } from "@/utils/class-names";
-import SelfSownSpinner from "@/components/utility-components/ss-spinner";
 
 type ContactSource = "popup" | "subscription";
 
@@ -254,11 +253,7 @@ export default function ContactsDashboard({
           </div>
         )}
 
-        {loading && contacts === null ? (
-          <div className="flex justify-center py-16">
-            <SelfSownSpinner />
-          </div>
-        ) : !filtered.length ? (
+        {!loading && !filtered.length ? (
           <EmptyState
             hasFilter={search.trim().length > 0 || sourceFilter !== "all"}
           />
@@ -276,69 +271,68 @@ export default function ContactsDashboard({
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((c) => (
-                  <tr
-                    key={`${c.email}-${c.createdAt}`}
-                    className="border-t border-gray-100 hover:bg-gray-50"
-                  >
-                    <td className="px-4 py-3 text-black">
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyEmail(c.email)}
-                        title="Click to copy email"
-                        className="text-left hover:underline"
+                {loading && contacts === null
+                  ? [0, 1, 2, 3].map((row) => (
+                      <tr key={row} aria-label="Loading contacts">
+                        {[0, 1, 2, 3, 4, 5].map((col) => (
+                          <td key={col} className="px-4 py-3">
+                            <div className="h-5 rounded bg-gray-100 motion-safe:animate-pulse" />
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  : filtered.map((c) => (
+                      <tr
+                        key={`${c.email}-${c.createdAt}`}
+                        className="border-t border-gray-100 hover:bg-gray-50"
                       >
-                        {c.email}
-                      </button>
-                      {copiedEmail === c.email && (
-                        <span className="ml-2 text-xs text-green-600">
-                          ✓ copied
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-gray-700">
-                      {c.phone || "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={joinClassNames(
-                          "rounded-full px-2 py-0.5 text-xs font-medium",
-                          c.source === "subscription"
-                            ? "bg-blue-50 text-blue-700"
-                            : "bg-purple-50 text-purple-700"
-                        )}
-                      >
-                        {sourceLabel(c.source)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {c.discountCode ? (
-                        <>
-                          <span className="rounded bg-gray-100 px-2 py-1 font-mono text-xs text-black">
-                            {c.discountCode}
-                          </span>
-                          <span className="ml-2 text-xs text-gray-500">
-                            {c.discountPercentage}% off
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-xs text-gray-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-gray-700">
-                      {c.timesUsed > 0 ? (
-                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
-                          {c.timesUsed}×
-                        </span>
-                      ) : (
-                        <span className="text-xs text-gray-400">Not yet</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-gray-500">
-                      {formatDate(c.createdAt)}
-                    </td>
-                  </tr>
-                ))}
+                        <td className="px-4 py-3 text-black">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyEmail(c.email)}
+                            title="Click to copy email"
+                            className="text-left hover:underline"
+                          >
+                            {c.email}
+                          </button>
+                          {copiedEmail === c.email && (
+                            <span className="ml-2 text-xs text-green-600">
+                              ✓ copied
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-gray-700">
+                          {c.phone || "—"}
+                        </td>
+                        <td className="px-4 py-3">{sourceLabel(c.source)}</td>
+                        <td className="px-4 py-3">
+                          {c.discountCode ? (
+                            <>
+                              <span className="rounded bg-gray-100 px-2 py-1 font-mono text-xs text-black">
+                                {c.discountCode}
+                              </span>
+                              <span className="ml-2 text-xs text-gray-500">
+                                {c.discountPercentage}% off
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-xs text-gray-400">—</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-gray-700">
+                          {c.timesUsed > 0 ? (
+                            <span className="text-sm">{c.timesUsed}×</span>
+                          ) : (
+                            <span className="text-xs text-gray-400">
+                              Not yet
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-gray-500">
+                          {formatDate(c.createdAt)}
+                        </td>
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>

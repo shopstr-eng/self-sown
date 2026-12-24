@@ -587,16 +587,9 @@ export default function DashboardScreen() {
 
   return (
     <ScreenScrollView>
-      <ScreenTitle
-        eyebrow="Your seller workspace"
-        title="Vendor dashboard"
-        description="Manage your storefront, listings, orders, and shipping from one place."
-      />
+      <ScreenTitle title="Vendor dashboard" />
 
-      <SellerCard
-        title="Vendor session"
-        description="Your mobile seller workspace uses the same Self-sown identity model as the web app."
-      >
+      <SellerCard title="Account">
         {nostrProfileQuery.data?.displayName ||
         nostrProfileQuery.data?.pictureUrl ? (
           <View style={styles.profileIdentity}>
@@ -644,10 +637,7 @@ export default function DashboardScreen() {
 
       <NotificationSettings />
 
-      <SellerCard
-        title="Profile & settings"
-        description="Edit your market profile, account preferences, and saved addresses."
-      >
+      <SellerCard title="Profile & settings">
         <ActionButton
           label="Open settings"
           onPress={() => router.push("/settings" as Href)}
@@ -657,7 +647,6 @@ export default function DashboardScreen() {
 
       <SellerCard
         title={`Setup progress: ${completedCount}/${setupItems.length}`}
-        description="Complete your storefront and payout setup."
       >
         {setupItems.map((item) => (
           <View key={item.label} style={styles.rowBetween}>
@@ -670,10 +659,7 @@ export default function DashboardScreen() {
         ))}
       </SellerCard>
 
-      <SellerCard
-        title="Stall summary"
-        description="Review your public storefront and manage your listings."
-      >
+      <SellerCard title="Stall summary">
         <View style={styles.metaBlock}>
           <Text style={styles.metaLabel}>Stall name</Text>
           <Text style={styles.metaValue}>
@@ -730,10 +716,7 @@ export default function DashboardScreen() {
         ) : null}
       </SellerCard>
 
-      <SellerCard
-        title="Stripe Connect"
-        description="Check card-payment status and complete your payout setup."
-      >
+      <SellerCard title="Stripe Connect">
         <View style={styles.rowBetween}>
           <Text style={styles.checkLabel}>Current status</Text>
           <StatusPill

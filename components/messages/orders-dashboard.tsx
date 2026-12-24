@@ -19,7 +19,6 @@ import {
   ReviewsContext,
 } from "../../utils/context/context";
 import { NostrMessageEvent } from "../../utils/types/types";
-import SelfSownSpinner from "../utility-components/ss-spinner";
 import { ProfileWithDropdown } from "@/components/utility-components/profile/profile-dropdown";
 import ClaimButton from "@/components/utility-components/claim-button";
 import SellerEscrowCell from "@/components/escrow/seller-escrow-cell";
@@ -1811,7 +1810,13 @@ const OrdersDashboard = ({
       let uploadTags = null;
       for (const server of servers) {
         try {
-          uploadTags = await blossomUpload(file, false, signer, [server], "private");
+          uploadTags = await blossomUpload(
+            file,
+            false,
+            signer,
+            [server],
+            "private"
+          );
           if (uploadTags && Array.isArray(uploadTags)) {
             const url = uploadTags.find((tag) => tag[0] === "url")?.[1];
             if (url) {
@@ -2032,23 +2037,14 @@ const OrdersDashboard = ({
     }
   };
 
-  if (isLoading || !chatsContext || chatsContext.isLoading) {
-    return (
-      <div className="flex h-[66vh] items-center justify-center">
-        <SelfSownSpinner />
-      </div>
-    );
-  }
-
+  const loadingOrders = isLoading || !chatsContext || chatsContext.isLoading;
   return (
     <div className="max-w-[98vw] min-w-0 bg-white px-4 py-4 sm:py-6">
       <div className="mx-auto w-full max-w-full min-w-0">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-bold text-black">Orders Dashboard</h1>
+          <h1 className="text-3xl font-bold text-black">Orders</h1>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-bold text-black">
-              Currency Displayed:
-            </span>
+            <span className="text-sm font-bold text-black">Currency</span>
             <div className="inline-flex rounded-md border-2 border-black bg-white p-1">
               <button
                 onClick={() => setDisplayCurrency("sats")}
@@ -2076,103 +2072,125 @@ const OrdersDashboard = ({
           </div>
         </div>
 
-        <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          <div className="shadow-neo rounded-md border-2 border-black bg-white p-6">
-            <h3 className="mb-2 text-sm font-medium text-black">
-              Total Orders
-            </h3>
-            <p className="text-3xl font-bold text-black">{totalOrders}</p>
-          </div>
-
-          <div className="shadow-neo rounded-md border-2 border-black bg-white p-6">
-            <h3 className="mb-2 text-sm font-medium text-black">Total GMV</h3>
-            <p className="text-3xl font-bold text-black">
-              {displayCurrency === "sats"
-                ? `${getDisplayedGMV().toLocaleString()} sats`
-                : `$${getDisplayedGMV().toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}`}
-            </p>
-          </div>
-
-          <div className="shadow-neo rounded-md border-2 border-black bg-white p-6">
-            <h3 className="mb-2 text-sm font-medium text-black">
-              Average Order Size
-            </h3>
-            <p className="text-3xl font-bold text-black">
-              {displayCurrency === "sats"
-                ? `${getDisplayedAverage().toFixed(0)} sats`
-                : `$${getDisplayedAverage().toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}`}
-            </p>
-          </div>
-        </div>
-
-        {orders.length > 0 && (
-          <div className="shadow-neo mb-8 rounded-md border-2 border-black bg-white p-6">
-            <div style={{ height: "300px" }}>
-              <Line options={chartOptions} data={getChartData()} />
+        {loadingOrders ? (
+          <div
+            role="status"
+            aria-label="Loading orders"
+            className="motion-safe:animate-pulse"
+          >
+            <div className="mb-8 grid grid-cols-3 gap-4">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-14 rounded bg-gray-100" />
+              ))}
             </div>
+            <div className="mb-8 h-[352px] rounded-md bg-gray-100" />
           </div>
-        )}
+        ) : (
+          <>
+            <div className="mb-8 flex flex-wrap gap-x-10 gap-y-3 tabular-nums">
+              <div>
+                <h3 className="text-sm text-gray-600">Total orders</h3>
+                <p className="text-lg font-bold text-black">{totalOrders}</p>
+              </div>
 
+              <div>
+                <h3 className="text-sm text-gray-600">Total GMV</h3>
+                <p className="text-lg font-bold text-black">
+                  {displayCurrency === "sats"
+                    ? `${getDisplayedGMV().toLocaleString()} sats`
+                    : `$${getDisplayedGMV().toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-sm text-gray-600">Average order</h3>
+                <p className="text-lg font-bold text-black">
+                  {displayCurrency === "sats"
+                    ? `${getDisplayedAverage().toFixed(0)} sats`
+                    : `$${getDisplayedAverage().toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`}
+                </p>
+              </div>
+            </div>
+
+            {orders.length > 0 && (
+              <div className="shadow-neo mb-8 rounded-md border-2 border-black bg-white p-6">
+                <div style={{ height: "300px" }}>
+                  <Line options={chartOptions} data={getChartData()} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
         <div className="shadow-neo w-full overflow-hidden rounded-md border-2 border-black bg-white">
           <div className="max-h-[70vh] overflow-x-auto">
             <table className="min-w-full text-left text-sm text-black">
               <thead className="border-b-2 border-black bg-white">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Order ID
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Type
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Shopper/Vendor
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Date
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Address
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Pickup Location
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Order Specs
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Payment
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Product
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Donation Amount
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Sales Tax
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Subscription
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-bold tracking-wider text-black uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Herdshare Agreement
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black bg-white">
-                {orders.length === 0 ? (
+                {loadingOrders ? (
+                  [0, 1, 2].map((row) => (
+                    <tr key={row} aria-hidden="true">
+                      {Array.from({ length: 15 }, (_, col) => (
+                        <td key={col} className="p-4">
+                          <div className="h-5 w-20 rounded bg-gray-100" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : orders.length === 0 ? (
                   <tr>
                     <td
                       colSpan={15}
@@ -2196,12 +2214,19 @@ const OrdersDashboard = ({
                         key={order.orderId}
                         className={joinClassNames(
                           "bg-white hover:bg-gray-50",
-                          isNewOrder ? "border-l-primary-yellow border-l-4" : ""
+                          isNewOrder ? "font-semibold" : ""
                         )}
                       >
                         <td className="px-4 py-4 text-sm whitespace-nowrap text-black">
                           <div className="flex flex-col gap-1">
-                            <span>{order.orderId.substring(0, 8)}...</span>
+                            <span>
+                              {isNewOrder && (
+                                <span className="bg-primary-yellow mr-2 rounded px-1 text-xs">
+                                  New
+                                </span>
+                              )}
+                              {order.orderId.substring(0, 8)}...
+                            </span>
                             {order.reviewRating !== undefined ? (
                               <span className="text-primary-yellow text-xs underline">
                                 Rating: {order.reviewRating.toFixed(1)}
@@ -2209,7 +2234,7 @@ const OrdersDashboard = ({
                             ) : canShowReviewButton(order) ? (
                               <button
                                 onClick={() => handleOpenReviewModal(order)}
-                                className="text-primary-yellow cursor-pointer text-left text-xs underline hover:text-yellow-600"
+                                className="text-primary-green cursor-pointer text-left text-xs underline hover:text-yellow-600"
                               >
                                 Leave Review
                               </button>
@@ -2231,23 +2256,14 @@ const OrdersDashboard = ({
                           </div>
                         </td>
                         <td className="px-4 py-4 text-sm whitespace-nowrap">
-                          <span
-                            className={joinClassNames(
-                              "inline-flex rounded-md border-2 border-black px-2 py-1 text-xs font-bold",
-                              order.isSale
-                                ? "bg-purple-200 text-black"
-                                : "bg-orange-200 text-black"
-                            )}
-                          >
-                            {order.isSale ? "Sale" : "Purchase"}
-                          </span>
+                          <span>{order.isSale ? "Sale" : "Purchase"}</span>
                         </td>
                         <td className="px-4 py-4 text-sm text-black">
                           {(() => {
                             if (order.isSale && order.isGuest) {
                               return (
                                 <div className="flex flex-col gap-1">
-                                  <span className="inline-flex w-fit rounded-md border-2 border-black bg-yellow-200 px-2 py-0.5 text-xs font-bold text-black">
+                                  <span className="text-xs text-gray-600">
                                     Guest
                                   </span>
                                   {order.buyerEmail ? (
@@ -2299,16 +2315,11 @@ const OrdersDashboard = ({
                         <td className="px-4 py-4 text-sm whitespace-nowrap">
                           <div className="flex flex-col gap-1">
                             <span
-                              className={joinClassNames(
-                                "inline-flex rounded-md border-2 border-black px-2 py-1 text-xs font-bold",
-                                order.status === "completed"
-                                  ? "bg-blue-200 text-black"
-                                  : order.status === "shipped"
-                                    ? "bg-green-200 text-black"
-                                    : order.status === "pending"
-                                      ? "bg-primary-yellow text-black"
-                                      : "bg-gray-200 text-black"
-                              )}
+                              className={
+                                order.status === "pending"
+                                  ? "bg-primary-yellow w-fit rounded px-2 py-1 text-xs font-semibold"
+                                  : "text-sm"
+                              }
                             >
                               {order.status}
                             </span>
@@ -2316,7 +2327,7 @@ const OrdersDashboard = ({
                               <button
                                 onClick={() => void handleConfirmOrder(order)}
                                 disabled={confirmingOrderId === order.orderId}
-                                className="text-primary-yellow cursor-pointer text-left text-xs underline hover:text-yellow-600 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="text-primary-green cursor-pointer text-left text-xs underline hover:text-yellow-600 disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 {confirmingOrderId === order.orderId
                                   ? "Confirming..."
@@ -2326,7 +2337,7 @@ const OrdersDashboard = ({
                             {fulfillmentActions.canSendShippingUpdate && (
                               <button
                                 onClick={() => handleOpenShippingModal(order)}
-                                className="text-primary-yellow cursor-pointer text-left text-xs underline hover:text-yellow-600"
+                                className="text-primary-green cursor-pointer text-left text-xs underline hover:text-yellow-600"
                               >
                                 Send Shipping Update
                               </button>
@@ -2506,16 +2517,7 @@ const OrdersDashboard = ({
                         </td>
                         <td className="px-4 py-4 text-sm whitespace-nowrap">
                           <div className="flex flex-col gap-1">
-                            <span
-                              className={joinClassNames(
-                                "inline-flex rounded-md border-2 border-black px-2 py-1 text-xs font-bold",
-                                order.isSubscription
-                                  ? "bg-green-200 text-black"
-                                  : "bg-gray-200 text-black"
-                              )}
-                            >
-                              {order.isSubscription ? "Yes" : "No"}
-                            </span>
+                            <span>{order.isSubscription ? "Yes" : "No"}</span>
                             {order.isSubscription &&
                               order.subscriptionFrequency && (
                                 <span className="text-xs text-gray-600">
@@ -2527,7 +2529,7 @@ const OrdersDashboard = ({
                                 onClick={() =>
                                   handleOpenAddressChangeModal(order)
                                 }
-                                className="text-primary-yellow cursor-pointer text-left text-xs underline hover:text-yellow-600"
+                                className="text-primary-green cursor-pointer text-left text-xs underline hover:text-yellow-600"
                               >
                                 Change Address
                               </button>
@@ -2790,6 +2792,15 @@ const OrdersDashboard = ({
                   );
                 }}
               />
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
             <ModalFooter>
               <Button
@@ -2946,6 +2957,15 @@ const OrdersDashboard = ({
                   </div>
                 )}
               />
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
             <ModalFooter>
               <Button
@@ -3007,6 +3027,15 @@ const OrdersDashboard = ({
                   />
                 </div>
               </div>
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
             <ModalFooter className="shrink-0 border-t bg-gray-50">
               <div className="flex w-full justify-end gap-3">
@@ -3096,6 +3125,15 @@ const OrdersDashboard = ({
                 />
               </div>
             </div>
+            <FailureModal
+              inline
+              bodyText={failureText}
+              isOpen={showFailureModal}
+              onClose={() => {
+                setShowFailureModal(false);
+                setFailureText("");
+              }}
+            />
           </ModalBody>
           <ModalFooter>
             <Button
@@ -3166,7 +3204,15 @@ const OrdersDashboard = ({
         })()}
       <FailureModal
         bodyText={failureText}
-        isOpen={showFailureModal}
+        isOpen={
+          showFailureModal &&
+          !(
+            showShippingModal ||
+            showReviewModal ||
+            showHerdshareModal ||
+            showReturnRequestModal
+          )
+        }
         onClose={() => {
           setShowFailureModal(false);
           setFailureText("");

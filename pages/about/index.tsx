@@ -109,7 +109,7 @@ export default function AboutPage() {
               processing, and retail &mdash; leaving farmers with just 15.9
               cents. Direct sales cut out those middlemen.
             </p>
-            <blockquote className="my-6 border-l-4 border-black bg-white p-4 text-zinc-600 italic">
+            <blockquote className="my-6 bg-white p-4 text-zinc-600 italic">
               &ldquo;The shorter the chain between raw food and fork, the
               fresher it is and the more transparent the system is.&rdquo;
               <br />

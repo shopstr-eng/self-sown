@@ -114,6 +114,7 @@ export function LabReportUploaderButton({
         </Button>
       </div>
       <FailureModal
+        inline
         bodyText={failureText}
         isOpen={showFailureModal}
         onClose={() => {

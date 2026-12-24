@@ -484,10 +484,7 @@ export default function MembershipScreen() {
       ) : null}
 
       {history && history.length > 0 ? (
-        <SellerCard
-          title="Billing history"
-          description="Your past membership charges, newest first."
-        >
+        <SellerCard title="Billing history">
           {history.map((item) => {
             const coverage = formatProCoverage(
               item.coverageStart,

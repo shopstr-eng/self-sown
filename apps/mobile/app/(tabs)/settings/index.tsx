@@ -1,4 +1,5 @@
-import { Platform } from "react-native";
+import { sellerThemeTokens, sellerFonts } from "@/theme/tokens";
+import { Platform, Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import {
@@ -20,78 +21,81 @@ export default function SettingsIndexScreen() {
 
   return (
     <ScreenScrollView>
-      <ScreenTitle
-        eyebrow="Settings"
-        title="Profile & account"
-        description="Edit your market profile, manage account preferences, and keep saved addresses handy."
-      />
-
-      <SellerCard
-        title="Market profile"
-        description="Your public Nostr profile: display name, picture, Lightning address, fiat payment options, and donation."
+      <ScreenTitle title="Settings" />
+      <View
+        style={{
+          backgroundColor: sellerThemeTokens.surface,
+          borderWidth: 1,
+          borderColor: sellerThemeTokens.border,
+          borderRadius: 6,
+          overflow: "hidden",
+        }}
       >
-        <ActionButton
-          label="Edit market profile"
-          onPress={() => router.push("/settings/market-profile")}
-          variant="secondary"
-        />
-      </SellerCard>
-
-      <SellerCard
-        title="Account & preferences"
-        description="Back up your keys, manage Cashu mints, and configure relays and media servers."
-      >
-        <ActionButton
-          label="Open account settings"
-          onPress={() => router.push("/settings/account")}
-          variant="secondary"
-        />
-      </SellerCard>
-
-      <SellerCard
-        title="Privacy & data"
-        description="Review what is removed, request deletion of selected data, or request account deletion."
-      >
-        <ActionButton
-          label="Privacy and deletion choices"
-          onPress={() => router.push("/settings/privacy" as never)}
-          variant="secondary"
-        />
-      </SellerCard>
-
-      <SellerCard
-        title="Safety & blocked accounts"
-        description="Report public content or accounts and manage blocked accounts."
-      >
-        <ActionButton
-          label="Open safety settings"
-          onPress={() => router.push("/settings/safety" as never)}
-          variant="secondary"
-        />
-      </SellerCard>
-
-      <SellerCard
-        title="Saved addresses"
-        description="Shipping addresses stored on this device that you can reuse during checkout."
-      >
-        <ActionButton
-          label="Manage saved addresses"
-          onPress={() => router.push("/settings/addresses")}
-          variant="secondary"
-        />
-      </SellerCard>
-
-      <SellerCard
-        title="Membership"
-        description="See your current plan, upgrade to Herd, or manage billing via Stripe's secure checkout."
-      >
-        <ActionButton
-          label="View membership"
-          onPress={() => router.push("/settings/membership")}
-          variant="secondary"
-        />
-      </SellerCard>
-
+        {[
+          {
+            title: "Market profile",
+            label: "Edit market profile",
+            onPress: () => router.push("/settings/market-profile"),
+          },
+          {
+            title: "Account & preferences",
+            label: "Open account settings",
+            onPress: () => router.push("/settings/account"),
+          },
+          {
+            title: "Privacy & data",
+            label: "Privacy and deletion choices",
+            onPress: () => router.push("/settings/privacy" as never),
+          },
+          {
+            title: "Safety & blocked accounts",
+            label: "Open safety settings",
+            onPress: () => router.push("/settings/safety" as never),
+          },
+          {
+            title: "Saved addresses",
+            label: "Manage saved addresses",
+            onPress: () => router.push("/settings/addresses"),
+          },
+          {
+            title: "Membership",
+            label: "View membership",
+            onPress: () => router.push("/settings/membership"),
+          },
+        ].map(({ title, label, onPress }, i) => (
+          <Pressable
+            accessibilityRole="button"
+            key={title}
+            accessibilityLabel={label}
+            onPress={onPress}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              padding: 16,
+              borderTopWidth: i ? 1 : 0,
+              borderColor: sellerThemeTokens.border,
+              backgroundColor: pressed
+                ? sellerThemeTokens.subduedSurface
+                : sellerThemeTokens.surface,
+            })}
+          >
+            <Text
+              style={{
+                flex: 1,
+                color: sellerThemeTokens.text,
+                fontFamily: sellerFonts.bold,
+                fontSize: 16,
+              }}
+            >
+              {title}
+            </Text>
+            <Text style={{ color: sellerThemeTokens.text, fontSize: 22 }}>
+              ›
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       {/* Apple checklist 3.6: a path to enable Tap to Pay outside the
           checkout flow. Native builds only — the module gates the screen. */}
       {isStripeTerminalAvailable() ? (

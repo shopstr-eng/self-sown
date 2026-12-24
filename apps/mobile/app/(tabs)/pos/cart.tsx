@@ -180,11 +180,7 @@ export default function PosCartScreen() {
 
   return (
     <ScreenScrollView adjustForKeyboard>
-      <ScreenTitle
-        eyebrow="In-person sales"
-        title="Review sale"
-        description="Review your items and choose how to complete the sale."
-      />
+      <ScreenTitle title="Review sale" />
 
       {lines.length === 0 ? (
         <SellerCard title="Cart is empty">
@@ -245,23 +241,6 @@ export default function PosCartScreen() {
 
       {totals && totals.itemCount > 0 ? (
         <>
-          <SellerCard title="Total">
-            {totals.savings > 0 ? (
-              <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>Quantity discounts</Text>
-                <Text style={styles.savingsValue}>
-                  −{formatPosAmount(totals.savings, totals.currency)}
-                </Text>
-              </View>
-            ) : null}
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Total</Text>
-              <Text style={styles.totalValue}>
-                {formatPosAmount(totals.total, totals.currency)}
-              </Text>
-            </View>
-          </SellerCard>
-
           <SellerCard title="Sale details (optional)">
             <SellerField
               label="Note"
@@ -286,6 +265,21 @@ export default function PosCartScreen() {
           ) : null}
 
           <SellerCard title="Payment method">
+            {totals.savings > 0 ? (
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>Quantity discounts</Text>
+                <Text style={styles.savingsValue}>
+                  −{formatPosAmount(totals.savings, totals.currency)}
+                </Text>
+              </View>
+            ) : null}
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Total</Text>
+              <Text style={styles.totalValue}>
+                {formatPosAmount(totals.total, totals.currency)}
+              </Text>
+            </View>
+
             {/* Apple checklist 5.2: with multiple payment options, Tap to Pay
                 leads the list; the button stays enabled even before Tap to
                 Pay is turned on — pressing it flows into Apple's Terms &

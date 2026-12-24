@@ -10,7 +10,6 @@ import {
   View,
 } from "react-native";
 
-import LoadingScreen from "@/components/loading-screen";
 import { OrderStatusBadge } from "@/components/order-status-badge";
 import {
   ActionButton,
@@ -55,17 +54,9 @@ export default function OrdersIndexScreen() {
   if (!session) {
     return null;
   }
-  if (ordersQuery.isLoading && !ordersQuery.data) {
-    return <LoadingScreen message="Decrypting seller orders..." />;
-  }
   if (ordersQuery.isError && !ordersQuery.data) {
     return (
       <View style={styles.errorScreen}>
-        <ScreenTitle
-          eyebrow="Seller fulfillment"
-          title="Orders unavailable"
-          description="Your encrypted seller orders could not be loaded right now."
-        />
         <SellerCard title="Could not load orders">
           <Text style={styles.errorText}>
             {getErrorMessage(
@@ -102,11 +93,7 @@ export default function OrdersIndexScreen() {
       }
       ListHeaderComponent={
         <View style={styles.header}>
-          <ScreenTitle
-            eyebrow="Seller fulfillment"
-            title="Orders"
-            description="Confirm, ship, and complete orders from your mobile seller workspace."
-          />
+          <ScreenTitle title="Orders" />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -168,18 +155,47 @@ export default function OrdersIndexScreen() {
         </View>
       }
       ListEmptyComponent={
-        <EmptyState
-          title={
-            filter === "all" ? "No seller orders yet" : "No matching orders"
-          }
-          description={
-            ordersQuery.hasNextPage
-              ? "Load older orders to look for more matches."
-              : filter === "all"
-                ? "New validated orders addressed to this seller will appear here."
-                : "Choose another status filter or pull down to refresh."
-          }
-        />
+        ordersQuery.isLoading && !ordersQuery.data ? (
+          <View
+            accessible
+            accessibilityLabel="Loading orders"
+            style={{ gap: 16 }}
+          >
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={styles.orderCard}>
+                <View style={styles.rowBetween}>
+                  <View style={styles.orderTitleBlock}>
+                    <View
+                      style={[styles.placeholder, { width: "85%", height: 22 }]}
+                    />
+                    <View style={[styles.placeholder, { width: 110 }]} />
+                  </View>
+                  <View style={[styles.placeholder, { width: 70 }]} />
+                </View>
+                {[0, 1].map((row) => (
+                  <View key={row} style={styles.rowBetween}>
+                    <View style={[styles.placeholder, { width: "40%" }]} />
+                    <View style={[styles.placeholder, { width: "30%" }]} />
+                  </View>
+                ))}
+                <View style={[styles.placeholder, { width: "50%" }]} />
+              </View>
+            ))}
+          </View>
+        ) : (
+          <EmptyState
+            title={
+              filter === "all" ? "No seller orders yet" : "No matching orders"
+            }
+            description={
+              ordersQuery.hasNextPage
+                ? "Load older orders to look for more matches."
+                : filter === "all"
+                  ? "New validated orders addressed to this seller will appear here."
+                  : "Choose another status filter or pull down to refresh."
+            }
+          />
+        )
       }
       ListFooterComponent={
         ordersQuery.hasNextPage ? (
@@ -234,6 +250,9 @@ export default function OrdersIndexScreen() {
               </Text>
             </View>
             <OrderStatusBadge status={item.status} />
+            <Text accessible={false} style={styles.chevron}>
+              ›
+            </Text>
           </View>
           <View style={styles.rowBetween}>
             <Text style={styles.metaText}>Quantity {item.quantity}</Text>
@@ -307,6 +326,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
   },
+  placeholder: {
+    height: 18,
+    backgroundColor: sellerThemeTokens.subduedSurface,
+    borderRadius: 4,
+  },
+  chevron: { fontSize: 24, color: sellerThemeTokens.text },
   orderCard: {
     gap: 14,
     padding: 18,

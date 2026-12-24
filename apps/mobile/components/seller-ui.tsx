@@ -231,15 +231,9 @@ export function StatusPill({
   tone: "success" | "warning" | "danger" | "neutral";
   label: string;
 }) {
-  const toneStyle =
-    tone === "success"
-      ? styles.pillSuccess
-      : tone === "warning"
-        ? styles.pillWarning
-        : tone === "danger"
-          ? styles.pillDanger
-          : styles.pillNeutral;
-
+  if (tone === "neutral" || tone === "success")
+    return <Text style={styles.plainStatus}>{label}</Text>;
+  const toneStyle = tone === "warning" ? styles.pillWarning : styles.pillDanger;
   return (
     <View style={[styles.pill, toneStyle]}>
       <Text style={styles.pillLabel}>{label}</Text>
@@ -384,17 +378,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: sellerThemeTokens.black,
   },
-  pillSuccess: {
-    backgroundColor: "#E7F7EF",
-  },
   pillWarning: {
     backgroundColor: "#F8EFD9",
   },
   pillDanger: {
     backgroundColor: "#FBE8E6",
   },
-  pillNeutral: {
-    backgroundColor: sellerThemeTokens.subduedSurface,
+  plainStatus: {
+    color: sellerThemeTokens.text,
+    fontSize: 14,
+    fontFamily: sellerFonts.regular,
   },
   pillLabel: {
     color: sellerThemeTokens.text,

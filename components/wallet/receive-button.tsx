@@ -2,9 +2,7 @@ import { useContext, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import {
   ArrowDownTrayIcon,
-  CheckCircleIcon,
   InformationCircleIcon,
-  XCircleIcon,
 } from "@heroicons/react/24/outline";
 import {
   Modal,
@@ -61,6 +59,9 @@ const ReceiveButton = () => {
 
   const handleToggleReceiveModal = () => {
     receiveReset();
+    setIsDuplicateToken(false);
+    setIsSpent(false);
+    setIsInvalidToken(false);
     setShowReceiveModal(!showReceiveModal);
   };
 
@@ -137,7 +138,10 @@ const ReceiveButton = () => {
       <div>
         <Button
           className={WHITEBUTTONCLASSNAMES + " m-2"}
-          onClick={() => setShowReceiveModal(!showReceiveModal)}
+          onClick={() => {
+            setIsClaimed(false);
+            setShowReceiveModal(!showReceiveModal);
+          }}
           startContent={<ArrowDownTrayIcon className="h-6 w-6" />}
         >
           Receive
@@ -218,6 +222,18 @@ const ReceiveButton = () => {
                     </p>
                   </div>
                 )}
+                {(isDuplicateToken || isSpent || isInvalidToken) && (
+                  <p
+                    role="alert"
+                    className="rounded-md bg-red-50 p-3 text-sm text-red-800"
+                  >
+                    {isDuplicateToken
+                      ? "This token is already in your wallet."
+                      : isSpent
+                        ? "This token has already been redeemed."
+                        : "Enter a valid Cashu token."}
+                  </p>
+                )}
               </ModalBody>
 
               <ModalFooter>
@@ -237,143 +253,18 @@ const ReceiveButton = () => {
           </ModalContent>
         </Modal>
       </div>
-      {isClaimed ? (
-        <>
-          <Modal
-            backdrop="blur"
-            isOpen={isClaimed}
-            onClose={() => setIsClaimed(false)}
-            classNames={{
-              body: "py-6 bg-white",
-              backdrop: "bg-black/50 backdrop-opacity-60",
-              header: "border-b-4 border-black bg-white rounded-t-md",
-              footer: "border-t-4 border-black bg-white rounded-b-md",
-              closeButton: "hover:bg-black/5 active:bg-white/10",
-              wrapper: "items-center justify-center",
-              base: "border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-md",
-            }}
-            isDismissable={true}
-            scrollBehavior={"normal"}
-            placement={"center"}
-            size="2xl"
+      {isClaimed && (
+        <p role="status" className="mt-2 text-sm">
+          Token received.{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => setIsClaimed(false)}
           >
-            <ModalContent>
-              <ModalHeader className="flex items-center justify-center font-bold text-black">
-                <CheckCircleIcon className="h-6 w-6 text-green-500" />
-                <div className="ml-2">Token successfully claimed!</div>
-              </ModalHeader>
-              <ModalBody className="flex flex-col overflow-hidden text-black">
-                <div className="flex items-center justify-center">
-                  Your Self-sown wallet balance should now be updated.
-                </div>
-              </ModalBody>
-            </ModalContent>
-          </Modal>
-        </>
-      ) : null}
-      {isDuplicateToken ? (
-        <>
-          <Modal
-            backdrop="blur"
-            isOpen={isDuplicateToken}
-            onClose={() => setIsDuplicateToken(false)}
-            classNames={{
-              body: "py-6 bg-white",
-              backdrop: "bg-black/50 backdrop-opacity-60",
-              header: "border-b-4 border-black bg-white rounded-t-md",
-              footer: "border-t-4 border-black bg-white rounded-b-md",
-              closeButton: "hover:bg-black/5 active:bg-white/10",
-              wrapper: "items-center justify-center",
-              base: "border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-md",
-            }}
-            isDismissable={true}
-            scrollBehavior={"normal"}
-            placement={"center"}
-            size="2xl"
-          >
-            <ModalContent>
-              <ModalHeader className="flex items-center justify-center font-bold text-black">
-                <XCircleIcon className="h-6 w-6 text-red-500" />
-                <div className="ml-2">Duplicate token!</div>
-              </ModalHeader>
-              <ModalBody className="flex flex-col overflow-hidden text-black">
-                <div className="flex items-center justify-center">
-                  The token you are trying to claim is already in your Self-sown
-                  wallet.
-                </div>
-              </ModalBody>
-            </ModalContent>
-          </Modal>
-        </>
-      ) : null}
-      {isInvalidToken ? (
-        <>
-          <Modal
-            backdrop="blur"
-            isOpen={isInvalidToken}
-            onClose={() => setIsInvalidToken(false)}
-            classNames={{
-              body: "py-6 bg-white",
-              backdrop: "bg-black/50 backdrop-opacity-60",
-              header: "border-b-4 border-black bg-white rounded-t-md",
-              footer: "border-t-4 border-black bg-white rounded-b-md",
-              closeButton: "hover:bg-black/5 active:bg-white/10",
-              wrapper: "items-center justify-center",
-              base: "border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-md",
-            }}
-            isDismissable={true}
-            scrollBehavior={"normal"}
-            placement={"center"}
-            size="2xl"
-          >
-            <ModalContent>
-              <ModalHeader className="flex items-center justify-center font-bold text-black">
-                <XCircleIcon className="h-6 w-6 text-red-500" />
-                <div className="ml-2">Invalid token!</div>
-              </ModalHeader>
-              <ModalBody className="flex flex-col overflow-hidden text-black">
-                <div className="flex items-center justify-center">
-                  The token you are trying to claim is not a valid Cashu string.
-                </div>
-              </ModalBody>
-            </ModalContent>
-          </Modal>
-        </>
-      ) : null}
-      {isSpent ? (
-        <>
-          <Modal
-            backdrop="blur"
-            isOpen={isSpent}
-            onClose={() => setIsSpent(false)}
-            classNames={{
-              body: "py-6 bg-white",
-              backdrop: "bg-black/50 backdrop-opacity-60",
-              header: "border-b-4 border-black bg-white rounded-t-md",
-              footer: "border-t-4 border-black bg-white rounded-b-md",
-              closeButton: "hover:bg-black/5 active:bg-white/10",
-              wrapper: "items-center justify-center",
-              base: "border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-md",
-            }}
-            isDismissable={true}
-            scrollBehavior={"normal"}
-            placement={"center"}
-            size="2xl"
-          >
-            <ModalContent>
-              <ModalHeader className="flex items-center justify-center font-bold text-black">
-                <XCircleIcon className="h-6 w-6 text-red-500" />
-                <div className="ml-2">Spent token!</div>
-              </ModalHeader>
-              <ModalBody className="flex flex-col overflow-hidden text-black">
-                <div className="flex items-center justify-center">
-                  The token you are trying to claim has already been redeemed.
-                </div>
-              </ModalBody>
-            </ModalContent>
-          </Modal>
-        </>
-      ) : null}
+            Dismiss
+          </button>
+        </p>
+      )}
     </>
   );
 };

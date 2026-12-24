@@ -90,8 +90,24 @@ function YouTubeCarousel() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-12">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-black border-t-transparent"></div>
+      <div
+        role="status"
+        aria-label="Loading videos"
+        className="flex w-full gap-6 overflow-hidden motion-safe:animate-pulse"
+      >
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="w-64 shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white sm:w-80"
+          >
+            <div className="aspect-video bg-gray-200" />
+            <div className="h-32 space-y-3 p-4">
+              <div className="h-5 w-4/5 bg-gray-200" />
+              <div className="h-5 w-1/2 bg-gray-200" />
+              <div className="h-4 bg-gray-100" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
@@ -136,7 +152,7 @@ function YouTubeCarousel() {
                 </div>
               </div>
             </div>
-            <div className="p-4">
+            <div className="min-h-32 p-4">
               {/* Card label, not a document heading: these render ahead of the
                   hero H1 in DOM order, so a real h3 would skip a level. */}
               <p className="mb-2 line-clamp-2 font-bold text-black">
@@ -200,7 +216,7 @@ function YourStallSlide() {
         your branding. Open one in minutes.
       </p>
       <span className="shadow-neo bg-primary-yellow inline-block rounded-lg border-2 border-black px-5 py-2 text-sm font-bold md:text-base">
-        Start selling free →
+        Open a free stall
       </span>
     </div>
   );
@@ -529,13 +545,8 @@ export default function StandaloneLanding() {
               }
             }}
           >
-            Start Selling
+            {signerContext.isLoggedIn ? "Settings" : "Sign in"}
           </button>
-          <Link href="/marketplace" className="hidden w-auto lg:block">
-            <button className={PRIMARYBUTTONCLASSNAMES}>
-              Discover Products
-            </button>
-          </Link>
 
           <div className="relative lg:hidden">
             <button
@@ -586,152 +597,49 @@ export default function StandaloneLanding() {
                 >
                   Sell
                 </Link>
-                <Link href="/marketplace" className="block">
-                  <button
-                    className={PRIMARYBUTTONCLASSNAMES}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Discover Products
-                  </button>
-                </Link>
               </div>
             )}
           </div>
         </div>
       </nav>
 
-      {/* Hero Section - Optimized with single CTA and outcome-first headline */}
-      <section className="relative z-10 overflow-hidden border-b-2 border-black bg-[#f7f4ee] px-4 pt-28 pb-16 sm:px-6 md:pt-32 lg:px-8">
-        {/* Hero scene from the product's world: hands lifting a plant from
-            the soil. The warm-paper wash keeps the headline readable. */}
+      <section className="relative isolate overflow-hidden border-b-2 border-black bg-[#f7f4ee] px-5 pt-28 pb-12 sm:px-8 md:pt-40 md:pb-24 lg:py-44">
         <img
           src="/landing/hero-harvest.jpg"
-          alt="Hands lifting a young plant with roots and soil from a garden bed in morning light"
+          alt="Hands lifting a seedling from the soil"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[68%_center]"
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#f7f4ee]/70" />
-
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <span className="shadow-neo mb-6 inline-block rounded-full border-2 border-black bg-white px-4 py-1.5 text-xs font-bold">
-            For food producers &amp; local artisans
-          </span>
-
-          <h1 className="mb-4 text-3xl leading-tight font-black break-words sm:text-4xl md:text-6xl">
-            Sell your products online without paying{" "}
-            <span className="relative mt-2 inline-block">
-              <span className="bg-primary-green relative z-10 inline-block rounded-lg border-[3px] border-black px-3 py-1.5 text-white sm:px-4 sm:py-2">
-                $200 a month.
-              </span>
-              <span className="bg-primary-yellow absolute right-[-5px] bottom-[-5px] z-0 h-full w-full rounded-lg border-[3px] border-black"></span>
-            </span>
+        <div className="absolute inset-0 -z-10 bg-[#f7f4ee]/85 md:bg-transparent md:bg-linear-to-r md:from-[#f7f4ee] md:via-[#f7f4ee]/85 md:to-transparent" />
+        <div className="mx-auto max-w-6xl">
+          <h1 className="max-w-2xl text-4xl leading-[1.12] font-bold text-balance md:max-w-[60%] md:text-5xl lg:text-6xl">
+            Sell local food and artisan goods{" "}
+            <span className="text-primary-green">online</span>
           </h1>
-
-          <p className="mx-auto mb-5 max-w-2xl text-lg font-bold text-zinc-800 md:text-xl">
-            No platform fees. No one can shut you down. Your customers stay
-            yours.
+          <p className="mt-5 max-w-md text-base text-zinc-800 md:text-lg">
+            Start for free, set your prices and get paid directly. No platform
+            fees.
           </p>
-
-          <div className="mx-auto mt-8 flex w-full max-w-md flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row">
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
             <Link
               href="/onboarding/new-account?flow=seller"
-              className="w-full sm:w-auto"
+              className={`${PRIMARYBUTTONCLASSNAMES} inline-flex items-center justify-center px-6 py-3`}
             >
-              <button
-                className={`${PRIMARYBUTTONCLASSNAMES} w-full px-8 py-4 text-lg sm:w-auto`}
-              >
-                List Your Own
-              </button>
+              Open a stall
             </Link>
-            <Link href="/marketplace" className="w-full sm:w-auto">
-              <button
-                className={`${WHITEBUTTONCLASSNAMES} w-full px-8 py-4 text-lg sm:w-auto`}
-              >
-                Discover Products
-              </button>
+            <Link
+              href="/marketplace"
+              className={`${WHITEBUTTONCLASSNAMES} inline-flex items-center justify-center px-6 py-3`}
+            >
+              Browse products
             </Link>
           </div>
-
-          <p className="mt-4 text-sm text-zinc-500">
-            Discover products or list your own. Free to start, no mandatory
-            fees, ever.
-          </p>
-
-          <p className="mt-3 text-sm font-bold text-zinc-700">
-            Thinking about selling?{" "}
-            <a
-              href={CONSULTATION_MAILTO}
-              className="underline decoration-2 underline-offset-2 hover:text-black"
-            >
-              Email us for a free website design consultation
-            </a>
-            .
-          </p>
-        </div>
-      </section>
-
-      {/* Audience segmentation - sell vs buy funnels */}
-      <section className="border-b-2 border-black bg-zinc-50 py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* Sell funnel */}
-            <div className="shadow-neo flex flex-col rounded-lg border-2 border-black bg-white p-6 sm:p-8">
-              <h2 className="mb-3 text-xl font-black sm:text-2xl">
-                I want to sell food or maker products
-              </h2>
-              <p className="mb-6 text-zinc-600">
-                Open a stall in minutes, set your prices, and get paid directly
-                with no platform fees.
-              </p>
-              <div className="mt-auto">
-                <Link
-                  href={
-                    signerContext.isLoggedIn
-                      ? "/settings"
-                      : "/onboarding/new-account?flow=seller"
-                  }
-                >
-                  <button className={`${PRIMARYBUTTONCLASSNAMES} w-full`}>
-                    Start Selling
-                  </button>
-                </Link>
-                <a
-                  href={CONSULTATION_MAILTO}
-                  className="mt-3 block text-center text-sm font-bold text-zinc-600 underline decoration-2 underline-offset-2 hover:text-black"
-                >
-                  Not ready? Get a free website design consultation →
-                </a>
-              </div>
-            </div>
-
-            {/* Buy funnel */}
-            <div className="shadow-neo flex flex-col rounded-lg border-2 border-black bg-white p-6 sm:p-8">
-              <h2 className="mb-3 text-xl font-black sm:text-2xl">
-                I want to buy from local producers
-              </h2>
-              <p className="mb-6 text-zinc-600">
-                Browse transparent, sustainably sourced food and maker products
-                from people near you.
-              </p>
-              <Link href="/marketplace" className="mt-auto">
-                <button className={`${WHITEBUTTONCLASSNAMES} w-full`}>
-                  Browse Marketplace
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Intro paragraph */}
-      <section className="border-b-2 border-black bg-white py-12">
-        <div className="mx-auto max-w-3xl px-4 text-center">
-          <p className="text-lg text-zinc-600 md:text-xl">
-            Self-sown is built for farmers, food makers, and artisan producers
-            who want to run their own store without compromising on their
-            freedom and margin. List your products in minutes. Get paid
-            directly. Keep everything you earn.
-          </p>
+          <a
+            href={CONSULTATION_MAILTO}
+            className="mt-6 inline-block text-sm font-semibold underline underline-offset-4"
+          >
+            Email us for a free website design consultation
+          </a>
         </div>
       </section>
 
@@ -741,16 +649,7 @@ export default function StandaloneLanding() {
 
         <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
-            <span className="shadow-neo mb-4 inline-block rounded-full border-2 border-black bg-white px-4 py-1.5 text-xs font-bold">
-              See it in action
-            </span>
-            <h2 className="mb-4 text-3xl font-black md:text-4xl">
-              Real stalls. Real food.
-            </h2>
-            <p className="mx-auto max-w-2xl text-lg text-zinc-600">
-              Every seller gets a customizable stall with their own products,
-              prices, and branding. Here are real, live shops on Self-sown.
-            </p>
+            <h2 className="text-3xl font-bold md:text-4xl">Featured stalls</h2>
           </div>
 
           {/* Browser-frame mockup with stall carousel */}
@@ -759,31 +658,9 @@ export default function StandaloneLanding() {
           <div className="mt-8 text-center">
             <Link href="/marketplace">
               <button className={PRIMARYBUTTONCLASSNAMES}>
-                Discover Products
+                Browse products
               </button>
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Social Proof / Trust Bar */}
-      <section className="border-b-2 border-black bg-zinc-100 py-6">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-8 px-4 text-center">
-          <div>
-            <span className="block text-2xl font-black">0%</span>
-            <span className="text-sm text-zinc-600">Mandatory Fees</span>
-          </div>
-          <div>
-            <span className="block text-2xl font-black">100%</span>
-            <span className="text-sm text-zinc-600">Direct to Maker</span>
-          </div>
-          <div>
-            <span className="block text-2xl font-black">Minutes</span>
-            <span className="text-sm text-zinc-600">To Open a Stall</span>
-          </div>
-          <div>
-            <span className="block text-2xl font-black">Open</span>
-            <span className="text-sm text-zinc-600">Network You Own</span>
           </div>
         </div>
       </section>
@@ -849,7 +726,7 @@ export default function StandaloneLanding() {
         </div>
       </section>
 
-      {/* How It Works - Simplified */}
+      {/* How it works - Simplified */}
       <section
         id="how-it-works"
         className="bg-grid-pattern relative z-10 scroll-mt-24 overflow-hidden border-b-2 border-black py-16"
@@ -869,11 +746,8 @@ export default function StandaloneLanding() {
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-3xl font-black md:text-4xl">
-              How It Works
+              How it works
             </h2>
-            <p className="text-lg text-zinc-600">
-              Simple for sellers. Simple for shoppers.
-            </p>
           </div>
 
           <div className="grid gap-10 lg:grid-cols-2">
@@ -927,7 +801,7 @@ export default function StandaloneLanding() {
               <div className="mt-6">
                 <Link href="/onboarding/new-account?flow=seller">
                   <button className={`${PRIMARYBUTTONCLASSNAMES} w-full`}>
-                    List Your Own
+                    Open a stall
                   </button>
                 </Link>
               </div>
@@ -986,7 +860,7 @@ export default function StandaloneLanding() {
               <div className="mt-6">
                 <Link href="/marketplace">
                   <button className={`${WHITEBUTTONCLASSNAMES} w-full`}>
-                    Discover Products
+                    Browse products
                   </button>
                 </Link>
               </div>
@@ -1000,7 +874,7 @@ export default function StandaloneLanding() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-3xl font-black md:text-4xl">
-              Why Producers and Shoppers Choose Us
+              Fees, ownership and privacy
             </h2>
             <p className="mx-auto max-w-2xl text-zinc-600">
               Direct-to-consumer food sales reached{" "}
@@ -1024,9 +898,9 @@ export default function StandaloneLanding() {
               <h3 className="mb-2 text-xl font-bold">No Mandatory Fees</h3>
               <p className="text-zinc-600">
                 Barn2Door Entrepreneur costs $99 a month billed yearly, plus
-                $399 setup. That’s $1,587 before service, merchant and card fees.
-                On Self-sown Free, setup and the annual subscription cost $0.
-                Donations are optional.
+                $399 setup. That’s $1,587 before service, merchant and card
+                fees. On Self-sown Free, setup and the annual subscription cost
+                $0. Donations are optional.
               </p>
               <p className="mt-3 text-sm text-zinc-500">
                 That 0% is Self-sown&apos;s own fee. Bitcoin payments have no
@@ -1084,7 +958,7 @@ export default function StandaloneLanding() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-3xl font-black md:text-4xl">
-              How We Compare
+              Selling platform comparison
             </h2>
             <p className="mx-auto max-w-2xl text-zinc-600">
               Farm and e-commerce platforms charge $39 to $299+ a month, setup
@@ -1295,7 +1169,8 @@ export default function StandaloneLanding() {
             plus a one-time setup fee from $399, rising to $159 and $299/mo
             (with $499 and $599 setup) on higher tiers. &sup3; Local Line Core
             normally costs $87/mo billed annually. Competitor details are based
-            on public prices and may change. Barn2Door also lists service and merchant fees.{" "}
+            on public prices and may change. Barn2Door also lists service and
+            merchant fees.{" "}
             <Link
               href="/vs"
               className="font-semibold text-zinc-700 underline underline-offset-2 hover:text-black"
@@ -1305,11 +1180,15 @@ export default function StandaloneLanding() {
           </p>
 
           <ComparisonLinks />
-          <p className="mt-6 text-center font-bold underline"><Link href="/research/farm-ecommerce-cost-teardown-2026">Compare first-year and renewal costs for 12 stores</Link></p>
+          <p className="mt-6 text-center font-bold underline">
+            <Link href="/research/farm-ecommerce-cost-teardown-2026">
+              Compare first-year and renewal costs for 12 stores
+            </Link>
+          </p>
 
           <div className="mt-8 text-center">
             <h3 className="mb-3 text-2xl font-black md:text-3xl">
-              Already on Shopify or Barn2Door?
+              Import from Shopify or Barn2Door
             </h3>
             <p className="mx-auto mb-6 max-w-2xl text-zinc-600">
               Bring your entire product catalog over in a few clicks. Your
@@ -1334,9 +1213,14 @@ export default function StandaloneLanding() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-3xl font-black md:text-4xl">
-              Simple Pricing for Sellers
+              Seller plans
             </h2>
-            <Link href="/pricing" className="mb-3 inline-block font-bold underline">Compare plans, limits and card costs</Link>
+            <Link
+              href="/pricing"
+              className="mb-3 inline-block font-bold underline"
+            >
+              Compare plans, limits and card costs
+            </Link>
             <p className="mx-auto max-w-2xl text-zinc-600">
               Start selling for free. Upgrade to Herd when you want a fully
               custom stall and pro tools, or go Wrangler for one-time lifetime
@@ -1369,7 +1253,7 @@ export default function StandaloneLanding() {
                 className="mt-auto"
               >
                 <button className={`${WHITEBUTTONCLASSNAMES} w-full`}>
-                  Start Selling Free
+                  Open a free stall
                 </button>
               </Link>
             </div>
@@ -1483,6 +1367,7 @@ export default function StandaloneLanding() {
       </section>
 
       {/* YouTube Videos Section */}
+      <HomesteadBanner />
       <section
         id="videos"
         className="bg-grid-pattern relative z-10 scroll-mt-24 overflow-hidden border-b-2 border-black py-16"
@@ -1502,14 +1387,11 @@ export default function StandaloneLanding() {
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-3xl font-black md:text-4xl">
-              Join in on the Journey
+              Producer videos
             </h2>
-            <p className="text-lg text-zinc-600">
-              Stories from local producers and the decentralized food movement
-            </p>
           </div>
 
-          <div className="flex w-full min-w-0 items-center justify-center">
+          <div className="flex min-h-[276px] w-full min-w-0 items-center justify-center sm:min-h-[312px]">
             <YouTubeCarousel />
           </div>
 
@@ -1533,12 +1415,8 @@ export default function StandaloneLanding() {
       >
         <div className="relative z-10 mx-auto max-w-2xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="mb-4 text-3xl font-black md:text-4xl">
-            Stay in the Loop
+            Producer and product updates
           </h2>
-          <p className="mb-8 text-lg text-zinc-600">
-            Get updates on new producers, products, and the decentralized food
-            movement
-          </p>
 
           <div className="shadow-neo rounded-lg border-2 border-black bg-white p-8 text-left">
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
@@ -1632,12 +1510,8 @@ export default function StandaloneLanding() {
       <section className="relative z-10 bg-black py-16 text-white">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="mb-6 text-3xl font-black md:text-4xl">
-            Your products. Your customers. Your money.
+            Sell or shop on Self-sown
           </h2>
-          <p className="mx-auto mb-8 max-w-2xl text-lg text-zinc-300">
-            Join the movement building a transparent, sustainable, and
-            decentralized food system. Discover products or list your own.
-          </p>
           <div className="mx-auto flex w-full max-w-md flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row">
             <Link
               href="/onboarding/new-account?flow=seller"
@@ -1646,14 +1520,14 @@ export default function StandaloneLanding() {
               <button
                 className={`${PRIMARYBUTTONCLASSNAMES} w-full px-8 py-4 text-lg sm:w-auto`}
               >
-                List Your Own
+                Open a stall
               </button>
             </Link>
             <Link href="/marketplace" className="w-full sm:w-auto">
               <button
                 className={`${WHITEBUTTONCLASSNAMES} w-full px-8 py-4 text-lg sm:w-auto`}
               >
-                Discover Products
+                Browse products
               </button>
             </Link>
           </div>
@@ -1663,28 +1537,7 @@ export default function StandaloneLanding() {
       {/* Footer */}
       <footer className="relative z-10 bg-gray-900 py-12 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 grid gap-6 text-center md:grid-cols-3">
-            <div>
-              <h3 className="mb-2 font-bold">Private</h3>
-              <p className="text-sm text-zinc-400">
-                All data encrypted and secure
-              </p>
-            </div>
-            <div>
-              <h3 className="mb-2 font-bold">Open Network</h3>
-              <p className="text-sm text-zinc-400">
-                No central authority controls the platform
-              </p>
-            </div>
-            <div>
-              <h3 className="mb-2 font-bold">Peer to Peer</h3>
-              <p className="text-sm text-zinc-400">
-                Deal directly with local producers
-              </p>
-            </div>
-          </div>
-
-          <div className="border-t border-zinc-700 pt-8 text-center">
+          <div className="text-center">
             <div className="mb-6 flex items-center justify-center space-x-2">
               <Image
                 src="/self-sown-white.png"
@@ -1796,8 +1649,6 @@ export default function StandaloneLanding() {
           </div>
         </div>
       </footer>
-
-      <HomesteadBanner />
 
       <SignInModal
         isOpen={isSignInOpen}

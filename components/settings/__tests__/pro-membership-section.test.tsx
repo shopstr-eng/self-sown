@@ -37,7 +37,7 @@ jest.mock("@heroui/react", () => ({
 
 jest.mock("@heroicons/react/24/outline", () => ({
   ArrowDownTrayIcon: () => <span data-testid="pdf-icon" />,
-  ArrowTopRightOnSquareIcon: () => <span data-testid="receipt-icon" />,
+  ChevronRightIcon: () => <span data-testid="receipt-icon" />,
   InformationCircleIcon: () => <span data-testid="info-icon" />,
 }));
 
@@ -124,14 +124,15 @@ beforeEach(() => {
 });
 
 describe("ProMembershipSection — status line and buttons", () => {
-  it("shows a loading spinner while membership is loading", () => {
+  it("shows placeholders while membership is loading", () => {
     setContext(makeMembership({ status: "free", isPro: false }), {
       loading: true,
     });
     render(<ProMembershipSection />);
 
-    expect(screen.getByTestId("spinner")).toBeInTheDocument();
-    expect(screen.getByText("Loading your membership…")).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "Loading membership" })
+    ).toBeVisible();
     // History is hidden while loading.
     expect(screen.queryByText("Billing history")).not.toBeInTheDocument();
     expect(mockFetchHistory).not.toHaveBeenCalled();
@@ -353,7 +354,10 @@ describe("ProMembershipSection — billing history", () => {
     expect(await screen.findByText("Billing history")).toBeInTheDocument();
     expect(screen.getByText("$21.00")).toBeInTheDocument();
     expect(screen.getByText("Card")).toBeInTheDocument();
-    expect(screen.getByText("View")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Open receipt/ })).toHaveAttribute(
+      "href",
+      "https://stripe.test/receipt"
+    );
     expect(screen.getByText("PDF")).toBeInTheDocument();
   });
 

@@ -51,9 +51,7 @@ export default function AssistantMarkdown({ content }: { content: string }) {
             <h3 className="mt-2 mb-1 text-base font-bold">{children}</h3>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-1.5 border-l-2 border-black/20 pl-2 italic">
-              {children}
-            </blockquote>
+            <blockquote className="my-1.5 pl-2 italic">{children}</blockquote>
           ),
           code: ({ children }) => (
             <code className="rounded bg-black/10 px-1 py-0.5 font-mono text-[13px]">

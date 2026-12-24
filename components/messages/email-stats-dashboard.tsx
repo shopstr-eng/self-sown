@@ -10,7 +10,6 @@ import {
 } from "@heroicons/react/24/outline";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
-import SelfSownSpinner from "../utility-components/ss-spinner";
 
 interface StepStats {
   step_id: number;
@@ -127,8 +126,24 @@ const EmailStatsDashboard = () => {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-16">
-        <SelfSownSpinner />
+      <div
+        role="status"
+        aria-label="Loading email stats"
+        className="mx-auto max-w-4xl space-y-3 px-4 motion-safe:animate-pulse"
+      >
+        <div className="mb-4 flex justify-between">
+          <div className="h-12 w-2/3 bg-gray-100" />
+          <div className="h-8 w-24 bg-gray-200" />
+        </div>
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            className="space-y-1 rounded-md border-2 border-gray-200 p-4"
+          >
+            <div className="h-6 w-1/3 bg-gray-200" />
+            <div className="h-4 w-3/4 bg-gray-100" />
+          </div>
+        ))}
       </div>
     );
   }
@@ -168,8 +183,8 @@ const EmailStatsDashboard = () => {
         <div>
           <h2 className="text-xl font-black text-black">Email stats</h2>
           <p className="text-sm text-gray-500">
-            How your email flows are performing. Opens are estimates; many inbox
-            apps hide or pre-load images. Clicks and orders are exact.
+            Opens are estimates; many inbox apps hide or pre-load images. Clicks
+            and orders are exact.
           </p>
         </div>
         <Button
@@ -192,14 +207,14 @@ const EmailStatsDashboard = () => {
             >
               <button
                 onClick={() => setExpanded(isOpen ? null : flow.flow_id)}
-                className="flex w-full items-center justify-between gap-3 p-4 text-left"
+                className="flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-gray-50 active:bg-yellow-50"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-black text-black">
                       {flow.name}
                     </p>
-                    <span className="bg-primary-yellow rounded border-2 border-black px-1.5 py-0.5 text-[10px] font-bold text-black">
+                    <span className="text-sm text-gray-600">
                       {FLOW_TYPE_LABELS[flow.flow_type] || flow.flow_type}
                     </span>
                     {flow.status !== "active" ? (

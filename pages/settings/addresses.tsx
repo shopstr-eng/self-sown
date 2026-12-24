@@ -56,16 +56,9 @@ const AddressesSettingsPage = () => {
         <div className="mx-auto w-full min-w-0 px-4 lg:w-1/2 xl:w-2/5">
           <SettingsBreadCrumbs />
 
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold text-black">Saved Addresses</h1>
-            <p className="mt-2 text-sm text-gray-600">
-              Manage the shipping addresses you can reuse during checkout.
-            </p>
-          </div>
-
           <div className="mb-8">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Your Addresses</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+              <h1 className="text-3xl font-bold">Saved addresses</h1>
               <Button
                 className={BLACKBUTTONCLASSNAMES}
                 onClick={() => handleAddAddress()}
@@ -84,10 +77,7 @@ const AddressesSettingsPage = () => {
 
             <div className="mt-4 flex items-center gap-2 text-sm text-gray-600">
               <InformationCircleIcon className="h-5 w-5 shrink-0" />
-              <p>
-                These addresses are stored locally on this device and can be
-                reused during checkout.
-              </p>
+              <p>Addresses are saved on this device only.</p>
             </div>
           </div>
         </div>

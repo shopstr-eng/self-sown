@@ -43,12 +43,12 @@ import {
 } from "@/components/utility-components/nostr-context-provider";
 import { republishProductWithPageConfig } from "@/utils/nostr/nostr-helper-functions";
 import FailureModal from "./utility-components/failure-modal";
-import SuccessModal from "./utility-components/success-modal";
 import { joinClassNames } from "@/utils/class-names";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  onSaved: () => void;
   productData: ProductData;
   rawEvent: NostrEvent;
   sellerProducts?: ProductData[];
@@ -78,6 +78,7 @@ const SIZE_WARN = 32 * 1024;
 export default function CustomizeProductPageModal({
   isOpen,
   onClose,
+  onSaved,
   productData,
   rawEvent,
   sellerProducts = [],
@@ -101,7 +102,16 @@ export default function CustomizeProductPageModal({
   const [ogImage, setOgImage] = useState("");
   const [usingShopDefaults, setUsingShopDefaults] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [confirmation, setConfirmation] = useState<{
+    message: string;
+    resolve: (accepted: boolean) => void;
+  } | null>(null);
+  const confirmStep = (message: string) =>
+    new Promise<boolean>((resolve) => setConfirmation({ message, resolve }));
+  const answer = (accepted: boolean) => {
+    confirmation?.resolve(accepted);
+    setConfirmation(null);
+  };
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [previewDevice, setPreviewDevice] = useState<PreviewDevice>("desktop");
@@ -132,6 +142,7 @@ export default function CustomizeProductPageModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    setErrorMsg(null);
     const cfg = productData.pageConfig;
     if (cfg && cfg.sections && cfg.sections.length > 0) {
       setSections(cfg.sections);
@@ -191,11 +202,12 @@ export default function CustomizeProductPageModal({
     pristineKey,
   ]);
 
-  const handleClose = () => {
+  const handleClose = async () => {
+    if (confirmation) return answer(false);
     if (saving || bulkProgress) return;
     if (
       isDirty &&
-      !window.confirm("You have unsaved changes. Close without saving?")
+      !(await confirmStep("You have unsaved changes. Close without saving?"))
     ) {
       return;
     }
@@ -214,9 +226,9 @@ export default function CustomizeProductPageModal({
     }
     if (
       isStale &&
-      !window.confirm(
+      !(await confirmStep(
         "This product has been updated elsewhere since you opened the editor. Saving will overwrite those changes. Continue?"
-      )
+      ))
     ) {
       return;
     }
@@ -233,8 +245,8 @@ export default function CustomizeProductPageModal({
       if (signedEvent) {
         productContext.addNewlyCreatedProductEvent(signedEvent);
       }
-      setShowSuccess(true);
       setPristineKey(JSON.stringify(cfg || null));
+      onSaved();
       onClose();
     } catch (err) {
       console.error(err);
@@ -277,11 +289,11 @@ export default function CustomizeProductPageModal({
     );
     if (targets.length === 0) return;
     if (
-      !window.confirm(
+      !(await confirmStep(
         `Apply this template to ${targets.length} other product${
           targets.length === 1 ? "" : "s"
         }? Each will be republished and any per-product customization on them will be overwritten.`
-      )
+      ))
     )
       return;
     setBulkProgress({ done: 0, total: targets.length + 1 });
@@ -318,7 +330,7 @@ export default function CustomizeProductPageModal({
         setBulkProgress({ done: i, total: targets.length + 1 });
       }
       setPristineKey(JSON.stringify(cfg || null));
-      setShowSuccess(true);
+      onSaved();
       onClose();
     } catch (err) {
       console.error(err);
@@ -330,9 +342,9 @@ export default function CustomizeProductPageModal({
 
   const handleRevertToShopDefaults = async () => {
     if (
-      !window.confirm(
+      !(await confirmStep(
         "Remove all per-product customization and inherit shop defaults? This will republish the product."
-      )
+      ))
     )
       return;
     setUsingShopDefaults(true);
@@ -353,8 +365,8 @@ export default function CustomizeProductPageModal({
       if (signedEvent) {
         productContext.addNewlyCreatedProductEvent(signedEvent);
       }
-      setShowSuccess(true);
       setPristineKey(JSON.stringify(null));
+      onSaved();
       onClose();
     } catch (err) {
       console.error(err);
@@ -413,7 +425,8 @@ export default function CustomizeProductPageModal({
     <>
       <Modal
         isOpen={isOpen}
-        onClose={handleClose}
+        disableAnimation
+        onClose={() => void handleClose()}
         size="4xl"
         scrollBehavior="inside"
         classNames={{
@@ -428,7 +441,10 @@ export default function CustomizeProductPageModal({
           <ModalHeader className="flex flex-col text-black">
             <div className="flex w-full items-center justify-between">
               <span className="text-xl font-bold">Customize Product Page</span>
-              <div className="flex gap-1">
+              <div
+                hidden={!!confirmation}
+                className={confirmation ? "hidden" : "flex gap-1"}
+              >
                 <button
                   type="button"
                   onClick={() => setView("edit")}
@@ -465,7 +481,12 @@ export default function CustomizeProductPageModal({
               </span>
             )}
           </ModalHeader>
-          <ModalBody className="text-black">
+          {confirmation && (
+            <ModalBody className="text-black">
+              <p role="alert">{confirmation.message}</p>
+            </ModalBody>
+          )}
+          <ModalBody className={confirmation ? "!hidden" : "text-black"}>
             {view === "edit" ? (
               <div className="space-y-6">
                 <div className="rounded-lg border-2 border-gray-200 bg-gray-50 p-3">
@@ -858,49 +879,65 @@ export default function CustomizeProductPageModal({
             )}
           </ModalBody>
           <ModalFooter className="flex-wrap gap-2">
-            {!usingShopDefaults &&
-              productData.pageConfig &&
-              ((productData.pageConfig.sections &&
-                productData.pageConfig.sections.length > 0) ||
-                (productData.pageConfig.themeOverrides &&
-                  Object.keys(productData.pageConfig.themeOverrides).length >
-                    0)) && (
+            {confirmation ? (
+              <>
                 <Button
-                  className="mr-auto rounded border border-red-300 bg-white px-3 text-red-600 hover:bg-red-50"
-                  onPress={() => void handleRevertToShopDefaults()}
-                  isDisabled={saving}
+                  autoFocus
+                  className={WHITEBUTTONCLASSNAMES}
+                  onPress={() => answer(false)}
                 >
-                  Revert To Shop Defaults
+                  Cancel
                 </Button>
-              )}
-            <Button
-              className={WHITEBUTTONCLASSNAMES}
-              onPress={handleClose}
-              isDisabled={saving || !!bulkProgress}
-            >
-              Cancel
-            </Button>
-            <Button
-              className={BLUEBUTTONCLASSNAMES}
-              onPress={() => void handleSave()}
-              isLoading={saving}
-              isDisabled={saving || sizeBlock}
-            >
-              Save & Republish
-            </Button>
+                <Button
+                  className={BLUEBUTTONCLASSNAMES}
+                  onPress={() => answer(true)}
+                >
+                  Confirm
+                </Button>
+              </>
+            ) : (
+              <>
+                <FailureModal
+                  inline
+                  bodyText={errorMsg || ""}
+                  isOpen={!!errorMsg}
+                  onClose={() => setErrorMsg(null)}
+                />
+                {!usingShopDefaults &&
+                  productData.pageConfig &&
+                  ((productData.pageConfig.sections &&
+                    productData.pageConfig.sections.length > 0) ||
+                    (productData.pageConfig.themeOverrides &&
+                      Object.keys(productData.pageConfig.themeOverrides)
+                        .length > 0)) && (
+                    <Button
+                      className="mr-auto rounded border border-red-300 bg-white px-3 text-red-600 hover:bg-red-50"
+                      onPress={() => void handleRevertToShopDefaults()}
+                      isDisabled={saving}
+                    >
+                      Revert To Shop Defaults
+                    </Button>
+                  )}
+                <Button
+                  className={WHITEBUTTONCLASSNAMES}
+                  onPress={() => void handleClose()}
+                  isDisabled={saving || !!bulkProgress}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className={BLUEBUTTONCLASSNAMES}
+                  onPress={() => void handleSave()}
+                  isLoading={saving}
+                  isDisabled={saving || sizeBlock}
+                >
+                  Save & Republish
+                </Button>
+              </>
+            )}{" "}
           </ModalFooter>
         </ModalContent>
       </Modal>
-      <SuccessModal
-        bodyText="Product page customization saved!"
-        isOpen={showSuccess}
-        onClose={() => setShowSuccess(false)}
-      />
-      <FailureModal
-        bodyText={errorMsg || ""}
-        isOpen={!!errorMsg}
-        onClose={() => setErrorMsg(null)}
-      />
     </>
   );
 }

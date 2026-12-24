@@ -496,6 +496,15 @@ const MintButton = () => {
                   </CardBody>
                 </Card>
               )}
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
 
             <ModalFooter>
@@ -516,7 +525,7 @@ const MintButton = () => {
       </Modal>
       <FailureModal
         bodyText={failureText}
-        isOpen={showFailureModal}
+        isOpen={showFailureModal && !showMintModal}
         onClose={() => {
           setShowFailureModal(false);
           setFailureText("");

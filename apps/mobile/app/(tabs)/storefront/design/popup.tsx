@@ -21,7 +21,7 @@ import { DesignScreen } from "@/components/design-screen";
 import { SellerCard } from "@/components/seller-ui";
 import { moveItem } from "@/lib/storefront-design-scopes";
 import { useStorefrontDesignStore } from "@/lib/storefront-design-store";
-import { sellerFonts, sellerThemeTokens } from "@/theme/tokens";
+import { sellerFonts } from "@/theme/tokens";
 
 let popupIdCounter = 0;
 function nextPopupId(prefix: string): string {
@@ -362,9 +362,7 @@ export default function PopupEditorScreen() {
 
 const styles = StyleSheet.create({
   answerBlock: {
-    borderLeftWidth: 2,
-    borderLeftColor: sellerThemeTokens.black,
-    paddingLeft: 10,
+    paddingLeft: 12,
     marginBottom: 4,
   },
   removeAnswer: {

@@ -17,7 +17,6 @@ import {
   SignerContext,
   NostrContext,
 } from "@/components/utility-components/nostr-context-provider";
-import SelfSownSpinner from "@/components/utility-components/ss-spinner";
 import { ProfileWithDropdown } from "@/components/utility-components/profile/profile-dropdown";
 import {
   BLUEBUTTONCLASSNAMES,
@@ -557,14 +556,6 @@ const SubscriptionManagement = ({
     );
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex h-[66vh] items-center justify-center">
-        <SelfSownSpinner />
-      </div>
-    );
-  }
-
   const scopedSubscriptions = filterBySellerPubkey
     ? subscriptions.filter((s) => s.seller_pubkey === filterBySellerPubkey)
     : subscriptions;
@@ -597,7 +588,26 @@ const SubscriptionManagement = ({
           )}
         </div>
 
-        {subscriptions.length === 0 ? (
+        {isLoading ? (
+          <div
+            role="status"
+            aria-label="Loading subscriptions"
+            className="grid gap-6 motion-safe:animate-pulse md:grid-cols-2 lg:grid-cols-3"
+          >
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="space-y-4 rounded-md border-2 border-gray-200 p-6"
+              >
+                <div className="ml-auto h-4 w-24 bg-gray-100" />
+                <div className="h-10 w-2/3 bg-gray-200" />
+                <div className="h-4 w-1/2 bg-gray-100" />
+                <div className="h-4 bg-gray-100" />
+                <div className="h-10 rounded bg-gray-200" />
+              </div>
+            ))}
+          </div>
+        ) : scopedSubscriptions.length === 0 ? (
           <div className="shadow-neo rounded-md border-2 border-black bg-white p-8 text-center">
             <p className="text-lg text-black">No subscriptions found.</p>
           </div>
@@ -616,9 +626,7 @@ const SubscriptionManagement = ({
                     >
                       <div>
                         <div className="mb-3 flex items-center justify-between">
-                          <span className="inline-flex rounded-md border-2 border-black bg-green-200 px-2 py-1 text-xs font-bold text-black">
-                            Active
-                          </span>
+                          <span className="text-sm text-gray-600">Active</span>
                           <span className="text-xs text-gray-500">
                             #{sub.stripe_subscription_id.substring(0, 12)}...
                           </span>
@@ -795,10 +803,10 @@ const SubscriptionManagement = ({
                             <td className="px-4 py-4 text-sm whitespace-nowrap">
                               <span
                                 className={joinClassNames(
-                                  "inline-flex rounded-md border-2 border-black px-2 py-1 text-xs font-bold",
+                                  "text-sm",
                                   sub.status === "paused"
-                                    ? "bg-yellow-200 text-black"
-                                    : "bg-gray-200 text-black"
+                                    ? "rounded bg-yellow-100 px-2 py-1"
+                                    : "text-gray-600"
                                 )}
                               >
                                 {sub.status}

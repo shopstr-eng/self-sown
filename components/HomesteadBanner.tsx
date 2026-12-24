@@ -45,14 +45,14 @@ export default function HomesteadBanner() {
     <div
       role="region"
       aria-label="Announcement"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4"
+      className="relative flex min-h-28 justify-center bg-white p-4"
     >
       <div className="shadow-neo pointer-events-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-lg border-2 border-black bg-white p-4 sm:flex-row">
         <p className="flex-1 text-center text-sm font-bold text-black sm:text-left">
-          We bought a homestead! Follow our channel to be a part of the journey.
+          We bought a homestead.
         </p>
         <a href="#videos" className={`${BLACKBUTTONCLASSNAMES} shrink-0`}>
-          Follow the journey
+          Watch our videos
         </a>
         <button
           type="button"

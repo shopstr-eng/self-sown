@@ -85,11 +85,7 @@ export default function PosCatalogScreen() {
           every eligible seller. */}
       <TapToPayAwarenessMoment session={session} />
       <ScreenScrollView>
-        <ScreenTitle
-          eyebrow="In-person sales"
-          title="Point of Sale"
-          description="Tap products to add them to the sale."
-        />
+        <ScreenTitle title="Point of Sale" />
         {catalog.length === 0 ? (
           <EmptyState
             title="No active listings"

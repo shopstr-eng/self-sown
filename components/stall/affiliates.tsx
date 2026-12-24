@@ -581,9 +581,9 @@ export default function Affiliates() {
                                 {a.name}
                               </span>
                               {a.invite_claimed_at ? (
-                                <Chip color="success" size="sm">
+                                <span className="text-sm text-gray-600">
                                   Claimed
-                                </Chip>
+                                </span>
                               ) : (
                                 <Chip color="warning" size="sm">
                                   Invite pending
@@ -913,12 +913,13 @@ export default function Affiliates() {
                             </p>
                           )}
                         </div>
-                        <Chip
-                          size="sm"
-                          color={p.status === "paid" ? "success" : "danger"}
-                        >
-                          {p.status}
-                        </Chip>
+                        {p.status === "paid" ? (
+                          <span className="text-sm text-gray-600">Paid</span>
+                        ) : (
+                          <Chip size="sm" color="danger">
+                            {p.status}
+                          </Chip>
+                        )}
                       </div>
                     </CardBody>
                   </Card>

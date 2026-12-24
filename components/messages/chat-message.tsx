@@ -280,7 +280,13 @@ const ChatMessage = ({
       // Try each server until one succeeds
       for (const server of servers) {
         try {
-          uploadTags = await blossomUpload(file, false, signer, [server], "private");
+          uploadTags = await blossomUpload(
+            file,
+            false,
+            signer,
+            [server],
+            "private"
+          );
           if (uploadTags && Array.isArray(uploadTags)) {
             const url = uploadTags.find((tag) => tag[0] === "url")?.[1];
             if (url) {
@@ -715,7 +721,7 @@ const ChatMessage = ({
                 </div>
               </>
             ) : orderData ? (
-              <div className="flex flex-col gap-2 border-l-4 border-yellow-600 pl-3">
+              <div className="flex flex-col gap-2 rounded-md bg-yellow-50 p-3">
                 <span className="text-sm font-bold uppercase opacity-70">
                   ⚡ Zapsnag Order
                 </span>
@@ -791,6 +797,15 @@ const ChatMessage = ({
                   />
                 </div>
               </div>
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
             <ModalFooter className="shrink-0 border-t bg-gray-50">
               <div className="flex w-full justify-end gap-3">
@@ -825,7 +840,7 @@ const ChatMessage = ({
 
       <FailureModal
         bodyText={failureText}
-        isOpen={showFailureModal}
+        isOpen={showFailureModal && !showPdfModal}
         onClose={() => {
           setShowFailureModal(false);
           setFailureText("");

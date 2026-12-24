@@ -477,11 +477,7 @@ export default function AccountSettingsScreen() {
 
   return (
     <ScreenScrollView>
-      <ScreenTitle
-        eyebrow="Account"
-        title="Account settings & preferences"
-        description="Back up your account, manage your payment settings, and configure your data storage."
-      />
+      <ScreenTitle title="Account settings & preferences" />
 
       {loadError ? <Text style={styles.errorText}>{loadError}</Text> : null}
 

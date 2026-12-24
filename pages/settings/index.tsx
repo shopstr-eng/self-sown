@@ -2,6 +2,7 @@ import AndroidDownloadBadges from "@/components/android-download-badges";
 import { useRouter } from "next/router";
 import {
   BuildingStorefrontIcon,
+  ChevronRightIcon,
   Cog6ToothIcon,
   DevicePhoneMobileIcon,
   UserIcon,
@@ -151,27 +152,27 @@ const SettingsPage = () => {
           {/* Account Section */}
           <div className="mb-10">
             <h2 className="mb-3 text-xl font-bold text-black">Account</h2>
-            <div className="space-y-3">
+            <div className="shadow-neo divide-y divide-gray-200 overflow-hidden rounded-md border-2 border-black bg-white">
               {settingsItems.map((item) => {
                 const IconComponent = item.icon;
                 return (
                   <button
                     key={item.id}
                     onClick={() => void router.push(item.route)}
-                    className="group shadow-neo hover:bg-primary-yellow w-full transform cursor-pointer rounded-md border-2 border-black bg-white p-4 transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                    className="active:bg-primary-yellow w-full cursor-pointer p-4 transition-colors hover:bg-gray-50 focus-visible:outline-offset-[-3px]"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-primary-green rounded-md border-2 border-black p-2.5">
-                        <IconComponent className="h-5 w-5 text-white" />
-                      </div>
-                      <div className="flex-1 text-left">
-                        <h3 className="text-base font-bold text-black">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          {item.description}
-                        </p>
-                      </div>
+                      <IconComponent className="text-primary-green h-5 w-5 shrink-0" />
+                      <span
+                        className="flex-1 text-left font-semibold text-black"
+                        title={item.description}
+                      >
+                        {item.title}
+                      </span>
+                      <ChevronRightIcon
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0"
+                      />
                     </div>
                   </button>
                 );
@@ -205,7 +206,6 @@ const SettingsPage = () => {
 
           {/* Log out Section */}
           <div>
-            <h2 className="mb-3 text-xl font-bold text-black">Log out</h2>
             <button
               onClick={() => {
                 LogOut();
@@ -219,7 +219,6 @@ const SettingsPage = () => {
                 </div>
                 <div className="flex-1 text-left">
                   <h3 className="text-base font-bold text-black">Log out</h3>
-                  <p className="text-sm text-gray-600">Log out of Self-sown</p>
                 </div>
               </div>
             </button>

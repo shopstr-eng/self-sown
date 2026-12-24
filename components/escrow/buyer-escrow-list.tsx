@@ -392,7 +392,7 @@ export default function BuyerEscrowList() {
                     {chip.label}
                   </span>
                   {redeemedIds.has(view.record.escrowId) && (
-                    <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">
+                    <span className="text-sm font-medium text-green-800">
                       Redeemed to wallet
                     </span>
                   )}

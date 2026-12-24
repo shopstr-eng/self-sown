@@ -10,3 +10,5 @@ The `Next.js Dev Server` workflow command is `bash scripts/dev-server.sh` — a 
 **How to apply:** Before curl-verifying any source change live, restart the workflow and wait for the full rebuild. If served HTML doesn't match source, suspect a stale build FIRST, not the code. A long-lived "Building the app…" placeholder means builds are being OOM-killed — see next-build-oom-contention.md. Unit jest + LSP remain the fast verification loops; reserve restarts for end-to-end checks.
 
 This also applies to `public/` static assets: they are snapshotted into the served bundle, so a replaced logo/favicon does NOT appear on mere workflow restart — the preview keeps serving the last-good bundle (old assets) until the fresh build finishes and the supervisor swaps it in (~20min cold build here; watch the workflow log for the swap, then confirm by byte-size via curl, not just 200).
+
+**Preview cache:** Even after the new HTML is confirmed by curl, the preview browser may show the prior page with the update toast. For a public route that ignores extra query parameters, verify with a fresh query string before diagnosing a failed rebuild.

@@ -9,11 +9,10 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Spinner,
 } from "@heroui/react";
 import {
   ArrowDownTrayIcon,
-  ArrowTopRightOnSquareIcon,
+  ChevronRightIcon,
   InformationCircleIcon,
 } from "@heroicons/react/24/outline";
 import {
@@ -194,9 +193,17 @@ const ProMembershipSection = () => {
   const renderBody = () => {
     if (loading) {
       return (
-        <div className="flex items-center gap-2 text-gray-600">
-          <Spinner size="sm" />
-          <span className="text-sm">Loading your membership…</span>
+        <div
+          role="status"
+          aria-label="Loading membership"
+          className="flex min-h-32 flex-col gap-4 rounded-md border-2 border-gray-200 p-4 motion-safe:animate-pulse sm:flex-row sm:items-center"
+        >
+          <div className="flex-1 space-y-3">
+            <div className="h-6 w-1/3 bg-gray-200" />
+            <div className="h-4 w-4/5 bg-gray-100" />
+            <div className="h-4 w-1/2 bg-gray-100" />
+          </div>
+          <div className="h-10 w-32 bg-gray-200" />
         </div>
       );
     }
@@ -336,9 +343,21 @@ const ProMembershipSection = () => {
         <Card className="shadow-neo rounded-md border-2 border-black bg-white">
           <CardBody className="flex flex-col gap-3">
             {historyLoading ? (
-              <div className="flex items-center gap-2 text-gray-600">
-                <Spinner size="sm" />
-                <span className="text-sm">Loading your charges…</span>
+              <div
+                role="status"
+                aria-label="Loading charges"
+                className="divide-y divide-gray-200 motion-safe:animate-pulse"
+              >
+                {[0, 1, 2].map((row) => (
+                  <div
+                    key={row}
+                    className="grid h-10 grid-cols-6 items-center gap-4"
+                  >
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className="h-4 bg-gray-100" />
+                    ))}
+                  </div>
+                ))}
               </div>
             ) : historyError ? (
               <div className="flex flex-col gap-2">
@@ -352,10 +371,7 @@ const ProMembershipSection = () => {
                 </Button>
               </div>
             ) : history.length === 0 ? (
-              <p className="text-sm text-gray-600">
-                No charges yet. Your trial doesn&apos;t include a payment.
-                Receipts will appear here after your first paid term.
-              </p>
+              <p className="text-sm text-gray-600">No charges yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -373,7 +389,7 @@ const ProMembershipSection = () => {
                     {history.map((item) => (
                       <tr
                         key={`${item.source}-${item.id}`}
-                        className="border-b border-gray-200 last:border-b-0"
+                        className={`relative border-b border-gray-200 last:border-b-0 ${item.receiptUrl || item.invoicePdfUrl ? "cursor-pointer transition-colors focus-within:bg-yellow-50 hover:bg-gray-50 active:bg-yellow-100" : ""}`}
                       >
                         <td className="py-2 pr-4 text-black">
                           {formatDate(item.paidAt) ?? "—"}
@@ -396,28 +412,33 @@ const ProMembershipSection = () => {
                         <td className="py-2">
                           {item.receiptUrl || item.invoicePdfUrl ? (
                             <div className="flex items-center gap-3">
-                              {item.receiptUrl && (
-                                <a
-                                  href={item.receiptUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-blue-600 hover:underline"
-                                >
-                                  <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-                                  View
-                                </a>
-                              )}
-                              {item.invoicePdfUrl && (
+                              {item.receiptUrl && item.invoicePdfUrl && (
                                 <a
                                   href={item.invoicePdfUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                                  className="relative z-10 inline-flex items-center gap-1 underline"
                                 >
-                                  <ArrowDownTrayIcon className="h-4 w-4" />
+                                  <ArrowDownTrayIcon className="size-4" />
                                   PDF
                                 </a>
                               )}
+                              <a
+                                href={
+                                  item.receiptUrl ||
+                                  item.invoicePdfUrl ||
+                                  undefined
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Open ${item.receiptUrl ? "receipt" : "invoice PDF"} for ${formatDate(item.paidAt)}`}
+                                className="ml-auto after:absolute after:inset-0"
+                              >
+                                <ChevronRightIcon
+                                  className="size-4"
+                                  aria-hidden="true"
+                                />
+                              </a>
                             </div>
                           ) : (
                             <span className="text-gray-500">—</span>

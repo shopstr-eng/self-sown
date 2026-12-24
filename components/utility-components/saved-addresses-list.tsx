@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@heroui/react";
-import { MinusCircleIcon, PencilIcon } from "@heroicons/react/24/outline";
+import { MinusCircleIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { SavedAddress } from "@/utils/types/types";
 import ConfirmationModal from "./confirmation-modal";
 
@@ -47,15 +47,13 @@ export default function SavedAddressesList({
         {addresses.map((addr) => (
           <div
             key={addr.id}
-            className="shadow-neo flex items-start justify-between rounded-md border-2 border-black bg-white p-3"
+            className="relative flex items-center justify-between border-b border-gray-200 p-3 focus-within:bg-gray-50 hover:bg-gray-50 active:bg-yellow-50"
           >
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h4 className="font-semibold text-black">{addr.label}</h4>
                 {addr.isDefault && (
-                  <span className="bg-primary-yellow rounded border-2 border-black px-2 py-1 text-xs font-bold text-black">
-                    Default
-                  </span>
+                  <span className="text-xs text-gray-600">Default</span>
                 )}
               </div>
               <p className="mt-1 text-sm text-gray-600">{addr.name}</p>
@@ -73,22 +71,21 @@ export default function SavedAddressesList({
                 isIconOnly
                 size="sm"
                 variant="light"
-                aria-label={`Edit ${addr.label}`}
-                onClick={() => onEdit(addr)}
-                className="text-black"
-              >
-                <PencilIcon className="h-4 w-4" />
-              </Button>
-              <Button
-                isIconOnly
-                size="sm"
-                variant="light"
                 color="danger"
+                className="relative z-10"
                 aria-label={`Delete ${addr.label}`}
                 onClick={() => handleDeleteClick(addr)}
               >
                 <MinusCircleIcon className="h-4 w-4" />
               </Button>
+              <button
+                type="button"
+                aria-label={`Edit ${addr.label}`}
+                onClick={() => onEdit(addr)}
+                className="cursor-pointer after:absolute after:inset-0"
+              >
+                <ChevronRightIcon className="size-5" />
+              </button>
             </div>
           </div>
         ))}

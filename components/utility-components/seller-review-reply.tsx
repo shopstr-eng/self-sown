@@ -82,7 +82,6 @@ export default function SellerReviewReply({
   };
 
   const themed = !!colorScheme;
-  const borderColor = themed ? colorScheme.text + "33" : undefined;
   const textColor = themed ? colorScheme.text + "cc" : undefined;
   const accentColor = themed ? colorScheme.accent : undefined;
   const badgeBg = themed ? colorScheme.accent + "22" : undefined;
@@ -93,14 +92,7 @@ export default function SellerReviewReply({
   return (
     <div className={compact ? "mt-2" : "mt-3"}>
       {replies.length > 0 && (
-        <div
-          className={joinClassNames(
-            "space-y-2",
-            compact ? "ml-4" : "ml-6",
-            "border-l-2 pl-3"
-          )}
-          style={themed ? { borderColor } : { borderColor: "#e5e7eb" }}
-        >
+        <div className={joinClassNames("space-y-2", compact ? "ml-4" : "ml-6")}>
           {replies
             .sort((a, b) => a.created_at - b.created_at)
             .map((reply) => (

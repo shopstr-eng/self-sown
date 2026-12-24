@@ -16,7 +16,6 @@ import {
 import {
   CreditCardIcon,
   ArrowTopRightOnSquareIcon,
-  CheckCircleIcon,
   ExclamationTriangleIcon,
   ReceiptPercentIcon,
   PlusIcon,
@@ -54,7 +53,6 @@ import {
   disconnectSquare,
   type SquareConnectionStatus,
 } from "@/utils/square/client-api";
-import { joinClassNames } from "@/utils/class-names";
 import X402AuthoritySection from "@/components/settings/x402-authority-section";
 
 interface AccountStatus {
@@ -501,15 +499,26 @@ const PaymentsSettingsPage = () => {
             <h1 className="text-3xl font-bold text-black">Payments</h1>
           </div>
           <p className="mb-6 text-sm text-gray-700">
-            Accept credit card payments with one card processor of your choice —
-            either <span className="font-semibold">Stripe</span> or{" "}
-            <span className="font-semibold">Square</span>. You connect your own
-            account, payouts go straight to your bank, and you can switch
-            processors at any time (connect one, and the other is turned off).
+            Connect Stripe or Square. Connecting one disconnects the other.
           </p>
 
           {loading || squareLoading ? (
-            <SelfSownSpinner />
+            <div
+              role="status"
+              aria-label="Loading payment settings"
+              className="space-y-4 motion-safe:animate-pulse"
+            >
+              {[0, 1].map((i) => (
+                <div
+                  key={i}
+                  className="space-y-4 rounded-md border-2 border-gray-200 bg-white p-6"
+                >
+                  <div className="h-6 w-1/3 bg-gray-200" />
+                  <div className="h-4 w-4/5 bg-gray-100" />
+                  <div className="h-10 w-36 rounded-md bg-gray-200" />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="shadow-neo space-y-4 rounded-md border-2 border-black bg-white p-5">
               {squareStatus?.connected ? (
@@ -1159,16 +1168,13 @@ const PaymentsSettingsPage = () => {
 
 const StatusPill = ({ label, ok }: { label: string; ok: boolean }) => (
   <div
-    className={joinClassNames(
-      "flex items-center gap-2 rounded-md border-2 border-black p-2 text-sm font-bold",
-      ok ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"
-    )}
+    className={
+      ok
+        ? "py-2 text-sm text-black"
+        : "flex items-center gap-2 rounded-md bg-yellow-100 p-2 text-sm font-semibold text-black"
+    }
   >
-    {ok ? (
-      <CheckCircleIcon className="h-5 w-5 text-green-700" />
-    ) : (
-      <ExclamationTriangleIcon className="h-5 w-5 text-gray-500" />
-    )}
+    {!ok && <ExclamationTriangleIcon className="h-5 w-5" />}
     <span>
       {label}: {ok ? "Active" : "Pending"}
     </span>

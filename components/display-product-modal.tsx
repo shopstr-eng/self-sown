@@ -32,7 +32,6 @@ import {
   prefetchSellerCustomDomainBaseUrl,
   shareProductUrl,
 } from "@/utils/storefront/seller-share-url";
-import SuccessModal from "./utility-components/success-modal";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import parseTags, {
   ProductData,
@@ -61,10 +60,13 @@ export default function DisplayProductModal({
   const [showProductForm, setShowProductForm] = useState(false);
   const [showCustomizePageModal, setShowCustomizePageModal] = useState(false);
 
+  const [pageSaved, setPageSaved] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   useEffect(() => {
     if (!showModal) return;
+    setPageSaved(false);
+    setShowSuccessModal(false);
     trackEvent("product_view", { product: productData.id });
   }, [showModal, productData.id]);
 
@@ -147,7 +149,8 @@ export default function DisplayProductModal({
     <>
       <Modal
         backdrop="blur"
-        isOpen={showModal}
+        disableAnimation
+        isOpen={showModal && !showProductForm && !showCustomizePageModal}
         onClose={handleModalToggle}
         classNames={{
           // Updated modal styles
@@ -196,6 +199,30 @@ export default function DisplayProductModal({
                 )}
               </div>
             </div>
+            {pageSaved && (
+              <span role="status" className="text-sm font-normal">
+                Product page saved.{" "}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => setPageSaved(false)}
+                >
+                  Dismiss
+                </button>
+              </span>
+            )}
+            {showSuccessModal && (
+              <span role="status" className="text-sm font-normal">
+                Listing link copied{" "}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => setShowSuccessModal(false)}
+                >
+                  Dismiss
+                </button>
+              </span>
+            )}
           </ModalHeader>
           <ModalBody className="text-black">
             {productData.images ? (
@@ -431,14 +458,10 @@ export default function DisplayProductModal({
           onSubmitCallback={handleModalToggle}
         />
       )}
-      <SuccessModal
-        bodyText="Listing URL copied to clipboard!"
-        isOpen={showSuccessModal}
-        onClose={() => setShowSuccessModal(false)}
-      />
       {rawEvent && userPubkey === productData.pubkey && (
         <CustomizeProductPageModal
           isOpen={showCustomizePageModal}
+          onSaved={() => setPageSaved(true)}
           onClose={() => setShowCustomizePageModal(false)}
           productData={productData}
           rawEvent={rawEvent}

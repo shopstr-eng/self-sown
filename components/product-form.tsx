@@ -1003,7 +1003,8 @@ export default function ProductForm({
     <>
       <Modal
         backdrop="blur"
-        isOpen={showModal}
+        disableAnimation
+        isOpen={showModal && !(pubkey && showStripeConnectModal)}
         onClose={handleModalToggle}
         classNames={{
           body: "py-6 bg-primary-green",

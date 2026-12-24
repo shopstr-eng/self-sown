@@ -6,6 +6,22 @@ Self-sown is a permissionless Nostr-based marketplace for local food and artisan
 
 Preferred communication style: Simple, everyday language.
 
+# UI Design Principles
+
+Apply these rules to all new and updated web and mobile screens. Check the affected views against them before finishing any UI change.
+
+1. **No accent stripes.** Do not use colored left borders or accent stripes on cards, list items, or rounded elements. Plain row dividers are fine.
+2. **Keep only essential guidance.** Omit intro sentences under page or dialog titles, helper lines that repeat field labels, and explanatory notes under buttons.
+3. **Never nest modals.** Keep at most one modal layer open. Use inline steps, autocomplete dropdowns, in-place confirmations, or separate pages.
+4. **Write literal copy.** Name the content or action in headings, labels, and buttons. Avoid clever or promotional phrasing.
+5. **Cut clutter.** Remove greeting and welcome subtitles, non-actionable stat cards, and redundant metadata in list rows.
+6. **Reserve status badges for exceptions.** Use badges only for states that need attention, such as Delayed, Failed, or Pending action. Show normal states as plain text.
+7. **Prevent layout shift.** Reserve space up front for images, asynchronous content, and dynamic elements so text and controls stay in place as content loads.
+8. **Make the whole row clickable.** When a list row opens a detail view, give the full row hover and pressed states and a trailing chevron instead of a small “View” link. Keep nested controls independently operable.
+9. **Follow established app conventions.** Use familiar layouts for common screens. For example, place the order total directly above the primary checkout action at the bottom.
+10. **Match loading states to the view.** Use one skeleton per view that mirrors the actual layout, including avatar, text, and timestamp positions. Never show a mismatched skeleton or an empty state before loading finishes.
+11. **Respect the existing brand.** Avoid overused AI design patterns, such as orange accents on a cream background, unless they are already part of the brand.
+
 # Stack
 
 - **Frontend**: Next.js 16 (App Router) + TypeScript v4, React 19, HeroUI, Tailwind, Framer Motion, PWA. State via React Context per domain; localStorage for prefs/auth; service worker caching.

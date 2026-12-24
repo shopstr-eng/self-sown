@@ -9,7 +9,7 @@ export function OrderStatusBadge({ status }: { status: SellerOrderStatus }) {
       ? "success"
       : status === "canceled"
         ? "danger"
-        : status === "pending" || status === "shipped"
+        : status === "pending"
           ? "warning"
           : "neutral";
 

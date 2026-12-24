@@ -8739,10 +8739,7 @@ export default function CartInvoiceCard({
                       );
 
                       return (
-                        <div
-                          key={product.id}
-                          className="space-y-2 border-l-2 border-gray-200 pl-3"
-                        >
+                        <div key={product.id} className="space-y-2 pl-3">
                           <div className="text-sm font-medium">
                             {product.title}{" "}
                             {quantities[product.id] &&
@@ -8898,7 +8895,7 @@ export default function CartInvoiceCard({
                                         )}
                                       </span>
                                     )}
-                                  <span className="rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">
+                                  <span className="text-sm font-medium text-green-800">
                                     {line.discountBadge}
                                   </span>
                                 </span>
@@ -8925,24 +8922,6 @@ export default function CartInvoiceCard({
                       </span>
                     </div>
                   )}
-                  <div className="flex justify-between border-t pt-2 font-semibold">
-                    <span>Total:</span>
-                    <span>
-                      {nativeTotalCost !== null && cartCurrency ? (
-                        <>
-                          {formatWithCommas(
-                            nativeTotalCost + salesTaxNative,
-                            cartCurrency
-                          )}
-                          <span className="ml-2 text-sm font-normal text-gray-500">
-                            ≈ {formatWithCommas(totalCost, "sats")}
-                          </span>
-                        </>
-                      ) : (
-                        formatWithCommas(totalCost, "sats")
-                      )}
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -8967,6 +8946,24 @@ export default function CartInvoiceCard({
                     ? "Card Payment"
                     : "Lightning Invoice"}
                 </h2>
+              </div>
+              <div className="mb-5 flex min-h-10 justify-between gap-3 border-t pt-2 font-semibold tabular-nums">
+                <span>Total:</span>
+                <span>
+                  {nativeTotalCost !== null && cartCurrency ? (
+                    <>
+                      {formatWithCommas(
+                        nativeTotalCost + salesTaxNative,
+                        cartCurrency
+                      )}
+                      <span className="ml-2 text-sm font-normal text-gray-500">
+                        ≈ {formatWithCommas(totalCost, "sats")}
+                      </span>
+                    </>
+                  ) : (
+                    formatWithCommas(totalCost, "sats")
+                  )}
+                </span>
               </div>
               <div className="flex flex-col items-center">
                 {escrowBackupWarning ? (
@@ -9134,6 +9131,24 @@ export default function CartInvoiceCard({
     );
   }
 
+  const orderTotal = (
+    <div className="flex min-h-10 justify-between gap-3 border-t pt-2 font-semibold tabular-nums">
+      <span>Total:</span>
+      <span>
+        {nativeTotalCost !== null && cartCurrency ? (
+          <>
+            {formatWithCommas(nativeTotalCost + salesTaxNative, cartCurrency)}
+            <span className="ml-2 text-sm font-normal text-gray-500">
+              ≈ {formatWithCommas(totalCost, "sats")}
+            </span>
+          </>
+        ) : (
+          formatWithCommas(totalCost, "sats")
+        )}
+      </span>
+    </div>
+  );
+
   return (
     <div className="flex min-h-screen w-full overflow-x-hidden bg-white text-black">
       <div className="mx-auto flex w-full min-w-0 flex-col lg:flex-row">
@@ -9253,10 +9268,7 @@ export default function CartInvoiceCard({
                     );
 
                     return (
-                      <div
-                        key={product.id}
-                        className="space-y-2 border-l-2 border-gray-200 pl-3"
-                      >
+                      <div key={product.id} className="space-y-2 pl-3">
                         <div className="text-sm font-medium">
                           {product.title}{" "}
                           {quantities[product.id] &&
@@ -9424,7 +9436,7 @@ export default function CartInvoiceCard({
                                       )}
                                     </span>
                                   )}
-                                <span className="rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">
+                                <span className="text-sm font-medium text-green-800">
                                   {line.discountBadge}
                                 </span>
                               </span>
@@ -9451,24 +9463,7 @@ export default function CartInvoiceCard({
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between border-t pt-2 font-semibold">
-                  <span>Total:</span>
-                  <span>
-                    {nativeTotalCost !== null && cartCurrency ? (
-                      <>
-                        {formatWithCommas(
-                          nativeTotalCost + salesTaxNative,
-                          cartCurrency
-                        )}
-                        <span className="ml-2 text-sm font-normal text-gray-500">
-                          ≈ {formatWithCommas(totalCost, "sats")}
-                        </span>
-                      </>
-                    ) : (
-                      formatWithCommas(totalCost, "sats")
-                    )}
-                  </span>
-                </div>
+                {!formType && orderTotal}
               </div>
             </div>
 
@@ -9734,6 +9729,7 @@ export default function CartInvoiceCard({
                     </h3>
                   )}
 
+                  {orderTotal}
                   {(() => {
                     const sellerStorefront =
                       singleSellerShopProfile?.content?.storefront;
@@ -10264,6 +10260,15 @@ export default function CartInvoiceCard({
                   })}
                 </div>
               )}
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
             <ModalFooter className="flex justify-center gap-2">
               <Button
@@ -10309,7 +10314,8 @@ export default function CartInvoiceCard({
 
       <Modal
         backdrop="blur"
-        isOpen={showFiatTypeOption}
+        disableAnimation
+        isOpen={showFiatTypeOption && !showFiatPaymentInstructions}
         onClose={() => {
           setShowFiatTypeOption(false);
           setMultiFiatSelections({});
@@ -10412,6 +10418,15 @@ export default function CartInvoiceCard({
                 })}
               </div>
             )}
+            <FailureModal
+              inline
+              bodyText={failureText}
+              isOpen={showFailureModal}
+              onClose={() => {
+                setShowFailureModal(false);
+                setFailureText("");
+              }}
+            />
           </ModalBody>
           {!isSingleSeller && (
             <ModalFooter className="flex justify-center">
@@ -10437,7 +10452,15 @@ export default function CartInvoiceCard({
 
       <FailureModal
         bodyText={failureText}
-        isOpen={showFailureModal}
+        isOpen={
+          showFailureModal &&
+          !showFiatPaymentInstructions &&
+          !showFiatTypeOption &&
+          !walletRecovery.isOpen &&
+          !hasTimedOut &&
+          !isOpen &&
+          cashuStartedAtMs === null
+        }
         onClose={() => {
           setShowFailureModal(false);
           setFailureText("");
@@ -10446,7 +10469,14 @@ export default function CartInvoiceCard({
 
       <FailureModal
         bodyText="The payment window has timed out. Please try again if you'd like to complete your purchase."
-        isOpen={hasTimedOut}
+        isOpen={
+          hasTimedOut &&
+          !showFiatPaymentInstructions &&
+          !showFiatTypeOption &&
+          !isOpen &&
+          !walletRecovery.isOpen &&
+          cashuStartedAtMs === null
+        }
         onClose={() => {
           setHasTimedOut(false);
           setStripeTimeoutSeconds(STRIPE_TIMEOUT_SECONDS);

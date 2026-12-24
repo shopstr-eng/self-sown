@@ -428,7 +428,7 @@ const CommunityFeed: FC<CommunityFeedProps> = ({ community }) => {
 
               {/* Render Replies */}
               {repliesByParentId.has(post.id) && (
-                <div className="ml-8 space-y-4 border-l-4 border-black pl-6">
+                <div className="ml-4 space-y-4 sm:ml-8">
                   {repliesByParentId
                     .get(post.id)!
                     .map((reply: CommunityPost) => (

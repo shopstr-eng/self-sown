@@ -11,7 +11,6 @@ import {
   generateKeys,
 } from "@/utils/nostr/nostr-helper-functions";
 import { ChatsContext, ProfileMapContext } from "../../utils/context/context";
-import SelfSownSpinner from "../utility-components/ss-spinner";
 import ChatPanel from "./chat-panel";
 import ChatButton from "./chat-button";
 import { NostrMessageEvent, ChatObject } from "../../utils/types/types";
@@ -396,53 +395,51 @@ const Messages = ({
   return (
     <div className="h-full bg-white text-gray-800">
       <div className="container mx-auto h-full px-4">
-        {chatsMap.size === 0 ? (
-          <div className="flex h-[66vh] items-center justify-center">
-            {isChatsLoading ? (
-              <div className="flex items-center justify-center">
-                <SelfSownSpinner />
-              </div>
-            ) : (
-              <div className="bg-primary-green shadow-neo mx-auto w-full max-w-lg rounded-xl border-2 border-black p-10 transition-all">
-                <div className="text-center">
-                  {isClient && userPubkey ? (
-                    <div className="space-y-6">
-                      <h2 className="text-3xl font-semibold text-white">
-                        No messages... yet!
-                      </h2>
-                      <div className="mt-2 text-base text-white">
-                        <p>Just logged in?</p>
-                        <p className="mt-1 font-medium">
-                          Try reloading the page.
-                        </p>
-                      </div>
-                      <div className="pt-4">
-                        <Button
-                          onClick={handleReload}
-                          className={`${WHITEBUTTONCLASSNAMES} mt-6`}
-                        >
-                          Reload
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <h2 className="text-2xl font-bold text-white">
-                        You must be signed in to see your chats!
-                      </h2>
-                      <div className="pt-4">
-                        <Button
-                          onClick={onOpen}
-                          className={`${WHITEBUTTONCLASSNAMES} mt-6`}
-                        >
-                          Sign In
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+        {chatsMap.size === 0 && isChatsLoading ? (
+          <div
+            role="status"
+            aria-label="Loading conversations"
+            className="h-[85vh] w-full motion-safe:animate-pulse md:w-[450px] md:max-w-[33%]"
+          >
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="flex h-20 items-center gap-3 border-b border-gray-200 px-4 py-3"
+              >
+                <div className="size-10 rounded-full bg-gray-200" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-1/2 bg-gray-200" />
+                  <div className="h-3 bg-gray-100" />
                 </div>
+                <div className="mt-6 h-3 w-8 bg-gray-100" />
+                <div className="size-4" />
               </div>
-            )}
+            ))}
+          </div>
+        ) : chatsMap.size === 0 ? (
+          <div className="flex h-[66vh] items-center justify-center">
+            <div className="space-y-6 text-center">
+              {isClient && userPubkey ? (
+                <>
+                  <h2 className="text-2xl font-semibold">No messages yet</h2>
+                  <Button
+                    onClick={handleReload}
+                    className={WHITEBUTTONCLASSNAMES}
+                  >
+                    Reload
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-2xl font-semibold">
+                    Sign in to read messages
+                  </h2>
+                  <Button onClick={onOpen} className={WHITEBUTTONCLASSNAMES}>
+                    Sign in
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex h-full flex-row">

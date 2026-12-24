@@ -275,7 +275,10 @@ const AccountSettingsPage = () => {
               Back up your account, manage your payment settings, and configure
               your data storage.
             </p>
-            <Link href="/delete-account" className="mt-3 inline-flex rounded-md border-2 border-black bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50">
+            <Link
+              href="/delete-account"
+              className="mt-3 inline-flex rounded-md border-2 border-black bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50"
+            >
               Delete account or selected data
             </Link>
           </div>
@@ -624,6 +627,15 @@ const AccountSettingsPage = () => {
                   );
                 }}
               />
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
 
             <ModalFooter>
@@ -708,6 +720,15 @@ const AccountSettingsPage = () => {
                       }}
                     />
                   );
+                }}
+              />
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
                 }}
               />
             </ModalBody>
@@ -796,6 +817,15 @@ const AccountSettingsPage = () => {
                   );
                 }}
               />
+              <FailureModal
+                inline
+                bodyText={failureText}
+                isOpen={showFailureModal}
+                onClose={() => {
+                  setShowFailureModal(false);
+                  setFailureText("");
+                }}
+              />
             </ModalBody>
 
             <ModalFooter>
@@ -816,7 +846,10 @@ const AccountSettingsPage = () => {
 
       <FailureModal
         bodyText={failureText}
-        isOpen={showFailureModal}
+        isOpen={
+          showFailureModal &&
+          !(showMintModal || showRelayModal || showBlossomServerModal)
+        }
         onClose={() => {
           setShowFailureModal(false);
           setFailureText("");

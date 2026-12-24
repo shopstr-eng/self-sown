@@ -130,6 +130,7 @@ export function EncryptedAgreementUploaderButton({
         </div>
       </div>
       <FailureModal
+        inline
         bodyText={failureText}
         isOpen={showFailureModal}
         onClose={() => {

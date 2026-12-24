@@ -62,10 +62,7 @@ export default function BlogMarkdown({ content }: { content: string }) {
             </ol>
           ),
           blockquote: ({ children }) => (
-            <blockquote
-              className="my-6 border-l-4 pl-4 italic opacity-80"
-              style={{ borderColor: "var(--sf-accent)" }}
-            >
+            <blockquote className="my-6 pl-4 italic opacity-80">
               {children}
             </blockquote>
           ),

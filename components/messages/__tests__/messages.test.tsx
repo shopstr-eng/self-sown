@@ -13,12 +13,6 @@ import * as nostrHelper from "@/utils/nostr/nostr-helper-functions";
 import * as keypressHandler from "@/utils/keypress-handler";
 import { useRouter } from "next/router";
 
-jest.mock("../../utility-components/ss-spinner", () => {
-  return function MockSelfSownSpinner() {
-    return <div data-testid="spinner"></div>;
-  };
-});
-
 jest.mock("../chat-panel", () => {
   return function MockChatPanel({
     handleSendMessage,
@@ -177,9 +171,11 @@ describe("Messages Component", () => {
     );
   };
 
-  it("should render a spinner while chats are loading", () => {
+  it("should show conversation placeholders while chats are loading", () => {
     renderComponent();
-    expect(screen.getByTestId("spinner")).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "Loading conversations" })
+    ).toBeInTheDocument();
   });
 
   it("should render a sign-in prompt when not logged in", async () => {
@@ -187,9 +183,7 @@ describe("Messages Component", () => {
     mockChatsContextValue.isLoading = false;
     renderComponent();
     await waitFor(() => {
-      expect(
-        screen.getByText("You must be signed in to see your chats!")
-      ).toBeInTheDocument();
+      expect(screen.getByText("Sign in to read messages")).toBeInTheDocument();
     });
   });
 
@@ -197,7 +191,7 @@ describe("Messages Component", () => {
     mockChatsContextValue.isLoading = false;
     renderComponent();
     await waitFor(() => {
-      expect(screen.getByText("No messages... yet!")).toBeInTheDocument();
+      expect(screen.getByText("No messages yet")).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: /Reload/i })
       ).toBeInTheDocument();

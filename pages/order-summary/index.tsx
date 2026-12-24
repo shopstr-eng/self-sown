@@ -316,7 +316,7 @@ export default function OrderSummary() {
                             <span className="text-black">
                               0 {orderData.currency} (Free Shipping)
                             </span>
-                            <span className="rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+                            <span className="text-sm font-medium text-green-800">
                               Free
                             </span>
                           </span>
@@ -354,7 +354,7 @@ export default function OrderSummary() {
                           <span className="text-black">
                             0 {orderData.currency} (Free Shipping)
                           </span>
-                          <span className="rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+                          <span className="text-sm font-medium text-green-800">
                             Free
                           </span>
                         </span>

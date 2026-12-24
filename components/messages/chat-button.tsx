@@ -1,3 +1,4 @@
+import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import { useEffect, useRef } from "react";
 import { ChatObject } from "../../utils/types/types";
 import { timeSinceMessageDisplayText } from "../../utils/messages/utils";
@@ -20,7 +21,7 @@ const ChatButton = ({
     messages && messages.length > 0 && messages[messages.length - 1];
   const unreadCount = chatObject?.unreadCount;
 
-  const divRef = useRef<HTMLDivElement>(null);
+  const divRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (pubkeyOfChat === openedChatPubkey) {
@@ -29,13 +30,15 @@ const ChatButton = ({
   }, [openedChatPubkey]);
 
   return (
-    <div
+    <button
+      type="button"
+      aria-pressed={pubkeyOfChat === openedChatPubkey}
       key={pubkeyOfChat}
       className={joinClassNames(
-        "mx-3 mb-2 flex cursor-pointer items-center gap-4 rounded-lg border-2 border-black px-4 py-3 transition-all hover:opacity-70",
+        "flex min-h-20 w-full cursor-pointer items-center gap-3 border-b border-gray-200 px-4 py-3 text-left transition-colors focus-visible:outline-offset-[-3px] active:bg-yellow-100",
         pubkeyOfChat === openedChatPubkey
-          ? "bg-primary-yellow shadow-neo"
-          : "bg-white"
+          ? "bg-primary-yellow"
+          : "bg-white hover:bg-gray-50"
       )}
       onClick={() => handleClickChat(pubkeyOfChat)}
       ref={divRef}
@@ -44,10 +47,10 @@ const ChatButton = ({
         pubkey={pubkeyOfChat}
         description={lastMessage ? lastMessage.content : "No messages yet."}
         descriptionClassname="line-clamp-1 break-all overflow-hidden text-gray-600 w-full text-sm leading-relaxed"
-        baseClassname="justify-start w-4/5"
-        wrapperClassname="w-4/5 h-full"
+        baseClassname="justify-start min-w-0 flex-1"
+        wrapperClassname="min-w-0 flex-1"
       />
-      <div className="flex shrink-0 grow flex-col text-right text-gray-600">
+      <div className="flex shrink-0 flex-col text-right text-gray-600">
         <div className="h-1/2">
           {unreadCount > 0 ? (
             <span className="ml-2 rounded-full bg-black px-2 py-1 text-xs font-bold text-white">
@@ -65,7 +68,8 @@ const ChatButton = ({
           </span>
         </div>
       </div>
-    </div>
+      <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
+    </button>
   );
 };
 
