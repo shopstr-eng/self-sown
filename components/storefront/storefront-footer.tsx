@@ -380,9 +380,15 @@ export default function StorefrontFooterComponent({
               enabledPolicies.length > 0 ? {} : { borderColor: text + "11" }
             }
           >
-            Powered by{" "}
-            <Link href="/" className="underline" style={{ color: accent }}>
-              Self-sown
+            <Link
+              href="https://self-sown.com/?utm_source=stall_footer&utm_medium=powered_by&utm_campaign=IDEA-001"
+              style={{ color: text }}
+            >
+              Powered by{" "}
+              <span className="underline" style={{ color: accent }}>
+                Self-sown
+              </span>
+              . Open your own farm stall in minutes.
             </Link>
           </div>
         )}
