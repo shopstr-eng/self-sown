@@ -61,6 +61,11 @@ export const GUIDES: Record<string, SeoPageContent> = {
       '"Online marketplace for farmers" covers everything from a Facebook post about eggs to a $299/mo farm platform. What matters is matching the tool to the size of the experiment you\'re running — and knowing who owns your customer list at the end.',
       "Here are the five we'd actually consider, with real prices.",
     ],
+    answerBlock: {
+      heading: "What is the best online marketplace for farmers?",
+      paragraph:
+        "For a small farm, the best online marketplace is usually a free stall of your own, shown in your farm's style, plus a place buyers can discover local food. Self-sown gives you that stall with unlimited listings and no platform fees from Self-sown. A marketplace helps new buyers find you; a direct stall is where you send people who already know your farm. Barn2Door fits established farms that want full-service onboarding, and it starts at $99-$299/mo billed annually plus a $399-$599 setup fee, at least $1,587 in the first year. The comparison below keeps those tradeoffs honest.",
+    },
     table: {
       columns: ["Option", "Best for", "Cost"],
       rows: [

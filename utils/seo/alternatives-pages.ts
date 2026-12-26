@@ -150,6 +150,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         href: "/best/online-marketplace-for-farmers",
         label: "Best online marketplace for farmers",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 
