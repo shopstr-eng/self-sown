@@ -234,7 +234,7 @@ export const SELFSOWN_PROFILE = {
   name: "Self-sown",
   bestFor: "selling local food and artisan goods with zero platform fees",
   price:
-    "Free: unlimited listings, no mandatory transaction fees. Herd ($21/mo or $168/yr) adds custom domains, email flows, shipping labels, and AI tooling. Wrangler ($2,100 once) is lifetime.",
+    "Free: unlimited listings, custom stall design, shipping labels, no mandatory transaction fees. Herd ($21/mo or $168/yr) adds custom domains, discount codes, affiliates, email flows, and AI tooling. Wrangler ($2,100 once) is lifetime.",
   url: "https://self-sown.com",
 };
 

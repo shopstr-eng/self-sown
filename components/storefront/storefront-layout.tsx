@@ -1,3 +1,4 @@
+import { applyFreePlanLimits } from "@self-sown/domain";
 import { StallCalendar } from "../calendar/web";
 import { AnnouncementStack } from "@/components/storefront/sections/brand-sections";
 import { familyPattern } from "@self-sown/domain";
@@ -82,18 +83,6 @@ const DEFAULT_COLORS: StorefrontColorScheme = {
   text: "#000000",
 };
 
-// A lapsed (read-only/hidden) or non-Pro seller keeps only identity/routing —
-// never the premium styling (custom colors, fonts, page-builder sections/pages,
-// nav/footer, popups, custom SEO). The design is published to Nostr with no
-// server write path to block, so this strip is the render-layer enforcement of
-// the Pro entitlement.
-function basicStorefront(sf: StorefrontConfig): StorefrontConfig {
-  return {
-    shopSlug: sf.shopSlug,
-    customDomain: sf.customDomain,
-  };
-}
-
 /** Crawler-facing product summary for the SSR text block (pre-hydration). */
 export type SsrProductSummary = {
   title: string;
@@ -150,20 +139,16 @@ export default function StorefrontLayout({
       if (shopData) {
         setShop(shopData);
         const sf = shopData.content.storefront;
-        // Wait until entitlement resolves before serving premium styling, and
-        // strip it entirely for non-Pro/lapsed sellers. The basic shop (slug,
-        // products, name) still renders; only the premium design is gated.
-        if (proEntitled === true && sf) {
-          setStorefront(sf);
-          setColors(
-            sf.colorScheme
-              ? { ...DEFAULT_COLORS, ...sf.colorScheme }
-              : DEFAULT_COLORS
-          );
-        } else {
-          setStorefront(sf ? basicStorefront(sf) : {});
-          setColors(DEFAULT_COLORS);
-        }
+        // Design is free. Without a paid plan (or until that resolves) the
+        // paid switches stay at their defaults.
+        const effective =
+          proEntitled === true || !sf ? sf : applyFreePlanLimits(sf);
+        setStorefront(effective || {});
+        setColors(
+          sf?.colorScheme
+            ? { ...DEFAULT_COLORS, ...sf.colorScheme }
+            : DEFAULT_COLORS
+        );
         setShopDataReady(true);
       }
     }
@@ -383,14 +368,11 @@ export default function StorefrontLayout({
   const layout = storefront.productLayout || "grid";
   const landingStyle = storefront.landingPageStyle || "hero";
 
-  // Pro sellers can serve a single product's page as the storefront root
-  // instead of the normal landing page. Gated on entitlement (basicStorefront()
-  // strips these fields for non-Pro sellers, so this fails closed). The product
-  // is referenced by its replaceable 'd' tag and must belong to this seller.
+  // A single product's page can be served as the storefront root instead of
+  // the normal landing page. The product is referenced by its replaceable 'd'
+  // tag and must belong to this seller.
   const landingProductActive =
-    proEntitled === true &&
-    storefront.landingPageMode === "product" &&
-    !!storefront.landingProductDTag;
+    storefront.landingPageMode === "product" && !!storefront.landingProductDTag;
 
   const landingProductMatch = useMemo(() => {
     if (!landingProductActive || !storefront.landingProductDTag) return null;

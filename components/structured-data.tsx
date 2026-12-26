@@ -142,7 +142,7 @@ const serviceSchema = {
   provider: { "@type": "Organization", name: "Self-sown", url: SITE_URL },
   serviceType: "Marketplace seller membership",
   description:
-    "Sell local food and artisan goods with zero platform fees. The Free plan includes unlimited listings, mobile app and point-of-sale tools, products sold by weight or volume, and Subscribe & Save orders. Herd adds custom domains, automated email flows, and agentic management and commerce tools; Wrangler lifetime adds self-hosting, early access to new features, and a priority support line.",
+    "Sell local food and artisan goods with zero platform fees. The Free plan includes unlimited listings, custom stall design, custom product pages, a community page, mobile app and point-of-sale tools, products sold by weight or volume, and Subscribe & Save orders. Herd adds custom domains, affiliate management, discount codes, automated email flows, and agentic management and commerce tools; Wrangler lifetime adds self-hosting, early access to new features, and a priority support line.",
   offers: [
     {
       "@type": "Offer",

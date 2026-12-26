@@ -631,7 +631,9 @@ export async function isAffiliateCodeValid(c: AffiliateCode): Promise<boolean> {
   if (!c.is_active) return false;
   if (c.expiration && Date.now() / 1000 > c.expiration) return false;
   if (c.max_uses !== null && c.times_used >= c.max_uses) return false;
-  return true;
+  // Affiliate codes are a paid feature of the seller who issued them.
+  const { isPubkeyProEntitled } = await import("@/utils/pro/membership");
+  return isPubkeyProEntitled(c.seller_pubkey);
 }
 
 /**

@@ -1,5 +1,6 @@
 /** @jest-environment node */
 
+import { isPubkeyProEntitled } from "@/utils/pro/membership";
 import handler from "@/pages/api/storefront/popup-capture";
 import {
   fetchShopProfileByPubkeyFromDb,
@@ -10,6 +11,11 @@ import {
 } from "@/utils/db/db-service";
 import { sendEmail } from "@/utils/email/email-service";
 import { applyRateLimit } from "@/utils/rate-limit";
+
+// Every seller has a paid plan unless a test says otherwise.
+jest.mock("@/utils/pro/membership", () => ({
+  isPubkeyProEntitled: jest.fn(async () => true),
+}));
 
 jest.mock("@/utils/db/db-service", () => ({
   fetchShopProfileByPubkeyFromDb: jest.fn(),
@@ -262,6 +268,13 @@ describe("/api/storefront/popup-capture", () => {
       "free",
       0
     );
+  });
+
+  it("offers no welcome code for a seller without a paid plan", async () => {
+    jest.mocked(isPubkeyProEntitled).mockResolvedValueOnce(false);
+    const res = await run({ sellerPubkey: SELLER, email: EMAIL });
+    expect(res.statusCode).toBe(403);
+    expect(mocked.addDiscountCode).not.toHaveBeenCalled();
   });
 
   it("rejects duplicate email or phone captures with 409", async () => {

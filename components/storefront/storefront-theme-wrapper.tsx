@@ -1,3 +1,4 @@
+import { applyFreePlanLimits } from "@self-sown/domain";
 import { AnnouncementStack } from "@/components/storefront/sections/brand-sections";
 import { familyPattern } from "@self-sown/domain";
 import { designCss, fontWeights } from "@/components/storefront/design-styles";
@@ -109,26 +110,17 @@ function StorefrontThemeWrapperInner({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!sellerPubkey || !shopMapContext.shopData.has(sellerPubkey)) return;
-    // Premium design is Pro-only — never hydrate the seller's custom storefront
-    // config or colors unless they're entitled. Gating here (not just at the
-    // render early-return) keeps the premium fields out of the body CSS-var
-    // side effect below too, so a non-Pro seller's saved colorScheme can't paint
-    // the page. We fail closed: while entitlement is unresolved (isPro false)
-    // we keep defaults.
-    if (!entitled) {
-      setStorefront(null);
-      setColors(DEFAULT_COLORS);
-      return;
-    }
-    const shopData = shopMapContext.shopData.get(sellerPubkey);
-    if (shopData?.content?.storefront) {
-      const sf = shopData.content.storefront;
-      setStorefront(sf);
-      if (sf.colorScheme) {
-        setColors({ ...DEFAULT_COLORS, ...sf.colorScheme });
-      }
-    }
+    const sf = sellerPubkey
+      ? shopMapContext.shopData.get(sellerPubkey)?.content?.storefront
+      : undefined;
+    // Reset first so one seller's design never carries over to the next.
+    setColors(
+      sf?.colorScheme
+        ? { ...DEFAULT_COLORS, ...sf.colorScheme }
+        : DEFAULT_COLORS
+    );
+    // Design is free; the paid switches need a plan.
+    setStorefront(!sf ? null : entitled ? sf : applyFreePlanLimits(sf));
   }, [sellerPubkey, shopMapContext.shopData, entitled]);
 
   useEffect(() => {
@@ -149,7 +141,7 @@ function StorefrontThemeWrapperInner({
     return () => clearInterval(interval);
   }, [sellerPubkey]);
 
-  const hasCustomStorefront = !!storefront && entitled;
+  const hasCustomStorefront = !!storefront;
 
   useEffect(() => {
     // Only mark the body storefront-themed when the seller's chrome will

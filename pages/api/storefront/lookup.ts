@@ -67,13 +67,9 @@ export default async function handler(
         [domain.toLowerCase()]
       );
       if (result.rows.length > 0) {
-        // Custom domains are a Pro feature. Once a lapsed seller falls past the
-        // read-only window (hidden), their custom domain stops resolving so the
-        // proxy serves the unconfigured placeholder instead of the storefront.
+        // Custom domains are paid. Without a plan the proxy sends visitors to
+        // the seller's /stall/<slug> address (`paused`).
         const view = await getMembershipView(result.rows[0].pubkey);
-        if (view.isHidden) {
-          return res.status(404).json({ error: "Domain not found" });
-        }
         return res.status(200).json({
           pubkey: result.rows[0].pubkey,
           shopSlug: result.rows[0].shop_slug,
@@ -84,6 +80,7 @@ export default async function handler(
           // proxy treats a missing flag as not-yet-active (fails open to the
           // placeholder, never a redirect on a guess).
           tlsActive: result.rows[0].tls_status === "active",
+          paused: !view.isPro,
         });
       }
       return res.status(404).json({ error: "Domain not found" });

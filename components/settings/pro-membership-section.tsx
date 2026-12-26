@@ -121,11 +121,11 @@ function statusDescription(membership: MembershipView): string {
   }
   if (membership.isReadOnly) {
     return readonlyUntil
-      ? `Your Herd plan has lapsed. Your shop stays live but locked for editing until ${readonlyUntil}. Re-subscribe to restore Herd.`
+      ? `Your Herd plan has lapsed. Your stall stays live on the free plan. Re-subscribe to restore Herd.`
       : "Your Herd plan has lapsed. Re-subscribe to restore Herd features.";
   }
   if (membership.isHidden) {
-    return "Your Herd plan has lapsed and your Herd content is hidden. Re-subscribe to restore it.";
+    return "Your Herd plan has lapsed and your stall is on the free plan. Re-subscribe to restore Herd.";
   }
   return "";
 }
@@ -219,11 +219,10 @@ const ProMembershipSection = () => {
                 You&apos;re on the Free plan
               </p>
               <p className="text-sm text-gray-600">
-                Upgrade to Herd for advanced storefronts, custom domains, email
-                flows with open &amp; click analytics, custom product pages,
-                shipping labels, the MCP API, and the in-app AI assistant. Start
-                with a 30-day free trial, no payment required, or go Wrangler
-                for one-time lifetime access.
+                Upgrade to Herd for custom domains, discount codes, affiliates,
+                email flows with open &amp; click analytics, the MCP API, and
+                the in-app AI assistant. Start with a 30-day free trial, no
+                payment required, or go Wrangler for one-time lifetime access.
               </p>
             </div>
             <Button

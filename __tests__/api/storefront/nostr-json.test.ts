@@ -96,7 +96,7 @@ describe("/api/storefront/nostr-json", () => {
     mockQuery.mockReset();
     mockedFetchCachedEvents.mockReset();
     mockedGetMembershipView.mockReset();
-    mockedGetMembershipView.mockResolvedValue({ isHidden: false });
+    mockedGetMembershipView.mockResolvedValue({ isPro: true });
     mockSelfHostConfig.enabled = false;
     mockSelfHostConfig.tenantPubkey = null;
   });
@@ -188,7 +188,7 @@ describe("/api/storefront/nostr-json", () => {
 
   it("does NOT resolve a hidden/lapsed seller (membership-gated)", async () => {
     mockVerifiedDomain();
-    mockedGetMembershipView.mockResolvedValue({ isHidden: true });
+    mockedGetMembershipView.mockResolvedValue({ isPro: false });
     const res = createResponse();
 
     await handler(

@@ -503,32 +503,12 @@ describe("stall page non-Pro seller never serves product-as-landing OG meta", ()
     ]);
   }
 
-  test("serves seller stall OG meta with no Product/ItemList JSON-LD", async () => {
-    primeNonProProductLandingStall();
-
-    const result = (await stallGetServerSideProps(
-      makeContext({ slug: SHOP_SLUG })
-    )) as {
-      props: { ogMeta: { title?: string; jsonLd?: Record<string, unknown>[] } };
-    };
-
-    const { ogMeta } = result.props;
-    // Seller stall meta, NOT the pinned product's title/description.
-    expect(ogMeta.title).toBe("Happy Farm | Self-sown");
-    // No Pro-only structured data — neither Product nor ItemList JSON-LD.
-    const types = (ogMeta.jsonLd ?? []).map((n) => n["@type"]);
-    expect(types).not.toContain("Product");
-    expect(types).not.toContain("ItemList");
-  });
-
-  test("never fetches the pinned landing product when the seller is not Pro", async () => {
+  test("serves a free seller's product landing page, since design is free", async () => {
     primeNonProProductLandingStall();
 
     await stallGetServerSideProps(makeContext({ slug: SHOP_SLUG }));
 
-    // The product-as-landing branch lives behind the isPro gate, so a non-Pro
-    // seller must short-circuit before any pinned-product lookup happens.
-    expect(fetchProductByDTagAndPubkey).not.toHaveBeenCalled();
+    expect(fetchProductByDTagAndPubkey).toHaveBeenCalled();
   });
 });
 

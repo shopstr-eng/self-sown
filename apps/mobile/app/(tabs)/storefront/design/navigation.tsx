@@ -12,11 +12,13 @@ import {
 import { DesignScreen } from "@/components/design-screen";
 import { SellerCard } from "@/components/seller-ui";
 import { moveItem } from "@/lib/storefront-design-scopes";
+import { useIsHerd } from "@/lib/use-herd";
 import { useStorefrontDesignStore } from "@/lib/storefront-design-store";
 
 // Nav bar colors/layout/links plus the toggles that expose optional
 // storefront pages (community, wallet, blog) and hide the built-in Shop link.
 export default function NavigationEditorScreen() {
+  const isHerd = useIsHerd();
   const draft = useStorefrontDesignStore((state) => state.draft);
   const update = useStorefrontDesignStore((state) => state.update);
 
@@ -146,33 +148,37 @@ export default function NavigationEditorScreen() {
             }))
           }
         />
-        <ToggleRow
-          label="Transparent over hero"
-          description="The nav blends into a leading hero and solidifies on scroll."
-          value={navLayout.transparent === true}
-          onChange={(value) =>
-            update((current) => ({
-              ...current,
-              navLayout: {
-                ...navLayout,
-                transparent: value ? true : undefined,
-              },
-            }))
-          }
-        />
-        <ToggleRow
-          label="Hide on scroll down"
-          value={navLayout.hideOnScroll === true}
-          onChange={(value) =>
-            update((current) => ({
-              ...current,
-              navLayout: {
-                ...navLayout,
-                hideOnScroll: value ? true : undefined,
-              },
-            }))
-          }
-        />
+        {isHerd && (
+          <ToggleRow
+            label="Transparent over hero"
+            description="The nav blends into a leading hero and solidifies on scroll."
+            value={navLayout.transparent === true}
+            onChange={(value) =>
+              update((current) => ({
+                ...current,
+                navLayout: {
+                  ...navLayout,
+                  transparent: value ? true : undefined,
+                },
+              }))
+            }
+          />
+        )}
+        {isHerd && (
+          <ToggleRow
+            label="Hide on scroll down"
+            value={navLayout.hideOnScroll === true}
+            onChange={(value) =>
+              update((current) => ({
+                ...current,
+                navLayout: {
+                  ...navLayout,
+                  hideOnScroll: value ? true : undefined,
+                },
+              }))
+            }
+          />
+        )}
       </SellerCard>
 
       <SellerCard>
@@ -260,17 +266,19 @@ export default function NavigationEditorScreen() {
 
       <SellerCard>
         <DesignSectionTitle title="Built-in links & pages" />
-        <ToggleRow
-          label="Hide the Shop link"
-          description="Removes the built-in link to your product listing."
-          value={draft.hideShopLink === true}
-          onChange={(value) =>
-            update((current) => ({
-              ...current,
-              hideShopLink: value ? true : undefined,
-            }))
-          }
-        />
+        {isHerd && (
+          <ToggleRow
+            label="Hide the Shop link"
+            description="Removes the built-in link to your product listing."
+            value={draft.hideShopLink === true}
+            onChange={(value) =>
+              update((current) => ({
+                ...current,
+                hideShopLink: value ? true : undefined,
+              }))
+            }
+          />
+        )}
         <ToggleRow
           label="Show Community page"
           value={draft.showCommunityPage === true}
@@ -278,20 +286,24 @@ export default function NavigationEditorScreen() {
             update((current) => ({ ...current, showCommunityPage: value }))
           }
         />
-        <ToggleRow
-          label="Show Wallet page"
-          value={draft.showWalletPage === true}
-          onChange={(value) =>
-            update((current) => ({ ...current, showWalletPage: value }))
-          }
-        />
-        <ToggleRow
-          label="Show Blog page"
-          value={draft.showBlogPage === true}
-          onChange={(value) =>
-            update((current) => ({ ...current, showBlogPage: value }))
-          }
-        />
+        {isHerd && (
+          <ToggleRow
+            label="Show Wallet page"
+            value={draft.showWalletPage === true}
+            onChange={(value) =>
+              update((current) => ({ ...current, showWalletPage: value }))
+            }
+          />
+        )}
+        {isHerd && (
+          <ToggleRow
+            label="Show Blog page"
+            value={draft.showBlogPage === true}
+            onChange={(value) =>
+              update((current) => ({ ...current, showBlogPage: value }))
+            }
+          />
+        )}
       </SellerCard>
 
       <SellerCard>
@@ -299,34 +311,38 @@ export default function NavigationEditorScreen() {
           title="Shopping assistant"
           description="The AI assistant on your storefront. On for everyone unless you turn it off — matches the web settings."
         />
-        <ToggleRow
-          label="Show assistant to buyers"
-          value={draft.assistantVisibility?.buyers !== false}
-          onChange={(value) =>
-            update((current) => ({
-              ...current,
-              assistantVisibility: {
-                ...current.assistantVisibility,
-                // Only ever persisted as false; undefined = default (shown),
-                // same convention as the web form's toggles.
-                buyers: value ? undefined : false,
-              },
-            }))
-          }
-        />
-        <ToggleRow
-          label="Show assistant on your seller pages"
-          value={draft.assistantVisibility?.seller !== false}
-          onChange={(value) =>
-            update((current) => ({
-              ...current,
-              assistantVisibility: {
-                ...current.assistantVisibility,
-                seller: value ? undefined : false,
-              },
-            }))
-          }
-        />
+        {isHerd && (
+          <ToggleRow
+            label="Show assistant to buyers"
+            value={draft.assistantVisibility?.buyers !== false}
+            onChange={(value) =>
+              update((current) => ({
+                ...current,
+                assistantVisibility: {
+                  ...current.assistantVisibility,
+                  // Only ever persisted as false; undefined = default (shown),
+                  // same convention as the web form's toggles.
+                  buyers: value ? undefined : false,
+                },
+              }))
+            }
+          />
+        )}
+        {isHerd && (
+          <ToggleRow
+            label="Show assistant on your seller pages"
+            value={draft.assistantVisibility?.seller !== false}
+            onChange={(value) =>
+              update((current) => ({
+                ...current,
+                assistantVisibility: {
+                  ...current.assistantVisibility,
+                  seller: value ? undefined : false,
+                },
+              }))
+            }
+          />
+        )}
       </SellerCard>
       <View />
     </DesignScreen>

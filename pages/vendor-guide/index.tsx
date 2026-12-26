@@ -280,7 +280,7 @@ const VendorGuidePage = () => {
                 {
                   "@type": "HowToStep",
                   name: "Choose Your Membership",
-                  text: "Selling is free with unlimited listings and no mandatory transaction fees. Self-sown never adds a fee of its own. Bitcoin payments have no fees at all, and if you accept cards through Stripe or Square, that processor charges its own standard processing fee. Upgrade to Herd ($21/month) for custom domains, advanced stall design, automated email flows with open/click/conversion analytics, AI agent access, and an in-app AI seller assistant.",
+                  text: "Selling is free with unlimited listings and no mandatory transaction fees. Self-sown never adds a fee of its own. Bitcoin payments have no fees at all, and if you accept cards through Stripe or Square, that processor charges its own standard processing fee. The free plan also includes custom stall design, custom product pages, a community page, and shipping labels through your own Shippo account. Upgrade to Herd ($21/month) for custom domains, affiliate management, discount codes, automated email flows with open/click/conversion analytics, AI agent access, and an in-app AI seller assistant.",
                   url: `${SITE_URL}/vendor-guide#step-2`,
                 },
                 {
@@ -582,22 +582,21 @@ const VendorGuidePage = () => {
                       </h3>
                       <p className="mb-4 text-base text-white">
                         Selling is free with unlimited listings and no mandatory
-                        transaction fees. Upgrade to Herd whenever you want a
-                        fully custom stall and pro tools.
+                        transaction fees. Stall design is free. Upgrade to Herd
+                        for your own domain and marketing tools.
                       </p>
                       <ul className="list-disc space-y-2 pl-6 text-sm text-white">
                         <li>
-                          Start free with unlimited listings, your seller
-                          profile, Stripe payouts, discount codes, and affiliate
-                          tools
+                          Start free with unlimited listings, a custom stall and
+                          product pages, a community page, Shippo shipping
+                          labels, and Stripe payouts
                         </li>
                         <li>
                           Go Herd for $21/month (or $168/year, saving 33%) for
-                          advanced stalls, custom domains, email flows with
-                          open/click analytics, custom product pages, shipping
-                          labels, AI agent (MCP) access, and the in-app AI
-                          seller assistant &mdash; or go Wrangler for one-time
-                          $2,100 lifetime access
+                          custom domains, discount codes, affiliate tools, email
+                          flows with open/click analytics, AI agent (MCP)
+                          access, and the in-app AI seller assistant &mdash; or
+                          go Wrangler for one-time $2,100 lifetime access
                         </li>
                         <li>
                           New sellers get a 30-day free trial of Herd with no
@@ -738,9 +737,6 @@ const VendorGuidePage = () => {
                   <div className="flex-1">
                     <h3 className="mb-2 text-2xl font-bold text-white">
                       Customize Your Stall
-                      <span className="shadow-neo bg-primary-yellow ml-2 inline-block rounded border-2 border-black px-2 py-0.5 align-middle text-xs font-bold text-black">
-                        Pro
-                      </span>
                     </h3>
                     <p className="mb-4 text-base text-white">
                       Make your stall your own with a fully branded design that
@@ -752,7 +748,11 @@ const VendorGuidePage = () => {
                         Arrange your shop with the page builder and custom
                         product pages
                       </li>
-                      <li>Connect your own custom domain (self-serve)</li>
+                      <li>Add a community page</li>
+                      <li>
+                        Connect your own custom domain (Herd; free stalls live
+                        under /stall/)
+                      </li>
                       <li>
                         Set your SEO and social sharing (OpenGraph) previews
                       </li>

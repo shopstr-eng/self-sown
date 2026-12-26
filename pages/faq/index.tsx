@@ -72,7 +72,7 @@ export default function Faq() {
         {
           title: "How much does it cost to sell?",
           content:
-            "Starting is free, with unlimited listings and no mandatory transaction fees, ever. Self-sown never adds a fee of its own. Bitcoin payments have no fees at all, and if you choose to accept cards through Stripe or Square, that processor charges its own standard processing fee. Herd is $21/month (or $168/year, saving 33%) and adds advanced storefront customization, self-serve custom domains, automated email flows, custom product pages, shipping labels, AI agent (MCP) access, and an in-app AI seller assistant that manages your stall through chat. Prefer to pay once? Wrangler is a one-time $2,100 purchase for lifetime access to every Herd feature. You can set an optional donation rate to support the platform, but that's always your choice.",
+            "Starting is free, with unlimited listings and no mandatory transaction fees, ever. Self-sown never adds a fee of its own. Bitcoin payments have no fees at all, and if you choose to accept cards through Stripe or Square, that processor charges its own standard processing fee. The free plan also includes custom stall design, custom product pages, a community page, and shipping labels through your own Shippo account. Herd is $21/month (or $168/year, saving 33%) and adds self-serve custom domains, affiliate management, discount codes, automated email flows, AI agent (MCP) access, and an in-app AI seller assistant that manages your stall through chat. Prefer to pay once? Wrangler is a one-time $2,100 purchase for lifetime access to every Herd feature. You can set an optional donation rate to support the platform, but that's always your choice.",
         },
         {
           title: "Is there a free trial of Herd?",
@@ -92,7 +92,7 @@ export default function Faq() {
         {
           title: "How does shipping work?",
           content:
-            "Vendors can offer different fulfillment options including free shipping, local pickup, or an added shipping cost, all handled directly by the merchant. The shipping method and any restrictions should be clearly specified in each listing. Automated shipping labels (via Shippo) are a Herd feature.",
+            "Vendors can offer different fulfillment options including free shipping, local pickup, or an added shipping cost, all handled directly by the merchant. The shipping method and any restrictions should be clearly specified in each listing. Shipping labels (via Shippo) are free to use; Shippo bills your own account for postage.",
         },
         {
           title: "Can I collect sales tax?",

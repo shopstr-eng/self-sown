@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import type {
@@ -20,10 +19,9 @@ import {
 } from "@/components/design-controls";
 import { DesignScreen } from "@/components/design-screen";
 import { SellerCard } from "@/components/seller-ui";
-import { getMembershipStatus, isMembershipEntitled } from "@/lib/assistant";
 import { moveItem } from "@/lib/storefront-design-scopes";
+import { useIsHerd } from "@/lib/use-herd";
 import { useStorefrontDesignStore } from "@/lib/storefront-design-store";
-import { useSessionStore } from "@/stores/session-store";
 
 const SOCIAL_PLATFORMS: { value: SocialPlatform; label: string }[] = [
   { value: "instagram", label: "Instagram" },
@@ -45,40 +43,11 @@ const POLICY_KEYS: { key: keyof StorefrontPolicies; label: string }[] = [
 ];
 
 export default function FooterEditorScreen() {
-  const session = useSessionStore((state) => state.session);
   const draft = useStorefrontDesignStore((state) => state.draft);
   const update = useStorefrontDesignStore((state) => state.update);
-  const [proStatus, setProStatus] = useState<{
-    pubkey: string;
-    isPro: boolean;
-  } | null>(null);
-
-  useEffect(() => {
-    if (!session) return;
-    let cancelled = false;
-    getMembershipStatus(session.pubkey)
-      .then((membership) => {
-        if (!cancelled) {
-          setProStatus({
-            pubkey: session.pubkey,
-            isPro: isMembershipEntitled(membership.status),
-          });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setProStatus({ pubkey: session.pubkey, isPro: false });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [session]);
+  const isHerd = useIsHerd();
 
   const footer = draft.footer ?? {};
-  const canHidePoweredBy = Boolean(
-    session && proStatus?.pubkey === session.pubkey && proStatus.isPro
-  );
   const footerColors = draft.footerColors;
   const newsletter = footer.newsletter ?? {};
   const socialLinks = footer.socialLinks ?? [];
@@ -122,19 +91,21 @@ export default function FooterEditorScreen() {
           placeholder="Grown with care in the Willamette Valley."
           onChange={(value) => patchFooter({ text: value })}
         />
-        {canHidePoweredBy && (
+        {isHerd && (
           <ToggleRow
             label="Show “Powered by” badge"
             value={footer.showPoweredBy !== false}
             onChange={(value) => patchFooter({ showPoweredBy: value })}
           />
         )}
-        <ToggleRow
-          label="Show my Nostr address"
-          description="Displays your verified name@domain on a custom domain, so buyers can zap or follow you."
-          value={footer.showNip05 === true}
-          onChange={(value) => patchFooter({ showNip05: value })}
-        />
+        {isHerd && (
+          <ToggleRow
+            label="Show my Nostr address"
+            description="Displays your verified name@domain on a custom domain, so buyers can zap or follow you."
+            value={footer.showNip05 === true}
+            onChange={(value) => patchFooter({ showNip05: value })}
+          />
+        )}
       </SellerCard>
 
       <SellerCard>

@@ -1,5 +1,7 @@
 # Affiliate / Referral System
 
+**Plan limit.** Affiliate management needs Herd or Wrangler. Without a plan, sellers cannot create or edit affiliates or codes, and codes do not apply at checkout. Reading balances, deleting, and paying out what is already owed stay open.
+
 Seller-managed affiliate links and codes that work for both Stripe and Bitcoin/Cashu payments.
 
 ## Data model (`db/schema.sql`, `utils/db/affiliates.ts`)

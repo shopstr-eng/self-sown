@@ -103,7 +103,7 @@ export default async function handler(
       }
       pubkey = String(result.rows[0].pubkey).toLowerCase();
       const view = await getMembershipView(pubkey);
-      if (view.isHidden) {
+      if (!view.isPro) {
         return res.status(200).json({ names: {} });
       }
     }

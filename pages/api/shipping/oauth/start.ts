@@ -13,7 +13,6 @@ import {
   isShippoOAuthConfigured,
 } from "@/utils/shipping/shippo-oauth";
 import { createShippoOAuthState } from "@/utils/db/shipping-service";
-import { requireProEntitlement } from "@/utils/pro/require-pro";
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 import { isListedSeller } from "@/utils/shipping/shipment-owners";
 
@@ -44,7 +43,6 @@ export default async function handler(
           .status(403)
           .json({ error: "Only registered sellers may connect Shippo" });
       }
-      if (!(await requireProEntitlement(auth.pubkey, res))) return;
 
       const state = `mobile-${randomBytes(24).toString("hex")}`;
       await createShippoOAuthState(auth.pubkey, state);
@@ -84,10 +82,6 @@ export default async function handler(
         .status(verification.status)
         .json({ error: verification.error });
     }
-
-    // Pro gate: connecting a Shippo account is the entry point to the Herd
-    // shipping-labels feature. Enforce membership before issuing OAuth state.
-    if (!(await requireProEntitlement(pubkey, res))) return;
 
     const state = randomBytes(24).toString("hex");
     // Pin the authorize-time redirect URI (cutover continuity — see Square).

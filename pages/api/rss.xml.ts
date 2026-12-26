@@ -44,7 +44,7 @@ async function feedOrigins(keys: string[]) {
       [keys]
     );
     for (const { pubkey, domain, membership } of rows) {
-      if (isValidDomain(domain) && !membershipView(pubkey, membership).isHidden)
+      if (isValidDomain(domain) && membershipView(pubkey, membership).isPro)
         origins.set(pubkey, `https://${domain.trim().toLowerCase()}`);
     }
   } catch (err) {

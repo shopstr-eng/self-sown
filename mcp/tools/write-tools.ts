@@ -7486,8 +7486,6 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
           );
         }
         const reasons: Record<string, string> = {
-          "not-pro":
-            "Automatic label purchases require an active Herd (Pro) membership.",
           "no-shippo":
             "Connect your Shippo account first (Settings -> Shipping). Labels bill to your Shippo account.",
           "provider-unconfigured":

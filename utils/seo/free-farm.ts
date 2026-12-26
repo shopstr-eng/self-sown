@@ -41,7 +41,7 @@ const table = (...rows: string[][]) => ({
 });
 const fees = {
   q: "Can I take farm orders without paying a monthly fee?",
-  a: "Yes. Self-sown Free includes unlimited listings and direct payments. Advanced storefront design and custom domains are included with Herd ($21/month or $168/year on the web). You can take pickup orders without upgrading.",
+  a: "Yes. Self-sown Free includes unlimited listings and direct payments. Storefront design and custom product pages are free. Custom domains and discount codes are included with Herd ($21/month or $168/year on the web). You can take pickup orders without upgrading.",
 };
 function heading({ href }: typeof guide) {
   const { title, description } = SEO_PAGE_META[href]!;

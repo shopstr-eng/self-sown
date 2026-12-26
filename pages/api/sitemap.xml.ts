@@ -252,7 +252,7 @@ export default async function handler(
       // their custom domain entirely — keep their platform URLs, same as the
       // redirect gate.
       const view = await getMembershipView(pubkey);
-      if (view.isHidden) continue;
+      if (!view.isPro) continue;
     } catch (err) {
       // Fail toward platform URLs: a membership-lookup blip must not drop the
       // seller's content from a sitemap that gets cached for an hour.

@@ -93,7 +93,11 @@ test("uses direct verified TLS domains, preserves GUIDs and keeps hidden sellers
   mockQuery
     .mockResolvedValueOnce({
       rows: [
-        { pubkey: honey.pubkey, domain: "naughtygoat.co", membership: null },
+        {
+          pubkey: honey.pubkey,
+          domain: "naughtygoat.co",
+          membership: { current_period_end: "2099-01-01" },
+        },
         {
           pubkey: other.pubkey,
           domain: "hidden.example",

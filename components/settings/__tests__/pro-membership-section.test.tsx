@@ -250,7 +250,9 @@ describe("ProMembershipSection — status line and buttons", () => {
     render(<ProMembershipSection />);
     await settleHistory();
 
-    expect(screen.getByText(/your Herd content is hidden/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/your stall is on the free plan/)
+    ).toBeInTheDocument();
     expect(screen.getByText("Re-subscribe")).toBeInTheDocument();
   });
 

@@ -7,6 +7,7 @@ import { ShopProfile } from "@/utils/types/types";
 
 jest.mock("next/router", () => ({
   __esModule: true,
+  useRouter: () => ({ push: jest.fn() }),
   default: {
     push: jest.fn(),
   },
@@ -47,7 +48,11 @@ jest.mock("@heroicons/react/24/outline", () => ({
   Bars3Icon: () => <div data-testid="bars3-icon-mock">Open Menu</div>,
 }));
 jest.mock("@/components/utility-components/pro-membership-context", () => ({
-  useProMembership: () => ({ isPro: false, loading: false }),
+  useProMembership: () => ({
+    membership: { isPro: false },
+    isPro: false,
+    loading: false,
+  }),
 }));
 
 import StallPage from "../stall-page";

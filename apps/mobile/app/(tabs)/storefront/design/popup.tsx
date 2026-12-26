@@ -20,6 +20,7 @@ import {
 import { DesignScreen } from "@/components/design-screen";
 import { SellerCard } from "@/components/seller-ui";
 import { moveItem } from "@/lib/storefront-design-scopes";
+import { useIsHerd } from "@/lib/use-herd";
 import { useStorefrontDesignStore } from "@/lib/storefront-design-store";
 import { sellerFonts } from "@/theme/tokens";
 
@@ -33,6 +34,7 @@ function nextPopupId(prefix: string): string {
 // the storefront. Mirrors the web popup editor; the config has no sanitizer
 // by design, so these fields round-trip verbatim.
 export default function PopupEditorScreen() {
+  const isHerd = useIsHerd();
   const popup = useStorefrontDesignStore((state) => state.draft.emailPopup);
   const update = useStorefrontDesignStore((state) => state.update);
 
@@ -70,6 +72,16 @@ export default function PopupEditorScreen() {
       ),
     });
   };
+
+  if (!isHerd) {
+    return (
+      <DesignScreen title="Email popup">
+        <SellerCard>
+          <DesignHint text="The email popup is a Herd feature." />
+        </SellerCard>
+      </DesignScreen>
+    );
+  }
 
   return (
     <DesignScreen

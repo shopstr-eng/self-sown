@@ -4,10 +4,12 @@
 
 export const FREE_FEATURES: string[] = [
   "Unlimited product listings",
-  "Seller profile & basic stall",
+  "Custom stall design & page builder",
+  "Custom product pages",
+  "Community page",
+  "Shippo shipping labels",
   "Stripe or Square payout setup",
-  "Affiliate management",
-  "Discount codes",
+
   "Mobile app & point-of-sale (POS)",
   "Sell by weight or volume",
   "Subscribe & Save orders",
@@ -15,14 +17,15 @@ export const FREE_FEATURES: string[] = [
 
 export const PRO_FEATURES: string[] = [
   "Everything in Free",
-  "Advanced stall customization",
+  "Affiliate management",
+  "Discount codes",
   "Self-serve custom domains",
   "Automated email flows",
   "Email analytics & engagement stats",
   "Send email from your own domain",
-  "Custom product pages",
-  "Shippo shipping labels",
-  "Agentic management & commerce tools",
+  'Remove "Powered by Self-sown" & more stall options',
+
+  "AI assistant & agentic management tools",
 ];
 
 // Wrangler (lifetime) includes everything in Herd PLUS the ability to run your

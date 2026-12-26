@@ -16,6 +16,7 @@ import {
 import { sendCustomDomainAdminNotification } from "@/utils/email/email-service";
 import { advanceCustomDomainStatus } from "@/utils/custom-domain-lifecycle";
 import { requireProEntitlement } from "@/utils/pro/require-pro";
+import { getMembershipView } from "@/utils/pro/membership";
 import { SITE_HOST } from "@/utils/site-url";
 
 const pool = getDbPool();
@@ -279,6 +280,8 @@ export default async function handler(
       return res.status(200).json({
         domain: row.domain,
         verified: adv.verified,
+        // False without a paid plan: public links then use /stall/<slug>.
+        live: (await getMembershipView(pubkey)).isPro,
         domainType: row.domain_type,
         verificationToken: row.verification_token,
         tlsStatus: adv.to,

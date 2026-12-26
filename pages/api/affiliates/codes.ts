@@ -13,6 +13,7 @@ import {
   extractSignedEventFromRequest,
   verifySignedHttpRequestProof,
 } from "@/utils/nostr/request-auth";
+import { requireProEntitlement } from "@/utils/pro/require-pro";
 import { applyRateLimit } from "@/utils/rate-limit";
 
 const RATE_LIMIT = { limit: 120, windowMs: 60 * 1000 };
@@ -71,6 +72,7 @@ export default async function handler(
         })
       );
       if (!v.ok) return res.status(v.status).json({ error: v.error });
+      if (!(await requireProEntitlement(pubkey, res))) return;
 
       const created = await createAffiliateCode({
         affiliateId: Number(affiliateId),
@@ -98,6 +100,7 @@ export default async function handler(
         buildAffiliateCodeUpdateProof({ pubkey, codeId: Number(codeId) })
       );
       if (!v.ok) return res.status(v.status).json({ error: v.error });
+      if (!(await requireProEntitlement(pubkey, res))) return;
       const updated = await updateAffiliateCode(Number(codeId), pubkey, patch);
       if (!updated) return res.status(404).json({ error: "Not found" });
       return res.status(200).json(updated);

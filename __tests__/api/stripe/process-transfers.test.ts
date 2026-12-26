@@ -28,6 +28,11 @@ const recordReferralMock = jest.fn();
 const lookupAffiliateCodeMock = jest.fn();
 const migrateReferralOrderIdMock = jest.fn();
 
+// Every seller has a paid plan unless a test says otherwise.
+jest.mock("@/utils/pro/membership", () => ({
+  isPubkeyProEntitled: jest.fn(async () => true),
+}));
+
 jest.mock("stripe", () => {
   // retry-service classifies via `error instanceof Stripe.errors.X` — the
   // mock must provide real error classes or classification itself crashes

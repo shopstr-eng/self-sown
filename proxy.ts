@@ -1015,6 +1015,27 @@ async function routeRequest(request: NextRequest) {
     const slug = resolution.slug;
     const pubkey = resolution.pubkey;
 
+    // No paid plan: the stall lives at /stall/<slug> on the platform. 307 so
+    // the domain comes back as soon as the seller subscribes again. The
+    // `via=domain` marker stops a cached stall-to-domain 308 from looping.
+    if (
+      "paused" in resolution &&
+      resolution.paused &&
+      slug &&
+      !pathname.startsWith("/api/") &&
+      !pathname.startsWith("/.well-known/")
+    ) {
+      // Platform pages and root files keep their path.
+      const keep = /^\/(stall|listing|cart)(\/|$)|\.[a-z0-9]+$/i.test(pathname);
+      const path = keep
+        ? pathname
+        : `/stall/${encodeURIComponent(slug)}${pathname === "/" ? "" : pathname}`;
+      const target = new URL(path, SITE_URL);
+      target.search = search;
+      target.searchParams.set("via", "domain");
+      return NextResponse.redirect(target, 307);
+    }
+
     const buildHeaders = () => {
       const h = stripInternalHeaders(request.headers);
       h.set("x-ss-custom-domain", "1");

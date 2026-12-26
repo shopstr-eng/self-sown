@@ -1059,7 +1059,7 @@ export default function StandaloneLanding() {
                     grazeCart: true,
                   },
                   {
-                    feature: "Custom domain & stall",
+                    feature: "Custom domain",
                     ss: "Herd",
                     shopify: true,
                     barn: true,
@@ -1228,9 +1228,10 @@ export default function StandaloneLanding() {
               Compare plans, limits and card costs
             </Link>
             <p className="mx-auto max-w-2xl text-zinc-600">
-              Start selling for free. Upgrade to Herd when you want a fully
-              custom stall and pro tools, or go Wrangler for one-time lifetime
-              access. No mandatory transaction fees, ever.
+              Start selling for free. Design your stall for free. Upgrade to
+              Herd for your own domain, discount codes, affiliates and AI tools,
+              or go Wrangler for one-time lifetime access. No mandatory
+              transaction fees, ever.
             </p>
           </div>
 

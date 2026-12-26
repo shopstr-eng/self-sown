@@ -12,6 +12,8 @@ import {
   SIGNED_EVENT_HEADER,
 } from "@/utils/nostr/request-auth";
 import ConfirmActionDropdown from "../utility-components/dropdowns/confirm-action-dropdown";
+import UpgradeBanner from "@/components/pro/upgrade-banner";
+import { useProMembership } from "@/components/utility-components/pro-membership-context";
 
 type ShippingDiscountType = "none" | "free" | "percent" | "fixed";
 
@@ -26,6 +28,7 @@ interface DiscountCode {
 }
 
 export default function DiscountCodes() {
+  const { membership } = useProMembership();
   const { pubkey, signer } = useContext(SignerContext);
   const [codes, setCodes] = useState<DiscountCode[]>([]);
   const [newCode, setNewCode] = useState("");
@@ -211,6 +214,13 @@ export default function DiscountCodes() {
         </p>
       </div>
 
+      <UpgradeBanner feature="Discount codes" />
+      {!membership.isPro && (
+        <p className="text-sm text-gray-600">
+          Existing codes don't apply at checkout without a Herd plan.
+        </p>
+      )}
+
       <Card className="bg-white">
         <CardHeader>
           <h3 className="text-lg font-semibold text-black">
@@ -314,6 +324,7 @@ export default function DiscountCodes() {
             className={BLUEBUTTONCLASSNAMES}
             onClick={() => void handleAddCode()}
             isDisabled={
+              !membership.isPro ||
               !newCode ||
               (!(parseFloat(newDiscount) > 0) && newShippingType === "none") ||
               isSaving

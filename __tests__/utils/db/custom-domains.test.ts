@@ -13,6 +13,11 @@ import { getShopSlugByPubkey } from "@/utils/db/db-service";
 // getDbPool() runs at module scope in custom-domains.ts, so the factory must
 // return a pool object; its query closure is only invoked inside tests.
 const mockPoolQuery = jest.fn();
+// Every seller has a paid plan unless a test says otherwise.
+jest.mock("@/utils/pro/membership", () => ({
+  isPubkeyProEntitled: jest.fn(async () => true),
+}));
+
 jest.mock("@/utils/db/db-service", () => ({
   getDbPool: () => ({ query: (...args: unknown[]) => mockPoolQuery(...args) }),
   getShopSlugByPubkey: jest.fn(),

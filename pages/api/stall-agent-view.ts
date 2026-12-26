@@ -21,9 +21,7 @@ import {
   sendAgentError,
   acceptsMarkdown,
   buildAgentNotFoundMarkdown,
-  buildAgentProRequiredMarkdown,
 } from "@/utils/api/agent-error";
-import { getMembershipView } from "@/utils/pro/membership";
 import {
   buildStallMarkdown,
   buildStallJson,
@@ -158,35 +156,6 @@ export default async function handler(
         error: "Shop not found",
         code: "not_found",
         message: `No shop matches the slug "${slug}".`,
-        slug,
-      });
-    }
-
-    // Machine-readable stall/blog content is a Pro feature, mirroring the HTML
-    // page which gates OG meta/JSON-LD on membership.isPro. Lapsed sellers
-    // (read-only/hidden) get a fail-closed 403 — agents never see premium
-    // machine-readable content without an active membership. getMembershipView
-    // throws on DB outage (500 via the catch below, never a silent 403), and
-    // self-host tenants resolve as lifetime members inside getMembershipView.
-    // Checked BEFORE the heavy product/blog fetches so a lapsed seller's view
-    // costs one membership row read and leaks nothing.
-    const membership = await getMembershipView(pubkey);
-    if (!membership.isPro) {
-      if (acceptsMarkdown(req)) {
-        res.statusCode = 403;
-        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
-        return res.end(
-          buildAgentProRequiredMarkdown(
-            siteUrl,
-            `Machine-readable content for shop "${slug}" is only served while the seller's Pro membership is active.`
-          )
-        );
-      }
-      return sendAgentError(res, {
-        status: 403,
-        error: "Pro membership required",
-        code: "pro_required",
-        message: `Machine-readable content for shop "${slug}" is only served while the seller's Pro membership is active.`,
         slug,
       });
     }

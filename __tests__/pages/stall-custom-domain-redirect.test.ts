@@ -11,6 +11,7 @@
 // seller isn't hidden, never when the request is already on the custom
 // domain (loop), and never when the lookup fails (fail open).
 
+import { isPubkeyProEntitled } from "@/utils/pro/membership";
 import type { GetServerSidePropsContext } from "next";
 
 jest.mock("@/components/storefront/storefront-layout", () => ({
@@ -63,6 +64,7 @@ var mockDomainQueryCount = 0;
 const getMembershipView = jest.fn();
 jest.mock("@/utils/pro/membership", () => ({
   getMembershipView: (...args: unknown[]) => getMembershipView(...args),
+  isPubkeyProEntitled: jest.fn(async () => true),
 }));
 
 const fetchShopProfileByPubkeyFromDb = jest.fn(
@@ -280,10 +282,23 @@ describe("pages/stall/[slug] getServerSideProps", () => {
     expect(redirectOf(res)).toBeNull();
   });
 
-  it("still redirects when the seller is read-only lapsed but not hidden (domain still serves)", async () => {
+  it("does not redirect once the seller has no paid plan", async () => {
     getMembershipView.mockResolvedValue({ isPro: false, isHidden: false });
+    jest.mocked(isPubkeyProEntitled).mockResolvedValueOnce(false);
     const res = await stallRootGssp(rootCtx());
-    expect(redirectOf(res)?.destination).toBe(`https://${DOMAIN}`);
+    expect(redirectOf(res)).toBeNull();
+  });
+
+  it("never sends a visitor from a paused domain back to it", async () => {
+    await expect(
+      resolvePlatformStallRedirect({
+        servedOnCustomDomain: false,
+        sellerHidden: false,
+        pubkey: "a".repeat(64),
+        publicPath: "",
+        rawQuery: "via=domain",
+      })
+    ).resolves.toBeNull();
   });
 });
 

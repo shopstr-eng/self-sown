@@ -118,12 +118,9 @@ interface ShopProfileFormProps {
   isOnboarding?: boolean;
 }
 
-// Gates the advanced storefront customization region (colors, fonts, page
-// builder, footer, custom domain). Pro sellers edit freely; read-only (recently
-// lapsed) sellers can view but not save; free/hidden sellers see an upgrade
-// nudge instead. Basic stall name/slug/description/picture stay free and live
-// outside this gate.
-const AdvancedStorefrontGate = ({
+// Custom domains are paid. Lapsed sellers can see theirs but not change it;
+// free sellers get an upgrade prompt. The rest of the stall design is free.
+const CustomDomainGate = ({
   membership,
   children,
 }: {
@@ -131,26 +128,23 @@ const AdvancedStorefrontGate = ({
   children: React.ReactNode;
 }) => {
   if (membership.isPro) return <>{children}</>;
-  if (membership.isReadOnly) {
-    return (
-      <>
-        <UpgradeBanner
-          className="mb-6"
-          feature="Advanced storefront customization"
-        />
+  return (
+    <>
+      <UpgradeBanner className="mb-6" feature="Custom domains" />
+      {membership.isReadOnly && (
         <fieldset disabled className="m-0 block border-0 p-0">
           {children}
         </fieldset>
-      </>
-    );
-  }
-  return (
-    <UpgradeBanner
-      className="mb-6"
-      feature="Advanced storefront customization"
-    />
+      )}
+    </>
   );
 };
+
+// Marks a switch that needs a paid plan.
+const HerdOnly = ({ locked }: { locked: boolean }) =>
+  locked ? (
+    <span className="text-sm font-normal text-gray-500">(Herd plan)</span>
+  ) : null;
 
 const CURRENCY_OPTIONS = Object.keys(currencySelection);
 
@@ -433,6 +427,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
 
   const { signer, pubkey: userPubkey } = useContext(SignerContext);
   const { membership } = useProMembership();
+  const paidLocked = !membership.isPro;
 
   const shopContext = useContext(ShopMapContext);
   const profileContext = useContext(ProfileMapContext);
@@ -1860,1730 +1855,1420 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                         )}
                       </div>
 
-                      <AdvancedStorefrontGate membership={membership}>
-                        <div className="mb-6">
+                      <div className="mb-6">
+                        <CustomDomainGate membership={membership}>
                           <CustomDomainSection />
-                        </div>
-                        <TemplateGallery
-                          key={userPubkey}
-                          brand={{
-                            name: watch("name") || "",
-                            about: watch("about") || "",
-                            picture: watchPicture,
-                            banner: watchBanner,
-                          }}
-                          draft={{
-                            colorScheme,
-                            navColors,
-                            footerColors,
-                            navLayout,
-                            designTokens,
-                            neoShadows,
-                            productLayout,
-                            landingPageStyle,
-                            landingPageMode,
-                            landingProductDTag,
-                            sections,
-                            fontHeading,
-                            fontBody,
-                            customFontHeadingUrl,
-                            customFontBodyUrl,
-                          }}
-                          onChange={(next) => {
-                            // A late relay or DB hydration must not overwrite an applied draft.
-                            hasLoadedShopRef.current = true;
-                            contextLoadedRef.current = true;
-                            setColorScheme(next.colorScheme!);
-                            setIsCustomColorScheme(true);
-                            setNavColors(next.navColors!);
-                            setFooterColors(next.footerColors!);
-                            setNavLayout(next.navLayout!);
-                            setDesignTokens(next.designTokens);
-                            setNeoShadows(!!next.neoShadows);
-                            setProductLayout(next.productLayout!);
-                            setLandingPageStyle(next.landingPageStyle!);
-                            setLandingPageMode(
-                              next.landingPageMode ?? "default"
-                            );
-                            setLandingProductDTag(
-                              next.landingProductDTag ?? ""
-                            );
-                            setSections(next.sections!);
-                            setFontHeading(next.fontHeading ?? "");
-                            setFontBody(next.fontBody ?? "");
-                          }}
-                        />
+                        </CustomDomainGate>
+                      </div>
+                      <TemplateGallery
+                        key={userPubkey}
+                        brand={{
+                          name: watch("name") || "",
+                          about: watch("about") || "",
+                          picture: watchPicture,
+                          banner: watchBanner,
+                        }}
+                        draft={{
+                          colorScheme,
+                          navColors,
+                          footerColors,
+                          navLayout,
+                          designTokens,
+                          neoShadows,
+                          productLayout,
+                          landingPageStyle,
+                          landingPageMode,
+                          landingProductDTag,
+                          sections,
+                          fontHeading,
+                          fontBody,
+                          customFontHeadingUrl,
+                          customFontBodyUrl,
+                        }}
+                        onChange={(next) => {
+                          // A late relay or DB hydration must not overwrite an applied draft.
+                          hasLoadedShopRef.current = true;
+                          contextLoadedRef.current = true;
+                          setColorScheme(next.colorScheme!);
+                          setIsCustomColorScheme(true);
+                          setNavColors(next.navColors!);
+                          setFooterColors(next.footerColors!);
+                          setNavLayout(next.navLayout!);
+                          setDesignTokens(next.designTokens);
+                          setNeoShadows(!!next.neoShadows);
+                          setProductLayout(next.productLayout!);
+                          setLandingPageStyle(next.landingPageStyle!);
+                          setLandingPageMode(next.landingPageMode ?? "default");
+                          setLandingProductDTag(next.landingProductDTag ?? "");
+                          setSections(next.sections!);
+                          setFontHeading(next.fontHeading ?? "");
+                          setFontBody(next.fontBody ?? "");
+                        }}
+                      />
 
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Color Scheme
-                          </label>
-                          <div className="mb-3 flex flex-wrap gap-2">
-                            {COLOR_PRESETS.map((preset) => {
-                              const isActive =
-                                !isCustomColorScheme &&
-                                JSON.stringify(colorScheme) ===
-                                  JSON.stringify(preset.colors);
-                              return (
-                                <button
-                                  key={preset.name}
-                                  type="button"
-                                  onClick={() => {
-                                    setColorScheme(preset.colors);
-                                    setIsCustomColorScheme(false);
-                                  }}
-                                  className={joinClassNames(
-                                    "flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-medium transition-all",
-                                    isActive
-                                      ? "shadow-neo border-black"
-                                      : "border-gray-300 hover:border-black"
-                                  )}
-                                >
-                                  <div className="flex gap-1">
-                                    <div
-                                      className="h-4 w-4 rounded-full border"
-                                      style={{
-                                        backgroundColor: preset.colors.primary,
-                                      }}
-                                    />
-                                    <div
-                                      className="h-4 w-4 rounded-full border"
-                                      style={{
-                                        backgroundColor:
-                                          preset.colors.secondary,
-                                      }}
-                                    />
-                                    <div
-                                      className="h-4 w-4 rounded-full border"
-                                      style={{
-                                        backgroundColor: preset.colors.accent,
-                                      }}
-                                    />
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Color Scheme
+                        </label>
+                        <div className="mb-3 flex flex-wrap gap-2">
+                          {COLOR_PRESETS.map((preset) => {
+                            const isActive =
+                              !isCustomColorScheme &&
+                              JSON.stringify(colorScheme) ===
+                                JSON.stringify(preset.colors);
+                            return (
+                              <button
+                                key={preset.name}
+                                type="button"
+                                onClick={() => {
+                                  setColorScheme(preset.colors);
+                                  setIsCustomColorScheme(false);
+                                }}
+                                className={joinClassNames(
+                                  "flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-medium transition-all",
+                                  isActive
+                                    ? "shadow-neo border-black"
+                                    : "border-gray-300 hover:border-black"
+                                )}
+                              >
+                                <div className="flex gap-1">
+                                  <div
+                                    className="h-4 w-4 rounded-full border"
+                                    style={{
+                                      backgroundColor: preset.colors.primary,
+                                    }}
+                                  />
+                                  <div
+                                    className="h-4 w-4 rounded-full border"
+                                    style={{
+                                      backgroundColor: preset.colors.secondary,
+                                    }}
+                                  />
+                                  <div
+                                    className="h-4 w-4 rounded-full border"
+                                    style={{
+                                      backgroundColor: preset.colors.accent,
+                                    }}
+                                  />
+                                </div>
+                                {preset.name}
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            onClick={() => setIsCustomColorScheme(true)}
+                            className={joinClassNames(
+                              "flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-medium transition-all",
+                              isCustomColorScheme
+                                ? "shadow-neo border-black"
+                                : "border-gray-300 hover:border-black"
+                            )}
+                          >
+                            <div className="flex gap-1">
+                              <div
+                                className="h-4 w-4 rounded-full border"
+                                style={{
+                                  backgroundColor: colorScheme.primary,
+                                }}
+                              />
+                              <div
+                                className="h-4 w-4 rounded-full border"
+                                style={{
+                                  backgroundColor: colorScheme.secondary,
+                                }}
+                              />
+                              <div
+                                className="h-4 w-4 rounded-full border"
+                                style={{
+                                  backgroundColor: colorScheme.accent,
+                                }}
+                              />
+                            </div>
+                            Custom
+                          </button>
+                        </div>
+                        {isCustomColorScheme && (
+                          <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {[
+                              {
+                                key: "primary" as const,
+                                label: "Primary",
+                                hint: "Buttons, links, active tabs, and accents",
+                              },
+                              {
+                                key: "secondary" as const,
+                                label: "Secondary",
+                                hint: "Hero background, default navbar/footer base",
+                              },
+                              {
+                                key: "accent" as const,
+                                label: "Accent",
+                                hint: "Highlights, badges, and hover effects",
+                              },
+                              {
+                                key: "background" as const,
+                                label: "Background",
+                                hint: "Main page background and card surfaces",
+                              },
+                              {
+                                key: "text" as const,
+                                label: "Text",
+                                hint: "Headings, body text, and labels",
+                              },
+                            ].map(({ key, label, hint }) => (
+                              <div key={key} className="flex items-start gap-2">
+                                <input
+                                  type="color"
+                                  value={colorScheme[key]}
+                                  onChange={(e) =>
+                                    setColorScheme((prev) => ({
+                                      ...prev,
+                                      [key]: e.target.value,
+                                    }))
+                                  }
+                                  className="mt-0.5 h-8 w-8 shrink-0 cursor-pointer rounded border-2 border-black"
+                                />
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs font-medium text-gray-700">
+                                      {label}
+                                    </span>
+                                    <span className="text-xs text-gray-400">
+                                      {colorScheme[key]}
+                                    </span>
                                   </div>
-                                  {preset.name}
+                                  <p className="text-xs leading-tight text-gray-400">
+                                    {hint}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <ContrastWarning
+                        bg={colorScheme.background}
+                        text={colorScheme.text}
+                        fix={(text) => {
+                          setColorScheme({ ...colorScheme, text });
+                          setIsCustomColorScheme(true);
+                        }}
+                      />
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Navbar Colors
+                        </label>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Override the default colors for your navigation bar.
+                          Leave empty to use the general color scheme.
+                        </p>
+                        <ContrastWarning
+                          bg={navColors.background || colorScheme.secondary}
+                          text={navColors.text || colorScheme.background}
+                          fix={(text) =>
+                            setNavColors((prev) => ({ ...prev, text }))
+                          }
+                        />
+                        <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                          {[
+                            {
+                              key: "background" as const,
+                              label: "Background",
+                              hint: "Navbar background fill",
+                            },
+                            {
+                              key: "text" as const,
+                              label: "Text",
+                              hint: "Stall name, links, and icons",
+                            },
+                            {
+                              key: "accent" as const,
+                              label: "Accent",
+                              hint: "Active link highlight and badges",
+                            },
+                          ].map(({ key, label, hint }) => (
+                            <div key={key} className="flex items-start gap-2">
+                              <input
+                                type="color"
+                                value={
+                                  navColors[key] ||
+                                  (key === "background"
+                                    ? colorScheme.secondary
+                                    : key === "text"
+                                      ? colorScheme.background
+                                      : colorScheme.primary)
+                                }
+                                onChange={(e) =>
+                                  setNavColors((prev) => ({
+                                    ...prev,
+                                    [key]: e.target.value,
+                                  }))
+                                }
+                                className="mt-0.5 h-8 w-8 shrink-0 cursor-pointer rounded border-2 border-black"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-medium text-gray-700">
+                                    {label}
+                                  </span>
+                                  <span className="text-xs text-gray-400">
+                                    {navColors[key] || "default"}
+                                  </span>
+                                </div>
+                                <p className="text-xs leading-tight text-gray-400">
+                                  {hint}
+                                </p>
+                              </div>
+                              {navColors[key] && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setNavColors((prev) => ({
+                                      ...prev,
+                                      [key]: "",
+                                    }))
+                                  }
+                                  className="ml-auto text-xs text-gray-400 hover:text-red-500"
+                                  title="Reset to default"
+                                >
+                                  <XMarkIcon
+                                    aria-hidden="true"
+                                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                  />
                                 </button>
-                              );
-                            })}
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Footer Colors
+                        </label>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Override the default colors for your footer. Leave
+                          empty to use the general color scheme.
+                        </p>
+                        <ContrastWarning
+                          bg={footerColors.background || colorScheme.secondary}
+                          text={footerColors.text || colorScheme.background}
+                          fix={(text) =>
+                            setFooterColors((prev) => ({ ...prev, text }))
+                          }
+                        />
+                        <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                          {[
+                            {
+                              key: "background" as const,
+                              label: "Background",
+                              hint: "Footer background fill",
+                            },
+                            {
+                              key: "text" as const,
+                              label: "Text",
+                              hint: "Footer text, links, and labels",
+                            },
+                            {
+                              key: "accent" as const,
+                              label: "Accent",
+                              hint: "Social icons, powered-by link",
+                            },
+                          ].map(({ key, label, hint }) => (
+                            <div key={key} className="flex items-start gap-2">
+                              <input
+                                type="color"
+                                value={
+                                  footerColors[key] ||
+                                  (key === "background"
+                                    ? colorScheme.secondary
+                                    : key === "text"
+                                      ? colorScheme.background
+                                      : colorScheme.primary)
+                                }
+                                onChange={(e) =>
+                                  setFooterColors((prev) => ({
+                                    ...prev,
+                                    [key]: e.target.value,
+                                  }))
+                                }
+                                className="mt-0.5 h-8 w-8 shrink-0 cursor-pointer rounded border-2 border-black"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-medium text-gray-700">
+                                    {label}
+                                  </span>
+                                  <span className="text-xs text-gray-400">
+                                    {footerColors[key] || "default"}
+                                  </span>
+                                </div>
+                                <p className="text-xs leading-tight text-gray-400">
+                                  {hint}
+                                </p>
+                              </div>
+                              {footerColors[key] && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setFooterColors((prev) => ({
+                                      ...prev,
+                                      [key]: "",
+                                    }))
+                                  }
+                                  className="ml-auto text-xs text-gray-400 hover:text-red-500"
+                                  title="Reset to default"
+                                >
+                                  <XMarkIcon
+                                    aria-hidden="true"
+                                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                  />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Landing Page Style
+                        </label>
+                        <div className="grid grid-cols-3 gap-3">
+                          {[
+                            {
+                              value: "hero" as const,
+                              label: "Hero",
+                              desc: "Large banner with shop info overlay",
+                            },
+                            {
+                              value: "classic" as const,
+                              label: "Classic",
+                              desc: "Banner image with info below",
+                            },
+                            {
+                              value: "minimal" as const,
+                              label: "Minimal",
+                              desc: "Clean, simple header",
+                            },
+                          ].map((style) => (
                             <button
+                              key={style.value}
                               type="button"
-                              onClick={() => setIsCustomColorScheme(true)}
+                              onClick={() =>
+                                handleLandingPageStyleChange(style.value)
+                              }
                               className={joinClassNames(
-                                "flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-medium transition-all",
-                                isCustomColorScheme
+                                "rounded-lg border-2 p-2 text-center transition-all",
+                                landingPageStyle === style.value
                                   ? "shadow-neo border-black"
                                   : "border-gray-300 hover:border-black"
                               )}
                             >
-                              <div className="flex gap-1">
-                                <div
-                                  className="h-4 w-4 rounded-full border"
-                                  style={{
-                                    backgroundColor: colorScheme.primary,
-                                  }}
-                                />
-                                <div
-                                  className="h-4 w-4 rounded-full border"
-                                  style={{
-                                    backgroundColor: colorScheme.secondary,
-                                  }}
-                                />
-                                <div
-                                  className="h-4 w-4 rounded-full border"
-                                  style={{
-                                    backgroundColor: colorScheme.accent,
-                                  }}
-                                />
+                              <div className="mb-2 flex justify-center">
+                                <LandingPagePreviewSvg variant={style.value} />
                               </div>
-                              Custom
+                              <span className="block text-sm font-bold text-black">
+                                {style.label}
+                              </span>
+                              <span className="block text-xs leading-tight text-gray-500">
+                                {style.desc}
+                              </span>
                             </button>
-                          </div>
-                          {isCustomColorScheme && (
-                            <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                              {[
-                                {
-                                  key: "primary" as const,
-                                  label: "Primary",
-                                  hint: "Buttons, links, active tabs, and accents",
-                                },
-                                {
-                                  key: "secondary" as const,
-                                  label: "Secondary",
-                                  hint: "Hero background, default navbar/footer base",
-                                },
-                                {
-                                  key: "accent" as const,
-                                  label: "Accent",
-                                  hint: "Highlights, badges, and hover effects",
-                                },
-                                {
-                                  key: "background" as const,
-                                  label: "Background",
-                                  hint: "Main page background and card surfaces",
-                                },
-                                {
-                                  key: "text" as const,
-                                  label: "Text",
-                                  hint: "Headings, body text, and labels",
-                                },
-                              ].map(({ key, label, hint }) => (
-                                <div
-                                  key={key}
-                                  className="flex items-start gap-2"
-                                >
-                                  <input
-                                    type="color"
-                                    value={colorScheme[key]}
-                                    onChange={(e) =>
-                                      setColorScheme((prev) => ({
-                                        ...prev,
-                                        [key]: e.target.value,
-                                      }))
-                                    }
-                                    className="mt-0.5 h-8 w-8 shrink-0 cursor-pointer rounded border-2 border-black"
-                                  />
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-xs font-medium text-gray-700">
-                                        {label}
-                                      </span>
-                                      <span className="text-xs text-gray-400">
-                                        {colorScheme[key]}
-                                      </span>
-                                    </div>
-                                    <p className="text-xs leading-tight text-gray-400">
-                                      {hint}
-                                    </p>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
+                          ))}
                         </div>
+                      </div>
 
-                        <ContrastWarning
-                          bg={colorScheme.background}
-                          text={colorScheme.text}
-                          fix={(text) => {
-                            setColorScheme({ ...colorScheme, text });
-                            setIsCustomColorScheme(true);
-                          }}
-                        />
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Navbar Colors
-                          </label>
-                          <p className="mb-3 text-sm text-gray-500">
-                            Override the default colors for your navigation bar.
-                            Leave empty to use the general color scheme.
-                          </p>
-                          <ContrastWarning
-                            bg={navColors.background || colorScheme.secondary}
-                            text={navColors.text || colorScheme.background}
-                            fix={(text) =>
-                              setNavColors((prev) => ({ ...prev, text }))
-                            }
-                          />
-                          <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {[
-                              {
-                                key: "background" as const,
-                                label: "Background",
-                                hint: "Navbar background fill",
-                              },
-                              {
-                                key: "text" as const,
-                                label: "Text",
-                                hint: "Stall name, links, and icons",
-                              },
-                              {
-                                key: "accent" as const,
-                                label: "Accent",
-                                hint: "Active link highlight and badges",
-                              },
-                            ].map(({ key, label, hint }) => (
-                              <div key={key} className="flex items-start gap-2">
-                                <input
-                                  type="color"
-                                  value={
-                                    navColors[key] ||
-                                    (key === "background"
-                                      ? colorScheme.secondary
-                                      : key === "text"
-                                        ? colorScheme.background
-                                        : colorScheme.primary)
-                                  }
-                                  onChange={(e) =>
-                                    setNavColors((prev) => ({
-                                      ...prev,
-                                      [key]: e.target.value,
-                                    }))
-                                  }
-                                  className="mt-0.5 h-8 w-8 shrink-0 cursor-pointer rounded border-2 border-black"
-                                />
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-medium text-gray-700">
-                                      {label}
-                                    </span>
-                                    <span className="text-xs text-gray-400">
-                                      {navColors[key] || "default"}
-                                    </span>
-                                  </div>
-                                  <p className="text-xs leading-tight text-gray-400">
-                                    {hint}
-                                  </p>
-                                </div>
-                                {navColors[key] && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setNavColors((prev) => ({
-                                        ...prev,
-                                        [key]: "",
-                                      }))
-                                    }
-                                    className="ml-auto text-xs text-gray-400 hover:text-red-500"
-                                    title="Reset to default"
-                                  >
-                                    <XMarkIcon
-                                      aria-hidden="true"
-                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
-                                    />
-                                  </button>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Footer Colors
-                          </label>
-                          <p className="mb-3 text-sm text-gray-500">
-                            Override the default colors for your footer. Leave
-                            empty to use the general color scheme.
-                          </p>
-                          <ContrastWarning
-                            bg={
-                              footerColors.background || colorScheme.secondary
-                            }
-                            text={footerColors.text || colorScheme.background}
-                            fix={(text) =>
-                              setFooterColors((prev) => ({ ...prev, text }))
-                            }
-                          />
-                          <div className="grid grid-cols-1 gap-3 rounded-lg border-2 border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {[
-                              {
-                                key: "background" as const,
-                                label: "Background",
-                                hint: "Footer background fill",
-                              },
-                              {
-                                key: "text" as const,
-                                label: "Text",
-                                hint: "Footer text, links, and labels",
-                              },
-                              {
-                                key: "accent" as const,
-                                label: "Accent",
-                                hint: "Social icons, powered-by link",
-                              },
-                            ].map(({ key, label, hint }) => (
-                              <div key={key} className="flex items-start gap-2">
-                                <input
-                                  type="color"
-                                  value={
-                                    footerColors[key] ||
-                                    (key === "background"
-                                      ? colorScheme.secondary
-                                      : key === "text"
-                                        ? colorScheme.background
-                                        : colorScheme.primary)
-                                  }
-                                  onChange={(e) =>
-                                    setFooterColors((prev) => ({
-                                      ...prev,
-                                      [key]: e.target.value,
-                                    }))
-                                  }
-                                  className="mt-0.5 h-8 w-8 shrink-0 cursor-pointer rounded border-2 border-black"
-                                />
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-medium text-gray-700">
-                                      {label}
-                                    </span>
-                                    <span className="text-xs text-gray-400">
-                                      {footerColors[key] || "default"}
-                                    </span>
-                                  </div>
-                                  <p className="text-xs leading-tight text-gray-400">
-                                    {hint}
-                                  </p>
-                                </div>
-                                {footerColors[key] && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setFooterColors((prev) => ({
-                                        ...prev,
-                                        [key]: "",
-                                      }))
-                                    }
-                                    className="ml-auto text-xs text-gray-400 hover:text-red-500"
-                                    title="Reset to default"
-                                  >
-                                    <XMarkIcon
-                                      aria-hidden="true"
-                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
-                                    />
-                                  </button>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Landing Page Style
-                          </label>
-                          <div className="grid grid-cols-3 gap-3">
-                            {[
-                              {
-                                value: "hero" as const,
-                                label: "Hero",
-                                desc: "Large banner with shop info overlay",
-                              },
-                              {
-                                value: "classic" as const,
-                                label: "Classic",
-                                desc: "Banner image with info below",
-                              },
-                              {
-                                value: "minimal" as const,
-                                label: "Minimal",
-                                desc: "Clean, simple header",
-                              },
-                            ].map((style) => (
-                              <button
-                                key={style.value}
-                                type="button"
-                                onClick={() =>
-                                  handleLandingPageStyleChange(style.value)
-                                }
-                                className={joinClassNames(
-                                  "rounded-lg border-2 p-2 text-center transition-all",
-                                  landingPageStyle === style.value
-                                    ? "shadow-neo border-black"
-                                    : "border-gray-300 hover:border-black"
-                                )}
-                              >
-                                <div className="mb-2 flex justify-center">
-                                  <LandingPagePreviewSvg
-                                    variant={style.value}
-                                  />
-                                </div>
-                                <span className="block text-sm font-bold text-black">
-                                  {style.label}
-                                </span>
-                                <span className="block text-xs leading-tight text-gray-500">
-                                  {style.desc}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Storefront Home Page
-                          </label>
-                          <p className="mb-3 text-xs text-gray-500">
-                            Choose what visitors see at your storefront root.
-                            &quot;Landing page&quot; shows your normal shop
-                            landing. &quot;Single product&quot; serves one
-                            product&apos;s page directly at the root.
-                          </p>
-                          <div className="grid grid-cols-2 gap-3">
-                            {[
-                              {
-                                value: "default" as const,
-                                label: "Landing page",
-                                desc: "Your normal shop landing",
-                              },
-                              {
-                                value: "product" as const,
-                                label: "Single product",
-                                desc: "Feature one product at the root",
-                              },
-                            ].map((mode) => (
-                              <button
-                                key={mode.value}
-                                type="button"
-                                onClick={() => setLandingPageMode(mode.value)}
-                                className={joinClassNames(
-                                  "rounded-lg border-2 p-3 text-center transition-all",
-                                  landingPageMode === mode.value
-                                    ? "shadow-neo border-black"
-                                    : "border-gray-300 hover:border-black"
-                                )}
-                              >
-                                <span className="block text-sm font-bold text-black">
-                                  {mode.label}
-                                </span>
-                                <span className="block text-xs leading-tight text-gray-500">
-                                  {mode.desc}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                          {landingPageMode === "product" && (
-                            <div className="mt-3">
-                              <label className="mb-1 block text-sm font-bold text-black">
-                                Product to feature
-                              </label>
-                              <select
-                                value={landingProductDTag}
-                                onChange={(e) =>
-                                  setLandingProductDTag(e.target.value)
-                                }
-                                className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
-                              >
-                                <option value="">Select a product…</option>
-                                {sellerProducts
-                                  .filter((p) => p.d)
-                                  .map((p) => (
-                                    <option key={p.d} value={p.d as string}>
-                                      {p.title || p.d}
-                                    </option>
-                                  ))}
-                              </select>
-                              {!landingProductDTag && (
-                                <p className="mt-1 text-xs text-amber-600">
-                                  Select a product, or your storefront falls
-                                  back to the normal landing page.
-                                </p>
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Storefront Home Page
+                        </label>
+                        <p className="mb-3 text-xs text-gray-500">
+                          Choose what visitors see at your storefront root.
+                          &quot;Landing page&quot; shows your normal shop
+                          landing. &quot;Single product&quot; serves one
+                          product&apos;s page directly at the root.
+                        </p>
+                        <div className="grid grid-cols-2 gap-3">
+                          {[
+                            {
+                              value: "default" as const,
+                              label: "Landing page",
+                              desc: "Your normal shop landing",
+                            },
+                            {
+                              value: "product" as const,
+                              label: "Single product",
+                              desc: "Feature one product at the root",
+                            },
+                          ].map((mode) => (
+                            <button
+                              key={mode.value}
+                              type="button"
+                              onClick={() => setLandingPageMode(mode.value)}
+                              className={joinClassNames(
+                                "rounded-lg border-2 p-3 text-center transition-all",
+                                landingPageMode === mode.value
+                                  ? "shadow-neo border-black"
+                                  : "border-gray-300 hover:border-black"
                               )}
-                            </div>
-                          )}
+                            >
+                              <span className="block text-sm font-bold text-black">
+                                {mode.label}
+                              </span>
+                              <span className="block text-xs leading-tight text-gray-500">
+                                {mode.desc}
+                              </span>
+                            </button>
+                          ))}
                         </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Product Layout
-                          </label>
-                          <div className="grid grid-cols-3 gap-3">
-                            {[
-                              {
-                                value: "grid" as const,
-                                label: "Grid",
-                                desc: "Products in a grid",
-                              },
-                              {
-                                value: "list" as const,
-                                label: "List",
-                                desc: "Products in a list",
-                              },
-                              {
-                                value: "featured" as const,
-                                label: "Featured",
-                                desc: "Hero product + grid",
-                              },
-                            ].map((layout) => (
-                              <button
-                                key={layout.value}
-                                type="button"
-                                onClick={() =>
-                                  handleProductLayoutChange(layout.value)
-                                }
-                                className={joinClassNames(
-                                  "rounded-lg border-2 p-2 text-center transition-all",
-                                  productLayout === layout.value
-                                    ? "shadow-neo border-black"
-                                    : "border-gray-300 hover:border-black"
-                                )}
-                              >
-                                <div className="mb-2 flex justify-center">
-                                  <ProductLayoutPreviewSvg
-                                    variant={layout.value}
-                                  />
-                                </div>
-                                <span className="block text-sm font-bold text-black">
-                                  {layout.label}
-                                </span>
-                                <span className="block text-xs leading-tight text-gray-500">
-                                  {layout.desc}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Fonts
-                          </label>
-                          <p className="mb-1 text-sm text-gray-500">
-                            Choose a Google Font or upload your own custom font
-                            file for headings and body text.
-                          </p>
-                          <p className="mb-3 text-xs text-gray-400">
-                            Accepted formats: .woff2 (recommended), .woff, .ttf,
-                            .otf. Upload a single font file per slot. For best
-                            results, use a{" "}
-                            <span className="font-medium text-gray-500">
-                              variable font
-                            </span>{" "}
-                            file (one file containing multiple weights). A
-                            single-weight font will work but all text will
-                            render in that one weight (e.g., Regular only).
-                          </p>
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div>
-                              <label className="mb-1 block text-xs font-medium text-gray-500">
-                                Heading Font
-                              </label>
-                              {customFontHeadingUrl ? (
-                                <div className="flex items-center gap-2 rounded-lg border-3 border-black bg-white px-3 py-2">
-                                  <span className="min-w-0 flex-1 truncate text-sm text-black">
-                                    {customFontHeadingName || "Custom font"}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setCustomFontHeadingUrl("");
-                                      setCustomFontHeadingName("");
-                                    }}
-                                    className="shrink-0 text-xs text-gray-400 hover:text-red-500"
-                                  >
-                                    Remove
-                                  </button>
-                                </div>
-                              ) : (
-                                <FontPicker
-                                  label="Heading"
-                                  value={fontHeading}
-                                  onChange={setFontHeading}
-                                  options={GOOGLE_FONT_OPTIONS}
-                                />
-                              )}
-                              {!customFontHeadingUrl && (
-                                <label className="mt-2 flex cursor-pointer items-center gap-1.5 text-xs text-gray-500 hover:text-black">
-                                  <input
-                                    type="file"
-                                    accept=".woff2,.woff,.ttf,.otf"
-                                    className="hidden"
-                                    onChange={(e) =>
-                                      void handleHeadingFontUpload(e)
-                                    }
-                                  />
-                                  {fontUploadingHeading ? (
-                                    <span className="text-xs text-gray-400">
-                                      Uploading...
-                                    </span>
-                                  ) : (
-                                    <>
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth={1.5}
-                                        stroke="currentColor"
-                                        className="h-3.5 w-3.5"
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
-                                        />
-                                      </svg>
-                                      Or upload custom font
-                                    </>
-                                  )}
-                                </label>
-                              )}
-                            </div>
-                            <div>
-                              <label className="mb-1 block text-xs font-medium text-gray-500">
-                                Body Font
-                              </label>
-                              {customFontBodyUrl ? (
-                                <div className="flex items-center gap-2 rounded-lg border-3 border-black bg-white px-3 py-2">
-                                  <span className="min-w-0 flex-1 truncate text-sm text-black">
-                                    {customFontBodyName || "Custom font"}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setCustomFontBodyUrl("");
-                                      setCustomFontBodyName("");
-                                    }}
-                                    className="shrink-0 text-xs text-gray-400 hover:text-red-500"
-                                  >
-                                    Remove
-                                  </button>
-                                </div>
-                              ) : (
-                                <FontPicker
-                                  label="Body"
-                                  value={fontBody}
-                                  onChange={setFontBody}
-                                  options={GOOGLE_FONT_OPTIONS}
-                                />
-                              )}
-                              {!customFontBodyUrl && (
-                                <label className="mt-2 flex cursor-pointer items-center gap-1.5 text-xs text-gray-500 hover:text-black">
-                                  <input
-                                    type="file"
-                                    accept=".woff2,.woff,.ttf,.otf"
-                                    className="hidden"
-                                    onChange={(e) =>
-                                      void handleBodyFontUpload(e)
-                                    }
-                                  />
-                                  {fontUploadingBody ? (
-                                    <span className="text-xs text-gray-400">
-                                      Uploading...
-                                    </span>
-                                  ) : (
-                                    <>
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth={1.5}
-                                        stroke="currentColor"
-                                        className="h-3.5 w-3.5"
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
-                                        />
-                                      </svg>
-                                      Or upload custom font
-                                    </>
-                                  )}
-                                </label>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <TokenEditor
-                          value={designTokens}
-                          onChange={setDesignTokens}
-                        />
-                        <div className="mb-6">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={neoShadows}
-                              onChange={(e) => setNeoShadows(e.target.checked)}
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Neo-brutalist Card Shadows
-                          </label>
-                          <p className="ml-7 text-sm text-gray-500">
-                            Adds a hard offset shadow to bordered cards across
-                            your stall, the same look used on the main Self-sown
-                            marketplace.
-                          </p>
-                        </div>
-
-                        <div className="mb-6">
-                          <PageEditor
-                            palette={colorScheme}
-                            pages={pages}
-                            onChange={setPages}
-                            navLinks={navLinks}
-                            onNavLinksChange={setNavLinks}
-                            sellerProducts={sellerProducts}
-                            shopPubkey={userPubkey}
-                            hasSellerEmail={notificationEmail.trim().length > 0}
-                            showBlogPage={showBlogPage}
-                            blogPageSections={blogPageSections}
-                            onBlogPageSectionsChange={setBlogPageSections}
-                          />
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Navigation Layout
-                          </label>
-                          <p className="mb-3 text-sm text-gray-500">
-                            Control where your logo sits, how your shortcut
-                            links are aligned and spaced, and (when the logo is
-                            stacked) which row holds the cart and sign-in
-                            buttons. Cart and account always stay
-                            right-justified.
-                          </p>
-                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div>
-                              <label className="mb-1 block text-sm font-bold text-black">
-                                Logo position
-                              </label>
-                              <select
-                                value={navLayout.logoPosition || ""}
-                                onChange={(e) =>
-                                  setNavLayout((prev) => ({
-                                    ...prev,
-                                    logoPosition: (e.target.value ||
-                                      undefined) as StorefrontNavLayout["logoPosition"],
-                                  }))
-                                }
-                                className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
-                              >
-                                <option value="">Left (default)</option>
-                                <option value="center">Centered</option>
-                                <option value="above">Above shortcuts</option>
-                                <option value="below">Below shortcuts</option>
-                              </select>
-                            </div>
-                            <div>
-                              <label className="mb-1 block text-sm font-bold text-black">
-                                Shortcut alignment
-                              </label>
-                              <select
-                                value={navLayout.linkAlignment || ""}
-                                onChange={(e) =>
-                                  setNavLayout((prev) => ({
-                                    ...prev,
-                                    linkAlignment: (e.target.value ||
-                                      undefined) as StorefrontNavLayout["linkAlignment"],
-                                  }))
-                                }
-                                className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
-                              >
-                                <option value="">Default</option>
-                                <option value="left">Left</option>
-                                <option value="center">Center</option>
-                                <option value="right">Right</option>
-                              </select>
-                            </div>
-                            <div>
-                              <label className="mb-1 block text-sm font-bold text-black">
-                                Shortcut spacing
-                              </label>
-                              <select
-                                value={navLayout.linkSpacing || ""}
-                                onChange={(e) =>
-                                  setNavLayout((prev) => ({
-                                    ...prev,
-                                    linkSpacing: (e.target.value ||
-                                      undefined) as StorefrontNavLayout["linkSpacing"],
-                                  }))
-                                }
-                                className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
-                              >
-                                <option value="">Normal (default)</option>
-                                <option value="compact">Compact</option>
-                                <option value="spacious">Spacious</option>
-                              </select>
-                            </div>
-                            {(navLayout.logoPosition === "above" ||
-                              navLayout.logoPosition === "below") && (
-                              <div>
-                                <label className="mb-1 block text-sm font-bold text-black">
-                                  Cart &amp; sign-in row
-                                </label>
-                                <select
-                                  value={navLayout.utilityPosition || ""}
-                                  onChange={(e) =>
-                                    setNavLayout((prev) => ({
-                                      ...prev,
-                                      utilityPosition: (e.target.value ||
-                                        undefined) as StorefrontNavLayout["utilityPosition"],
-                                    }))
-                                  }
-                                  className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
-                                >
-                                  <option value="">
-                                    Logo&apos;s row (default)
+                        {landingPageMode === "product" && (
+                          <div className="mt-3">
+                            <label className="mb-1 block text-sm font-bold text-black">
+                              Product to feature
+                            </label>
+                            <select
+                              value={landingProductDTag}
+                              onChange={(e) =>
+                                setLandingProductDTag(e.target.value)
+                              }
+                              className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
+                            >
+                              <option value="">Select a product…</option>
+                              {sellerProducts
+                                .filter((p) => p.d)
+                                .map((p) => (
+                                  <option key={p.d} value={p.d as string}>
+                                    {p.title || p.d}
                                   </option>
-                                  <option value="top">Top row</option>
-                                  <option value="bottom">Bottom row</option>
-                                </select>
-                              </div>
+                                ))}
+                            </select>
+                            {!landingProductDTag && (
+                              <p className="mt-1 text-xs text-amber-600">
+                                Select a product, or your storefront falls back
+                                to the normal landing page.
+                              </p>
                             )}
                           </div>
-                          <div className="mt-3 space-y-3">
-                            <div>
-                              <label className="flex items-center gap-3 text-sm font-bold text-black">
-                                <input
-                                  type="checkbox"
-                                  checked={navLayout.transparent === true}
-                                  onChange={(e) =>
-                                    setNavLayout((prev) => ({
-                                      ...prev,
-                                      transparent:
-                                        e.target.checked || undefined,
-                                    }))
-                                  }
-                                  className="ss-toggle h-4 w-4 rounded border-gray-300"
+                        )}
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Product Layout
+                        </label>
+                        <div className="grid grid-cols-3 gap-3">
+                          {[
+                            {
+                              value: "grid" as const,
+                              label: "Grid",
+                              desc: "Products in a grid",
+                            },
+                            {
+                              value: "list" as const,
+                              label: "List",
+                              desc: "Products in a list",
+                            },
+                            {
+                              value: "featured" as const,
+                              label: "Featured",
+                              desc: "Hero product + grid",
+                            },
+                          ].map((layout) => (
+                            <button
+                              key={layout.value}
+                              type="button"
+                              onClick={() =>
+                                handleProductLayoutChange(layout.value)
+                              }
+                              className={joinClassNames(
+                                "rounded-lg border-2 p-2 text-center transition-all",
+                                productLayout === layout.value
+                                  ? "shadow-neo border-black"
+                                  : "border-gray-300 hover:border-black"
+                              )}
+                            >
+                              <div className="mb-2 flex justify-center">
+                                <ProductLayoutPreviewSvg
+                                  variant={layout.value}
                                 />
-                                Transparent over top banner
-                              </label>
-                              <p className="ml-7 text-xs text-gray-500">
-                                Blends the nav bar into your landing page&apos;s
-                                opening banner or hero, turning solid as
-                                visitors scroll. Only applies when your landing
-                                page starts with a banner or hero section.
-                              </p>
-                            </div>
-                            <div>
-                              <label className="flex items-center gap-3 text-sm font-bold text-black">
+                              </div>
+                              <span className="block text-sm font-bold text-black">
+                                {layout.label}
+                              </span>
+                              <span className="block text-xs leading-tight text-gray-500">
+                                {layout.desc}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Fonts
+                        </label>
+                        <p className="mb-1 text-sm text-gray-500">
+                          Choose a Google Font or upload your own custom font
+                          file for headings and body text.
+                        </p>
+                        <p className="mb-3 text-xs text-gray-400">
+                          Accepted formats: .woff2 (recommended), .woff, .ttf,
+                          .otf. Upload a single font file per slot. For best
+                          results, use a{" "}
+                          <span className="font-medium text-gray-500">
+                            variable font
+                          </span>{" "}
+                          file (one file containing multiple weights). A
+                          single-weight font will work but all text will render
+                          in that one weight (e.g., Regular only).
+                        </p>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              Heading Font
+                            </label>
+                            {customFontHeadingUrl ? (
+                              <div className="flex items-center gap-2 rounded-lg border-3 border-black bg-white px-3 py-2">
+                                <span className="min-w-0 flex-1 truncate text-sm text-black">
+                                  {customFontHeadingName || "Custom font"}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCustomFontHeadingUrl("");
+                                    setCustomFontHeadingName("");
+                                  }}
+                                  className="shrink-0 text-xs text-gray-400 hover:text-red-500"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            ) : (
+                              <FontPicker
+                                label="Heading"
+                                value={fontHeading}
+                                onChange={setFontHeading}
+                                options={GOOGLE_FONT_OPTIONS}
+                              />
+                            )}
+                            {!customFontHeadingUrl && (
+                              <label className="mt-2 flex cursor-pointer items-center gap-1.5 text-xs text-gray-500 hover:text-black">
                                 <input
-                                  type="checkbox"
-                                  checked={navLayout.hideOnScroll === true}
+                                  type="file"
+                                  accept=".woff2,.woff,.ttf,.otf"
+                                  className="hidden"
                                   onChange={(e) =>
-                                    setNavLayout((prev) => ({
-                                      ...prev,
-                                      hideOnScroll:
-                                        e.target.checked || undefined,
-                                    }))
+                                    void handleHeadingFontUpload(e)
                                   }
-                                  className="ss-toggle h-4 w-4 rounded border-gray-300"
                                 />
-                                Hide while scrolling down
+                                {fontUploadingHeading ? (
+                                  <span className="text-xs text-gray-400">
+                                    Uploading...
+                                  </span>
+                                ) : (
+                                  <>
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      strokeWidth={1.5}
+                                      stroke="currentColor"
+                                      className="h-3.5 w-3.5"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
+                                      />
+                                    </svg>
+                                    Or upload custom font
+                                  </>
+                                )}
                               </label>
-                              <p className="ml-7 text-xs text-gray-500">
-                                Slides the nav bar out of the way as visitors
-                                scroll down; it returns the moment they scroll
-                                back up.
-                              </p>
-                            </div>
+                            )}
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              Body Font
+                            </label>
+                            {customFontBodyUrl ? (
+                              <div className="flex items-center gap-2 rounded-lg border-3 border-black bg-white px-3 py-2">
+                                <span className="min-w-0 flex-1 truncate text-sm text-black">
+                                  {customFontBodyName || "Custom font"}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCustomFontBodyUrl("");
+                                    setCustomFontBodyName("");
+                                  }}
+                                  className="shrink-0 text-xs text-gray-400 hover:text-red-500"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            ) : (
+                              <FontPicker
+                                label="Body"
+                                value={fontBody}
+                                onChange={setFontBody}
+                                options={GOOGLE_FONT_OPTIONS}
+                              />
+                            )}
+                            {!customFontBodyUrl && (
+                              <label className="mt-2 flex cursor-pointer items-center gap-1.5 text-xs text-gray-500 hover:text-black">
+                                <input
+                                  type="file"
+                                  accept=".woff2,.woff,.ttf,.otf"
+                                  className="hidden"
+                                  onChange={(e) => void handleBodyFontUpload(e)}
+                                />
+                                {fontUploadingBody ? (
+                                  <span className="text-xs text-gray-400">
+                                    Uploading...
+                                  </span>
+                                ) : (
+                                  <>
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      strokeWidth={1.5}
+                                      stroke="currentColor"
+                                      className="h-3.5 w-3.5"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
+                                      />
+                                    </svg>
+                                    Or upload custom font
+                                  </>
+                                )}
+                              </label>
+                            )}
                           </div>
                         </div>
+                      </div>
 
-                        <div className="mb-6">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={!hideShopLink}
+                      <TokenEditor
+                        value={designTokens}
+                        onChange={setDesignTokens}
+                      />
+                      <div className="mb-6">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={!paidLocked && neoShadows}
+                            disabled={paidLocked}
+                            onChange={(e) => setNeoShadows(e.target.checked)}
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Neo-brutalist Card Shadows{" "}
+                          <HerdOnly locked={paidLocked} />
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Adds a hard offset shadow to bordered cards across
+                          your stall, the same look used on the main Self-sown
+                          marketplace.
+                        </p>
+                      </div>
+
+                      <div className="mb-6">
+                        <PageEditor
+                          palette={colorScheme}
+                          pages={pages}
+                          onChange={setPages}
+                          navLinks={navLinks}
+                          onNavLinksChange={setNavLinks}
+                          sellerProducts={sellerProducts}
+                          shopPubkey={userPubkey}
+                          hasSellerEmail={notificationEmail.trim().length > 0}
+                          showBlogPage={showBlogPage}
+                          blogPageSections={blogPageSections}
+                          onBlogPageSectionsChange={setBlogPageSections}
+                        />
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Navigation Layout
+                        </label>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Control where your logo sits, how your shortcut links
+                          are aligned and spaced, and (when the logo is stacked)
+                          which row holds the cart and sign-in buttons. Cart and
+                          account always stay right-justified.
+                        </p>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1 block text-sm font-bold text-black">
+                              Logo position
+                            </label>
+                            <select
+                              value={navLayout.logoPosition || ""}
                               onChange={(e) =>
-                                setHideShopLink(!e.target.checked)
+                                setNavLayout((prev) => ({
+                                  ...prev,
+                                  logoPosition: (e.target.value ||
+                                    undefined) as StorefrontNavLayout["logoPosition"],
+                                }))
                               }
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Show Shop Link in Navigation
-                          </label>
-                          <p className="ml-7 text-sm text-gray-500">
-                            Show the built-in &quot;Shop&quot; link in your
-                            storefront navigation bar, which opens your full
-                            product listing. Turn this off to hide it (your
-                            products can still be featured on your home page or
-                            custom pages).
-                          </p>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={showCommunityPage}
-                              onChange={(e) =>
-                                setShowCommunityPage(e.target.checked)
-                              }
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Show Community Page
-                          </label>
-                          <p className="ml-7 text-sm text-gray-500">
-                            Enable a community page on your storefront that
-                            displays your community feed. A
-                            &quot;Community&quot; link will be added to your
-                            storefront navigation bar.
-                          </p>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={showWalletPage}
-                              onChange={(e) =>
-                                setShowWalletPage(e.target.checked)
-                              }
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Show Bitcoin Wallet Page
-                          </label>
-                          <p className="ml-7 text-sm text-gray-500">
-                            Enable a Bitcoin wallet page on your storefront for
-                            Cashu ecash payments. A &quot;Wallet&quot; link will
-                            be added to your storefront navigation bar.
-                          </p>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={showBlogPage}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                setShowBlogPage(checked);
-                                if (checked && blogPageSections.length === 0) {
-                                  setBlogPageSections([
-                                    {
-                                      id: `section-${Date.now()}`,
-                                      type: "blog",
-                                      enabled: true,
-                                    },
-                                  ]);
-                                }
-                              }}
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Show Blog Page
-                          </label>
-                          <p className="ml-7 text-sm text-gray-500">
-                            Enable a blog page on your storefront to share posts
-                            and updates. A &quot;Blog&quot; link will be added
-                            to your storefront navigation bar, and you can
-                            customize the blog index page from the Pages section
-                            above.
-                          </p>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={assistantBuyers}
-                              onChange={(e) =>
-                                setAssistantBuyers(e.target.checked)
-                              }
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Show AI Assistant to Shoppers
-                          </label>
-                          <p className="ml-7 text-sm text-gray-500">
-                            Adds a chat bubble to your storefront that helps
-                            visitors browse your products, reviews, and discount
-                            codes. It can only see your public catalog — never
-                            your account or orders. On by default — turn off to
-                            hide it.
-                          </p>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={assistantSeller}
-                              onChange={(e) =>
-                                setAssistantSeller(e.target.checked)
-                              }
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Show AI Assistant to Me on My Storefront
-                          </label>
-                          <p className="ml-7 text-sm text-gray-500">
-                            Shows your own seller assistant while you browse
-                            your storefront. Turn off to hide it there — it
-                            stays available everywhere else in the app.
-                          </p>
-                        </div>
-
-                        <div className="mb-6 rounded-lg border-2 border-gray-200 p-4">
-                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                            <input
-                              type="checkbox"
-                              checked={emailPopup.enabled}
-                              onChange={(e) =>
-                                setEmailPopup({
-                                  ...emailPopup,
-                                  enabled: e.target.checked,
-                                })
-                              }
-                              className="ss-toggle h-4 w-4 rounded border-gray-300"
-                            />
-                            Email Capture Popup
-                          </label>
-                          <p className="mb-3 ml-7 text-sm text-gray-500">
-                            Show a popup to new visitors offering a discount
-                            code in exchange for their email address. Optionally
-                            add interactive question flows before the capture
-                            step.
-                          </p>
-                          <p className="mb-3 ml-7 text-sm">
-                            <a
-                              href="/orders?tab=contacts"
-                              className="font-semibold text-blue-600 hover:underline"
+                              className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
                             >
-                              View captured contacts →
-                            </a>
-                          </p>
+                              <option value="">Left (default)</option>
+                              <option value="center">Centered</option>
+                              <option value="above">Above shortcuts</option>
+                              <option value="below">Below shortcuts</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-sm font-bold text-black">
+                              Shortcut alignment
+                            </label>
+                            <select
+                              value={navLayout.linkAlignment || ""}
+                              onChange={(e) =>
+                                setNavLayout((prev) => ({
+                                  ...prev,
+                                  linkAlignment: (e.target.value ||
+                                    undefined) as StorefrontNavLayout["linkAlignment"],
+                                }))
+                              }
+                              className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
+                            >
+                              <option value="">Default</option>
+                              <option value="left">Left</option>
+                              <option value="center">Center</option>
+                              <option value="right">Right</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-sm font-bold text-black">
+                              Shortcut spacing
+                            </label>
+                            <select
+                              value={navLayout.linkSpacing || ""}
+                              onChange={(e) =>
+                                setNavLayout((prev) => ({
+                                  ...prev,
+                                  linkSpacing: (e.target.value ||
+                                    undefined) as StorefrontNavLayout["linkSpacing"],
+                                }))
+                              }
+                              className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
+                            >
+                              <option value="">Normal (default)</option>
+                              <option value="compact">Compact</option>
+                              <option value="spacious">Spacious</option>
+                            </select>
+                          </div>
+                          {(navLayout.logoPosition === "above" ||
+                            navLayout.logoPosition === "below") && (
+                            <div>
+                              <label className="mb-1 block text-sm font-bold text-black">
+                                Cart &amp; sign-in row
+                              </label>
+                              <select
+                                value={navLayout.utilityPosition || ""}
+                                onChange={(e) =>
+                                  setNavLayout((prev) => ({
+                                    ...prev,
+                                    utilityPosition: (e.target.value ||
+                                      undefined) as StorefrontNavLayout["utilityPosition"],
+                                  }))
+                                }
+                                className="w-full rounded-lg border-2 border-black bg-white p-2 text-sm text-black"
+                              >
+                                <option value="">
+                                  Logo&apos;s row (default)
+                                </option>
+                                <option value="top">Top row</option>
+                                <option value="bottom">Bottom row</option>
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                        <div className="mt-3 space-y-3">
+                          <div>
+                            <label className="flex items-center gap-3 text-sm font-bold text-black">
+                              <input
+                                type="checkbox"
+                                checked={
+                                  !paidLocked && navLayout.transparent === true
+                                }
+                                disabled={paidLocked}
+                                onChange={(e) =>
+                                  setNavLayout((prev) => ({
+                                    ...prev,
+                                    transparent: e.target.checked || undefined,
+                                  }))
+                                }
+                                className="ss-toggle h-4 w-4 rounded border-gray-300"
+                              />
+                              Transparent over top banner{" "}
+                              <HerdOnly locked={paidLocked} />
+                            </label>
+                            <p className="ml-7 text-xs text-gray-500">
+                              Blends the nav bar into your landing page&apos;s
+                              opening banner or hero, turning solid as visitors
+                              scroll. Only applies when your landing page starts
+                              with a banner or hero section.
+                            </p>
+                          </div>
+                          <div>
+                            <label className="flex items-center gap-3 text-sm font-bold text-black">
+                              <input
+                                type="checkbox"
+                                checked={
+                                  !paidLocked && navLayout.hideOnScroll === true
+                                }
+                                disabled={paidLocked}
+                                onChange={(e) =>
+                                  setNavLayout((prev) => ({
+                                    ...prev,
+                                    hideOnScroll: e.target.checked || undefined,
+                                  }))
+                                }
+                                className="ss-toggle h-4 w-4 rounded border-gray-300"
+                              />
+                              Hide while scrolling down{" "}
+                              <HerdOnly locked={paidLocked} />
+                            </label>
+                            <p className="ml-7 text-xs text-gray-500">
+                              Slides the nav bar out of the way as visitors
+                              scroll down; it returns the moment they scroll
+                              back up.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
 
-                          {emailPopup.enabled && (
-                            <div className="ml-7 space-y-4 border-t border-gray-100 pt-4">
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Display Style
-                                </label>
-                                <div className="flex gap-2">
-                                  {(
-                                    [
-                                      { value: "modal", label: "Modal" },
-                                      {
-                                        value: "fullscreen",
-                                        label: "Full screen",
-                                      },
-                                    ] as const
-                                  ).map((opt) => {
-                                    const active =
-                                      (emailPopup.displayMode || "modal") ===
-                                      opt.value;
-                                    return (
-                                      <button
-                                        key={opt.value}
-                                        type="button"
-                                        onClick={() =>
-                                          setEmailPopup({
-                                            ...emailPopup,
-                                            displayMode: opt.value,
-                                          })
-                                        }
-                                        className={joinClassNames(
-                                          "flex-1 rounded-lg border-2 px-3 py-2 text-sm font-bold transition-colors",
-                                          active
-                                            ? "border-black bg-black text-white"
-                                            : "border-gray-300 bg-white text-black hover:border-black"
-                                        )}
-                                      >
-                                        {opt.label}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                                <p className="mt-1 text-xs text-gray-500">
-                                  Modal shows a centered card over a dimmed
-                                  page. Full screen covers the whole page with
-                                  your text, buttons, and background image.
-                                </p>
-                              </div>
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Discount Percentage
-                                </label>
-                                <div className="flex items-center gap-2">
-                                  <Input
-                                    type="number"
-                                    min={0}
-                                    max={100}
-                                    classNames={{
-                                      inputWrapper:
-                                        "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black w-24",
-                                      input: "text-base !text-black",
-                                    }}
-                                    variant="bordered"
-                                    value={String(
-                                      emailPopup.discountPercentage
-                                    )}
-                                    onChange={(e) =>
-                                      setEmailPopup({
-                                        ...emailPopup,
-                                        discountPercentage: Math.min(
-                                          100,
-                                          Math.max(
-                                            0,
-                                            parseInt(e.target.value) || 0
-                                          )
-                                        ),
-                                      })
-                                    }
-                                  />
-                                  <span className="text-sm font-medium text-gray-600">
-                                    % off products
-                                  </span>
-                                </div>
-                                <p className="mt-1 text-xs text-gray-500">
-                                  Set to 0 if you only want this welcome code to
-                                  discount shipping.
-                                </p>
-                              </div>
+                      <div className="mb-6">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={paidLocked || !hideShopLink}
+                            disabled={paidLocked}
+                            onChange={(e) => setHideShopLink(!e.target.checked)}
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Show Shop Link in Navigation{" "}
+                          <HerdOnly locked={paidLocked} />
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Show the built-in &quot;Shop&quot; link in your
+                          storefront navigation bar, which opens your full
+                          product listing. Turn this off to hide it (your
+                          products can still be featured on your home page or
+                          custom pages).
+                        </p>
+                      </div>
 
-                              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                                <label className="flex items-center gap-3 text-sm font-semibold text-black">
-                                  <input
-                                    type="checkbox"
-                                    checked={
-                                      (emailPopup.shippingDiscountType ||
-                                        "none") !== "none"
-                                    }
-                                    onChange={(e) =>
-                                      setEmailPopup({
-                                        ...emailPopup,
-                                        shippingDiscountType: e.target.checked
-                                          ? "free"
-                                          : "none",
-                                        shippingDiscountValue: e.target.checked
-                                          ? emailPopup.shippingDiscountValue ||
-                                            0
-                                          : 0,
-                                      })
-                                    }
-                                    className="ss-toggle h-4 w-4 rounded border-gray-300"
-                                  />
-                                  Also discount shipping
-                                </label>
-                                {(emailPopup.shippingDiscountType || "none") !==
-                                  "none" && (
-                                  <div className="mt-3 ml-7 space-y-2">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <select
-                                        className="rounded border border-gray-300 bg-white px-2 py-1 text-sm text-black"
-                                        value={
-                                          emailPopup.shippingDiscountType ||
-                                          "free"
-                                        }
-                                        onChange={(e) =>
-                                          setEmailPopup({
-                                            ...emailPopup,
-                                            shippingDiscountType: e.target
-                                              .value as
-                                              | "free"
-                                              | "percent"
-                                              | "fixed",
-                                            shippingDiscountValue:
-                                              e.target.value === "free"
-                                                ? 0
-                                                : emailPopup.shippingDiscountValue ||
-                                                  0,
-                                          })
-                                        }
-                                      >
-                                        <option value="free">
-                                          Free shipping
-                                        </option>
-                                        <option value="percent">
-                                          % off shipping
-                                        </option>
-                                        <option value="fixed">
-                                          Flat amount off shipping
-                                        </option>
-                                      </select>
-                                      {emailPopup.shippingDiscountType !==
-                                        "free" && (
-                                        <>
-                                          <Input
-                                            type="number"
-                                            min={0}
-                                            max={
-                                              emailPopup.shippingDiscountType ===
-                                              "percent"
-                                                ? 100
-                                                : undefined
-                                            }
-                                            step={
-                                              emailPopup.shippingDiscountType ===
-                                              "fixed"
-                                                ? 0.01
-                                                : 1
-                                            }
-                                            classNames={{
-                                              inputWrapper:
-                                                "border-3 border-black rounded-lg bg-white shadow-none w-28",
-                                              input: "text-base !text-black",
-                                            }}
-                                            variant="bordered"
-                                            value={String(
-                                              emailPopup.shippingDiscountValue ||
-                                                ""
-                                            )}
-                                            onChange={(e) =>
-                                              setEmailPopup({
-                                                ...emailPopup,
-                                                shippingDiscountValue:
-                                                  parseFloat(e.target.value) ||
-                                                  0,
-                                              })
-                                            }
-                                          />
-                                          <span className="text-sm text-gray-600">
-                                            {emailPopup.shippingDiscountType ===
-                                            "percent"
-                                              ? "% off shipping"
-                                              : "off shipping (in buyer's cart currency)"}
-                                          </span>
-                                        </>
+                      <div className="mb-6">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={showCommunityPage}
+                            onChange={(e) =>
+                              setShowCommunityPage(e.target.checked)
+                            }
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Show Community Page
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Enable a community page on your storefront that
+                          displays your community feed. A &quot;Community&quot;
+                          link will be added to your storefront navigation bar.
+                        </p>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={!paidLocked && showWalletPage}
+                            disabled={paidLocked}
+                            onChange={(e) =>
+                              setShowWalletPage(e.target.checked)
+                            }
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Show Bitcoin Wallet Page{" "}
+                          <HerdOnly locked={paidLocked} />
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Enable a Bitcoin wallet page on your storefront for
+                          Cashu ecash payments. A &quot;Wallet&quot; link will
+                          be added to your storefront navigation bar.
+                        </p>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={!paidLocked && showBlogPage}
+                            disabled={paidLocked}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setShowBlogPage(checked);
+                              if (checked && blogPageSections.length === 0) {
+                                setBlogPageSections([
+                                  {
+                                    id: `section-${Date.now()}`,
+                                    type: "blog",
+                                    enabled: true,
+                                  },
+                                ]);
+                              }
+                            }}
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Show Blog Page <HerdOnly locked={paidLocked} />
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Enable a blog page on your storefront to share posts
+                          and updates. A &quot;Blog&quot; link will be added to
+                          your storefront navigation bar, and you can customize
+                          the blog index page from the Pages section above.
+                        </p>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={assistantBuyers}
+                            disabled={paidLocked}
+                            onChange={(e) =>
+                              setAssistantBuyers(e.target.checked)
+                            }
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Show AI Assistant to Shoppers{" "}
+                          <HerdOnly locked={paidLocked} />
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Adds a chat bubble to your storefront that helps
+                          visitors browse your products, reviews, and discount
+                          codes. It can only see your public catalog — never
+                          your account or orders. On by default — turn off to
+                          hide it.
+                        </p>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={!paidLocked && assistantSeller}
+                            disabled={paidLocked}
+                            onChange={(e) =>
+                              setAssistantSeller(e.target.checked)
+                            }
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Show AI Assistant to Me on My Storefront{" "}
+                          <HerdOnly locked={paidLocked} />
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Shows your own seller assistant while you browse your
+                          storefront. Turn off to hide it there — it stays
+                          available everywhere else in the app.
+                        </p>
+                      </div>
+
+                      <div className="mb-6 rounded-lg border-2 border-gray-200 p-4">
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={!paidLocked && emailPopup.enabled}
+                            disabled={paidLocked}
+                            onChange={(e) =>
+                              setEmailPopup({
+                                ...emailPopup,
+                                enabled: e.target.checked,
+                              })
+                            }
+                            className="ss-toggle h-4 w-4 rounded border-gray-300"
+                          />
+                          Email Capture Popup <HerdOnly locked={paidLocked} />
+                        </label>
+                        <p className="mb-3 ml-7 text-sm text-gray-500">
+                          Show a popup to new visitors offering a discount code
+                          in exchange for their email address. Optionally add
+                          interactive question flows before the capture step.
+                        </p>
+                        <p className="mb-3 ml-7 text-sm">
+                          <a
+                            href="/orders?tab=contacts"
+                            className="font-semibold text-blue-600 hover:underline"
+                          >
+                            View captured contacts →
+                          </a>
+                        </p>
+
+                        {!paidLocked && emailPopup.enabled && (
+                          <div className="ml-7 space-y-4 border-t border-gray-100 pt-4">
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Display Style
+                              </label>
+                              <div className="flex gap-2">
+                                {(
+                                  [
+                                    { value: "modal", label: "Modal" },
+                                    {
+                                      value: "fullscreen",
+                                      label: "Full screen",
+                                    },
+                                  ] as const
+                                ).map((opt) => {
+                                  const active =
+                                    (emailPopup.displayMode || "modal") ===
+                                    opt.value;
+                                  return (
+                                    <button
+                                      key={opt.value}
+                                      type="button"
+                                      onClick={() =>
+                                        setEmailPopup({
+                                          ...emailPopup,
+                                          displayMode: opt.value,
+                                        })
+                                      }
+                                      className={joinClassNames(
+                                        "flex-1 rounded-lg border-2 px-3 py-2 text-sm font-bold transition-colors",
+                                        active
+                                          ? "border-black bg-black text-white"
+                                          : "border-gray-300 bg-white text-black hover:border-black"
                                       )}
-                                    </div>
-                                  </div>
-                                )}
+                                    >
+                                      {opt.label}
+                                    </button>
+                                  );
+                                })}
                               </div>
-
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Headline (optional)
-                                </label>
+                              <p className="mt-1 text-xs text-gray-500">
+                                Modal shows a centered card over a dimmed page.
+                                Full screen covers the whole page with your
+                                text, buttons, and background image.
+                              </p>
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Discount Percentage
+                              </label>
+                              <div className="flex items-center gap-2">
                                 <Input
+                                  type="number"
+                                  min={0}
+                                  max={100}
                                   classNames={{
                                     inputWrapper:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black w-24",
                                     input: "text-base !text-black",
                                   }}
                                   variant="bordered"
-                                  fullWidth
-                                  placeholder={`Get ${emailPopup.discountPercentage}% Off Your First Order`}
-                                  value={emailPopup.headline || ""}
+                                  value={String(emailPopup.discountPercentage)}
                                   onChange={(e) =>
                                     setEmailPopup({
                                       ...emailPopup,
-                                      headline: e.target.value || undefined,
+                                      discountPercentage: Math.min(
+                                        100,
+                                        Math.max(
+                                          0,
+                                          parseInt(e.target.value) || 0
+                                        )
+                                      ),
                                     })
                                   }
                                 />
+                                <span className="text-sm font-medium text-gray-600">
+                                  % off products
+                                </span>
                               </div>
+                              <p className="mt-1 text-xs text-gray-500">
+                                Set to 0 if you only want this welcome code to
+                                discount shipping.
+                              </p>
+                            </div>
 
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Subtext (optional)
-                                </label>
-                                <Input
-                                  classNames={{
-                                    inputWrapper:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                    input: "text-base !text-black",
-                                  }}
-                                  variant="bordered"
-                                  fullWidth
-                                  placeholder="Sign up to receive an exclusive discount code."
-                                  value={emailPopup.subtext || ""}
+                            <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+                              <label className="flex items-center gap-3 text-sm font-semibold text-black">
+                                <input
+                                  type="checkbox"
+                                  checked={
+                                    (emailPopup.shippingDiscountType ||
+                                      "none") !== "none"
+                                  }
                                   onChange={(e) =>
                                     setEmailPopup({
                                       ...emailPopup,
-                                      subtext: e.target.value || undefined,
+                                      shippingDiscountType: e.target.checked
+                                        ? "free"
+                                        : "none",
+                                      shippingDiscountValue: e.target.checked
+                                        ? emailPopup.shippingDiscountValue || 0
+                                        : 0,
                                     })
                                   }
+                                  className="ss-toggle h-4 w-4 rounded border-gray-300"
                                 />
-                              </div>
-
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Button Text (optional)
-                                </label>
-                                <Input
-                                  classNames={{
-                                    inputWrapper:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                    input: "text-base !text-black",
-                                  }}
-                                  variant="bordered"
-                                  fullWidth
-                                  placeholder="Get My Discount"
-                                  value={emailPopup.buttonText || ""}
-                                  onChange={(e) =>
-                                    setEmailPopup({
-                                      ...emailPopup,
-                                      buttonText: e.target.value || undefined,
-                                    })
-                                  }
-                                />
-                              </div>
-
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Success Message (optional)
-                                </label>
-                                <Input
-                                  classNames={{
-                                    inputWrapper:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                    input: "text-base !text-black",
-                                  }}
-                                  variant="bordered"
-                                  fullWidth
-                                  placeholder="Check your email for your discount code!"
-                                  value={emailPopup.successMessage || ""}
-                                  onChange={(e) =>
-                                    setEmailPopup({
-                                      ...emailPopup,
-                                      successMessage:
-                                        e.target.value || undefined,
-                                    })
-                                  }
-                                />
-                              </div>
-
-                              <div className="flex flex-col gap-2">
-                                <label className="flex items-center gap-3 text-sm font-semibold text-black">
-                                  <input
-                                    type="checkbox"
-                                    checked={emailPopup.collectPhone || false}
-                                    onChange={(e) =>
-                                      setEmailPopup({
-                                        ...emailPopup,
-                                        collectPhone: e.target.checked,
-                                        requirePhone: e.target.checked
-                                          ? emailPopup.requirePhone
-                                          : false,
-                                      })
-                                    }
-                                    className="ss-toggle h-4 w-4 rounded border-gray-300"
-                                  />
-                                  Collect phone number
-                                </label>
-                                {emailPopup.collectPhone && (
-                                  <label className="ml-7 flex items-center gap-3 text-sm text-gray-600">
-                                    <input
-                                      type="checkbox"
-                                      checked={emailPopup.requirePhone || false}
+                                Also discount shipping
+                              </label>
+                              {(emailPopup.shippingDiscountType || "none") !==
+                                "none" && (
+                                <div className="mt-3 ml-7 space-y-2">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <select
+                                      className="rounded border border-gray-300 bg-white px-2 py-1 text-sm text-black"
+                                      value={
+                                        emailPopup.shippingDiscountType ||
+                                        "free"
+                                      }
                                       onChange={(e) =>
                                         setEmailPopup({
                                           ...emailPopup,
-                                          requirePhone: e.target.checked,
+                                          shippingDiscountType: e.target
+                                            .value as
+                                            | "free"
+                                            | "percent"
+                                            | "fixed",
+                                          shippingDiscountValue:
+                                            e.target.value === "free"
+                                              ? 0
+                                              : emailPopup.shippingDiscountValue ||
+                                                0,
                                         })
                                       }
-                                      className="ss-toggle h-4 w-4 rounded border-gray-300"
-                                    />
-                                    Make phone number required
-                                  </label>
-                                )}
-                              </div>
-
-                              <div className="border-t border-gray-200 pt-4">
-                                <label className="mb-3 block text-sm font-bold text-black">
-                                  Popup Styling
-                                </label>
-                                <div className="space-y-3">
-                                  <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                      <label className="mb-1 block text-xs font-semibold text-gray-600">
-                                        Background Color
-                                      </label>
-                                      <div className="flex items-center gap-2">
-                                        <input
-                                          type="color"
-                                          value={
-                                            emailPopup.style?.backgroundColor ||
-                                            colorScheme.background
+                                    >
+                                      <option value="free">
+                                        Free shipping
+                                      </option>
+                                      <option value="percent">
+                                        % off shipping
+                                      </option>
+                                      <option value="fixed">
+                                        Flat amount off shipping
+                                      </option>
+                                    </select>
+                                    {emailPopup.shippingDiscountType !==
+                                      "free" && (
+                                      <>
+                                        <Input
+                                          type="number"
+                                          min={0}
+                                          max={
+                                            emailPopup.shippingDiscountType ===
+                                            "percent"
+                                              ? 100
+                                              : undefined
                                           }
+                                          step={
+                                            emailPopup.shippingDiscountType ===
+                                            "fixed"
+                                              ? 0.01
+                                              : 1
+                                          }
+                                          classNames={{
+                                            inputWrapper:
+                                              "border-3 border-black rounded-lg bg-white shadow-none w-28",
+                                            input: "text-base !text-black",
+                                          }}
+                                          variant="bordered"
+                                          value={String(
+                                            emailPopup.shippingDiscountValue ||
+                                              ""
+                                          )}
                                           onChange={(e) =>
                                             setEmailPopup({
                                               ...emailPopup,
-                                              style: {
-                                                ...emailPopup.style,
-                                                backgroundColor: e.target.value,
-                                              },
+                                              shippingDiscountValue:
+                                                parseFloat(e.target.value) || 0,
                                             })
                                           }
-                                          className="h-8 w-8 cursor-pointer rounded border"
                                         />
-                                        <span className="text-xs text-gray-400">
-                                          {emailPopup.style?.backgroundColor ||
-                                            "default"}
+                                        <span className="text-sm text-gray-600">
+                                          {emailPopup.shippingDiscountType ===
+                                          "percent"
+                                            ? "% off shipping"
+                                            : "off shipping (in buyer's cart currency)"}
                                         </span>
-                                        {emailPopup.style?.backgroundColor && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              setEmailPopup({
-                                                ...emailPopup,
-                                                style: {
-                                                  ...emailPopup.style,
-                                                  backgroundColor: undefined,
-                                                },
-                                              })
-                                            }
-                                            className="text-xs text-red-400 hover:text-red-600"
-                                          >
-                                            <XMarkIcon
-                                              aria-hidden="true"
-                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
-                                            />
-                                          </button>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <label className="mb-1 block text-xs font-semibold text-gray-600">
-                                        Text Color
-                                      </label>
-                                      <div className="flex items-center gap-2">
-                                        <input
-                                          type="color"
-                                          value={
-                                            emailPopup.style?.textColor ||
-                                            colorScheme.text
-                                          }
-                                          onChange={(e) =>
-                                            setEmailPopup({
-                                              ...emailPopup,
-                                              style: {
-                                                ...emailPopup.style,
-                                                textColor: e.target.value,
-                                              },
-                                            })
-                                          }
-                                          className="h-8 w-8 cursor-pointer rounded border"
-                                        />
-                                        <span className="text-xs text-gray-400">
-                                          {emailPopup.style?.textColor ||
-                                            "default"}
-                                        </span>
-                                        {emailPopup.style?.textColor && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              setEmailPopup({
-                                                ...emailPopup,
-                                                style: {
-                                                  ...emailPopup.style,
-                                                  textColor: undefined,
-                                                },
-                                              })
-                                            }
-                                            className="text-xs text-red-400 hover:text-red-600"
-                                          >
-                                            <XMarkIcon
-                                              aria-hidden="true"
-                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
-                                            />
-                                          </button>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <label className="mb-1 block text-xs font-semibold text-gray-600">
-                                        Accent / Banner Color
-                                      </label>
-                                      <div className="flex items-center gap-2">
-                                        <input
-                                          type="color"
-                                          value={
-                                            emailPopup.style?.accentColor ||
-                                            colorScheme.primary
-                                          }
-                                          onChange={(e) =>
-                                            setEmailPopup({
-                                              ...emailPopup,
-                                              style: {
-                                                ...emailPopup.style,
-                                                accentColor: e.target.value,
-                                              },
-                                            })
-                                          }
-                                          className="h-8 w-8 cursor-pointer rounded border"
-                                        />
-                                        <span className="text-xs text-gray-400">
-                                          {emailPopup.style?.accentColor ||
-                                            "default"}
-                                        </span>
-                                        {emailPopup.style?.accentColor && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              setEmailPopup({
-                                                ...emailPopup,
-                                                style: {
-                                                  ...emailPopup.style,
-                                                  accentColor: undefined,
-                                                },
-                                              })
-                                            }
-                                            className="text-xs text-red-400 hover:text-red-600"
-                                          >
-                                            <XMarkIcon
-                                              aria-hidden="true"
-                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
-                                            />
-                                          </button>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <label className="mb-1 block text-xs font-semibold text-gray-600">
-                                        Button Color
-                                      </label>
-                                      <div className="flex items-center gap-2">
-                                        <input
-                                          type="color"
-                                          value={
-                                            emailPopup.style?.buttonColor ||
-                                            colorScheme.primary
-                                          }
-                                          onChange={(e) =>
-                                            setEmailPopup({
-                                              ...emailPopup,
-                                              style: {
-                                                ...emailPopup.style,
-                                                buttonColor: e.target.value,
-                                              },
-                                            })
-                                          }
-                                          className="h-8 w-8 cursor-pointer rounded border"
-                                        />
-                                        <span className="text-xs text-gray-400">
-                                          {emailPopup.style?.buttonColor ||
-                                            "default"}
-                                        </span>
-                                        {emailPopup.style?.buttonColor && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              setEmailPopup({
-                                                ...emailPopup,
-                                                style: {
-                                                  ...emailPopup.style,
-                                                  buttonColor: undefined,
-                                                },
-                                              })
-                                            }
-                                            className="text-xs text-red-400 hover:text-red-600"
-                                          >
-                                            <XMarkIcon
-                                              aria-hidden="true"
-                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
-                                            />
-                                          </button>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <label className="mb-1 block text-xs font-semibold text-gray-600">
-                                        Button Text Color
-                                      </label>
-                                      <div className="flex items-center gap-2">
-                                        <input
-                                          type="color"
-                                          value={
-                                            emailPopup.style?.buttonTextColor ||
-                                            colorScheme.secondary
-                                          }
-                                          onChange={(e) =>
-                                            setEmailPopup({
-                                              ...emailPopup,
-                                              style: {
-                                                ...emailPopup.style,
-                                                buttonTextColor: e.target.value,
-                                              },
-                                            })
-                                          }
-                                          className="h-8 w-8 cursor-pointer rounded border"
-                                        />
-                                        <span className="text-xs text-gray-400">
-                                          {emailPopup.style?.buttonTextColor ||
-                                            "default"}
-                                        </span>
-                                        {emailPopup.style?.buttonTextColor && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              setEmailPopup({
-                                                ...emailPopup,
-                                                style: {
-                                                  ...emailPopup.style,
-                                                  buttonTextColor: undefined,
-                                                },
-                                              })
-                                            }
-                                            className="text-xs text-red-400 hover:text-red-600"
-                                          >
-                                            <XMarkIcon
-                                              aria-hidden="true"
-                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
-                                            />
-                                          </button>
-                                        )}
-                                      </div>
-                                    </div>
+                                      </>
+                                    )}
                                   </div>
+                                </div>
+                              )}
+                            </div>
 
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Headline (optional)
+                              </label>
+                              <Input
+                                classNames={{
+                                  inputWrapper:
+                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                  input: "text-base !text-black",
+                                }}
+                                variant="bordered"
+                                fullWidth
+                                placeholder={`Get ${emailPopup.discountPercentage}% Off Your First Order`}
+                                value={emailPopup.headline || ""}
+                                onChange={(e) =>
+                                  setEmailPopup({
+                                    ...emailPopup,
+                                    headline: e.target.value || undefined,
+                                  })
+                                }
+                              />
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Subtext (optional)
+                              </label>
+                              <Input
+                                classNames={{
+                                  inputWrapper:
+                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                  input: "text-base !text-black",
+                                }}
+                                variant="bordered"
+                                fullWidth
+                                placeholder="Sign up to receive an exclusive discount code."
+                                value={emailPopup.subtext || ""}
+                                onChange={(e) =>
+                                  setEmailPopup({
+                                    ...emailPopup,
+                                    subtext: e.target.value || undefined,
+                                  })
+                                }
+                              />
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Button Text (optional)
+                              </label>
+                              <Input
+                                classNames={{
+                                  inputWrapper:
+                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                  input: "text-base !text-black",
+                                }}
+                                variant="bordered"
+                                fullWidth
+                                placeholder="Get My Discount"
+                                value={emailPopup.buttonText || ""}
+                                onChange={(e) =>
+                                  setEmailPopup({
+                                    ...emailPopup,
+                                    buttonText: e.target.value || undefined,
+                                  })
+                                }
+                              />
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Success Message (optional)
+                              </label>
+                              <Input
+                                classNames={{
+                                  inputWrapper:
+                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                  input: "text-base !text-black",
+                                }}
+                                variant="bordered"
+                                fullWidth
+                                placeholder="Check your email for your discount code!"
+                                value={emailPopup.successMessage || ""}
+                                onChange={(e) =>
+                                  setEmailPopup({
+                                    ...emailPopup,
+                                    successMessage: e.target.value || undefined,
+                                  })
+                                }
+                              />
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                              <label className="flex items-center gap-3 text-sm font-semibold text-black">
+                                <input
+                                  type="checkbox"
+                                  checked={emailPopup.collectPhone || false}
+                                  onChange={(e) =>
+                                    setEmailPopup({
+                                      ...emailPopup,
+                                      collectPhone: e.target.checked,
+                                      requirePhone: e.target.checked
+                                        ? emailPopup.requirePhone
+                                        : false,
+                                    })
+                                  }
+                                  className="ss-toggle h-4 w-4 rounded border-gray-300"
+                                />
+                                Collect phone number
+                              </label>
+                              {emailPopup.collectPhone && (
+                                <label className="ml-7 flex items-center gap-3 text-sm text-gray-600">
+                                  <input
+                                    type="checkbox"
+                                    checked={emailPopup.requirePhone || false}
+                                    onChange={(e) =>
+                                      setEmailPopup({
+                                        ...emailPopup,
+                                        requirePhone: e.target.checked,
+                                      })
+                                    }
+                                    className="ss-toggle h-4 w-4 rounded border-gray-300"
+                                  />
+                                  Make phone number required
+                                </label>
+                              )}
+                            </div>
+
+                            <div className="border-t border-gray-200 pt-4">
+                              <label className="mb-3 block text-sm font-bold text-black">
+                                Popup Styling
+                              </label>
+                              <div className="space-y-3">
+                                <div className="grid grid-cols-2 gap-3">
                                   <div>
                                     <label className="mb-1 block text-xs font-semibold text-gray-600">
-                                      Background Image
+                                      Background Color
                                     </label>
                                     <div className="flex items-center gap-2">
-                                      <Input
-                                        size="sm"
-                                        classNames={{
-                                          inputWrapper:
-                                            "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                          input: "text-sm !text-black",
-                                        }}
-                                        variant="bordered"
-                                        placeholder="Image URL"
+                                      <input
+                                        type="color"
                                         value={
-                                          emailPopup.style?.backgroundImage ||
-                                          ""
+                                          emailPopup.style?.backgroundColor ||
+                                          colorScheme.background
                                         }
                                         onChange={(e) =>
                                           setEmailPopup({
                                             ...emailPopup,
                                             style: {
                                               ...emailPopup.style,
-                                              backgroundImage:
-                                                e.target.value || undefined,
+                                              backgroundColor: e.target.value,
                                             },
                                           })
                                         }
-                                        className="flex-1"
+                                        className="h-8 w-8 cursor-pointer rounded border"
                                       />
-                                      <FileUploaderButton
-                                        className="rounded-lg border-2 border-black bg-white px-3 py-2 text-xs font-bold text-black"
-                                        imgCallbackOnUpload={(url) =>
-                                          setEmailPopup({
-                                            ...emailPopup,
-                                            style: {
-                                              ...emailPopup.style,
-                                              backgroundImage: url,
-                                            },
-                                          })
-                                        }
-                                      >
-                                        Upload
-                                      </FileUploaderButton>
-                                    </div>
-                                    <p className="mt-1 text-xs text-gray-500">
-                                      Recommended: 800 × 600 px (4:3 popup
-                                      background)
-                                    </p>
-                                    {emailPopup.style?.backgroundImage && (
-                                      <div className="mt-2 flex items-center gap-2">
-                                        <img
-                                          src={emailPopup.style.backgroundImage}
-                                          alt="BG preview"
-                                          className="h-12 w-20 rounded border object-cover"
-                                        />
-                                        <div className="flex items-center gap-2">
-                                          <label className="text-xs text-gray-500">
-                                            Opacity:
-                                          </label>
-                                          <input
-                                            type="range"
-                                            min={10}
-                                            max={100}
-                                            value={
-                                              (emailPopup.style
-                                                ?.overlayOpacity ?? 0.6) * 100
-                                            }
-                                            onChange={(e) =>
-                                              setEmailPopup({
-                                                ...emailPopup,
-                                                style: {
-                                                  ...emailPopup.style,
-                                                  overlayOpacity:
-                                                    parseInt(e.target.value) /
-                                                    100,
-                                                },
-                                              })
-                                            }
-                                            className="w-20"
-                                          />
-                                          <span className="text-xs text-gray-400">
-                                            {Math.round(
-                                              (emailPopup.style
-                                                ?.overlayOpacity ?? 0.6) * 100
-                                            )}
-                                            %
-                                          </span>
-                                        </div>
+                                      <span className="text-xs text-gray-400">
+                                        {emailPopup.style?.backgroundColor ||
+                                          "default"}
+                                      </span>
+                                      {emailPopup.style?.backgroundColor && (
                                         <button
                                           type="button"
                                           onClick={() =>
@@ -3591,8 +3276,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                               ...emailPopup,
                                               style: {
                                                 ...emailPopup.style,
-                                                backgroundImage: undefined,
-                                                overlayOpacity: undefined,
+                                                backgroundColor: undefined,
                                               },
                                             })
                                           }
@@ -3603,572 +3287,869 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                             className="inline h-[1em] w-[1em] align-[-0.125em]"
                                           />
                                         </button>
-                                      </div>
-                                    )}
+                                      )}
+                                    </div>
                                   </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-gray-600">
+                                      Text Color
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                      <input
+                                        type="color"
+                                        value={
+                                          emailPopup.style?.textColor ||
+                                          colorScheme.text
+                                        }
+                                        onChange={(e) =>
+                                          setEmailPopup({
+                                            ...emailPopup,
+                                            style: {
+                                              ...emailPopup.style,
+                                              textColor: e.target.value,
+                                            },
+                                          })
+                                        }
+                                        className="h-8 w-8 cursor-pointer rounded border"
+                                      />
+                                      <span className="text-xs text-gray-400">
+                                        {emailPopup.style?.textColor ||
+                                          "default"}
+                                      </span>
+                                      {emailPopup.style?.textColor && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setEmailPopup({
+                                              ...emailPopup,
+                                              style: {
+                                                ...emailPopup.style,
+                                                textColor: undefined,
+                                              },
+                                            })
+                                          }
+                                          className="text-xs text-red-400 hover:text-red-600"
+                                        >
+                                          <XMarkIcon
+                                            aria-hidden="true"
+                                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                          />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-gray-600">
+                                      Accent / Banner Color
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                      <input
+                                        type="color"
+                                        value={
+                                          emailPopup.style?.accentColor ||
+                                          colorScheme.primary
+                                        }
+                                        onChange={(e) =>
+                                          setEmailPopup({
+                                            ...emailPopup,
+                                            style: {
+                                              ...emailPopup.style,
+                                              accentColor: e.target.value,
+                                            },
+                                          })
+                                        }
+                                        className="h-8 w-8 cursor-pointer rounded border"
+                                      />
+                                      <span className="text-xs text-gray-400">
+                                        {emailPopup.style?.accentColor ||
+                                          "default"}
+                                      </span>
+                                      {emailPopup.style?.accentColor && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setEmailPopup({
+                                              ...emailPopup,
+                                              style: {
+                                                ...emailPopup.style,
+                                                accentColor: undefined,
+                                              },
+                                            })
+                                          }
+                                          className="text-xs text-red-400 hover:text-red-600"
+                                        >
+                                          <XMarkIcon
+                                            aria-hidden="true"
+                                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                          />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-gray-600">
+                                      Button Color
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                      <input
+                                        type="color"
+                                        value={
+                                          emailPopup.style?.buttonColor ||
+                                          colorScheme.primary
+                                        }
+                                        onChange={(e) =>
+                                          setEmailPopup({
+                                            ...emailPopup,
+                                            style: {
+                                              ...emailPopup.style,
+                                              buttonColor: e.target.value,
+                                            },
+                                          })
+                                        }
+                                        className="h-8 w-8 cursor-pointer rounded border"
+                                      />
+                                      <span className="text-xs text-gray-400">
+                                        {emailPopup.style?.buttonColor ||
+                                          "default"}
+                                      </span>
+                                      {emailPopup.style?.buttonColor && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setEmailPopup({
+                                              ...emailPopup,
+                                              style: {
+                                                ...emailPopup.style,
+                                                buttonColor: undefined,
+                                              },
+                                            })
+                                          }
+                                          className="text-xs text-red-400 hover:text-red-600"
+                                        >
+                                          <XMarkIcon
+                                            aria-hidden="true"
+                                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                          />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-gray-600">
+                                      Button Text Color
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                      <input
+                                        type="color"
+                                        value={
+                                          emailPopup.style?.buttonTextColor ||
+                                          colorScheme.secondary
+                                        }
+                                        onChange={(e) =>
+                                          setEmailPopup({
+                                            ...emailPopup,
+                                            style: {
+                                              ...emailPopup.style,
+                                              buttonTextColor: e.target.value,
+                                            },
+                                          })
+                                        }
+                                        className="h-8 w-8 cursor-pointer rounded border"
+                                      />
+                                      <span className="text-xs text-gray-400">
+                                        {emailPopup.style?.buttonTextColor ||
+                                          "default"}
+                                      </span>
+                                      {emailPopup.style?.buttonTextColor && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setEmailPopup({
+                                              ...emailPopup,
+                                              style: {
+                                                ...emailPopup.style,
+                                                buttonTextColor: undefined,
+                                              },
+                                            })
+                                          }
+                                          className="text-xs text-red-400 hover:text-red-600"
+                                        >
+                                          <XMarkIcon
+                                            aria-hidden="true"
+                                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                          />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
 
-                                  <label className="flex items-center gap-2 text-sm font-semibold text-black">
-                                    <input
-                                      type="checkbox"
-                                      checked={
-                                        emailPopup.style?.useCustomFonts ||
-                                        false
+                                <div>
+                                  <label className="mb-1 block text-xs font-semibold text-gray-600">
+                                    Background Image
+                                  </label>
+                                  <div className="flex items-center gap-2">
+                                    <Input
+                                      size="sm"
+                                      classNames={{
+                                        inputWrapper:
+                                          "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                        input: "text-sm !text-black",
+                                      }}
+                                      variant="bordered"
+                                      placeholder="Image URL"
+                                      value={
+                                        emailPopup.style?.backgroundImage || ""
                                       }
                                       onChange={(e) =>
                                         setEmailPopup({
                                           ...emailPopup,
                                           style: {
                                             ...emailPopup.style,
-                                            useCustomFonts:
-                                              e.target.checked || undefined,
+                                            backgroundImage:
+                                              e.target.value || undefined,
                                           },
                                         })
                                       }
-                                      className="ss-toggle h-4 w-4 rounded border-gray-300"
+                                      className="flex-1"
                                     />
-                                    Use storefront custom fonts
-                                  </label>
-                                </div>
-                              </div>
-
-                              <div className="border-t border-gray-200 pt-4">
-                                <label className="mb-1 block text-sm font-bold text-black">
-                                  Interactive Flow Steps
-                                </label>
-                                <p className="mb-3 text-xs text-gray-500">
-                                  Add question steps that visitors answer before
-                                  reaching the email capture. Each question has
-                                  multiple answer buttons. Leave empty for a
-                                  direct email capture popup.
-                                </p>
-                                <PopupFlowEditor
-                                  steps={emailPopup.flowSteps || []}
-                                  onChange={(flowSteps) =>
-                                    setEmailPopup({
-                                      ...emailPopup,
-                                      flowSteps:
-                                        flowSteps.length > 0
-                                          ? flowSteps
-                                          : undefined,
-                                    })
-                                  }
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="mb-6 rounded-lg border-2 border-gray-200 p-4">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            SEO & Open Graph
-                          </label>
-                          <p className="mb-3 text-sm text-gray-500">
-                            Control how your storefront appears in search
-                            results, social media previews, and AI-powered
-                            search engines. Leave fields empty to auto-generate
-                            from your shop details.
-                          </p>
-                          <div className="mb-3 flex items-center gap-3">
-                            <label className="flex items-center gap-2 text-sm font-semibold text-black">
-                              <input
-                                type="checkbox"
-                                checked={seoMeta.autoGenerate !== false}
-                                onChange={(e) =>
-                                  setSeoMeta({
-                                    ...seoMeta,
-                                    autoGenerate: e.target.checked,
-                                  })
-                                }
-                                className="ss-toggle h-4 w-4 rounded border-gray-300"
-                              />
-                              Auto-generate from shop data
-                            </label>
-                          </div>
-                          <div className="space-y-4">
-                            <div>
-                              <label className="mb-1 block text-sm font-semibold text-black">
-                                Meta Title
-                              </label>
-                              <Input
-                                classNames={{
-                                  inputWrapper:
-                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                  input: "text-base !text-black",
-                                }}
-                                variant="bordered"
-                                fullWidth
-                                placeholder={
-                                  seoMeta.autoGenerate !== false
-                                    ? "Auto-generated from shop name"
-                                    : "e.g. Green Valley Farm: Fresh Local Food"
-                                }
-                                value={seoMeta.metaTitle || ""}
-                                onChange={(e) =>
-                                  setSeoMeta({
-                                    ...seoMeta,
-                                    metaTitle: e.target.value || undefined,
-                                  })
-                                }
-                              />
-                              <p className="mt-1 text-xs text-gray-400">
-                                Appears as the page title in search results and
-                                browser tabs (50-60 characters ideal)
-                              </p>
-                            </div>
-                            <div>
-                              <label className="mb-1 block text-sm font-semibold text-black">
-                                Meta Description
-                              </label>
-                              <Textarea
-                                classNames={{
-                                  inputWrapper:
-                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                  input: "text-base !text-black",
-                                }}
-                                variant="bordered"
-                                fullWidth
-                                minRows={2}
-                                maxRows={3}
-                                placeholder={
-                                  seoMeta.autoGenerate !== false
-                                    ? "Auto-generated from shop about"
-                                    : "A brief summary of your shop for search engines (150-160 characters ideal)"
-                                }
-                                value={seoMeta.metaDescription || ""}
-                                onChange={(e) =>
-                                  setSeoMeta({
-                                    ...seoMeta,
-                                    metaDescription:
-                                      e.target.value || undefined,
-                                  })
-                                }
-                              />
-                            </div>
-                            <div>
-                              <label className="mb-1 block text-sm font-semibold text-black">
-                                OG Image URL
-                              </label>
-                              <div className="flex items-center gap-2">
-                                <Input
-                                  classNames={{
-                                    inputWrapper:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                    input: "text-base !text-black",
-                                  }}
-                                  variant="bordered"
-                                  fullWidth
-                                  className="flex-1"
-                                  placeholder="Defaults to your banner/profile image"
-                                  value={seoMeta.ogImage || ""}
-                                  onChange={(e) =>
-                                    setSeoMeta({
-                                      ...seoMeta,
-                                      ogImage: e.target.value || undefined,
-                                    })
-                                  }
-                                />
-                                <FileUploaderButton
-                                  className="rounded-lg border-3 border-black bg-white px-3 py-2 text-xs font-bold text-black"
-                                  imgCallbackOnUpload={(url) => {
-                                    if (url && url.length > 0) {
-                                      setSeoMeta({ ...seoMeta, ogImage: url });
-                                    }
-                                  }}
-                                >
-                                  Upload
-                                </FileUploaderButton>
-                              </div>
-                              <p className="mt-1 text-xs text-gray-400">
-                                The image shown when your shop is shared on
-                                social media (1200x630px recommended)
-                              </p>
-                            </div>
-                            <div>
-                              <label className="mb-1 block text-sm font-semibold text-black">
-                                Keywords
-                              </label>
-                              <Input
-                                classNames={{
-                                  inputWrapper:
-                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                  input: "text-base !text-black",
-                                }}
-                                variant="bordered"
-                                fullWidth
-                                placeholder={
-                                  seoMeta.autoGenerate !== false
-                                    ? "Auto-generated from shop name"
-                                    : "farm fresh produce, handmade goods, organic eggs, ..."
-                                }
-                                value={seoMeta.keywords || ""}
-                                onChange={(e) =>
-                                  setSeoMeta({
-                                    ...seoMeta,
-                                    keywords: e.target.value || undefined,
-                                  })
-                                }
-                              />
-                              <p className="mt-1 text-xs text-gray-400">
-                                Comma-separated keywords for search engines and
-                                AI discovery
-                              </p>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Location Region
-                                </label>
-                                <Input
-                                  classNames={{
-                                    inputWrapper:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                    input: "text-base !text-black",
-                                  }}
-                                  variant="bordered"
-                                  fullWidth
-                                  placeholder="e.g. US-TX, GB-LND"
-                                  value={seoMeta.locationRegion || ""}
-                                  onChange={(e) =>
-                                    setSeoMeta({
-                                      ...seoMeta,
-                                      locationRegion:
-                                        e.target.value || undefined,
-                                    })
-                                  }
-                                />
-                              </div>
-                              <div>
-                                <label className="mb-1 block text-sm font-semibold text-black">
-                                  Location City
-                                </label>
-                                <Input
-                                  classNames={{
-                                    inputWrapper:
-                                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                                    input: "text-base !text-black",
-                                  }}
-                                  variant="bordered"
-                                  fullWidth
-                                  placeholder="e.g. Austin, London"
-                                  value={seoMeta.locationCity || ""}
-                                  onChange={(e) =>
-                                    setSeoMeta({
-                                      ...seoMeta,
-                                      locationCity: e.target.value || undefined,
-                                    })
-                                  }
-                                />
-                              </div>
-                            </div>
-                            <p className="text-xs text-gray-400">
-                              Location helps with local search and GEO
-                              (Generative Engine Optimization) for AI-powered
-                              search like ChatGPT, Perplexity, and Google AI
-                              Overviews
-                            </p>
-                            <div>
-                              <label className="mb-1 block text-sm font-semibold text-black">
-                                Locale
-                              </label>
-                              <Input
-                                classNames={{
-                                  inputWrapper:
-                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black w-40",
-                                  input: "text-base !text-black",
-                                }}
-                                variant="bordered"
-                                placeholder="en_US"
-                                value={seoMeta.locale || ""}
-                                onChange={(e) =>
-                                  setSeoMeta({
-                                    ...seoMeta,
-                                    locale: e.target.value || undefined,
-                                  })
-                                }
-                              />
-                              <p className="mt-1 text-xs text-gray-400">
-                                Language/region code (e.g. en_US, en_GB, es_MX,
-                                fr_FR)
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Homepage Sections
-                          </label>
-                          <p className="mb-3 text-sm text-gray-500">
-                            Build your storefront homepage by adding and
-                            arranging content sections. If no sections are
-                            added, the landing page style above is used instead.
-                          </p>
-                          <div className="space-y-2">
-                            {sections.map((section, idx) => {
-                              const drag = sectionsDnd.getItemProps(idx);
-                              return (
-                                <div
-                                  key={section.id}
-                                  {...drag.rootProps}
-                                  className={joinClassNames(
-                                    "transition-all",
-                                    drag.isDragging ? "opacity-40" : "",
-                                    drag.isDragOver
-                                      ? "rounded-lg ring-2 ring-blue-400 ring-offset-1"
-                                      : ""
-                                  )}
-                                >
-                                  <SectionEditor
-                                    section={section}
-                                    palette={colorScheme}
-                                    onChange={(updated) => {
-                                      const newSections = [...sections];
-                                      newSections[idx] = updated;
-                                      setSections(newSections);
-                                    }}
-                                    onDuplicate={() =>
-                                      setSections(
-                                        duplicateStallSection(sections, idx)
-                                      )
-                                    }
-                                    onRemove={() =>
-                                      setSections(
-                                        sections.filter((_, i) => i !== idx)
-                                      )
-                                    }
-                                    onMoveUp={() => {
-                                      if (idx === 0) return;
-                                      const newSections = [...sections];
-                                      [newSections[idx - 1], newSections[idx]] =
-                                        [
-                                          newSections[idx]!,
-                                          newSections[idx - 1]!,
-                                        ];
-                                      setSections(newSections);
-                                    }}
-                                    onMoveDown={() => {
-                                      if (idx === sections.length - 1) return;
-                                      const newSections = [...sections];
-                                      [newSections[idx], newSections[idx + 1]] =
-                                        [
-                                          newSections[idx + 1]!,
-                                          newSections[idx]!,
-                                        ];
-                                      setSections(newSections);
-                                    }}
-                                    isFirst={idx === 0}
-                                    isLast={idx === sections.length - 1}
-                                    sellerProducts={sellerProducts}
-                                    isNew={newSectionId === section.id}
-                                    onFlashDone={() => setNewSectionId(null)}
-                                    dragHandleProps={drag.handleProps}
-                                    focusToken={sectionFocusTokens[section.id]}
-                                  />
-                                </div>
-                              );
-                            })}
-                          </div>
-                          <div className="mt-3">
-                            <p className="mb-2 text-xs font-semibold tracking-wider text-gray-400 uppercase">
-                              Add Section
-                            </p>
-                            <InsertPosition
-                              sections={sections}
-                              value={position}
-                              onChange={setPosition}
-                            />
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                              {(
-                                [
-                                  ...brandSections,
-                                  {
-                                    type: "hero" as StorefrontSectionType,
-                                    label: "Hero",
-                                    desc: "Full-width banner with call-to-action",
-                                  },
-                                  {
-                                    type: "about" as StorefrontSectionType,
-                                    label: "About",
-                                    desc: "Tell your farm's story with an image",
-                                  },
-                                  {
-                                    type: "story" as StorefrontSectionType,
-                                    label: "Our Story",
-                                    desc: "Timeline of your journey",
-                                  },
-                                  {
-                                    type: "products" as StorefrontSectionType,
-                                    label: "Products",
-                                    desc: "Display your product catalog",
-                                  },
-                                  {
-                                    type: "testimonials" as StorefrontSectionType,
-                                    label: "Testimonials",
-                                    desc: "Customer quotes and ratings",
-                                  },
-                                  {
-                                    type: "faq" as StorefrontSectionType,
-                                    label: "FAQ",
-                                    desc: "Common questions and answers",
-                                  },
-                                  {
-                                    type: "ingredients" as StorefrontSectionType,
-                                    label: "Ingredients",
-                                    desc: "Highlight what goes into your products",
-                                  },
-                                  {
-                                    type: "comparison" as StorefrontSectionType,
-                                    label: "Comparison",
-                                    desc: "Compare your products vs alternatives",
-                                  },
-                                  {
-                                    type: "text" as StorefrontSectionType,
-                                    label: "Text",
-                                    desc: "Free-form text content block",
-                                  },
-                                  {
-                                    type: "image" as StorefrontSectionType,
-                                    label: "Image",
-                                    desc: "Full or contained image with caption",
-                                  },
-                                  {
-                                    type: "banner_carousel" as StorefrontSectionType,
-                                    label: "Banner Carousel",
-                                    desc: "Rotating image slides with text overlays",
-                                  },
-                                  {
-                                    type: "marquee" as StorefrontSectionType,
-                                    label: "Moving Banner",
-                                    desc: "Scrolling text/logo strip across the page",
-                                  },
-                                  {
-                                    type: "contact" as StorefrontSectionType,
-                                    label: "Contact",
-                                    desc: "Email, phone, and address info",
-                                  },
-                                  {
-                                    type: "contact_form" as StorefrontSectionType,
-                                    label: "Contact Form",
-                                    desc: "Let visitors send you a message by email",
-                                  },
-                                  {
-                                    type: "reviews" as StorefrontSectionType,
-                                    label: "Reviews",
-                                    desc: "Show customer reviews from Nostr",
-                                  },
-                                  {
-                                    type: "social_posts" as StorefrontSectionType,
-                                    label: "Social Posts",
-                                    desc: "Link out to posts from X, Instagram, Nostr, etc.",
-                                  },
-                                  {
-                                    type: "blog" as StorefrontSectionType,
-                                    label: "Blog",
-                                    desc: "Show your latest blog posts and articles",
-                                  },
-                                ] as const
-                              )
-                                .filter(
-                                  (st) =>
-                                    st.type !== "contact_form" ||
-                                    notificationEmail.trim().length > 0
-                                )
-                                .map((st) => (
-                                  <button
-                                    key={st.type}
-                                    type="button"
-                                    onClick={() => {
-                                      const sectionId = `section-${Date.now()}-${Math.random()
-                                        .toString(36)
-                                        .slice(2, 6)}`;
-                                      const newSection: StorefrontSection = {
-                                        id: sectionId,
-                                        type: st.type,
-                                        enabled: true,
-                                      };
-                                      if (st.type === "products") {
-                                        newSection.productLayout =
-                                          productLayout;
+                                    <FileUploaderButton
+                                      className="rounded-lg border-2 border-black bg-white px-3 py-2 text-xs font-bold text-black"
+                                      imgCallbackOnUpload={(url) =>
+                                        setEmailPopup({
+                                          ...emailPopup,
+                                          style: {
+                                            ...emailPopup.style,
+                                            backgroundImage: url,
+                                          },
+                                        })
                                       }
-                                      setNewSectionId(sectionId);
-                                      const at =
-                                        position !== ""
-                                          ? Number(position)
-                                          : st.type === "hero" ||
-                                              st.type === "announcement"
-                                            ? 0
-                                            : sections.length;
-                                      if (st.type === "hero") {
-                                        newSection.headingColor = readableInk(
-                                          colorScheme.secondary
-                                        );
-                                        newSection.subheadingColor =
-                                          newSection.headingColor;
-                                      }
-                                      if (st.type === "marquee")
-                                        newSection.marqueeTextColor =
-                                          readableInk(colorScheme.primary);
-                                      setSections([
-                                        ...sections.slice(0, at),
-                                        newSection,
-                                        ...sections.slice(at),
-                                      ]);
-                                      setPosition("");
-                                    }}
-                                    className="group flex flex-col items-center rounded-lg border-2 border-gray-200 bg-white p-3 text-center transition-all hover:border-black hover:shadow-xs"
-                                  >
-                                    <div className="mb-2">
-                                      <SectionPreviewSvg type={st.type} />
+                                    >
+                                      Upload
+                                    </FileUploaderButton>
+                                  </div>
+                                  <p className="mt-1 text-xs text-gray-500">
+                                    Recommended: 800 × 600 px (4:3 popup
+                                    background)
+                                  </p>
+                                  {emailPopup.style?.backgroundImage && (
+                                    <div className="mt-2 flex items-center gap-2">
+                                      <img
+                                        src={emailPopup.style.backgroundImage}
+                                        alt="BG preview"
+                                        className="h-12 w-20 rounded border object-cover"
+                                      />
+                                      <div className="flex items-center gap-2">
+                                        <label className="text-xs text-gray-500">
+                                          Opacity:
+                                        </label>
+                                        <input
+                                          type="range"
+                                          min={10}
+                                          max={100}
+                                          value={
+                                            (emailPopup.style?.overlayOpacity ??
+                                              0.6) * 100
+                                          }
+                                          onChange={(e) =>
+                                            setEmailPopup({
+                                              ...emailPopup,
+                                              style: {
+                                                ...emailPopup.style,
+                                                overlayOpacity:
+                                                  parseInt(e.target.value) /
+                                                  100,
+                                              },
+                                            })
+                                          }
+                                          className="w-20"
+                                        />
+                                        <span className="text-xs text-gray-400">
+                                          {Math.round(
+                                            (emailPopup.style?.overlayOpacity ??
+                                              0.6) * 100
+                                          )}
+                                          %
+                                        </span>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setEmailPopup({
+                                            ...emailPopup,
+                                            style: {
+                                              ...emailPopup.style,
+                                              backgroundImage: undefined,
+                                              overlayOpacity: undefined,
+                                            },
+                                          })
+                                        }
+                                        className="text-xs text-red-400 hover:text-red-600"
+                                      >
+                                        <XMarkIcon
+                                          aria-hidden="true"
+                                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                        />
+                                      </button>
                                     </div>
-                                    <span className="block text-sm font-bold text-black">
-                                      {st.label}
-                                    </span>
-                                    <span className="block text-xs leading-tight text-gray-400 group-hover:text-gray-600">
-                                      {st.desc}
-                                    </span>
-                                  </button>
-                                ))}
+                                  )}
+                                </div>
+
+                                <label className="flex items-center gap-2 text-sm font-semibold text-black">
+                                  <input
+                                    type="checkbox"
+                                    checked={
+                                      emailPopup.style?.useCustomFonts || false
+                                    }
+                                    onChange={(e) =>
+                                      setEmailPopup({
+                                        ...emailPopup,
+                                        style: {
+                                          ...emailPopup.style,
+                                          useCustomFonts:
+                                            e.target.checked || undefined,
+                                        },
+                                      })
+                                    }
+                                    className="ss-toggle h-4 w-4 rounded border-gray-300"
+                                  />
+                                  Use storefront custom fonts
+                                </label>
+                              </div>
+                            </div>
+
+                            <div className="border-t border-gray-200 pt-4">
+                              <label className="mb-1 block text-sm font-bold text-black">
+                                Interactive Flow Steps
+                              </label>
+                              <p className="mb-3 text-xs text-gray-500">
+                                Add question steps that visitors answer before
+                                reaching the email capture. Each question has
+                                multiple answer buttons. Leave empty for a
+                                direct email capture popup.
+                              </p>
+                              <PopupFlowEditor
+                                steps={emailPopup.flowSteps || []}
+                                onChange={(flowSteps) =>
+                                  setEmailPopup({
+                                    ...emailPopup,
+                                    flowSteps:
+                                      flowSteps.length > 0
+                                        ? flowSteps
+                                        : undefined,
+                                  })
+                                }
+                              />
                             </div>
                           </div>
-                        </div>
+                        )}
+                      </div>
 
-                        <div className="mb-6">
-                          <label className="mb-2 block text-base font-bold text-black">
-                            Footer
+                      <div className="mb-6 rounded-lg border-2 border-gray-200 p-4">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          SEO & Open Graph
+                        </label>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Control how your storefront appears in search results,
+                          social media previews, and AI-powered search engines.
+                          Leave fields empty to auto-generate from your shop
+                          details.
+                        </p>
+                        <div className="mb-3 flex items-center gap-3">
+                          <label className="flex items-center gap-2 text-sm font-semibold text-black">
+                            <input
+                              type="checkbox"
+                              checked={seoMeta.autoGenerate !== false}
+                              onChange={(e) =>
+                                setSeoMeta({
+                                  ...seoMeta,
+                                  autoGenerate: e.target.checked,
+                                })
+                              }
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
+                            />
+                            Auto-generate from shop data
                           </label>
-                          <p className="mb-3 text-sm text-gray-500">
-                            Customize the footer at the bottom of your
-                            storefront.
-                          </p>
-                          <FooterEditor
-                            footer={footer}
-                            onChange={setFooter}
-                            shopName={watch("name")}
-                          />
                         </div>
-
-                        <div className="hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-4 lg:block">
-                          <div className="flex items-center gap-3">
-                            {shopSlug && (
-                              <a
-                                href={`/stall/${shopSlug}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary-green text-sm font-bold underline"
+                        <div className="space-y-4">
+                          <div>
+                            <label className="mb-1 block text-sm font-semibold text-black">
+                              Meta Title
+                            </label>
+                            <Input
+                              classNames={{
+                                inputWrapper:
+                                  "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                input: "text-base !text-black",
+                              }}
+                              variant="bordered"
+                              fullWidth
+                              placeholder={
+                                seoMeta.autoGenerate !== false
+                                  ? "Auto-generated from shop name"
+                                  : "e.g. Green Valley Farm: Fresh Local Food"
+                              }
+                              value={seoMeta.metaTitle || ""}
+                              onChange={(e) =>
+                                setSeoMeta({
+                                  ...seoMeta,
+                                  metaTitle: e.target.value || undefined,
+                                })
+                              }
+                            />
+                            <p className="mt-1 text-xs text-gray-400">
+                              Appears as the page title in search results and
+                              browser tabs (50-60 characters ideal)
+                            </p>
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-sm font-semibold text-black">
+                              Meta Description
+                            </label>
+                            <Textarea
+                              classNames={{
+                                inputWrapper:
+                                  "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                input: "text-base !text-black",
+                              }}
+                              variant="bordered"
+                              fullWidth
+                              minRows={2}
+                              maxRows={3}
+                              placeholder={
+                                seoMeta.autoGenerate !== false
+                                  ? "Auto-generated from shop about"
+                                  : "A brief summary of your shop for search engines (150-160 characters ideal)"
+                              }
+                              value={seoMeta.metaDescription || ""}
+                              onChange={(e) =>
+                                setSeoMeta({
+                                  ...seoMeta,
+                                  metaDescription: e.target.value || undefined,
+                                })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-sm font-semibold text-black">
+                              OG Image URL
+                            </label>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                classNames={{
+                                  inputWrapper:
+                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                  input: "text-base !text-black",
+                                }}
+                                variant="bordered"
+                                fullWidth
+                                className="flex-1"
+                                placeholder="Defaults to your banner/profile image"
+                                value={seoMeta.ogImage || ""}
+                                onChange={(e) =>
+                                  setSeoMeta({
+                                    ...seoMeta,
+                                    ogImage: e.target.value || undefined,
+                                  })
+                                }
+                              />
+                              <FileUploaderButton
+                                className="rounded-lg border-3 border-black bg-white px-3 py-2 text-xs font-bold text-black"
+                                imgCallbackOnUpload={(url) => {
+                                  if (url && url.length > 0) {
+                                    setSeoMeta({ ...seoMeta, ogImage: url });
+                                  }
+                                }}
                               >
-                                Open live storefront (/stall/{shopSlug})
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setIsPreviewOpen(true)}
-                              className="text-xs text-gray-400 underline hover:text-gray-600"
-                            >
-                              Open full-screen preview
-                            </button>
+                                Upload
+                              </FileUploaderButton>
+                            </div>
+                            <p className="mt-1 text-xs text-gray-400">
+                              The image shown when your shop is shared on social
+                              media (1200x630px recommended)
+                            </p>
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-sm font-semibold text-black">
+                              Keywords
+                            </label>
+                            <Input
+                              classNames={{
+                                inputWrapper:
+                                  "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                input: "text-base !text-black",
+                              }}
+                              variant="bordered"
+                              fullWidth
+                              placeholder={
+                                seoMeta.autoGenerate !== false
+                                  ? "Auto-generated from shop name"
+                                  : "farm fresh produce, handmade goods, organic eggs, ..."
+                              }
+                              value={seoMeta.keywords || ""}
+                              onChange={(e) =>
+                                setSeoMeta({
+                                  ...seoMeta,
+                                  keywords: e.target.value || undefined,
+                                })
+                              }
+                            />
+                            <p className="mt-1 text-xs text-gray-400">
+                              Comma-separated keywords for search engines and AI
+                              discovery
+                            </p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Location Region
+                              </label>
+                              <Input
+                                classNames={{
+                                  inputWrapper:
+                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                  input: "text-base !text-black",
+                                }}
+                                variant="bordered"
+                                fullWidth
+                                placeholder="e.g. US-TX, GB-LND"
+                                value={seoMeta.locationRegion || ""}
+                                onChange={(e) =>
+                                  setSeoMeta({
+                                    ...seoMeta,
+                                    locationRegion: e.target.value || undefined,
+                                  })
+                                }
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-sm font-semibold text-black">
+                                Location City
+                              </label>
+                              <Input
+                                classNames={{
+                                  inputWrapper:
+                                    "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                  input: "text-base !text-black",
+                                }}
+                                variant="bordered"
+                                fullWidth
+                                placeholder="e.g. Austin, London"
+                                value={seoMeta.locationCity || ""}
+                                onChange={(e) =>
+                                  setSeoMeta({
+                                    ...seoMeta,
+                                    locationCity: e.target.value || undefined,
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+                          <p className="text-xs text-gray-400">
+                            Location helps with local search and GEO (Generative
+                            Engine Optimization) for AI-powered search like
+                            ChatGPT, Perplexity, and Google AI Overviews
+                          </p>
+                          <div>
+                            <label className="mb-1 block text-sm font-semibold text-black">
+                              Locale
+                            </label>
+                            <Input
+                              classNames={{
+                                inputWrapper:
+                                  "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black w-40",
+                                input: "text-base !text-black",
+                              }}
+                              variant="bordered"
+                              placeholder="en_US"
+                              value={seoMeta.locale || ""}
+                              onChange={(e) =>
+                                setSeoMeta({
+                                  ...seoMeta,
+                                  locale: e.target.value || undefined,
+                                })
+                              }
+                            />
+                            <p className="mt-1 text-xs text-gray-400">
+                              Language/region code (e.g. en_US, en_GB, es_MX,
+                              fr_FR)
+                            </p>
                           </div>
                         </div>
-                      </AdvancedStorefrontGate>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Homepage Sections
+                        </label>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Build your storefront homepage by adding and arranging
+                          content sections. If no sections are added, the
+                          landing page style above is used instead.
+                        </p>
+                        <div className="space-y-2">
+                          {sections.map((section, idx) => {
+                            const drag = sectionsDnd.getItemProps(idx);
+                            return (
+                              <div
+                                key={section.id}
+                                {...drag.rootProps}
+                                className={joinClassNames(
+                                  "transition-all",
+                                  drag.isDragging ? "opacity-40" : "",
+                                  drag.isDragOver
+                                    ? "rounded-lg ring-2 ring-blue-400 ring-offset-1"
+                                    : ""
+                                )}
+                              >
+                                <SectionEditor
+                                  section={section}
+                                  palette={colorScheme}
+                                  onChange={(updated) => {
+                                    const newSections = [...sections];
+                                    newSections[idx] = updated;
+                                    setSections(newSections);
+                                  }}
+                                  onDuplicate={() =>
+                                    setSections(
+                                      duplicateStallSection(sections, idx)
+                                    )
+                                  }
+                                  onRemove={() =>
+                                    setSections(
+                                      sections.filter((_, i) => i !== idx)
+                                    )
+                                  }
+                                  onMoveUp={() => {
+                                    if (idx === 0) return;
+                                    const newSections = [...sections];
+                                    [newSections[idx - 1], newSections[idx]] = [
+                                      newSections[idx]!,
+                                      newSections[idx - 1]!,
+                                    ];
+                                    setSections(newSections);
+                                  }}
+                                  onMoveDown={() => {
+                                    if (idx === sections.length - 1) return;
+                                    const newSections = [...sections];
+                                    [newSections[idx], newSections[idx + 1]] = [
+                                      newSections[idx + 1]!,
+                                      newSections[idx]!,
+                                    ];
+                                    setSections(newSections);
+                                  }}
+                                  isFirst={idx === 0}
+                                  isLast={idx === sections.length - 1}
+                                  sellerProducts={sellerProducts}
+                                  isNew={newSectionId === section.id}
+                                  onFlashDone={() => setNewSectionId(null)}
+                                  dragHandleProps={drag.handleProps}
+                                  focusToken={sectionFocusTokens[section.id]}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="mt-3">
+                          <p className="mb-2 text-xs font-semibold tracking-wider text-gray-400 uppercase">
+                            Add Section
+                          </p>
+                          <InsertPosition
+                            sections={sections}
+                            value={position}
+                            onChange={setPosition}
+                          />
+                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            {(
+                              [
+                                ...brandSections,
+                                {
+                                  type: "hero" as StorefrontSectionType,
+                                  label: "Hero",
+                                  desc: "Full-width banner with call-to-action",
+                                },
+                                {
+                                  type: "about" as StorefrontSectionType,
+                                  label: "About",
+                                  desc: "Tell your farm's story with an image",
+                                },
+                                {
+                                  type: "story" as StorefrontSectionType,
+                                  label: "Our Story",
+                                  desc: "Timeline of your journey",
+                                },
+                                {
+                                  type: "products" as StorefrontSectionType,
+                                  label: "Products",
+                                  desc: "Display your product catalog",
+                                },
+                                {
+                                  type: "testimonials" as StorefrontSectionType,
+                                  label: "Testimonials",
+                                  desc: "Customer quotes and ratings",
+                                },
+                                {
+                                  type: "faq" as StorefrontSectionType,
+                                  label: "FAQ",
+                                  desc: "Common questions and answers",
+                                },
+                                {
+                                  type: "ingredients" as StorefrontSectionType,
+                                  label: "Ingredients",
+                                  desc: "Highlight what goes into your products",
+                                },
+                                {
+                                  type: "comparison" as StorefrontSectionType,
+                                  label: "Comparison",
+                                  desc: "Compare your products vs alternatives",
+                                },
+                                {
+                                  type: "text" as StorefrontSectionType,
+                                  label: "Text",
+                                  desc: "Free-form text content block",
+                                },
+                                {
+                                  type: "image" as StorefrontSectionType,
+                                  label: "Image",
+                                  desc: "Full or contained image with caption",
+                                },
+                                {
+                                  type: "banner_carousel" as StorefrontSectionType,
+                                  label: "Banner Carousel",
+                                  desc: "Rotating image slides with text overlays",
+                                },
+                                {
+                                  type: "marquee" as StorefrontSectionType,
+                                  label: "Moving Banner",
+                                  desc: "Scrolling text/logo strip across the page",
+                                },
+                                {
+                                  type: "contact" as StorefrontSectionType,
+                                  label: "Contact",
+                                  desc: "Email, phone, and address info",
+                                },
+                                {
+                                  type: "contact_form" as StorefrontSectionType,
+                                  label: "Contact Form",
+                                  desc: "Let visitors send you a message by email",
+                                },
+                                {
+                                  type: "reviews" as StorefrontSectionType,
+                                  label: "Reviews",
+                                  desc: "Show customer reviews from Nostr",
+                                },
+                                {
+                                  type: "social_posts" as StorefrontSectionType,
+                                  label: "Social Posts",
+                                  desc: "Link out to posts from X, Instagram, Nostr, etc.",
+                                },
+                                {
+                                  type: "blog" as StorefrontSectionType,
+                                  label: "Blog",
+                                  desc: "Show your latest blog posts and articles",
+                                },
+                              ] as const
+                            )
+                              .filter(
+                                (st) =>
+                                  st.type !== "contact_form" ||
+                                  notificationEmail.trim().length > 0
+                              )
+                              .map((st) => (
+                                <button
+                                  key={st.type}
+                                  type="button"
+                                  onClick={() => {
+                                    const sectionId = `section-${Date.now()}-${Math.random()
+                                      .toString(36)
+                                      .slice(2, 6)}`;
+                                    const newSection: StorefrontSection = {
+                                      id: sectionId,
+                                      type: st.type,
+                                      enabled: true,
+                                    };
+                                    if (st.type === "products") {
+                                      newSection.productLayout = productLayout;
+                                    }
+                                    setNewSectionId(sectionId);
+                                    const at =
+                                      position !== ""
+                                        ? Number(position)
+                                        : st.type === "hero" ||
+                                            st.type === "announcement"
+                                          ? 0
+                                          : sections.length;
+                                    if (st.type === "hero") {
+                                      newSection.headingColor = readableInk(
+                                        colorScheme.secondary
+                                      );
+                                      newSection.subheadingColor =
+                                        newSection.headingColor;
+                                    }
+                                    if (st.type === "marquee")
+                                      newSection.marqueeTextColor = readableInk(
+                                        colorScheme.primary
+                                      );
+                                    setSections([
+                                      ...sections.slice(0, at),
+                                      newSection,
+                                      ...sections.slice(at),
+                                    ]);
+                                    setPosition("");
+                                  }}
+                                  className="group flex flex-col items-center rounded-lg border-2 border-gray-200 bg-white p-3 text-center transition-all hover:border-black hover:shadow-xs"
+                                >
+                                  <div className="mb-2">
+                                    <SectionPreviewSvg type={st.type} />
+                                  </div>
+                                  <span className="block text-sm font-bold text-black">
+                                    {st.label}
+                                  </span>
+                                  <span className="block text-xs leading-tight text-gray-400 group-hover:text-gray-600">
+                                    {st.desc}
+                                  </span>
+                                </button>
+                              ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Footer
+                        </label>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Customize the footer at the bottom of your storefront.
+                        </p>
+                        <FooterEditor
+                          footer={footer}
+                          paidLocked={paidLocked}
+                          onChange={setFooter}
+                          shopName={watch("name")}
+                        />
+                      </div>
+
+                      <div className="hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-4 lg:block">
+                        <div className="flex items-center gap-3">
+                          {shopSlug && (
+                            <a
+                              href={`/stall/${shopSlug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary-green text-sm font-bold underline"
+                            >
+                              Open live storefront (/stall/{shopSlug})
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setIsPreviewOpen(true)}
+                            className="text-xs text-gray-400 underline hover:text-gray-600"
+                          >
+                            Open full-screen preview
+                          </button>
+                        </div>
+                      </div>
                     </>
                   )}
                 </div>

@@ -1,5 +1,4 @@
 import { assertPublicEventAllowed } from "../server/content-moderation";
-import { getMembershipView } from "../pro/membership";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -118,11 +117,6 @@ export async function act(
     "Too many requests."
   );
   await ensureTablesInitialized();
-  if (
-    ["list", "book", "code", "rsvp"].includes(action) &&
-    (await getMembershipView(seller)).isHidden
-  )
-    throw new CalendarError("Calendar unavailable.");
   if (action === "save" && p.series && p.design) {
     requireValue(
       JSON.stringify(raw).length <= 120000,

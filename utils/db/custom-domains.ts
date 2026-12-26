@@ -1,3 +1,4 @@
+import { isPubkeyProEntitled } from "@/utils/pro/membership";
 import { getDbPool, getShopSlugByPubkey } from "./db-service";
 import { getSiteUrl } from "../site-url";
 
@@ -45,7 +46,10 @@ export async function resolveSellerCustomDomainUrl(
   pubkey: string
 ): Promise<string | null> {
   const domain = await getDomainByPubkey(pubkey);
-  if (domain?.verified) return `https://${domain.domain}`;
+  if (domain?.verified)
+    if (await isPubkeyProEntitled(pubkey))
+      // Custom domains are paid. Looked up only for sellers who have one.
+      return `https://${domain.domain}`;
   return null;
 }
 
@@ -63,7 +67,8 @@ export async function resolveLiveSellerCustomDomainUrl(
 ): Promise<string | null> {
   const domain = await getDomainByPubkey(pubkey);
   if (domain?.verified && domain.tls_status === "active") {
-    return `https://${domain.domain}`;
+    // Custom domains are paid. Looked up only for sellers who have one.
+    if (await isPubkeyProEntitled(pubkey)) return `https://${domain.domain}`;
   }
   return null;
 }

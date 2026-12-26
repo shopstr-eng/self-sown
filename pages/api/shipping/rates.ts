@@ -11,7 +11,6 @@ import {
 import { getSellerOrderState } from "@/utils/db/db-service";
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 import { isListedSeller } from "@/utils/shipping/shipment-owners";
-import { requireProEntitlement } from "@/utils/pro/require-pro";
 import {
   MCP_REQUEST_PROOF_KIND,
   MCP_SIGNED_EVENT_HEADER,
@@ -104,7 +103,6 @@ export default async function handler(
           .status(403)
           .json({ error: "Only registered sellers may quote labels" });
       }
-      if (!(await requireProEntitlement(auth.pubkey, res))) return;
 
       const order = await getSellerOrderState(orderId, auth.pubkey);
       if (!order) {
@@ -253,13 +251,6 @@ export default async function handler(
       } catch {
         // Non-fatal: fall through to sellerPubkey resolution.
       }
-    }
-    // Pro gate: a seller quoting their own rates via a signed event must hold an
-    // active Herd membership (this branch also registers shipment ownership for
-    // label purchase). The buyer-side path (explicit sellerPubkey, unsigned)
-    // stays open so guest checkout can always display live rates.
-    if (ownerPubkey && !(await requireProEntitlement(ownerPubkey, res))) {
-      return;
     }
     if (ownerPubkey) {
       const order = await getSellerOrderState(orderId!, ownerPubkey);

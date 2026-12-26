@@ -105,7 +105,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
     picks: [
       us("None — free listings, 0% platform fees", [
         "Self-sown is the free marketplace-plus-store built for exactly this: unlimited listings, a browsable local-food marketplace, order management, and payments that settle directly to you — Bitcoin (Lightning/Cashu), cards through your own Stripe or Square account, or Venmo/Zelle/cash.",
-        "Because listings live on open Nostr relays, the store and the customer list are yours: no frozen accounts, no category bans, no take-it-or-leave-it terms updates. Custom domains, email flows, and shipping labels sit on the optional Herd plan ($21/mo).",
+        "Because listings live on open Nostr relays, the store and the customer list are yours: no frozen accounts, no category bans, no take-it-or-leave-it terms updates. Custom domains and email flows sit on the optional Herd plan ($21/mo); shipping labels are free.",
       ]),
       comp("barn2door", "Dealbreaker for some", "$1,587 minimum in year one", [
         "The full-service incumbent: subscriptions, sell-by-weight, delivery routing, and humans who migrate your products and train you. For an established farm doing real online volume, it's the depth play.",
@@ -508,7 +508,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
     ],
     picks: [
       us("None — $0 on a $10 jar", [
-        "Self-sown's zero platform fees are worth the most at exactly this price point: the full $10 lands with you (minus only your own card processing, or nothing at all over Bitcoin Lightning/Cashu). Variants handle the half-pint/pint/quart ladder, and shipping labels are on the optional Herd plan ($21/mo).",
+        "Self-sown's zero platform fees are worth the most at exactly this price point: the full $10 lands with you (minus only your own card processing, or nothing at all over Bitcoin Lightning/Cashu). Variants handle the half-pint/pint/quart ladder, and shipping labels are included free.",
         "No food-category gatekeeping, no bots flagging your jam, and the store lives on open Nostr relays — your recipe lineup and customer list are yours.",
       ]),
       comp("etsy", "The catch", "~13% of a $10 jar", [

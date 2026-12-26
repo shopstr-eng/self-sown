@@ -125,16 +125,12 @@ describe("StorefrontThemeWrapper platform-chrome preservation", () => {
     expect(document.body.classList.contains("sf-active")).toBe(false);
   });
 
-  it("does not set sf-active for a non-Pro seller even when a storefront config exists", async () => {
+  it("gives a free seller their own design", async () => {
     renderWrapper({ isPro: false, hasStorefrontConfig: true });
-    expect(screen.getByTestId("page-content")).toBeInTheDocument();
     await waitFor(() => {
-      expect(usePublicMembershipStatus).toHaveBeenCalled();
+      expect(document.body.classList.contains("sf-active")).toBe(true);
     });
-    expect(document.body.classList.contains("sf-active")).toBe(false);
-    expect(
-      screen.queryByTestId("mock-storefront-footer")
-    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("mock-storefront-footer")).toBeInTheDocument();
   });
 
   it("sets sf-active and renders seller chrome for a Pro seller with a storefront", async () => {

@@ -26,7 +26,6 @@ import {
   resolveOrderLabelClaimConflict,
 } from "@/utils/shipping/claim-reconcile";
 import { isShippoOAuthConfigured } from "@/utils/shipping/shippo-oauth";
-import { isPubkeyProEntitled } from "@/utils/pro/membership";
 import parseTags from "@/utils/parsers/product-parser-functions";
 import { fetchProductByIdFromDb } from "@/utils/db/db-service";
 import {
@@ -60,7 +59,6 @@ export interface AutoLabelResult {
   // buyer). `error` means a failure occurred; everything else is a benign skip.
   reason?:
     | "disabled"
-    | "not-pro"
     | "no-shippo"
     | "provider-unconfigured"
     | "ineligible"
@@ -133,18 +131,12 @@ export async function runAutoLabelPurchase(
       return { purchased: false, reason: "disabled" };
     }
 
-    // 2) Pro gate: automatic labels are a Herd feature. Mirrors the manual
-    //    buy-label endpoint's server-side entitlement check.
-    if (!(await isPubkeyProEntitled(sellerPubkey))) {
-      return { purchased: false, reason: "not-pro" };
-    }
-
-    // 3) The seller must have connected their own Shippo account; the label is
+    // 2) The seller must have connected their own Shippo account; the label is
     //    billed there, never to platform/buyer funds.
     const accessToken = await getShippoAccessToken(sellerPubkey);
     if (!accessToken) return { purchased: false, reason: "no-shippo" };
 
-    // 4) Resolve the product event (parcel + ship-from live in its tags).
+    // 3) Resolve the product event (parcel + ship-from live in its tags).
     const productEvent =
       args.productEvent ||
       (args.productId ? await fetchProductByIdFromDb(args.productId) : null);
@@ -158,7 +150,7 @@ export async function runAutoLabelPurchase(
     const shipFromZip = tags?.shipFromZip?.trim();
     const weightOz = tags?.packageWeightOz || 0;
 
-    // 5) Eligibility — mirror the manual dashboard's canBuyLabelForOrder: US
+    // 4) Eligibility — mirror the manual dashboard's canBuyLabelForOrder: US
     //    destination, a ship-from ZIP, a positive parcel weight, and a complete
     //    destination address. Anything else (pickup, international, missing
     //    parcel) is a benign skip — the seller can still buy manually.
@@ -174,14 +166,14 @@ export async function runAutoLabelPurchase(
       return { purchased: false, reason: "ineligible" };
     }
 
-    // 6) Belt-and-suspenders: if a non-return label already exists for this
+    // 5) Belt-and-suspenders: if a non-return label already exists for this
     //    seller + order (bought manually or by a prior auto-purchase), do not
     //    buy another.
     if ((await countOutboundLabelsForOrder(sellerPubkey, orderId)) > 0) {
       return { purchased: false, reason: "already-bought" };
     }
 
-    // 7) Atomic claims BEFORE any Shippo call. Two orthogonal guards:
+    // 6) Atomic claims BEFORE any Shippo call. Two orthogonal guards:
     //    - a PAYMENT-bound claim (when claimRef carries a verified payment id)
     //      stops webhook replays carrying a fresh client orderId per attempt;
     //    - an ORDER-bound claim — shared with the manual dashboard route —

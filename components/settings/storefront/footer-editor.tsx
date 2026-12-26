@@ -14,6 +14,8 @@ interface FooterEditorProps {
   footer: StorefrontFooter;
   onChange: (footer: StorefrontFooter) => void;
   shopName?: string;
+  /** Disables the switches that need a paid plan. */
+  paidLocked?: boolean;
 }
 
 const SOCIAL_PLATFORMS = [
@@ -138,6 +140,7 @@ export default function FooterEditor({
   footer,
   onChange,
   shopName,
+  paidLocked = false,
 }: FooterEditorProps) {
   const socialLinks = footer.socialLinks || [];
   const navLinks = footer.navLinks || [];
@@ -637,12 +640,14 @@ export default function FooterEditor({
         <input
           type="checkbox"
           className="ss-toggle"
-          checked={footer.showPoweredBy !== false}
+          checked={paidLocked || footer.showPoweredBy !== false}
+          disabled={paidLocked}
           onChange={(e) =>
             onChange({ ...footer, showPoweredBy: e.target.checked })
           }
         />
         Show &quot;Powered by Self-sown&quot;
+        {paidLocked && <span className="text-gray-500">(Herd plan)</span>}
       </label>
 
       <div>
@@ -650,12 +655,14 @@ export default function FooterEditor({
           <input
             type="checkbox"
             className="ss-toggle"
-            checked={footer.showNip05 === true}
+            checked={!paidLocked && footer.showNip05 === true}
+            disabled={paidLocked}
             onChange={(e) =>
               onChange({ ...footer, showNip05: e.target.checked })
             }
           />
           Show my Nostr address (NIP-05) in the footer
+          {paidLocked && <span className="text-gray-500">(Herd plan)</span>}
         </label>
         <p className="mt-1 pl-6 text-xs text-gray-500">
           Displays your <code>name@yourdomain.com</code> address so buyers can

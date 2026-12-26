@@ -1,5 +1,7 @@
 # Seller Storefronts
 
+**Plan limits.** Stall design, the page builder, custom product pages and the community page are free. Custom domains are paid: without a plan the proxy 307s the domain to `/stall/<slug>` and public links use the platform URL. The other stall-wide switches (including hiding "Powered by Self-sown") are paid and stripped at render time by `applyFreePlanLimits` in `packages/domain`. Discount codes, affiliates, the welcome popup, website import and all seller AI tools are paid.
+
 Sellers run customizable shops at `/shop/[slug]`.
 
 - **Customization**: color scheme + per-color usage hints, independent navbar colors (background/text/accent), independent footer colors, landing page style, product layout, Google Fonts or custom uploaded fonts (`.woff2`/`.woff`/`.ttf`/`.otf` via Blossom), section-based page builder, multi-page nav, custom footer with social links, store policies, optional neo-brutalist card shadows (`neoShadows` toggle in Kind 30019).

@@ -16,7 +16,6 @@
 const getRatesMock = jest.fn();
 const buyLabelMock = jest.fn();
 const isShippoOAuthConfiguredMock = jest.fn();
-const isPubkeyProEntitledMock = jest.fn();
 const parseTagsMock = jest.fn();
 const fetchProductByIdFromDbMock = jest.fn();
 const getMcpOrderMock = jest.fn();
@@ -41,10 +40,6 @@ jest.mock("@/utils/shipping/shippo", () => ({
 jest.mock("@/utils/shipping/shippo-oauth", () => ({
   isShippoOAuthConfigured: (...args: unknown[]) =>
     isShippoOAuthConfiguredMock(...args),
-}));
-
-jest.mock("@/utils/pro/membership", () => ({
-  isPubkeyProEntitled: (...args: unknown[]) => isPubkeyProEntitledMock(...args),
 }));
 
 jest.mock("@/utils/parsers/product-parser-functions", () => ({
@@ -125,7 +120,6 @@ beforeEach(() => {
     autoPurchaseLabels: true,
     preferredCarriers: ["USPS"],
   });
-  isPubkeyProEntitledMock.mockResolvedValue(true);
   getShippoAccessTokenMock.mockResolvedValue("oauth.seller-token");
   parseTagsMock.mockReturnValue({
     shipFromZip: "10001",
@@ -456,14 +450,6 @@ describe("runAutoLabelPurchase — toggle (default ON)", () => {
 });
 
 describe("runAutoLabelPurchase — gates that prevent any charge", () => {
-  it("skips a non-Pro seller", async () => {
-    isPubkeyProEntitledMock.mockResolvedValue(false);
-    const result = await runAutoLabelPurchase(baseArgs());
-    expect(result).toEqual({ purchased: false, reason: "not-pro" });
-    expect(claimAutoLabelPurchaseMock).not.toHaveBeenCalled();
-    expect(buyLabelMock).not.toHaveBeenCalled();
-  });
-
   it("skips when the seller has not connected Shippo", async () => {
     getShippoAccessTokenMock.mockResolvedValue(null);
     const result = await runAutoLabelPurchase(baseArgs());

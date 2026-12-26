@@ -370,19 +370,17 @@ describe("stall subpage SSR validation (non-Pro seller)", () => {
     getMembershipView.mockResolvedValue({ isPro: false });
   });
 
-  it("404s persisted custom pages — the client strips them for non-Pro", async () => {
-    expect(await status(["naughtygoatco", "about"])).toBe(404);
+  it("serves custom pages and the community page, which are free", async () => {
+    expect(await status(["naughtygoatco", "about"])).toBe(200);
+    expect(await status(["naughtygoatco", "community"])).toBe(200);
   });
 
-  it("404s wallet/community even with persisted flags — stripped for non-Pro", async () => {
+  it("404s the wallet page even with a saved flag, since it is paid", async () => {
     expect(await status(["naughtygoatco", "wallet"])).toBe(404);
-    expect(await status(["naughtygoatco", "community"])).toBe(404);
   });
 
-  it("serves default policies and ignores stored ones, like the stripped client storefront", async () => {
-    // Stored disabled policy is stripped with the footer, so the client falls
-    // back to the enabled default policy — SSR must agree.
-    expect(await status(["naughtygoatco", "return-policy"])).toBe(200);
+  it("honors the seller's stored policies", async () => {
+    expect(await status(["naughtygoatco", "return-policy"])).toBe(404);
     expect(await status(["naughtygoatco", "privacy-policy"])).toBe(200);
   });
 

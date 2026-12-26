@@ -1,3 +1,4 @@
+import { isPubkeyProEntitled } from "@/utils/pro/membership";
 import { randomInt } from "crypto";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { parseSellerShopProfileEvent } from "@self-sown/domain";
@@ -71,6 +72,13 @@ export default async function handler(
     const popup = profile?.content?.storefront?.emailPopup;
 
     if (!popup?.enabled) {
+      return res
+        .status(403)
+        .json({ error: "This seller does not have an active welcome offer" });
+    }
+
+    // The welcome popup and its discount code are paid features.
+    if (!(await isPubkeyProEntitled(sellerPubkey))) {
       return res
         .status(403)
         .json({ error: "This seller does not have an active welcome offer" });

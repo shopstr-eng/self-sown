@@ -177,7 +177,7 @@ describe("StorefrontThemeWrapper pro-status outage resilience", () => {
     expect(screen.getByTestId("mock-storefront-footer")).toBeInTheDocument();
   }, 20000);
 
-  it("never applies seller A's chrome to seller B across a client-side switch", async () => {
+  it("never carries seller A's design over to seller B", async () => {
     // Seller A is verified Pro and gets their themed chrome.
     fetchMock.mockResolvedValue(okResponse(SELLER, true));
     const view = render(
@@ -230,7 +230,8 @@ describe("StorefrontThemeWrapper pro-status outage resilience", () => {
     fetchMock.mockReset();
     fetchMock.mockRejectedValue(new Error("network down"));
     const shopData = new Map<string, any>();
-    for (const pk of [SELLER, SELLER_B]) {
+    // Seller B has not saved a design.
+    for (const pk of [SELLER]) {
       shopData.set(pk, {
         content: {
           name: "Test Shop",
@@ -279,31 +280,4 @@ describe("StorefrontThemeWrapper pro-status outage resilience", () => {
     expect(document.body.classList.contains("sf-active")).toBe(false);
     expect(screen.getByTestId("page-content")).toBeInTheDocument();
   }, 20000);
-
-  it("still strips chrome on a definitive 200 + isPro:false even with a stale cached entitlement", async () => {
-    // Seller was Pro at last check but has since lapsed.
-    fetchMock.mockResolvedValue(okResponse(SELLER, true));
-    const first = renderWrapper();
-    await waitFor(() => {
-      expect(screen.getByTestId("mock-storefront-footer")).toBeInTheDocument();
-    });
-    first.unmount();
-    document.body.classList.remove("sf-active");
-    resetPublicMembershipCache();
-
-    // Endpoint reachable again and definitively says: not Pro.
-    fetchMock.mockReset();
-    fetchMock.mockResolvedValue(okResponse(SELLER, false));
-    renderWrapper();
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled();
-    });
-    await waitFor(() => {
-      expect(
-        screen.queryByTestId("mock-storefront-footer")
-      ).not.toBeInTheDocument();
-      expect(document.body.classList.contains("sf-active")).toBe(false);
-    });
-    expect(screen.getByTestId("page-content")).toBeInTheDocument();
-  }, 15000);
 });

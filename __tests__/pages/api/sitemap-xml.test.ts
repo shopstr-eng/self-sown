@@ -126,7 +126,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockWithheldIds.clear();
   // Everyone is a non-hidden, active member unless a test overrides.
-  mockGetMembershipView.mockResolvedValue({ isHidden: false });
+  mockGetMembershipView.mockResolvedValue({ isPro: true });
 });
 
 describe("sitemap.xml custom-domain entries", () => {
@@ -198,7 +198,7 @@ describe("sitemap.xml custom-domain entries", () => {
   });
 
   it("keeps platform URLs for a hidden seller even with a live domain", async () => {
-    mockGetMembershipView.mockResolvedValue({ isHidden: true });
+    mockGetMembershipView.mockResolvedValue({ isPro: false });
     stubTables({
       stalls: [
         { slug: "hidden-shop", pubkey: HIDDEN_PK, created_at: 1700000000 },
@@ -294,7 +294,7 @@ describe("sitemap.xml custom-domain entries", () => {
   });
 
   it("keeps a hidden seller's products on the platform URL even with a live domain", async () => {
-    mockGetMembershipView.mockResolvedValue({ isHidden: true });
+    mockGetMembershipView.mockResolvedValue({ isPro: false });
     stubTables({
       stalls: [
         { slug: "hidden-shop", pubkey: HIDDEN_PK, created_at: 1700000000 },

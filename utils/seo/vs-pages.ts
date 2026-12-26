@@ -49,7 +49,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     disclosure: DISCLOSURE,
     intro: [
       "Shopify is the default answer to \"how do I sell online,\" and for a lot of businesses it's the right one. But the question a farmer or food maker is really asking is narrower: how do I sell eggs, beef, jam, or soap to my community without paying rent on a store that's mostly empty?",
-      `Here's the short version. ${COMPETITORS.shopify.price}. Self-sown is free — unlimited listings, no mandatory transaction fees, ever. Our optional Herd plan ($21/mo) adds custom domains, email flows, and shipping labels. The tradeoffs are real in both directions, so let's be specific.`,
+      `Here's the short version. ${COMPETITORS.shopify.price}. Self-sown is free — unlimited listings, no mandatory transaction fees, ever. Our optional Herd plan ($21/mo) adds custom domains, discount codes, and email flows. The tradeoffs are real in both directions, so let's be specific.`,
     ],
     table: vsTable(
       "Shopify",
@@ -175,7 +175,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Is it really free?",
-        a: "Yes. Unlimited listings, no platform transaction fees. If you take cards, Stripe or Square charge their standard processing fees; Bitcoin payments have no processing fee at all. The optional Herd plan ($21/mo) adds storefront customization, custom domains, email flows, and shipping labels.",
+        a: "Yes. Unlimited listings, no platform transaction fees. If you take cards, Stripe or Square charge their standard processing fees; Bitcoin payments have no processing fee at all. Stall customization is free. The optional Herd plan ($21/mo) adds custom domains, discount codes, and email flows. Shipping labels are free.",
       },
     ],
     related: [
@@ -234,7 +234,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Why is Self-sown so much cheaper — what's the catch?",
-        a: "Self-sown offers a basic stall without a subscription. Herd adds customization and marketing. Card processing still applies and donations are optional.",
+        a: "Self-sown offers a custom stall without a subscription. Herd adds a custom domain and marketing tools. Card processing still applies and donations are optional.",
       },
     ],
     related: [
@@ -374,7 +374,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       },
       {
         q: "Is Self-sown really free for unlimited products?",
-        a: "Yes. Unlimited listings, no platform fees, no annual commitment. The optional Herd plan ($21/mo) adds custom domains, email flows, and shipping labels.",
+        a: "Yes. Unlimited listings, no platform fees, no annual commitment. The optional Herd plan ($21/mo) adds custom domains and email flows. Shipping labels are free.",
       },
     ],
     related: [

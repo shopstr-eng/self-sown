@@ -18,6 +18,7 @@ import {
   type SellerDiscountCode,
   type ShippingDiscountType,
 } from "@/lib/discount-codes";
+import { useIsHerd } from "@/lib/use-herd";
 import { getErrorMessage } from "@/lib/error-utils";
 import { useSessionStore } from "@/stores/session-store";
 import { sellerFonts, sellerThemeTokens } from "@/theme/tokens";
@@ -82,6 +83,7 @@ function validateDraft({
 }
 
 export default function DiscountCodesScreen() {
+  const isHerd = useIsHerd();
   const session = useSessionStore((state) => state.session);
 
   const [codes, setCodes] = useState<SellerDiscountCode[]>([]);
@@ -289,6 +291,12 @@ export default function DiscountCodesScreen() {
           keyboardType="number-pad"
         />
 
+        {!isHerd ? (
+          <Text style={styles.helperText}>
+            Discount codes need a Herd plan. Existing codes don&apos;t apply at
+            checkout without one.
+          </Text>
+        ) : null}
         {formError ? <Text style={styles.errorText}>{formError}</Text> : null}
         {formMessage ? (
           <Text style={styles.successText}>{formMessage}</Text>
@@ -297,7 +305,7 @@ export default function DiscountCodesScreen() {
           label="Add code"
           onPress={() => void handleAdd()}
           loading={saving}
-          disabled={!code.trim()}
+          disabled={!isHerd || !code.trim()}
         />
       </SellerCard>
 

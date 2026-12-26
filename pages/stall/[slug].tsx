@@ -114,10 +114,8 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
   try {
     const pubkey = await fetchShopPubkeyBySlug(shopSlug);
     if (pubkey) {
-      // Custom storefront branding is a Pro feature, so only entitled sellers
-      // (active/trialing/grace) serve their custom OG meta. Lapsed sellers
-      // (read-only/hidden) fall back to the default meta — crawlers/social bots
-      // never see premium title/description/image without an active membership.
+      // Stall branding is free; membership only affects the paid switches and
+      // the custom-domain redirect.
       const membership = await getMembershipView(pubkey);
 
       // Platform-host visits to a seller with a verified custom domain get a
@@ -139,7 +137,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
       const [shopEvent, profileEvent, calendar] = await Promise.all([
         fetchShopProfileByPubkeyFromDb(pubkey),
         fetchProfileByPubkeyFromDb(pubkey),
-        membership.isHidden ? null : publicView(pubkey).catch(() => null),
+        publicView(pubkey).catch(() => null),
       ]);
 
       // Always extract shop name/about for SSR content (crawlers + bots)
@@ -171,7 +169,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
           customHost ? stallOrigin : undefined
         );
 
-      if (shopEvent && membership.isPro) {
+      if (shopEvent) {
         const content = JSON.parse(shopEvent.content);
         let profileContent: Record<string, unknown> | null = null;
         if (profileEvent) {

@@ -41,6 +41,11 @@ const registerApplePayDomainMock = jest.fn();
 const getDomainByHostMock = jest.fn();
 const lookupAffiliateCodeMock = jest.fn();
 
+// Every seller has a paid plan unless a test says otherwise.
+jest.mock("@/utils/pro/membership", () => ({
+  isPubkeyProEntitled: jest.fn(async () => true),
+}));
+
 jest.mock("stripe", () => {
   const Stripe = jest.fn().mockImplementation(() => ({
     paymentIntents: {

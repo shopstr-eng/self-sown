@@ -101,7 +101,7 @@ async function resolveSellerByDomain(
   if (result.rows.length === 0) return null;
   const pubkey = String(result.rows[0].pubkey).toLowerCase();
   const view = await getMembershipView(pubkey);
-  if (view.isHidden) return null;
+  if (!view.isPro) return null;
   return buildSellerScope(pubkey, null);
 }
 

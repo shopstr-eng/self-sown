@@ -21,6 +21,7 @@ import {
 import { DesignScreen } from "@/components/design-screen";
 import { ActionButton, SellerCard } from "@/components/seller-ui";
 import { useSellerListings } from "@/hooks/use-seller-bootstrap";
+import { useIsHerd } from "@/lib/use-herd";
 import { useStorefrontDesignStore } from "@/lib/storefront-design-store";
 import { useSessionStore } from "@/stores/session-store";
 import { sellerFonts, sellerThemeTokens } from "@/theme/tokens";
@@ -141,6 +142,7 @@ function PaletteEditor() {
 }
 
 export default function ThemeEditorScreen() {
+  const isHerd = useIsHerd();
   const draft = useStorefrontDesignStore((state) => state.draft);
   const update = useStorefrontDesignStore((state) => state.update);
   const session = useSessionStore((state) => state.session);
@@ -292,17 +294,19 @@ export default function ThemeEditorScreen() {
             update((current) => ({ ...current, productLayout: value }))
           }
         />
-        <ToggleRow
-          label="Raised card shadows"
-          description="Give storefront cards the bold offset-shadow look."
-          value={draft.neoShadows === true}
-          onChange={(value) =>
-            update((current) => ({
-              ...current,
-              neoShadows: value ? true : undefined,
-            }))
-          }
-        />
+        {isHerd && (
+          <ToggleRow
+            label="Raised card shadows"
+            description="Give storefront cards the bold offset-shadow look."
+            value={draft.neoShadows === true}
+            onChange={(value) =>
+              update((current) => ({
+                ...current,
+                neoShadows: value ? true : undefined,
+              }))
+            }
+          />
+        )}
       </SellerCard>
 
       <SellerCard>

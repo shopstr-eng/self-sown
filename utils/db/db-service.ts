@@ -4860,6 +4860,12 @@ export async function validateDiscountCode(
   shipping_discount_type?: ShippingDiscountType;
   shipping_discount_value?: number;
 }> {
+  // Discount codes are a paid feature. A membership lookup error throws, so an
+  // outage is never misreported as an invalid code.
+  // Imported lazily: the membership module imports this one.
+  const { isPubkeyProEntitled } = await import("@/utils/pro/membership");
+  if (!(await isPubkeyProEntitled(pubkey))) return { valid: false };
+
   const dbPool = getDbPool();
   let client;
 

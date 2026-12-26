@@ -1,3 +1,4 @@
+import { applyFreePlanLimits } from "@self-sown/domain";
 import { useCallback, useContext } from "react";
 import { useRouter } from "next/router";
 import { ShopMapContext } from "@/utils/context/context";
@@ -127,11 +128,8 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
   try {
     const pubkey = await fetchShopPubkeyBySlug(slug);
     if (pubkey) {
-      // Custom storefront branding is a Pro feature, so only entitled sellers
-      // (active/trialing/grace) serve their custom OG meta on subpages. Lapsed
-      // sellers (read-only/hidden) fall back to the default meta — crawlers and
-      // social bots never see premium title/description/image without an active
-      // membership.
+      // Stall branding is free; membership only affects the paid switches and
+      // the custom-domain redirect.
       const membership = await getMembershipView(pubkey);
 
       // Platform-host visits to a seller with a verified custom domain get a
@@ -228,11 +226,9 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
               c && typeof c.storefront === "object" && c.storefront
                 ? c.storefront
                 : {};
-            // The client strips all premium storefront config for non-Pro
-            // sellers (basicStorefront keeps only shopSlug/customDomain), so
-            // validate against the same effective config — otherwise SSR 200s
-            // routes the client renders as fallback sections or Not Found.
-            const sf = membership.isPro === true ? raw : {};
+            // Validate against the same config the client renders, so SSR
+            // doesn't 200 a route the client shows as Not Found.
+            const sf = membership.isPro ? raw : applyFreePlanLimits(raw);
             const gatedFlag = (
               STOREFRONT_GATED_SUBPAGES as Record<string, string>
             )[subPage];
@@ -389,7 +385,7 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
               )
             ).ssrProducts;
 
-      if (shopEvent && membership.isPro) {
+      if (shopEvent) {
         const content = JSON.parse(shopEvent.content);
         let profileContent: Record<string, unknown> | null = null;
         if (profileEvent) {

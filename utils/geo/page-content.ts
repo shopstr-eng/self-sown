@@ -152,12 +152,12 @@ Want to browse local food? Visit the [marketplace](${SITE}/marketplace).`,
 How to start selling local food and goods on Self-sown.
 
 1. **Create your account** with a Nostr identity (new or existing).
-2. **Choose your membership**: a free plan with unlimited listings, Herd ($21/month or $168/year, saving 33%) with a 30-day free trial for new sellers, or Wrangler (one-time $2,100) for lifetime access to every Herd feature, plus the option to self-host a private, single-tenant copy of your store on your own server.
+2. **Choose your membership**: a free plan with unlimited listings, custom stall design, custom product pages, a community page and Shippo shipping labels, Herd ($21/month or $168/year, saving 33%) with a 30-day free trial for new sellers, or Wrangler (one-time $2,100) for lifetime access to every Herd feature, plus the option to self-host a private, single-tenant copy of your store on your own server.
 3. **List your first product**: title, description, price, images, categories, shipping, pickup, variants, and bulk pricing.
 4. **Manage orders & communication** through encrypted buyer chat.
-5. **Customize your storefront** (Herd): colors, fonts, page builder, SEO/OG meta, and a custom domain.
+5. **Customize your storefront** (free): colors, fonts, page builder, custom product pages, SEO/OG meta, and a community page at /stall/your-name. Herd adds a custom domain, discount codes, affiliate management, and removal of the "Powered by Self-sown" line. Free stalls are managed by hand; the AI tools are Herd.
 6. **Automate your email flows** (Herd): welcome series, order follow-ups, re-engagement, with open, click, and conversion analytics for every flow and one-time send. You can also send these emails (plus order confirmations) from your own SendGrid-authenticated domain; if your domain isn't verified, sending automatically falls back to the platform's verified sender so messages always go out. Analytics are private to each seller: every request is scoped to the seller's own account, so no other seller can see them and the platform does not access an individual seller's raw email analytics.
-7. **Buy shipping labels** (Herd): connect your own Shippo account, quote live rates, buy labels, and issue returns from the orders dashboard.
+7. **Buy shipping labels** (free; Shippo bills you directly): connect your own Shippo account, quote live rates, buy labels, and issue returns from the orders dashboard.
 8. **Connect AI agents with MCP** (Herd) so autonomous agents can manage listings and orders — or chat with the built-in AI seller assistant (Settings > AI Assistant), which drives the same MCP tools. Herd sellers can also connect their own LNbits Lightning node (Settings > Payments) so agent-paid Lightning checkouts (x402) are invoiced by — and settle directly to — their own infrastructure.
 9. **Grow your business**: update listings, build relationships, share your story, and expand reach.
 

@@ -4,7 +4,6 @@ import { applyRateLimit } from "@/utils/rate-limit";
 import { isShippoOAuthConfigured } from "@/utils/shipping/shippo-oauth";
 import { purchaseOutboundLabel } from "@/utils/shipping/outbound-label-purchase";
 import { isListedSeller } from "@/utils/shipping/shipment-owners";
-import { requireProEntitlement } from "@/utils/pro/require-pro";
 import { getSellerOrderState } from "@/utils/db/db-service";
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 import {
@@ -141,7 +140,6 @@ export default async function handler(
         error: "Only registered sellers may purchase shipping labels",
       });
     }
-    if (!(await requireProEntitlement(pubkey, res))) return;
 
     const order = await getSellerOrderState(orderId, pubkey);
     if (!order) {

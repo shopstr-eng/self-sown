@@ -13,7 +13,6 @@ import {
   getShippingDefaultsForPubkey,
   upsertShippingDefaults,
 } from "@/utils/db/shipping-service";
-import { requireProEntitlement } from "@/utils/pro/require-pro";
 import { consumeSignedRequestProof } from "@/utils/mcp/request-proof-server";
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 
@@ -133,7 +132,6 @@ export default async function handler(
         const defaults = await getShippingDefaultsForPubkey(auth.pubkey);
         return res.status(200).json({ success: true, defaults });
       }
-      if (!(await requireProEntitlement(auth.pubkey, res))) return;
       const body = normalizeDefaultsBody(req.body);
       if (!body) {
         return res.status(400).json({ error: "Invalid shipping defaults" });
@@ -184,10 +182,6 @@ export default async function handler(
       const defaults = await getShippingDefaultsForPubkey(event.pubkey);
       return res.status(200).json({ success: true, defaults });
     }
-
-    // Pro gate: saving shipping defaults is a Herd write. GET stays open so
-    // lapsed sellers can still read their saved values.
-    if (!(await requireProEntitlement(event.pubkey, res))) return;
 
     const body = normalizeDefaultsBody(rawBody);
     if (!body) {

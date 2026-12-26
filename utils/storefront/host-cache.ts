@@ -10,6 +10,8 @@ export type HostResolution = {
    * missing flag as NOT active and fail open to serving locally.
    */
   tlsActive?: boolean;
+  /** The seller has no paid plan: serve their stall on the platform instead. */
+  paused?: boolean;
 };
 
 type CacheEntry = {
@@ -121,11 +123,13 @@ export async function lookupByHost(
       slug?: string;
       pubkey?: string;
       tlsActive?: boolean;
+      paused?: boolean;
     };
     const resolution: HostResolution = {
       slug: data?.shopSlug ?? data?.slug ?? null,
       pubkey: data?.pubkey ?? null,
       tlsActive: data?.tlsActive === true,
+      ...(data?.paused === true ? { paused: true } : {}),
     };
     setCached(host, resolution);
     return resolution;

@@ -107,7 +107,12 @@ const fetchVerifiedCustomDomain = async (
     if (!response.ok) return null;
 
     const data = await response.json();
-    if (data && data.verified === true && typeof data.domain === "string") {
+    if (
+      data &&
+      data.verified === true &&
+      data.live !== false &&
+      typeof data.domain === "string"
+    ) {
       return data.domain;
     }
     return null;

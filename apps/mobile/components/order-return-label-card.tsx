@@ -40,7 +40,7 @@ export function OrderReturnLabelCard(props: Props) {
   return (
     <SellerCard
       title="Return shipping"
-      description="Buy a label for the buyer to send this order back to your saved shipping address. Requires an active Herd membership."
+      description="Buy a label for the buyer to send this order back to your saved shipping address."
     >
       {returns.labels.map((label) => (
         <View key={label.shipmentId} style={styles.group}>

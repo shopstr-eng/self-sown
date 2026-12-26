@@ -57,6 +57,8 @@ export async function resolvePlatformStallRedirect(args: {
   const { servedOnCustomDomain, sellerHidden, pubkey, publicPath, rawQuery } =
     args;
   if (servedOnCustomDomain || sellerHidden) return null;
+  // Arrived from a paused custom domain: never send the visitor back.
+  if (new URLSearchParams(rawQuery).get("via") === "domain") return null;
   let customDomainOrigin: string | null;
   try {
     customDomainOrigin = await resolveLiveSellerCustomDomainUrl(pubkey);

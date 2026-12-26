@@ -12,6 +12,7 @@ import {
   extractSignedEventFromRequest,
   verifySignedHttpRequestProof,
 } from "@/utils/nostr/request-auth";
+import { requireProEntitlement } from "@/utils/pro/require-pro";
 import { applyRateLimit } from "@/utils/rate-limit";
 
 // Low-volume CRUD for sellers; validation reads (GET with code+pubkey) sit
@@ -89,6 +90,8 @@ export default async function handler(
           .status(verification.status)
           .json({ error: verification.error });
       }
+
+      if (!(await requireProEntitlement(pubkey, res))) return;
 
       await addDiscountCode(
         code,

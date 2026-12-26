@@ -1251,3 +1251,29 @@ export const STOREFRONT_CONFIG_DESIGN_KEYS: readonly (keyof StorefrontConfig)[] 
   storefrontConfigDesignKeys;
 export const STOREFRONT_CONFIG_NON_DESIGN_KEYS: readonly (keyof StorefrontConfig)[] =
   storefrontConfigNonDesignKeys;
+
+/**
+ * The stall as a seller without a paid plan gets it. Design, pages, sections and
+ * the community page are free. The other stall-wide switches, including hiding
+ * "Powered by Self-sown", are paid. Applied when rendering; the saved config is
+ * left alone so the switches come back on re-subscribe.
+ */
+export function applyFreePlanLimits(sf: StorefrontConfig): StorefrontConfig {
+  const limited: StorefrontConfig = { ...sf };
+  delete limited.neoShadows;
+  delete limited.hideShopLink;
+  delete limited.showWalletPage;
+  delete limited.showBlogPage;
+  delete limited.emailPopup;
+  delete limited.assistantVisibility;
+  if (limited.navLayout) {
+    limited.navLayout = { ...limited.navLayout };
+    delete limited.navLayout.transparent;
+    delete limited.navLayout.hideOnScroll;
+  }
+  if (limited.footer) {
+    limited.footer = { ...limited.footer, showPoweredBy: true };
+    delete limited.footer.showNip05;
+  }
+  return limited;
+}

@@ -230,54 +230,48 @@ const ProductPageTemplateForm = () => {
       </div>
 
       {!membership.isPro && (
-        <UpgradeBanner className="mb-6" feature="Custom product pages" />
+        <UpgradeBanner
+          className="mb-6"
+          feature="Building pages from a website"
+        />
       )}
 
-      {membership.isPro || membership.isReadOnly ? (
-        <>
-          <fieldset
-            disabled={!membership.isPro}
-            className="m-0 block border-0 p-0"
-          >
-            <ProductPageEditor
-              sections={productPageDefaults}
-              onChange={(next) => {
-                // Treat any editor-driven change as user input so the saved
-                // confirmation reverts back to the action label.
-                setProductPageDefaults(next);
-                setIsSaved(false);
-              }}
-              sellerProducts={sellerProducts}
-              shopPubkey={userPubkey || undefined}
-              showSizeReadout
-              preview={previewContext}
-            />
-          </fieldset>
+      <ProductPageEditor
+        sections={productPageDefaults}
+        onChange={(next) => {
+          // Treat any editor-driven change as user input so the saved
+          // confirmation reverts back to the action label.
+          setProductPageDefaults(next);
+          setIsSaved(false);
+        }}
+        sellerProducts={sellerProducts}
+        shopPubkey={userPubkey || undefined}
+        showSizeReadout
+        preview={previewContext}
+      />
 
-          {error && (
-            <div className="mt-4 rounded-md border-2 border-red-400 bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+      {error && (
+        <div className="mt-4 rounded-md border-2 border-red-400 bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
-          <div className="mt-6 flex items-center gap-4">
-            <Button
-              className={BLUEBUTTONCLASSNAMES}
-              onClick={() => void handleSave()}
-              isDisabled={isSaving || !membership.isPro}
-              isLoading={isSaving}
-            >
-              {isSaving ? "Saving..." : "Save Template"}
-            </Button>
-            {isSaved && (
-              <span className="flex items-center gap-1 text-sm font-bold text-green-700">
-                <CheckCircleIcon className="h-5 w-5" />
-                Saved
-              </span>
-            )}
-          </div>
-        </>
-      ) : null}
+      <div className="mt-6 flex items-center gap-4">
+        <Button
+          className={BLUEBUTTONCLASSNAMES}
+          onClick={() => void handleSave()}
+          isDisabled={isSaving}
+          isLoading={isSaving}
+        >
+          {isSaving ? "Saving..." : "Save Template"}
+        </Button>
+        {isSaved && (
+          <span className="flex items-center gap-1 text-sm font-bold text-green-700">
+            <CheckCircleIcon className="h-5 w-5" />
+            Saved
+          </span>
+        )}
+      </div>
 
       <ImportDesignModal
         isOpen={showImport}

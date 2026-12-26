@@ -35,7 +35,7 @@ export const pricing: SeoPageContent = {
   kind: "pricing",
   ...pageInfo("/pricing", "Self-sown pricing for sellers"),
   intro: [
-    `Start with unlimited listings for $0. Choose Herd for your own domain and email tools, or Wrangler if you want the option to run your own store server. New sellers can try Herd for ${PRO_NEW_USER_TRIAL_DAYS} days without payment. These are US web prices.`,
+    `Start with unlimited listings for $0. Choose Herd for your own domain, discount codes and email tools, or Wrangler if you want the option to run your own store server. New sellers can try Herd for ${PRO_NEW_USER_TRIAL_DAYS} days without payment. These are US web prices.`,
   ],
   table: {
     columns: ["Web plan", "First year", "Renewal"],
@@ -56,10 +56,13 @@ export const pricing: SeoPageContent = {
         columns: ["Included", "Free", "Herd", "Wrangler"],
         rows: [
           ["Product listings", "Unlimited", "Unlimited", "Unlimited"],
-          ["Basic stall, payments and pickup", "Yes", "Yes", "Yes"],
-          ["Custom domain and advanced design", "No", "Yes", "Yes"],
+          ["Custom stall design, payments and pickup", "Yes", "Yes", "Yes"],
+          ["Custom product pages and community page", "Yes", "Yes", "Yes"],
+          ["Custom domain", "No", "Yes", "Yes"],
+          ["Discount codes and affiliates", "No", "Yes", "Yes"],
           ["Email automation and analytics", "No", "Yes", "Yes"],
-          ["Shippo labels and agent tools", "No", "Yes", "Yes"],
+          ["Shippo shipping labels", "Yes", "Yes", "Yes"],
+          ["AI assistant and agent tools", "No", "Yes", "Yes"],
           ["Private self-hosting", "No", "No", "One store"],
         ],
       },
@@ -84,7 +87,7 @@ export const pricing: SeoPageContent = {
   faq: [
     {
       q: "Can customers order without a paid plan?",
-      a: "Yes. Free includes a basic stall, unlimited listings, order management and direct payments. A custom domain requires Herd or Wrangler.",
+      a: "Yes. Free includes a custom stall, unlimited listings, order management and direct payments. A custom domain requires Herd or Wrangler.",
     },
     {
       q: "Does a lifetime purchase cover hosting bills?",

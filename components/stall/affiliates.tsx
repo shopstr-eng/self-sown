@@ -35,6 +35,8 @@ import {
   SIGNED_EVENT_HEADER,
 } from "@/utils/nostr/request-auth";
 import ConfirmActionDropdown from "../utility-components/dropdowns/confirm-action-dropdown";
+import UpgradeBanner from "@/components/pro/upgrade-banner";
+import { useProMembership } from "@/components/utility-components/pro-membership-context";
 
 interface Affiliate {
   id: number;
@@ -116,6 +118,7 @@ function formatAmount(smallest: string | number, currency: string) {
 }
 
 export default function Affiliates() {
+  const { membership } = useProMembership();
   const { pubkey, signer } = useContext(SignerContext);
   const [affiliates, setAffiliates] = useState<Affiliate[]>([]);
   const [codes, setCodes] = useState<AffiliateCode[]>([]);
@@ -516,6 +519,14 @@ export default function Affiliates() {
         </p>
       </div>
 
+      <UpgradeBanner feature="Affiliate management" />
+      {!membership.isPro && (
+        <p className="text-sm text-gray-600">
+          New codes and referrals are off without a Herd plan. You can still pay
+          what you owe.
+        </p>
+      )}
+
       <div className="w-full max-w-[84vw] min-w-0 overflow-x-auto sm:max-w-full">
         <Tabs
           aria-label="Affiliate tabs"
@@ -560,7 +571,7 @@ export default function Affiliates() {
                   <Button
                     className={BLUEBUTTONCLASSNAMES}
                     onClick={() => void createAffiliate()}
-                    isDisabled={!newName}
+                    isDisabled={!membership.isPro || !newName}
                   >
                     Add Affiliate
                   </Button>
@@ -792,7 +803,12 @@ export default function Affiliates() {
                   <Button
                     className={BLUEBUTTONCLASSNAMES}
                     onClick={() => void createCode()}
-                    isDisabled={!codeAffiliateId || !codeText || !rebateValue}
+                    isDisabled={
+                      !membership.isPro ||
+                      !codeAffiliateId ||
+                      !codeText ||
+                      !rebateValue
+                    }
                   >
                     Add Code
                   </Button>

@@ -1,24 +1,15 @@
 /** @jest-environment node */
 
-// Endpoint-layer coverage for the per-stall Pro gate in stall-agent-view.
-//
-// The geo negotiation suites (utils/geo/*negotiation.test.ts) prove proxy.ts
-// ROUTES agent requests here; this block exercises the endpoint DIRECTLY to
-// prove the membership gate: machine-readable stall/blog content is a Pro
-// feature (parity with the HTML page gating OG meta/JSON-LD on
-// membership.isPro), so lapsed sellers get a fail-closed 403 — in JSON, or in
-// markdown for agents that negotiate text/markdown — BEFORE any product/blog
-// content is fetched or rendered.
+// Endpoint-layer coverage for stall-agent-view. The geo negotiation suites
+// (utils/geo/*negotiation.test.ts) prove proxy.ts routes agent requests here;
+// this file exercises the endpoint directly. Stall content is free, so it is
+// served whatever the seller's plan.
 
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import handler from "@/pages/api/stall-agent-view";
 import { getMembershipView } from "@/utils/pro/membership";
-import {
-  fetchShopPubkeyBySlug,
-  fetchProductsByPubkeyFromDb,
-  fetchBlogPostsByPubkeyFromDb,
-} from "@/utils/db/db-service";
+import { fetchShopPubkeyBySlug } from "@/utils/db/db-service";
 
 // Deterministic rate limiting: the shared limiter is exercised in
 // utils/__tests__/rate-limit.test.ts; here every request is allowed.
@@ -44,11 +35,8 @@ jest.mock("@/utils/db/db-service", () => ({
 
 const mockGetMembershipView = getMembershipView as jest.Mock;
 const mockFetchShopPubkeyBySlug = fetchShopPubkeyBySlug as jest.Mock;
-const mockFetchProducts = fetchProductsByPubkeyFromDb as jest.Mock;
-const mockFetchBlogPosts = fetchBlogPostsByPubkeyFromDb as jest.Mock;
 
 const PRO_VIEW = { isPro: true, status: "active" };
-const LAPSED_VIEW = { isPro: false, status: "hidden" };
 
 function createResponse() {
   return {
@@ -108,7 +96,7 @@ async function run(
   return res;
 }
 
-describe("/api/stall-agent-view — Pro membership gate", () => {
+describe("/api/stall-agent-view — free for every seller", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockFetchShopPubkeyBySlug.mockImplementation((slug: string) =>
@@ -173,60 +161,16 @@ describe("/api/stall-agent-view — Pro membership gate", () => {
     expect(String(res.body)).not.toContain("query.example.com");
   });
 
-  it("returns 403 pro_required JSON for a lapsed seller, before fetching content", async () => {
-    mockGetMembershipView.mockResolvedValue(LAPSED_VIEW);
-    const res = await run({ slug: "farm", format: "md" });
-    expect(res.statusCode).toBe(403);
-    // ...and a cached 403 must not punish a seller who just renewed.
-    expect(res.headers["Cache-Control"]).toBe("private, no-store");
-    expect(res.headers["Content-Type"]).toContain("application/json");
-    const body = res.body as { code?: string; slug?: string };
-    expect(body.code).toBe("pro_required");
-    expect(body.slug).toBe("farm");
-    // Fail-closed AND cheap: the gate precedes the heavy inventory fetches.
-    expect(mockFetchProducts).not.toHaveBeenCalled();
-    expect(mockFetchBlogPosts).not.toHaveBeenCalled();
-  });
-
-  it("returns a markdown 403 when the agent negotiates text/markdown", async () => {
-    mockGetMembershipView.mockResolvedValue(LAPSED_VIEW);
-    const res = await run({
-      slug: "farm",
-      format: "json",
-      accept: "text/markdown",
-    });
-    expect(res.statusCode).toBe(403);
-    expect(res.headers["Content-Type"]).toContain("text/markdown");
-    expect(String(res.body)).toContain("403 Herd Required");
-    expect(String(res.body)).not.toContain("Farm Shop");
-  });
-
-  it("gates single blog post bodies too, not just the stall index", async () => {
-    mockGetMembershipView.mockResolvedValue(LAPSED_VIEW);
-    const res = await run({ slug: "farm", postSlug: "harvest-notes" });
-    expect(res.statusCode).toBe(403);
-    expect((res.body as { code?: string }).code).toBe("pro_required");
-    expect(mockFetchBlogPosts).not.toHaveBeenCalled();
-  });
-
-  it("gates feed/sitemap formats for lapsed sellers", async () => {
-    mockGetMembershipView.mockResolvedValue(LAPSED_VIEW);
-    for (const format of ["rss", "sitemap", "robots", "llms", "agents"]) {
+  it("serves every format to a seller without a paid plan", async () => {
+    for (const format of ["md", "rss", "sitemap", "robots", "llms", "agents"]) {
       const res = await run({ slug: "farm", format });
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toBe(200);
     }
+    expect(mockGetMembershipView).not.toHaveBeenCalled();
   });
 
-  it("fails closed to 500 (never silently 200/403) when membership lookup errors", async () => {
-    mockGetMembershipView.mockRejectedValue(new Error("db down"));
-    const res = await run({ slug: "farm", format: "md" });
-    expect(res.statusCode).toBe(500);
-    expect((res.body as { code?: string }).code).toBe("stall_render_error");
-  });
-
-  it("still 404s unknown slugs before any membership check", async () => {
+  it("404s unknown slugs", async () => {
     const res = await run({ slug: "nope", format: "md" });
     expect(res.statusCode).toBe(404);
-    expect(mockGetMembershipView).not.toHaveBeenCalled();
   });
 });

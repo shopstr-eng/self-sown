@@ -90,7 +90,7 @@ export async function runProLifecycle(
         await notifySeller(row.pubkey, {
           column: "trial_reminder_sent_at",
           subject: "Your Self-sown Herd trial is ending soon",
-          body: "Your free Self-sown Herd trial ends soon. Subscribe to keep your Herd features (custom storefront, custom domains, email flows, custom product pages, shipping labels, and the MCP API) active.",
+          body: "Your free Self-sown Herd trial ends soon. Subscribe to keep your Herd features (custom domains, discount codes, affiliates, email flows, the AI assistant, and the MCP API) active.",
         });
         result.trialEndingNotices += 1;
       }
@@ -102,7 +102,7 @@ export async function runProLifecycle(
       await notifySeller(row.pubkey, {
         column: "due_reminder_sent_at",
         subject: "Action needed: your Self-sown Herd payment is overdue",
-        body: "Your Self-sown Herd plan has lapsed. Pay now to avoid your Herd features becoming read-only. If you don't pay, they'll go read-only soon and be hidden a month later.",
+        body: "Your Self-sown Herd plan has lapsed. Pay now to keep your Herd features. Without payment they will switch off soon: your custom domain will redirect to your /stall/ address and your discount and affiliate codes will stop working.",
       });
       result.dueNotices += 1;
       continue;
@@ -114,8 +114,8 @@ export async function runProLifecycle(
       await revokeMcpAccess(row.pubkey, result);
       await notifySeller(row.pubkey, {
         column: "readonly_notice_sent_at",
-        subject: "Your Self-sown Herd features are now read-only",
-        body: "Your Self-sown Herd plan is still unpaid, so your Herd features are now read-only. They'll stay visible for one month, then be hidden from the public. Re-subscribe to unlock editing again.",
+        subject: "Your Self-sown Herd features are now off",
+        body: "Your Self-sown Herd plan is still unpaid, so your Herd features are now off. Your stall and product pages stay live on the free plan. Re-subscribe to restore Herd.",
       });
       result.readonlyNotices += 1;
       continue;
@@ -128,8 +128,8 @@ export async function runProLifecycle(
       await revokeMcpAccess(row.pubkey, result);
       await notifySeller(row.pubkey, {
         column: "hidden_notice_sent_at",
-        subject: "Your Self-sown Herd features are now hidden",
-        body: "Your Self-sown Herd plan stayed unpaid, so your Herd features are now hidden from the public. Re-subscribe anytime to restore them.",
+        subject: "Your Self-sown stall is on the free plan",
+        body: "Your Self-sown Herd plan stayed unpaid, so your stall remains on the free plan. Your settings are saved. Re-subscribe anytime to restore Herd.",
       });
       result.hiddenNotices += 1;
       continue;
