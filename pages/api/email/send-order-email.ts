@@ -217,7 +217,12 @@ export default async function handler(
       await saveBuyerSmsConsent(orderId, buyerSmsPhone, buyerPubkeyStr);
     }
     if (sellerPubkeyStr) {
-      await alertSellerOfNewOrder(sellerPubkeyStr, orderId);
+      await alertSellerOfNewOrder(
+        sellerPubkeyStr,
+        orderId,
+        emailParams.buyerName,
+        branding?.shopName
+      );
     }
 
     if (buyerEmailStr && sellerPubkeyStr) {

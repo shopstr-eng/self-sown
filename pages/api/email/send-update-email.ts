@@ -100,7 +100,15 @@ export default async function handler(
     }
 
     // Sent before the email checks: an opted-in buyer may have no email.
-    await textBuyerOrderUpdate(String(orderId), String(updateType));
+    // Brand the text and email from the authenticated caller's storefront only.
+    // Never trust a body-supplied sellerPubkey here, or a caller could send
+    // messages wearing another seller's branding.
+    const branding = await loadStorefrontBranding(authResult.pubkey);
+    await textBuyerOrderUpdate(
+      String(orderId),
+      String(updateType),
+      branding?.shopName
+    );
 
     // Guard the lookup: getBuyerNotificationEmail rethrows on DB outage, and
     // a transient failure shouldn't block an update email when the seller
@@ -138,10 +146,6 @@ export default async function handler(
       });
     }
 
-    // Brand the email from the authenticated caller's storefront only. Never
-    // trust a body-supplied sellerPubkey here, or a caller could send mail
-    // wearing another seller's branding.
-    const branding = await loadStorefrontBranding(authResult.pubkey);
     // Use the seller's own authenticated sending domain when valid (fail-closed
     // null otherwise); sendEmail falls back to the global verified sender.
     const sellerFromEmail = await resolveSellerSenderEmail(authResult.pubkey);

@@ -1,8 +1,8 @@
 // Self-sown's own order alert texts (Twilio). Off unless SMS_ALERTS_ENABLED is
 // "true", which should only be set once carrier registration is approved.
 //
-// Texts carry fixed wording only: nothing supplied by a buyer or seller is ever
-// put in a message body. Order routes are unauthenticated, so they may only
+// Texts carry fixed wording plus, at most, a buyer or shop name that passes
+// smsSafeName. Order routes are unauthenticated, so they may only
 // text numbers that were verified (sellers) or were opted in for that order.
 
 import { createHash, randomInt, timingSafeEqual } from "crypto";
@@ -17,6 +17,20 @@ const DAILY_CAP = { verify: 3, order: 20, update: 5 } as const;
 const GLOBAL_DAILY_CAP = 1000;
 
 type SmsKind = keyof typeof DAILY_CAP;
+
+/**
+ * A name that is safe to put in a text, or null. Names are typed by the public,
+ * so anything that could form a link or phone number is left out entirely.
+ */
+export function smsSafeName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.normalize("NFKC").replace(/\s+/g, " ").trim();
+  const plain =
+    /^[\p{L}\p{M}\p{N} '’&.,-]+$/u.test(name) &&
+    !/\.(?! |$)/.test(name) && // a dot inside a word reads as a link
+    (name.match(/\p{N}/gu)?.length ?? 0) <= 4;
+  return plain && name.length <= 40 ? name : null;
+}
 
 export function smsAlertsEnabled(): boolean {
   return process.env.SMS_ALERTS_ENABLED === "true";
@@ -166,17 +180,21 @@ export async function disableSellerAlerts(pubkey: string): Promise<void> {
 /** Never throws: a text must not break the order it describes. */
 export async function alertSellerOfNewOrder(
   sellerPubkey: string,
-  orderId: string
+  orderId: string,
+  buyerName?: string,
+  shopName?: string
 ): Promise<void> {
   if (!smsAlertsEnabled()) return;
   try {
     const { phone, enabled } = await getSellerAlerts(sellerPubkey);
     if (!phone || !enabled) return;
+    const name = smsSafeName(buyerName);
+    const shop = smsSafeName(shopName);
     await sendSms(
       "order",
       `order:${sellerPubkey}:${orderId}`,
       phone,
-      `Self-sown: you have a new order. View it at ${SITE}/orders. Reply STOP to opt out.`
+      `Self-sown: ${shop ?? "you"} ${shop ? "has" : "have"} a new order${name ? ` from ${name}` : ""}. View it at ${SITE}/orders. Reply STOP to opt out.`
     );
   } catch (error) {
     console.error("New order text failed:", error);
@@ -207,7 +225,8 @@ export async function saveBuyerSmsConsent(
 /** Never throws. At most one text per order and update type each day. */
 export async function textBuyerOrderUpdate(
   orderId: string,
-  updateType: string
+  updateType: string,
+  shopName?: string
 ): Promise<void> {
   if (!smsAlertsEnabled()) return;
   try {
@@ -219,11 +238,12 @@ export async function textBuyerOrderUpdate(
     if (!phone) return;
     const day = new Date().toISOString().slice(0, 10);
     const type = createHash("sha256").update(updateType).digest("hex");
+    const name = smsSafeName(shopName);
     await sendSms(
       "update",
       `update:${orderId}:${type}:${day}`,
       phone,
-      "Self-sown: your order has an update. Check your email or messages for details. Reply STOP to opt out."
+      `Self-sown: your order${name ? ` from ${name}` : ""} has an update. Check your email or messages for details. Reply STOP to opt out.`
     );
   } catch (error) {
     console.error("Order update text failed:", error);

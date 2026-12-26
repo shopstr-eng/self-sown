@@ -22,6 +22,23 @@ jest.mock("@/utils/sms/twilio-client", () => ({
 
 import { normalizeUsPhone } from "@self-sown/domain";
 
+test("names that could carry a link or number are left out", async () => {
+  const { smsSafeName } = await import("@/utils/sms/sms-service");
+  for (const good of ["Jane O'Brien-Núñez", "J. Smith, Jr.", "Farm & Co. 1890"])
+    expect(smsSafeName(good)).toBe(good);
+  for (const bad of [
+    "evil.com",
+    "go to evil。com",
+    "http://x",
+    "call 503 555 0100",
+    "@handle",
+    "x".repeat(41),
+    "",
+    7,
+  ])
+    expect(smsSafeName(bad)).toBeNull();
+});
+
 const maybeIt = process.env.RUN_TESTCONTAINERS === "1" ? test : test.skip;
 
 test("only usable US numbers are accepted", () => {
@@ -76,9 +93,12 @@ maybeIt("verification, consent, dedupe, caps and STOP", async () => {
     expect(await sms.confirmSellerVerification("seller", code)).toBe(true);
 
     // Once per order.
-    await sms.alertSellerOfNewOrder("seller", "o1");
-    await sms.alertSellerOfNewOrder("seller", "o1");
+    await sms.alertSellerOfNewOrder("seller", "o1", "Jane Doe", "Green Farm");
+    await sms.alertSellerOfNewOrder("seller", "o1", "Jane Doe", "Green Farm");
     expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls.at(-1)![1]).toContain(
+      "Green Farm has a new order from Jane Doe."
+    );
 
     // Five wrong guesses lock the code, even if the sixth is right.
     await sms.startSellerVerification("other", "+15035550122");
@@ -94,8 +114,9 @@ maybeIt("verification, consent, dedupe, caps and STOP", async () => {
     send.mockClear();
     await sms.saveBuyerSmsConsent("o2", "+15035550133");
     await sms.saveBuyerSmsConsent("o2", "+15035550144");
-    await sms.textBuyerOrderUpdate("o2", "shipped");
-    await sms.textBuyerOrderUpdate("o2", "shipped");
+    await sms.textBuyerOrderUpdate("o2", "shipped", "Green Farm");
+    await sms.textBuyerOrderUpdate("o2", "shipped", "Green Farm");
+    expect(send.mock.calls[0]![1]).toContain("order from Green Farm has");
     expect(send.mock.calls.map((call) => call[0])).toEqual(["+15035550133"]);
 
     // Daily cap per number.

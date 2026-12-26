@@ -94,7 +94,7 @@ export default function PrivacyPolicy() {
     {
       title: "Text Messages (Twilio)",
       content:
-        "Text messages are optional. If you opt in, we store your mobile number, the consent wording you agreed to and a record of messages sent, and use Twilio to deliver order alerts to sellers and order updates to buyers. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text messaging opt-in data and consent are not shared with any third party except the providers that deliver the messages. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.",
+        "Text messages are optional. If you opt in, we store your mobile number, the consent wording you agreed to and a record of messages sent, and use Twilio to deliver order alerts to sellers and order updates to buyers. An order alert may include the buyer's name, and an order update may include the shop's name. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text messaging opt-in data and consent are not shared with any third party except the providers that deliver the messages. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.",
     },
     {
       title: "AI Features (Anthropic)",
