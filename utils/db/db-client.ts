@@ -28,7 +28,10 @@ async function buildSignedRequestHeader(
   };
 }
 
-export async function cacheEventToDatabase(event: NostrEvent): Promise<void> {
+/** Never throws. Resolves true only when the server accepted the write. */
+export async function cacheEventToDatabase(
+  event: NostrEvent
+): Promise<boolean> {
   // Bound the request so a hung DB endpoint can't freeze publish flows
   // (e.g. listing create/edit, gift-wraps, deletes) indefinitely.
   const controller = new AbortController();
@@ -43,8 +46,10 @@ export async function cacheEventToDatabase(event: NostrEvent): Promise<void> {
     if (!response.ok) {
       console.error("Failed to cache event to database");
     }
+    return response.ok;
   } catch (error) {
     console.error("Failed to cache event to database:", error);
+    return false;
   } finally {
     clearTimeout(timeoutId);
   }

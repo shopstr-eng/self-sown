@@ -252,6 +252,20 @@ const GOOGLE_FONT_OPTIONS = [
   "Crimson Text",
 ];
 
+// Unloaded client data doesn't prove a stall is new, so ask the database.
+// Anything short of a definite "no stall" counts as existing.
+async function hasNoSavedStall(pubkey: string): Promise<boolean> {
+  try {
+    const response = await fetch(
+      `/api/storefront/lookup?pubkey=${encodeURIComponent(pubkey)}`,
+      { signal: AbortSignal.timeout?.(5000) }
+    );
+    return response.ok && (await response.json()).hasShopEvent === false;
+  } catch {
+    return false;
+  }
+}
+
 const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
   const router = useRouter();
   const { nostr } = useContext(NostrContext);
@@ -1222,13 +1236,14 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
       transformedData.storefront = storefrontConfig;
     }
 
-    await createNostrShopEvent(
+    // Must be checked before the save writes the stall.
+    const isNewStall = !existingShop && (await hasNoSavedStall(userPubkey!));
+    const saveConfirmed = await createNostrShopEvent(
       nostr!,
       signer!,
       JSON.stringify(transformedData)
     );
-    // Creation only: routine edits to an existing stall aren't signups.
-    if (isOnboarding || !existingShop) stallSignupCompleted();
+    if (isNewStall && saveConfirmed) stallSignupCompleted();
     shopContext.updateShopData({
       pubkey: userPubkey!,
       content: transformedData,

@@ -41,7 +41,16 @@ export default async function handler(
     if (pubkey && typeof pubkey === "string") {
       const event = await fetchShopProfileByPubkeyFromDb(pubkey);
       if (!event) {
-        return res.status(200).json({ shopConfig: null });
+        // The fetch above also returns null on a DB error. This query throws
+        // instead, so hasShopEvent: false really means "no stall yet".
+        const existing = await pool.query(
+          "SELECT 1 FROM profile_events WHERE pubkey = $1 AND kind = 30019 LIMIT 1",
+          [pubkey]
+        );
+        return res.status(200).json({
+          shopConfig: null,
+          hasShopEvent: existing.rows.length > 0,
+        });
       }
       let shopConfig: unknown = null;
       try {

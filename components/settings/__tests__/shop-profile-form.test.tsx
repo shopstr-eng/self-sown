@@ -15,6 +15,7 @@ import {
   SignerContext,
   NostrContext,
 } from "@/components/utility-components/nostr-context-provider";
+import { stallSignupCompleted } from "@/components/analytics/seller-source";
 import { createNostrShopEvent } from "@/utils/nostr/nostr-helper-functions";
 
 const mockRouterPush = jest.fn();
@@ -63,6 +64,10 @@ jest.mock("../storefront/page-editor", () => () => null);
 jest.mock("../storefront/footer-editor", () => () => null);
 jest.mock("../storefront/section-editor", () => () => null);
 jest.mock("../storefront/storefront-preview-modal", () => () => null);
+
+jest.mock("@/components/analytics/seller-source", () => ({
+  stallSignupCompleted: jest.fn(),
+}));
 
 const mockUserPubkey = "test_pubkey";
 const mockShopData = new Map([
@@ -214,6 +219,36 @@ describe("ShopProfileForm", () => {
     expect(mockUpdateShopData).toHaveBeenCalledTimes(1);
     expect(saveButton).toBeEnabled();
   });
+
+  test.each([
+    ["a confirmed new stall", { hasShopEvent: false }, true, 1],
+    ["an unconfirmed save", { hasShopEvent: false }, false, 0],
+    ["a stored stall that hasn't loaded", { hasShopEvent: true }, true, 0],
+    ["a failed existence check", null, true, 0],
+  ])(
+    "stall signup completion for %s",
+    async (_label, lookup, confirmed, times) => {
+      mockCreateNostrShopEvent.mockResolvedValue(confirmed);
+      const baseFetch = global.fetch;
+      global.fetch = jest.fn((url: any, init?: any) =>
+        String(url).includes("/api/storefront/lookup?pubkey=")
+          ? Promise.resolve({
+              ok: !!lookup,
+              json: () => Promise.resolve(lookup),
+            })
+          : baseFetch(url, init)
+      ) as jest.Mock;
+      const user = userEvent.setup();
+      renderWithProviders(<ShopProfileForm isOnboarding={true} />);
+      await user.type(
+        await screen.findByPlaceholderText("Add your shop's name..."),
+        "Onboarding Shop"
+      );
+      await user.click(screen.getByRole("button", { name: /Save Stall/i }));
+      await waitFor(() => expect(mockRouterPush).toHaveBeenCalled());
+      expect(stallSignupCompleted).toHaveBeenCalledTimes(times);
+    }
+  );
 
   test("redirects after submission if isOnboarding is true", async () => {
     mockCreateNostrShopEvent.mockResolvedValue({});

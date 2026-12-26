@@ -448,7 +448,7 @@ export async function createNostrShopEvent(
   nostr: NostrManager,
   signer: NostrSigner,
   stringifiedContent: string
-) {
+): Promise<boolean> {
   const userPubkey = await signer?.getPubKey?.();
   const shopContent: EventTemplate = {
     created_at: Math.floor(Date.now() / 1000),
@@ -456,18 +456,18 @@ export async function createNostrShopEvent(
     kind: 30019,
     tags: [["d", userPubkey]],
   };
+  let published = false;
   const signedEvent = await finalizeAndSendNostrEvent(
     signer,
     nostr,
-    shopContent
+    shopContent,
+    { onRelayPublish: (ok) => (published = ok) }
   );
 
   // Cache shop profile event to database
-  if (signedEvent) {
-    await cacheEventToDatabase(signedEvent).catch((error) =>
-      console.error("Failed to cache shop profile event to database:", error)
-    );
-  }
+  const saved = signedEvent ? await cacheEventToDatabase(signedEvent) : false;
+  // True only when the database accepted the event and publishing didn't fail.
+  return saved && published;
 }
 
 interface GiftWrappedMessageEvent {
@@ -1452,6 +1452,8 @@ type FinalizeAndSendOptions = {
   // Used for latency-sensitive saves (e.g. profile edits) where the user
   // shouldn't have to wait on slow relays.
   waitForRelayPublish?: boolean;
+  // False when an awaited relay publish threw or timed out.
+  onRelayPublish?: (ok: boolean) => void;
 };
 
 async function publishEventWithRetryTracking(
@@ -1459,7 +1461,7 @@ async function publishEventWithRetryTracking(
   signer: NostrSigner,
   signedEvent: NostrEvent,
   relayUrls: string[]
-): Promise<void> {
+): Promise<boolean> {
   try {
     await newPromiseWithTimeout(
       async (resolve, reject) => {
@@ -1472,6 +1474,7 @@ async function publishEventWithRetryTracking(
       },
       { timeout: 21000 } // 21 second timeout
     );
+    return true;
   } catch (error) {
     // Timeout or relay publish error - track for retry in the background
     // so a stalled NIP-46 sign request inside the tracker can never keep
@@ -1485,6 +1488,7 @@ async function publishEventWithRetryTracking(
         trackFailedRelayPublish(signedEvent.id, signedEvent, relayUrls, signer)
       )
       .catch(console.error);
+    return false;
   }
 }
 
@@ -1517,12 +1521,13 @@ export async function finalizeAndSendNostrEvent(
       return signedEvent;
     }
 
-    await publishEventWithRetryTracking(
+    const published = await publishEventWithRetryTracking(
       nostr,
       signer,
       signedEvent,
       allWriteRelays
     );
+    options.onRelayPublish?.(published);
 
     // return the signed event to caller so we know generated IDs
     return signedEvent;
