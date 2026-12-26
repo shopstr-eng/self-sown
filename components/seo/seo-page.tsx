@@ -44,6 +44,17 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
           ))}
         </div>
 
+        {page.answerBlock && (
+          <section className="shadow-neo mt-8 rounded-lg border-2 border-black bg-white p-6">
+            <h2 className="text-2xl font-bold text-black">
+              {page.answerBlock.heading}
+            </h2>
+            <p className="mt-3 text-lg leading-relaxed text-zinc-800">
+              {page.answerBlock.paragraph}
+            </p>
+          </section>
+        )}
+
         {page.kind === "pricing" && (
           <div className="mt-6 flex flex-wrap gap-4">
             {[

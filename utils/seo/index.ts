@@ -66,6 +66,10 @@ export function seoPageToMarkdown(page: SeoPageContent, site: string): string {
   parts.push(`# ${page.h1}`);
   parts.push(`*${page.disclosure}*`);
   for (const p of page.intro) parts.push(p);
+  if (page.answerBlock) {
+    parts.push(`## ${page.answerBlock.heading}`);
+    parts.push(page.answerBlock.paragraph);
+  }
   if (page.table) parts.push(tableToMarkdown(page.table));
   for (const section of page.sections) {
     parts.push(`## ${section.heading}`);

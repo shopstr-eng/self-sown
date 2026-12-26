@@ -42,6 +42,8 @@ export interface SeoPageContent {
   /** Plain "we make one of these" honesty note right under the H1. */
   disclosure: string;
   intro: string[];
+  /** Direct answer shown after the intro, before the table. */
+  answerBlock?: { heading: string; paragraph: string };
   table?: SeoTable;
   /** Narrative sections between the table and the picks. */
   sections: SeoSection[];

@@ -193,9 +193,9 @@ export const SEO_PAGE_META: Record<
       "Eggs and produce are low-price, hyperlocal, and perishable — most platforms fit badly. The best options in 2026, honestly compared with real fees.",
   },
   "/best/marketplace-for-wool-fiber": {
-    title: "Best Marketplace for Wool & Fiber Producers: 5 Picks (2026)",
+    title: "Where to Sell Wool & Fiber Online: 5 Marketplaces Compared (2026)",
     description:
-      "From raw fleece to handspun yarn — the fiber community buys online more than any other farm niche. The best marketplaces in 2026, honestly ranked.",
+      "Where to sell wool and fiber online: Etsy for shoppers who search, or a free Self-sown stall with no platform fees for buyers who already follow your farm. Five compared.",
   },
   "/best/online-store-for-flower-farms": {
     title: "Best Online Store for Flower Farms: 5 Honest Picks (2026)",

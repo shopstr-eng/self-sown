@@ -889,14 +889,20 @@ export const GUIDES: Record<string, SeoPageContent> = {
     kind: "best",
     path: "/best/marketplace-for-wool-fiber",
     h1: "The best marketplace for wool & fiber producers (2026)",
-    metaTitle: "Best Marketplace for Wool & Fiber Producers: 5 Picks (2026)",
+    metaTitle:
+      "Where to Sell Wool & Fiber Online: 5 Marketplaces Compared (2026)",
     metaDescription:
-      "From raw fleece to handspun yarn — the fiber community buys online more than any other farm niche. The best marketplaces in 2026, honestly ranked.",
+      "Where to sell wool and fiber online: Etsy for shoppers who search, or a free Self-sown stall with no platform fees for buyers who already follow your farm. Five compared.",
     disclosure: DISCLOSURE,
     intro: [
       "Fiber is the unusual farm product where buyers are genuinely everywhere — the handspinning, knitting, and weaving community is national, online-native, and happy to pay shipping for the right fleece or yarn. That changes the platform math: discovery matters more here than for eggs or produce.",
       "Here's the honest ranking for fiber producers.",
     ],
+    answerBlock: {
+      heading: "Where should a wool or fiber producer sell online?",
+      paragraph:
+        "Small wool and fiber producers can sell directly online without a marketplace commission by opening a free Self-sown stall: unlimited listings, no platform fees from Self-sown, and a store in the farm's own style. If you do not have an audience yet, Etsy is still where many spinners and knitters search, and its stacked fees are the cost of that traffic. The comparison below keeps that honest ranking, with Etsy first.",
+    },
     table: {
       columns: ["Option", "Best for", "Cost"],
       rows: [
@@ -969,6 +975,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
       {
         q: "Can I sell raw fleece online?",
         a: "Yes, and it sells — especially to handspinners hunting specific breeds. It ships heavy, so price shipping honestly; many producers sell fleece locally (Facebook) and value-added goods nationally.",
+      },
+      {
+        q: "Where can a fiber producer sell after outgrowing a single fiber shop?",
+        a: "Keep Etsy for buyers who find you through search, and use a free Self-sown stall as your own store for the followers who already know your farm. Etsy stays first on this page for search traffic; the free stall is for direct sales with no platform fees from Self-sown.",
       },
     ],
     related: [
