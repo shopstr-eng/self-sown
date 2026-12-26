@@ -305,13 +305,13 @@ function PreviewProductGridInline({
                   </div>
                 )}
                 <div className="p-4">
-                  <h3 className="font-heading line-clamp-1 text-base font-bold">
+                  <h3 className="font-heading line-clamp-3 min-h-18 text-base font-bold">
                     {product.title}
                   </h3>
                   <FormattedText
                     as="p"
                     text={product.summary || ""}
-                    className="font-body mt-1 line-clamp-2 text-sm whitespace-pre-line opacity-60"
+                    className="font-body mt-1 line-clamp-2 min-h-10 text-sm whitespace-pre-line opacity-60"
                   />
                   <div className="mt-3 flex items-center justify-between">
                     <span

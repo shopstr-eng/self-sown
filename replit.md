@@ -22,6 +22,21 @@ Apply these rules to all new and updated web and mobile screens. Check the affec
 10. **Match loading states to the view.** Use one skeleton per view that mirrors the actual layout, including avatar, text, and timestamp positions. Never show a mismatched skeleton or an empty state before loading finishes.
 11. **Respect the existing brand.** Avoid overused AI design patterns, such as orange accents on a cream background, unless they are already part of the brand.
 
+## Design math (from @jaimintf)
+
+Source: https://x.com/jaimintf/status/2136486360114659450 ("everyone talks about taste. here's the math behind it."). Apply these together with the rules above.
+
+12. **Line up the sidebar.** In nav, sidebars, menus and settings lists, give icons one column, labels one column, and counts or badges one trailing column.
+13. **Remove false peaks.** Chart curves must stay between the measured values. Use monotone or linear interpolation, never a spline that overshoots.
+14. **Keep the border even.** For nested rounded elements, inner radius = outer radius − padding (never below 0).
+15. **Show the whole route.** When a panel covers part of a map, diagram or media, fit the whole subject (both ends) in the area still visible.
+16. **Line up the prices.** In product grids, reserve three lines for each product name so prices and buttons sit on one row.
+17. **Keep each night together.** On timelines that cross a day boundary, pick the row origin (for sleep, noon) so one continuous span stays in one row.
+18. **Show each round.** On segmented rings with round caps, trim half the stroke width from both ends of every arc so the gaps stay visible.
+19. **Line up the eyes.** Crop portraits in a row to the same eye height and face scale.
+20. **Give QR codes space.** Keep a blank quiet zone of at least 4 modules on every side.
+21. **Keep the bag centered.** For spinning objects, set the rotation origin to the center of the object's base so it turns in place.
+
 # Stack
 
 - **Frontend**: Next.js 16 (App Router) + TypeScript v4, React 19, HeroUI, Tailwind, Framer Motion, PWA. State via React Context per domain; localStorage for prefs/auth; service worker caching.

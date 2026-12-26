@@ -163,7 +163,7 @@ export default function ProCheckout({
   // Generate a QR for the Bitcoin (Lightning) invoice.
   useEffect(() => {
     if (method === "bitcoin" && invoice?.bolt11) {
-      QRCode.toDataURL(invoice.bolt11, { width: 240, margin: 1 })
+      QRCode.toDataURL(invoice.bolt11, { width: 240, margin: 4 })
         .then(setQrDataUrl)
         .catch(() => setQrDataUrl(""));
     }
@@ -365,7 +365,7 @@ export default function ProCheckout({
           type="button"
           onClick={() => setPlan("herd")}
           className={joinClassNames(
-            "flex-1 rounded-[4px] px-4 py-2 text-sm font-bold transition-colors",
+            "flex-1 rounded-[2px] px-4 py-2 text-sm font-bold transition-colors",
             plan === "herd" ? "bg-black text-white" : "text-black"
           )}
         >
@@ -375,7 +375,7 @@ export default function ProCheckout({
           type="button"
           onClick={() => setPlan("wrangler")}
           className={joinClassNames(
-            "flex-1 rounded-[4px] px-4 py-2 text-sm font-bold transition-colors",
+            "flex-1 rounded-[2px] px-4 py-2 text-sm font-bold transition-colors",
             plan === "wrangler" ? "bg-black text-white" : "text-black"
           )}
         >
@@ -390,7 +390,7 @@ export default function ProCheckout({
             type="button"
             onClick={() => setTerm("monthly")}
             className={joinClassNames(
-              "flex-1 rounded-[4px] px-4 py-2 text-sm font-bold transition-colors",
+              "flex-1 rounded-[2px] px-4 py-2 text-sm font-bold transition-colors",
               term === "monthly" ? "bg-black text-white" : "text-black"
             )}
           >
@@ -400,7 +400,7 @@ export default function ProCheckout({
             type="button"
             onClick={() => setTerm("yearly")}
             className={joinClassNames(
-              "flex-1 rounded-[4px] px-4 py-2 text-sm font-bold transition-colors",
+              "flex-1 rounded-[2px] px-4 py-2 text-sm font-bold transition-colors",
               term === "yearly" ? "bg-black text-white" : "text-black"
             )}
           >

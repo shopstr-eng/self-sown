@@ -842,7 +842,7 @@ export default function StorefrontPreviewPanel({
                 type="button"
                 onClick={() => setViewportWidth(v.key)}
                 className={joinClassNames(
-                  "rounded px-2 py-1 text-xs font-medium transition-colors",
+                  "rounded-md px-2 py-1 text-xs font-medium transition-colors",
                   viewportWidth === v.key
                     ? "bg-gray-600 text-white"
                     : "text-gray-400 hover:text-white"

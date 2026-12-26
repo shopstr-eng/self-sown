@@ -1002,6 +1002,8 @@ const OrdersDashboard = ({
           borderColor: "rgb(147, 51, 234)",
           backgroundColor: "rgba(147, 51, 234, 0.5)",
           tension: 0.3,
+          // Never draw above or below the measured points.
+          cubicInterpolationMode: "monotone" as const,
         },
       ],
     };
@@ -2049,7 +2051,7 @@ const OrdersDashboard = ({
               <button
                 onClick={() => setDisplayCurrency("sats")}
                 className={joinClassNames(
-                  "rounded-md px-4 py-2 text-sm font-bold transition-transform",
+                  "rounded-xs px-4 py-2 text-sm font-bold transition-transform",
                   displayCurrency === "sats"
                     ? "bg-primary-yellow shadow-neo border-2 border-black text-black"
                     : "border-2 border-transparent bg-white text-black hover:-translate-y-0.5"
@@ -2060,7 +2062,7 @@ const OrdersDashboard = ({
               <button
                 onClick={() => setDisplayCurrency("USD")}
                 className={joinClassNames(
-                  "rounded-md px-4 py-2 text-sm font-bold transition-transform",
+                  "rounded-xs px-4 py-2 text-sm font-bold transition-transform",
                   displayCurrency === "USD"
                     ? "bg-primary-yellow shadow-neo border-2 border-black text-black"
                     : "border-2 border-transparent bg-white text-black hover:-translate-y-0.5"

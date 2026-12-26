@@ -131,7 +131,7 @@ const TopNav = ({
         as={NextLink}
         href="/marketplace"
         className={joinClassNames(
-          "w-full bg-transparent",
+          "w-full justify-start bg-transparent px-6",
           isHomeActive ? "text-primary-yellow" : "text-white",
           "hover:text-primary-yellow"
         )}
@@ -143,7 +143,7 @@ const TopNav = ({
         as={NextLink}
         href="/communities"
         className={joinClassNames(
-          "w-full bg-transparent",
+          "w-full justify-start bg-transparent px-6",
           isCommunitiesActive ? "text-primary-yellow" : "text-white",
           "hover:text-primary-yellow"
         )}
@@ -158,7 +158,7 @@ const TopNav = ({
           as={NextLink}
           href="/settings/stall?tab=products"
           className={joinClassNames(
-            "w-full bg-transparent",
+            "w-full justify-start bg-transparent px-6",
             isMyListingsActive ? "text-primary-yellow" : "text-white",
             "hover:text-primary-yellow"
           )}
@@ -178,7 +178,7 @@ const TopNav = ({
         as={NextLink}
         href="/orders"
         className={joinClassNames(
-          "w-full bg-transparent",
+          "w-full justify-start bg-transparent px-6",
           isMessagesActive ? "text-primary-yellow" : "text-white",
           "hover:text-primary-yellow"
         )}
@@ -193,7 +193,7 @@ const TopNav = ({
       >
         Orders
         {unreadMsgCount > 0 && (
-          <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-600 px-1.5 text-xs font-bold text-white">
+          <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-600 px-1.5 text-xs font-bold text-white">
             {unreadMsgCount}
           </span>
         )}
@@ -202,7 +202,7 @@ const TopNav = ({
         as={NextLink}
         href="/wallet"
         className={joinClassNames(
-          "w-full bg-transparent",
+          "w-full justify-start bg-transparent px-6",
           isWalletActive ? "text-primary-yellow" : "text-white",
           "hover:text-primary-yellow"
         )}
@@ -221,7 +221,7 @@ const TopNav = ({
         as={NextLink}
         href="/cart"
         className={joinClassNames(
-          "w-full bg-transparent",
+          "w-full justify-start bg-transparent px-6",
           router.pathname === "/cart" ? "text-primary-yellow" : "text-white",
           "hover:text-primary-yellow"
         )}
@@ -231,7 +231,7 @@ const TopNav = ({
       >
         Cart
         {cartQuantity > 0 && (
-          <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-600 px-1.5 text-xs font-bold text-white">
+          <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-600 px-1.5 text-xs font-bold text-white">
             {cartQuantity}
           </span>
         )}

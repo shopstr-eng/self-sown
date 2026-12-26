@@ -299,7 +299,11 @@ export default function PosLightningScreen() {
       {phase === "waiting" || phase === "finishing" ? (
         <SellerCard title="Buyer scans to pay">
           <View style={styles.qrWrap}>
-            <QRCode value={`lightning:${invoice.toUpperCase()}`} size={220} />
+            <QRCode
+              value={`lightning:${invoice.toUpperCase()}`}
+              size={264}
+              quietZone={37}
+            />
           </View>
           <Text style={styles.waitingText}>
             {phase === "finishing"
@@ -337,7 +341,6 @@ export default function PosLightningScreen() {
 const styles = StyleSheet.create({
   qrWrap: {
     alignItems: "center",
-    padding: 16,
     backgroundColor: "#FFFFFF",
     borderRadius: 8,
     alignSelf: "center",

@@ -220,7 +220,7 @@ export default function PosSquareScreen() {
       {phase === "waiting" || phase === "finishing" ? (
         <SellerCard title="Buyer scans to pay by card">
           <View style={styles.qrWrap}>
-            <QRCode value={checkoutUrl} size={220} />
+            <QRCode value={checkoutUrl} size={264} quietZone={37} />
           </View>
           <View style={styles.buttonGap}>
             <ActionButton
@@ -265,7 +265,6 @@ export default function PosSquareScreen() {
 const styles = StyleSheet.create({
   qrWrap: {
     alignItems: "center",
-    padding: 16,
     backgroundColor: "#FFFFFF",
     borderRadius: 8,
     alignSelf: "center",

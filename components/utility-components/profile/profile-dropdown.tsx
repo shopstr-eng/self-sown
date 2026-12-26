@@ -543,7 +543,7 @@ export const ProfileWithDropdown = ({
               list: "bg-white gap-1",
             }}
             itemClasses={{
-              base: "!text-black data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white rounded-md",
+              base: "!text-black data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white rounded-xs",
             }}
           >
             {(item) => {

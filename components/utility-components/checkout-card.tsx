@@ -740,7 +740,7 @@ export default function CheckoutCard({
                   <img
                     src={optionImage}
                     alt={variant}
-                    className="h-14 w-14 rounded object-cover"
+                    className="h-14 w-14 rounded-xs object-cover"
                     style={{ aspectRatio: "1 / 1" }}
                   />
                   <span className="max-w-[64px] truncate text-xs font-bold text-black">

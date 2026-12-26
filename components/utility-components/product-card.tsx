@@ -202,7 +202,7 @@ export default function ProductCard({
           <>
             {/* Title row with actions */}
             <div className="flex items-start justify-between gap-2">
-              <h3 className="line-clamp-2 min-h-14 min-w-0 flex-1 text-xl leading-snug font-bold text-black">
+              <h3 className="line-clamp-3 min-h-[4.125em]! min-w-0 flex-1 text-xl leading-snug font-bold text-black">
                 {productData.title}
               </h3>
               <div className="relative z-10 flex shrink-0 items-center gap-1">
@@ -245,7 +245,7 @@ export default function ProductCard({
                         base: "p-1",
                       }}
                       itemClasses={{
-                        base: "rounded-md text-black data-[hover=true]:bg-primary-yellow data-[hover=true]:text-black",
+                        base: "rounded-xs text-black data-[hover=true]:bg-primary-yellow data-[hover=true]:text-black",
                       }}
                     >
                       <DropdownItem
@@ -263,7 +263,7 @@ export default function ProductCard({
                       {!isOwnListing ? (
                         <DropdownItem
                           key="report-listing"
-                          className="rounded-md !text-red-600 data-[hover=true]:!bg-red-600 data-[hover=true]:!text-white"
+                          className="rounded-xs !text-red-600 data-[hover=true]:!bg-red-600 data-[hover=true]:!text-white"
                           startContent={
                             <ExclamationTriangleIcon className="h-5 w-5" />
                           }

@@ -214,9 +214,7 @@ const SettingsPage = () => {
               className="group shadow-neo w-full transform cursor-pointer rounded-md border-2 border-black bg-white p-4 transition-transform hover:-translate-y-0.5 hover:bg-red-100 active:translate-y-0.5"
             >
               <div className="flex items-center gap-3">
-                <div className="rounded-md border-2 border-black bg-red-500 p-2.5">
-                  <ArrowRightStartOnRectangleIcon className="h-5 w-5 text-white" />
-                </div>
+                <ArrowRightStartOnRectangleIcon className="h-5 w-5 shrink-0 text-red-600" />
                 <div className="flex-1 text-left">
                   <h3 className="text-base font-bold text-black">Log out</h3>
                 </div>
