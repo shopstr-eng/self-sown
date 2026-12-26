@@ -6,7 +6,11 @@ import {
   decryptOauthNsec,
   encryptOauthNsec,
 } from "@/utils/auth/credential-crypto";
-import { createOAuthHandoff, OAUTH_HANDOFF_COOKIE, OAUTH_HANDOFF_TTL_SECONDS } from "@/utils/auth/oauth-handoff";
+import {
+  createOAuthHandoff,
+  OAUTH_HANDOFF_COOKIE,
+  OAUTH_HANDOFF_TTL_SECONDS,
+} from "@/utils/auth/oauth-handoff";
 
 // Apple issues no static client secret: it is a short-lived ES256 JWT minted
 // from the Sign in with Apple private key (.p8), team ID, and key ID.
@@ -110,9 +114,15 @@ export default async function handler(
 
   if (!code) {
     const challenge = readCookie(req, "oauth_mobile_challenge");
-    if (challenge && /^[a-f0-9]{64}$/.test(challenge) &&
-        state && state === req.cookies["oauth_state"]) {
-      return res.redirect(`selfsown://oauth-return?error=cancelled&state=${challenge}`);
+    if (
+      challenge &&
+      /^[a-f0-9]{64}$/.test(challenge) &&
+      state &&
+      state === req.cookies["oauth_state"]
+    ) {
+      return res.redirect(
+        `selfsown://oauth-return?error=cancelled&state=${challenge}`
+      );
     }
     return res.status(400).send("Missing authorization code");
   }
@@ -339,20 +349,30 @@ export default async function handler(
 
     // The URL carries no account credentials, identifiers or bearer token.
     const successUrl = new URL("/auth/oauth-success", getSuccessBaseUrl(req));
-    if (provider !== "apple" && provider !== "google") throw new Error("Unsupported OAuth provider");
+    if (provider !== "apple" && provider !== "google")
+      throw new Error("Unsupported OAuth provider");
     const mobileChallenge = readCookie(req, "oauth_mobile_challenge");
     if (mobileChallenge && !/^[a-f0-9]{64}$/.test(mobileChallenge)) {
       throw new Error("Invalid mobile challenge");
     }
     const token = await createOAuthHandoff({
-      nsec, pubkey, provider, isNewUser,
+      nsec,
+      pubkey,
+      provider,
+      isNewUser,
       ...(mobileChallenge ? { mobileChallenge } : {}),
       ...(userData.email ? { email: userData.email } : {}),
-      ...(readCookie(req, "oauth_flow") === "seller" ? { flow: "seller" as const } : {}),
+      ...(readCookie(req, "oauth_flow") === "seller"
+        ? { flow: "seller" as const }
+        : {}),
     });
     const existingCookies = res.getHeader("Set-Cookie");
     res.setHeader("Set-Cookie", [
-      ...(Array.isArray(existingCookies) ? existingCookies.map(String) : existingCookies ? [String(existingCookies)] : []),
+      ...(Array.isArray(existingCookies)
+        ? existingCookies.map(String)
+        : existingCookies
+          ? [String(existingCookies)]
+          : []),
       `${OAUTH_HANDOFF_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${OAUTH_HANDOFF_TTL_SECONDS}`,
     ]);
     res.setHeader("Cache-Control", "no-store, private");
@@ -366,13 +386,21 @@ export default async function handler(
       return res.redirect(returnUrl.toString());
     }
     res.redirect(successUrl.toString());
-  } catch (error) {
+  } catch {
     console.error("OAuth callback failed");
     const challenge = readCookie(req, "oauth_mobile_challenge");
-    if (challenge && /^[a-f0-9]{64}$/.test(challenge) &&
-        state && state === req.cookies["oauth_state"]) {
-      return res.redirect(`selfsown://oauth-return?error=failed&state=${challenge}`);
+    if (
+      challenge &&
+      /^[a-f0-9]{64}$/.test(challenge) &&
+      state &&
+      state === req.cookies["oauth_state"]
+    ) {
+      return res.redirect(
+        `selfsown://oauth-return?error=failed&state=${challenge}`
+      );
     }
-    res.redirect("/auth/oauth-error?error=Sign-in%20failed.%20Please%20try%20again.");
+    res.redirect(
+      "/auth/oauth-error?error=Sign-in%20failed.%20Please%20try%20again."
+    );
   }
 }
