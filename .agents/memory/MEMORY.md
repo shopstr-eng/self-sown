@@ -166,3 +166,4 @@
 - [Calendar privacy](calendar-privacy.md) — NIP-52 attendance intent is public and opt-in, independent of a guest reservation or the seller’s online signer.
 - [Design math rules](design-math-rules.md) — user-mandated: list columns, concentric radii, 3-line product titles, QR quiet zone and six more; check every UI change.
 - [UI unslop rules Part 2](ui-unslop-part2-rules.md) — user-mandated: SVG icons not emoji, verb+object buttons, one toggle for on/off, no glows or invented stats; check every UI change.
+- [Commit hook formats the whole repo](commit-hook-repo-wide-format.md) — raise the Node heap to commit; expect unrelated reformatted files afterward.
