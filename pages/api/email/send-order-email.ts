@@ -21,6 +21,11 @@ import { applyRateLimit } from "@/utils/rate-limit";
 import { loadStorefrontBranding } from "@/utils/email/storefront-branding";
 import { resolveSellerSenderEmail } from "@/utils/db/email-sender-domains";
 import Stripe from "stripe";
+import { normalizeUsPhone } from "@self-sown/domain";
+import {
+  alertSellerOfNewOrder,
+  saveBuyerSmsConsent,
+} from "@/utils/sms/sms-service";
 import { resolveSellerStorefrontUrl } from "@/utils/db/custom-domains";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
@@ -67,6 +72,8 @@ export default async function handler(
     donationPercentage,
     salesTax,
     paymentIntentId,
+    smsPhone,
+    smsConsent,
   } = req.body;
 
   if (
@@ -202,6 +209,15 @@ export default async function handler(
         buyerReplyEmail,
         sellerFromEmail || undefined
       );
+    }
+
+    const buyerSmsPhone =
+      smsConsent === true ? normalizeUsPhone(smsPhone) : null;
+    if (buyerSmsPhone) {
+      await saveBuyerSmsConsent(orderId, buyerSmsPhone, buyerPubkeyStr);
+    }
+    if (sellerPubkeyStr) {
+      await alertSellerOfNewOrder(sellerPubkeyStr, orderId);
     }
 
     if (buyerEmailStr && sellerPubkeyStr) {

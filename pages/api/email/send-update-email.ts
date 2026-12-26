@@ -8,6 +8,7 @@ import {
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 import { applyRateLimit } from "@/utils/rate-limit";
 import { loadStorefrontBranding } from "@/utils/email/storefront-branding";
+import { textBuyerOrderUpdate } from "@/utils/sms/sms-service";
 
 const PER_IP_LIMIT = { limit: 30, windowMs: 60 * 1000 };
 const PER_PUBKEY_LIMIT = { limit: 30, windowMs: 60 * 1000 };
@@ -97,6 +98,9 @@ export default async function handler(
         error: "Only the order's seller can send update emails for this order.",
       });
     }
+
+    // Sent before the email checks: an opted-in buyer may have no email.
+    await textBuyerOrderUpdate(String(orderId), String(updateType));
 
     // Guard the lookup: getBuyerNotificationEmail rethrows on DB outage, and
     // a transient failure shouldn't block an update email when the seller

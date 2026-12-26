@@ -113,6 +113,7 @@ import UpgradeBanner from "@/components/pro/upgrade-banner";
 import { stallSignupCompleted } from "@/components/analytics/seller-source";
 import { useProMembership } from "@/components/utility-components/pro-membership-context";
 import type { MembershipView } from "@/utils/pro/constants";
+import TextAlertsSettings from "@/components/settings/text-alerts-settings";
 
 interface ShopProfileFormProps {
   isOnboarding?: boolean;
@@ -1473,6 +1474,8 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
               Receive email alerts when customers place orders
             </p>
           </div>
+
+          <TextAlertsSettings />
 
           <div>
             <label className="mb-2 block text-base font-bold text-black">

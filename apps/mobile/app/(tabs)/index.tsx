@@ -1,4 +1,5 @@
 import { NotificationSettings } from "@/components/notification-settings";
+import { TextAlertsCard } from "@/components/text-alerts-card";
 import * as WebBrowser from "expo-web-browser";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useEffect, useState } from "react";
@@ -636,6 +637,7 @@ export default function DashboardScreen() {
       </SellerCard>
 
       <NotificationSettings />
+      <TextAlertsCard />
 
       <SellerCard title="Profile & settings">
         <ActionButton

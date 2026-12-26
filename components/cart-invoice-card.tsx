@@ -159,6 +159,7 @@ import {
 // effects/memos that list these props — the FX-total effect below sets state
 // each run, so unstable deps turn it into an infinite render loop.
 import type { ShippingCheckoutContext } from "@/utils/shipping/checkout-context";
+import SmsOptIn, { EMPTY_SMS_OPT_IN } from "@/components/sms-opt-in";
 
 const STABLE_EMPTY_OBJECT = Object.freeze({});
 
@@ -641,6 +642,7 @@ export default function CartInvoiceCard({
   }> | null>(null);
 
   const [buyerEmail, setBuyerEmail] = useState("");
+  const [smsOptIn, setSmsOptIn] = useState(EMPTY_SMS_OPT_IN);
   const [buyerEmailAutoFilled, setBuyerEmailAutoFilled] = useState(false);
   const [emailError, setEmailError] = useState("");
 
@@ -748,6 +750,8 @@ export default function CartInvoiceCard({
           donationPercentage: params.donationPercentage,
           salesTax: params.salesTax,
           paymentIntentId: params.paymentIntentId,
+          smsPhone: smsOptIn.consent ? smsOptIn.phone : undefined,
+          smsConsent: smsOptIn.consent,
         }),
       });
       if (!res.ok) {
@@ -9760,6 +9764,8 @@ export default function CartInvoiceCard({
                     )}
                   </div>
                 )}
+
+                <SmsOptIn value={smsOptIn} onChange={setSmsOptIn} />
 
                 <div
                   className={joinClassNames(

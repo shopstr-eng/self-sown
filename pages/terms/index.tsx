@@ -81,7 +81,12 @@ These restrictions apply to profiles, storefronts, listings, product catalogs, p
         "These terms may be updated periodically. Users are responsible for reviewing changes. Continued use of Self-sown constitutes acceptance of current terms.",
     },
     {
-      title: "14. Contact",
+      title: "14. Text Messages",
+      content:
+        "The Self-sown order alerts program is operated by Self-sown LLC. If you opt in, you agree to get texts about new orders (sellers) or about your order (buyers) at the number you give. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, or HELP for help, or email support@self-sown.com. Carriers are not liable for delayed or undelivered messages. See our Privacy Policy for how your number is handled.",
+    },
+    {
+      title: "15. Contact",
       content:
         "Questions about these terms can be addressed through our Nostr channels or GitHub repository.",
     },
@@ -109,7 +114,7 @@ These restrictions apply to profiles, storefronts, listings, product catalogs, p
               User agreement and usage guidelines for Self-sown
             </p>
             <p className="mt-2 text-center text-sm text-zinc-500">
-              Last updated: 2026-12-25
+              Last updated: 2026-12-26
             </p>
             <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-zinc-600">
               This draft is for general information and is not legal advice.

@@ -146,6 +146,7 @@ import {
   resolvedOptionCost,
   ResolvedShippingOption,
 } from "@/utils/nostr/fetch-shipping-options";
+import SmsOptIn, { EMPTY_SMS_OPT_IN } from "@/components/sms-opt-in";
 
 export default function ProductInvoiceCard({
   productData,
@@ -268,6 +269,7 @@ export default function ProductInvoiceCard({
   } | null>(null);
 
   const [buyerEmail, setBuyerEmail] = useState("");
+  const [smsOptIn, setSmsOptIn] = useState(EMPTY_SMS_OPT_IN);
   const [buyerEmailAutoFilled, setBuyerEmailAutoFilled] = useState(false);
   const [emailError, setEmailError] = useState("");
 
@@ -462,6 +464,8 @@ export default function ProductInvoiceCard({
           quantity: params.quantity,
           salesTax: params.salesTax,
           paymentIntentId: params.paymentIntentId,
+          smsPhone: smsOptIn.consent ? smsOptIn.phone : undefined,
+          smsConsent: smsOptIn.consent,
         }),
       });
       if (!res.ok) {
@@ -6868,6 +6872,8 @@ export default function ProductInvoiceCard({
                     {escrowBackupWarning}
                   </div>
                 ) : null}
+
+                <SmsOptIn value={smsOptIn} onChange={setSmsOptIn} />
 
                 <div className="mt-6 space-y-3 border-t pt-6">
                   <h3 className="mb-4 text-xl font-bold">Payment Method</h3>

@@ -1,0 +1,231 @@
+// Self-sown's own order alert texts (Twilio). Off unless SMS_ALERTS_ENABLED is
+// "true", which should only be set once carrier registration is approved.
+//
+// Texts carry fixed wording only: nothing supplied by a buyer or seller is ever
+// put in a message body. Order routes are unauthenticated, so they may only
+// text numbers that were verified (sellers) or were opted in for that order.
+
+import { createHash, randomInt, timingSafeEqual } from "crypto";
+import { BUYER_SMS_CONSENT, SELLER_SMS_CONSENT } from "@self-sown/domain";
+import { getDbPool } from "@/utils/db/db-service";
+import { sendTwilioSms } from "@/utils/sms/twilio-client";
+
+const SITE = "https://self-sown.com";
+const CODE_MINUTES = 10;
+const MAX_CODE_ATTEMPTS = 5;
+const DAILY_CAP = { verify: 3, order: 20, update: 5 } as const;
+const GLOBAL_DAILY_CAP = 1000;
+
+type SmsKind = keyof typeof DAILY_CAP;
+
+export function smsAlertsEnabled(): boolean {
+  return process.env.SMS_ALERTS_ENABLED === "true";
+}
+
+/**
+ * Sends one text, at most once per dedupeKey, within daily per-number and
+ * overall caps. Returns false when skipped or rejected.
+ */
+export async function sendSms(
+  kind: SmsKind,
+  dedupeKey: string,
+  phone: string,
+  body: string
+): Promise<boolean> {
+  if (!smsAlertsEnabled()) return false;
+  const client = await getDbPool().connect();
+  let id: number | undefined;
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('sms-send'))");
+    await client.query(
+      "DELETE FROM sms_messages WHERE created_at < now() - interval '30 days'"
+    );
+    const counts = await client.query(
+      `SELECT COUNT(*) FILTER (WHERE phone = $1 AND kind = $2)::int AS mine,
+              COUNT(*)::int AS total
+         FROM sms_messages WHERE created_at > now() - interval '1 day'`,
+      [phone, kind]
+    );
+    if (
+      counts.rows[0].mine < DAILY_CAP[kind] &&
+      counts.rows[0].total < GLOBAL_DAILY_CAP
+    ) {
+      const claim = await client.query(
+        `INSERT INTO sms_messages (dedupe_key, phone, kind)
+         VALUES ($1, $2, $3) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id`,
+        [dedupeKey, phone, kind]
+      );
+      id = claim.rows[0]?.id;
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+  if (id === undefined) return false;
+
+  const result = await sendTwilioSms(phone, body);
+  await getDbPool().query(
+    `UPDATE sms_messages SET status = $2, twilio_sid = $3, error_code = $4
+      WHERE id = $1`,
+    [
+      id,
+      result.ok ? "sent" : "failed",
+      result.ok ? result.sid : null,
+      result.ok ? null : result.errorCode,
+    ]
+  );
+  // 21610: the recipient replied STOP. Twilio enforces it; reflect it for
+  // sellers so their settings don't claim alerts are on.
+  if (!result.ok && result.errorCode === 21610) {
+    await getDbPool().query(
+      "UPDATE sms_seller_alerts SET enabled = FALSE WHERE phone = $1",
+      [phone]
+    );
+  }
+  return result.ok;
+}
+
+const hashCode = (pubkey: string, code: string) =>
+  createHash("sha256").update(`${pubkey}:${code}`).digest("hex");
+
+export async function getSellerAlerts(pubkey: string) {
+  const result = await getDbPool().query(
+    "SELECT phone, enabled FROM sms_seller_alerts WHERE pubkey = $1",
+    [pubkey]
+  );
+  return {
+    phone: (result.rows[0]?.phone as string | undefined) ?? null,
+    enabled: Boolean(result.rows[0]?.enabled),
+  };
+}
+
+/** Texts a one-time code. The number only becomes active once confirmed. */
+export async function startSellerVerification(
+  pubkey: string,
+  phone: string
+): Promise<boolean> {
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  await getDbPool().query(
+    `INSERT INTO sms_seller_alerts
+       (pubkey, pending_phone, code_hash, code_expires_at, code_attempts)
+     VALUES ($1, $2, $3, now() + make_interval(mins => $4), 0)
+     ON CONFLICT (pubkey) DO UPDATE SET pending_phone = $2, code_hash = $3,
+       code_expires_at = EXCLUDED.code_expires_at, code_attempts = 0`,
+    [pubkey, phone, hashCode(pubkey, code), CODE_MINUTES]
+  );
+  return sendSms(
+    "verify",
+    `verify:${pubkey}:${hashCode(pubkey, code)}:${Date.now()}`,
+    phone,
+    `Self-sown: your code is ${code}. It expires in ${CODE_MINUTES} minutes.`
+  );
+}
+
+export async function confirmSellerVerification(
+  pubkey: string,
+  code: string
+): Promise<boolean> {
+  // Count the attempt first so parallel guesses can't exceed the limit.
+  const attempt = await getDbPool().query(
+    `UPDATE sms_seller_alerts SET code_attempts = code_attempts + 1
+      WHERE pubkey = $1 AND code_hash IS NOT NULL
+        AND code_expires_at > now() AND code_attempts < $2
+      RETURNING code_hash`,
+    [pubkey, MAX_CODE_ATTEMPTS]
+  );
+  const expected = attempt.rows[0]?.code_hash as string | undefined;
+  if (
+    !expected ||
+    !timingSafeEqual(Buffer.from(expected), Buffer.from(hashCode(pubkey, code)))
+  ) {
+    return false;
+  }
+  await getDbPool().query(
+    `UPDATE sms_seller_alerts SET phone = pending_phone, enabled = TRUE,
+       consent_text = $2, consented_at = now(), pending_phone = NULL,
+       code_hash = NULL, code_expires_at = NULL
+     WHERE pubkey = $1`,
+    [pubkey, SELLER_SMS_CONSENT]
+  );
+  return true;
+}
+
+export async function disableSellerAlerts(pubkey: string): Promise<void> {
+  await getDbPool().query(
+    `UPDATE sms_seller_alerts SET enabled = FALSE, phone = NULL,
+       pending_phone = NULL, code_hash = NULL, code_expires_at = NULL
+     WHERE pubkey = $1`,
+    [pubkey]
+  );
+}
+
+/** Never throws: a text must not break the order it describes. */
+export async function alertSellerOfNewOrder(
+  sellerPubkey: string,
+  orderId: string
+): Promise<void> {
+  if (!smsAlertsEnabled()) return;
+  try {
+    const { phone, enabled } = await getSellerAlerts(sellerPubkey);
+    if (!phone || !enabled) return;
+    await sendSms(
+      "order",
+      `order:${sellerPubkey}:${orderId}`,
+      phone,
+      `Self-sown: you have a new order. View it at ${SITE}/orders. Reply STOP to opt out.`
+    );
+  } catch (error) {
+    console.error("New order text failed:", error);
+  }
+}
+
+/** First consent for an order wins, so a later request can't redirect texts. */
+export async function saveBuyerSmsConsent(
+  orderId: string,
+  phone: string,
+  buyerPubkey?: string
+): Promise<void> {
+  if (!smsAlertsEnabled()) return;
+  try {
+    await getDbPool().query(
+      `DELETE FROM sms_order_consents WHERE created_at < now() - interval '180 days'`
+    );
+    await getDbPool().query(
+      `INSERT INTO sms_order_consents (order_id, buyer_pubkey, phone, consent_text)
+       VALUES ($1, $2, $3, $4) ON CONFLICT (order_id) DO NOTHING`,
+      [orderId, buyerPubkey ?? null, phone, BUYER_SMS_CONSENT]
+    );
+  } catch (error) {
+    console.error("Saving text consent failed:", error);
+  }
+}
+
+/** Never throws. At most one text per order and update type each day. */
+export async function textBuyerOrderUpdate(
+  orderId: string,
+  updateType: string
+): Promise<void> {
+  if (!smsAlertsEnabled()) return;
+  try {
+    const result = await getDbPool().query(
+      "SELECT phone FROM sms_order_consents WHERE order_id = $1",
+      [orderId]
+    );
+    const phone = result.rows[0]?.phone as string | undefined;
+    if (!phone) return;
+    const day = new Date().toISOString().slice(0, 10);
+    const type = createHash("sha256").update(updateType).digest("hex");
+    await sendSms(
+      "update",
+      `update:${orderId}:${type}:${day}`,
+      phone,
+      "Self-sown: your order has an update. Check your email or messages for details. Reply STOP to opt out."
+    );
+  } catch (error) {
+    console.error("Order update text failed:", error);
+  }
+}

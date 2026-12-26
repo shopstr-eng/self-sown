@@ -21,14 +21,14 @@ const KINDS: Record<DeletionCategory, number[]> = {
 const OWNED: Record<DeletionCategory, [string, string][]> = {
   content: [["scheduled_blog_posts", "pubkey"], ["seller_calendars", "seller"]],
   messages: [["seller_order_states", "seller_pubkey"]],
-  contacts: [["notification_emails", "pubkey"], ["popup_email_captures", "seller_pubkey"], ["email_flows", "seller_pubkey"]],
+  contacts: [["notification_emails", "pubkey"], ["popup_email_captures", "seller_pubkey"], ["email_flows", "seller_pubkey"], ["sms_order_consents", "buyer_pubkey"]],
   analytics: [["email_flow_clicks", "seller_pubkey"], ["email_flow_opens", "seller_pubkey"],
     ["email_flow_conversions", "seller_pubkey"], ["affiliate_clicks", "seller_pubkey"], ["cart_reports", "seller_pubkey"]],
   preferences: [["shop_slugs", "pubkey"], ["custom_domains", "pubkey"], ["email_sender_domains", "pubkey"],
     ["shipping_defaults", "pubkey"], ["shipping_parcel_templates", "pubkey"],
     ["shipping_oauth_connections", "pubkey"], ["shipping_oauth_states", "pubkey"],
     ["square_oauth_connections", "pubkey"], ["square_oauth_states", "pubkey"],
-    ["stripe_connect_accounts", "pubkey"], ["discount_codes", "pubkey"]],
+    ["stripe_connect_accounts", "pubkey"], ["discount_codes", "pubkey"], ["sms_seller_alerts", "pubkey"]],
 };
 export const RETAINED = [
   "Wallet bearer proofs, wallet-event backups, pending quotes and escrow recovery records are retained to avoid destroying funds. Export funds before requesting their separate removal through support@self-sown.com.",

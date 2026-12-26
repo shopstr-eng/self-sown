@@ -92,6 +92,11 @@ export default function PrivacyPolicy() {
         "If you provide an email address (to sign in, to receive order updates, for abandoned-cart reminders, or as an affiliate), we store that address in our database in plaintext so we can deliver messages through our email provider, SendGrid. Emails are used for transactional and lifecycle messaging and are not sold or rented for third-party marketing. You can opt out of non-essential emails using the unsubscribe link in any such message. Sellers on the Herd plan can also authenticate their own sending domain so their automated flow emails and order emails are sent from their own email address; to enable this we store the domain name and its DNS verification status (we never ask for or store any login credentials for your DNS or email provider), and if the domain is not verified we automatically fall back to our own verified sender so messages always go out. When a seller on the Herd plan sends emails through their automated email flows, we record engagement analytics for that seller, such as whether a message was opened (using a small tracking pixel) and whether links inside it were clicked, so the seller can measure how their emails perform. This engagement data is private to the sending seller: every analytics request, whether in the orders dashboard or through our AI-agent (MCP) tools, is scoped to that seller's own account, so no seller can ever see another seller's analytics. Our own marketplace storefront runs as an ordinary seller account with no special privileges or admin view into other sellers' data, and we do not access or use an individual seller's raw email analytics for our own purposes.",
     },
     {
+      title: "Text Messages (Twilio)",
+      content:
+        "Text messages are optional. If you opt in, we store your mobile number, the consent wording you agreed to and a record of messages sent, and use Twilio to deliver order alerts to sellers and order updates to buyers. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text messaging opt-in data and consent are not shared with any third party except the providers that deliver the messages. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.",
+    },
+    {
       title: "AI Features (Anthropic)",
       content:
         "Self-sown offers optional AI features: a seller assistant (Settings → AI Assistant) that can manage a seller's own shop conversationally, and an AI-assisted website import for new storefronts. When you use these features, the content you submit and the account data the assistant reads (including order details) are processed by our AI provider, Anthropic, under its own privacy policy, solely to generate the response you asked for. The seller assistant is restricted to the seller's own account and a limited set of actions — it cannot move funds or read end-to-end-encrypted message contents.",
@@ -175,7 +180,7 @@ export default function PrivacyPolicy() {
               How Self-sown protects your privacy
             </p>
             <p className="mt-2 text-center text-sm text-zinc-500">
-              Last updated: 2026-12-21
+              Last updated: 2026-12-26
             </p>
             <p className="mt-5 text-center">
               <Link href="/delete-account" className="font-semibold underline">

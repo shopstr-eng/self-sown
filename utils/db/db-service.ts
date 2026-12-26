@@ -1915,6 +1915,41 @@ async function initializeTables(): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_popup_email_captures_email ON popup_email_captures(email);
     `);
 
+      // Order alert texts: sellers' verified numbers, buyers' per-order
+      // consent (with the wording they agreed to), and a send log used for
+      // duplicate protection and daily caps.
+      await client.query(`
+      CREATE TABLE IF NOT EXISTS sms_seller_alerts (
+          pubkey TEXT PRIMARY KEY,
+          phone TEXT,
+          enabled BOOLEAN NOT NULL DEFAULT FALSE,
+          consent_text TEXT,
+          consented_at TIMESTAMPTZ,
+          pending_phone TEXT,
+          code_hash TEXT,
+          code_expires_at TIMESTAMPTZ,
+          code_attempts INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE TABLE IF NOT EXISTS sms_order_consents (
+          order_id TEXT PRIMARY KEY,
+          buyer_pubkey TEXT,
+          phone TEXT NOT NULL,
+          consent_text TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS sms_messages (
+          id SERIAL PRIMARY KEY,
+          dedupe_key TEXT NOT NULL UNIQUE,
+          phone TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'sending',
+          twilio_sid TEXT,
+          error_code INTEGER,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_sms_messages_phone ON sms_messages(phone, created_at);
+    `);
+
       // Origin of each captured contact: 'popup' (welcome-offer popup, gets a
       // discount code) vs 'subscription' (storefront subscription form, no code).
       // The `source` column was added to popup_email_captures after it shipped and
