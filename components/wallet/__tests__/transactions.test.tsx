@@ -41,8 +41,8 @@ describe("Transactions", () => {
 
     expect(screen.getByText("1000 sats")).toBeInTheDocument();
     expect(screen.getByText("500 sats")).toBeInTheDocument();
-    expect(screen.getByText("📥")).toBeInTheDocument();
-    expect(screen.getByText("📤")).toBeInTheDocument();
+    expect(screen.getByTestId("tx-icon-1")).toBeInTheDocument();
+    expect(screen.getByTestId("tx-icon-2")).toBeInTheDocument();
   });
 
   it("should correctly render an icon for each transaction type", () => {
@@ -57,11 +57,11 @@ describe("Transactions", () => {
 
     render(<Transactions />);
 
-    expect(screen.getByText("📥")).toBeInTheDocument();
-    expect(screen.getByText("📤")).toBeInTheDocument();
-    expect(screen.getByText("🥜")).toBeInTheDocument();
-    expect(screen.getByText("⚡")).toBeInTheDocument();
-    expect(screen.getByText("🛍️")).toBeInTheDocument();
+    expect(screen.getByTestId("tx-icon-1")).toBeInTheDocument();
+    expect(screen.getByTestId("tx-icon-2")).toBeInTheDocument();
+    expect(screen.getByTestId("tx-icon-3")).toBeInTheDocument();
+    expect(screen.getByTestId("tx-icon-4")).toBeInTheDocument();
+    expect(screen.getByTestId("tx-icon-5")).toBeInTheDocument();
   });
 
   it("should poll for new transactions and update the view", async () => {

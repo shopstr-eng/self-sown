@@ -266,13 +266,13 @@ describe("ChatMessage", () => {
       });
 
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(token);
-      expect(screen.getByText("✔️")).toBeInTheDocument();
+      expect(screen.getByTestId("copied-check")).toBeInTheDocument();
 
       act(() => {
         jest.advanceTimersByTime(2200);
       });
 
-      expect(screen.queryByText("✔️")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("copied-check")).not.toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Copy token" })
       ).toBeInTheDocument();

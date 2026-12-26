@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  DocumentIcon,
+  HandThumbDownIcon,
+  HandThumbUpIcon,
+} from "@heroicons/react/24/outline";
 import { useEffect, useState, useContext, useRef } from "react";
 import { useRouter } from "next/router";
 import { useForm, Controller } from "react-hook-form";
@@ -2549,7 +2554,10 @@ const OrdersDashboard = ({
                                 aria-hidden="true"
                                 className="text-sm leading-none"
                               >
-                                📄
+                                <DocumentIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />
                               </span>
                               {isLoadingAgreement &&
                               herdshareOrder?.orderId === order.orderId
@@ -2566,7 +2574,10 @@ const OrdersDashboard = ({
                                 aria-hidden="true"
                                 className="text-sm leading-none"
                               >
-                                📄
+                                <DocumentIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />
                               </span>
                               {isLoadingAgreement &&
                               herdshareOrder?.orderId === order.orderId
@@ -2859,7 +2870,10 @@ const OrdersDashboard = ({
                     )}
                     onClick={() => setSelectedThumb("up")}
                   >
-                    👍
+                    <HandThumbUpIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
@@ -2874,7 +2888,10 @@ const OrdersDashboard = ({
                     )}
                     onClick={() => setSelectedThumb("down")}
                   >
-                    👎
+                    <HandThumbDownIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
                   </button>
                   <span className="text-black">Bad Overall</span>
                 </div>
@@ -3012,7 +3029,10 @@ const OrdersDashboard = ({
             <ModalHeader className="shrink-0 border-b bg-white">
               <div className="flex items-center gap-2 text-black">
                 <span aria-hidden="true" className="text-lg leading-none">
-                  📄
+                  <DocumentIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
                 {isViewMode
                   ? "View Signed Agreement"

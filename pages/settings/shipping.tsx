@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import {
   Button,
   Checkbox,
+  Switch,
   Input,
   Modal,
   ModalBody,
@@ -613,7 +614,12 @@ const ShippingSettingsPage = () => {
                     </div>
 
                     <div className="mt-5 rounded-md border-2 border-black bg-white p-3">
-                      <Checkbox
+                      <Switch
+                        classNames={{
+                          wrapper:
+                            "group-data-[selected=true]:bg-primary-yellow",
+                          thumb: "border-2 border-black bg-white",
+                        }}
                         isSelected={defaults.autoPurchaseLabels !== false}
                         onValueChange={(checked) =>
                           setDefaults({
@@ -625,7 +631,7 @@ const ShippingSettingsPage = () => {
                         <span className="text-sm font-semibold text-black">
                           Automatically buy shipping labels for paid orders
                         </span>
-                      </Checkbox>
+                      </Switch>
                       <p className="mt-1 text-xs text-gray-600">
                         When on, paid card and agent orders shipping to the US
                         automatically buy the cheapest label from your preferred

@@ -1,3 +1,4 @@
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect } from "react";
 import {
   StorefrontColorScheme,
@@ -92,7 +93,10 @@ export default function StorefrontPreviewModal({
           onClick={onClose}
           className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-700 text-lg text-white transition-colors hover:bg-gray-600"
         >
-          ✕
+          <XMarkIcon
+            aria-hidden="true"
+            className="inline h-[1em] w-[1em] align-[-0.125em]"
+          />
         </button>
       </div>
       <StorefrontPreviewPanel

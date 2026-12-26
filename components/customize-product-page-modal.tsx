@@ -1,3 +1,4 @@
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useContext, useEffect, useMemo, useState } from "react";
 import {
   Modal,
@@ -104,10 +105,13 @@ export default function CustomizeProductPageModal({
   const [saving, setSaving] = useState(false);
   const [confirmation, setConfirmation] = useState<{
     message: string;
+    action: string;
     resolve: (accepted: boolean) => void;
   } | null>(null);
-  const confirmStep = (message: string) =>
-    new Promise<boolean>((resolve) => setConfirmation({ message, resolve }));
+  const confirmStep = (message: string, action: string) =>
+    new Promise<boolean>((resolve) =>
+      setConfirmation({ message, action, resolve })
+    );
   const answer = (accepted: boolean) => {
     confirmation?.resolve(accepted);
     setConfirmation(null);
@@ -207,7 +211,10 @@ export default function CustomizeProductPageModal({
     if (saving || bulkProgress) return;
     if (
       isDirty &&
-      !(await confirmStep("You have unsaved changes. Close without saving?"))
+      !(await confirmStep(
+        "You have unsaved changes. Close without saving?",
+        "Discard changes"
+      ))
     ) {
       return;
     }
@@ -227,7 +234,8 @@ export default function CustomizeProductPageModal({
     if (
       isStale &&
       !(await confirmStep(
-        "This product has been updated elsewhere since you opened the editor. Saving will overwrite those changes. Continue?"
+        "This product has been updated elsewhere since you opened the editor. Saving will overwrite those changes. Continue?",
+        "Overwrite changes"
       ))
     ) {
       return;
@@ -292,7 +300,8 @@ export default function CustomizeProductPageModal({
       !(await confirmStep(
         `Apply this template to ${targets.length} other product${
           targets.length === 1 ? "" : "s"
-        }? Each will be republished and any per-product customization on them will be overwritten.`
+        }? Each will be republished and any per-product customization on them will be overwritten.`,
+        "Apply template"
       ))
     )
       return;
@@ -343,7 +352,8 @@ export default function CustomizeProductPageModal({
   const handleRevertToShopDefaults = async () => {
     if (
       !(await confirmStep(
-        "Remove all per-product customization and inherit shop defaults? This will republish the product."
+        "Remove all per-product customization and inherit shop defaults? This will republish the product.",
+        "Remove customization"
       ))
     )
       return;
@@ -605,7 +615,10 @@ export default function CustomizeProductPageModal({
                                 className="text-xs text-red-500"
                                 title="Clear override"
                               >
-                                ✕
+                                <XMarkIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />
                               </button>
                             )}
                           </div>
@@ -892,7 +905,7 @@ export default function CustomizeProductPageModal({
                   className={BLUEBUTTONCLASSNAMES}
                   onPress={() => answer(true)}
                 >
-                  Confirm
+                  {confirmation.action}
                 </Button>
               </>
             ) : (

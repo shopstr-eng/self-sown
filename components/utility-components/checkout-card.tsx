@@ -26,6 +26,11 @@ import {
   ArrowLongDownIcon,
   EllipsisVerticalIcon,
   ExclamationTriangleIcon,
+  FaceFrownIcon,
+  FaceSmileIcon,
+  HandThumbDownIcon,
+  HandThumbUpIcon,
+  MapPinIcon,
 } from "@heroicons/react/24/outline";
 import BeefInitiativeBadge from "./beef-initiative-badge";
 import {
@@ -920,14 +925,24 @@ export default function CheckoutCard({
                     <div className="shadow-neo inline-flex items-center gap-2 rounded-md border-2 border-black bg-white px-3 py-1">
                       {merchantReview >= 0.5 ? (
                         <>
-                          <span className="text-lg">😀</span>
+                          <span className="text-lg">
+                            <FaceSmileIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
+                          </span>
                           <span className="text-sm font-semibold text-black">
                             {merchantQuality}
                           </span>
                         </>
                       ) : (
                         <>
-                          <span className="text-lg">😢</span>
+                          <span className="text-lg">
+                            <FaceFrownIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
+                          </span>
                           <span className="text-sm font-semibold text-black">
                             {merchantQuality}
                           </span>
@@ -1212,7 +1227,11 @@ export default function CheckoutCard({
                         className="shadow-neo rounded-full border-2 border-black bg-white px-3 py-1 font-bold"
                       >
                         <span className="text-black">
-                          📍 {productData.location}
+                          <MapPinIcon
+                            aria-hidden="true"
+                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                          />{" "}
+                          {productData.location}
                         </span>
                       </Chip>
                     </div>
@@ -1353,9 +1372,22 @@ export default function CheckoutCard({
                                           : "bg-red-400"
                                       )}
                                     >
-                                      {`overall: ${
-                                        value === "1" ? "👍" : "👎"
-                                      }`}
+                                      overall:{" "}
+                                      {value === "1" ? (
+                                        <HandThumbUpIcon
+                                          aria-hidden={false}
+                                          role="img"
+                                          aria-label="thumbs up"
+                                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                        />
+                                      ) : (
+                                        <HandThumbDownIcon
+                                          aria-hidden={false}
+                                          role="img"
+                                          aria-label="thumbs down"
+                                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                        />
+                                      )}
                                     </Chip>
                                   );
                                 } else {
@@ -1369,9 +1401,22 @@ export default function CheckoutCard({
                                           : "bg-red-400"
                                       )}
                                     >
-                                      {`${category}: ${
-                                        value === "1" ? "👍" : "👎"
-                                      }`}
+                                      {category}:{" "}
+                                      {value === "1" ? (
+                                        <HandThumbUpIcon
+                                          aria-hidden={false}
+                                          role="img"
+                                          aria-label="thumbs up"
+                                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                        />
+                                      ) : (
+                                        <HandThumbDownIcon
+                                          aria-hidden={false}
+                                          role="img"
+                                          aria-label="thumbs down"
+                                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                        />
+                                      )}
                                     </Chip>
                                   );
                                 }

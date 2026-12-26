@@ -250,6 +250,7 @@ export function Visitor({
               <p>Choose another available event below to reschedule.</p>
               <Confirm
                 question={"Cancel reservation?"}
+                action="Cancel reservation"
                 disabled={busy}
                 onClick={() =>
                   void run(async () => {
@@ -469,6 +470,7 @@ export function Visitor({
                 )}
                 {canSign && !preview && (
                   <Confirm
+                    action="Publish attendance"
                     question={
                       "Publish your attendance publicly on Nostr? This is NOT a booking."
                     }

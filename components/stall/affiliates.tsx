@@ -1,3 +1,8 @@
+import {
+  BoltIcon,
+  ClipboardIcon,
+  TrashIcon,
+} from "@heroicons/react/24/outline";
 import { useContext, useEffect, useState } from "react";
 import {
   Button,
@@ -606,7 +611,11 @@ export default function Affiliates() {
                             )}
                             {a.lightning_address && (
                               <p className="text-xs text-gray-500">
-                                ⚡ {a.lightning_address}
+                                <BoltIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />{" "}
+                                {a.lightning_address}
                               </p>
                             )}
                             {a.stripe_account_id && (
@@ -628,7 +637,10 @@ export default function Affiliates() {
                                 variant="light"
                                 onClick={() => copy(inviteUrl)}
                               >
-                                {"📋"}
+                                <ClipboardIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />
                               </Button>
                             </div>
                             <div className="mt-2 flex flex-wrap gap-2">
@@ -676,7 +688,10 @@ export default function Affiliates() {
                               variant="light"
                               size="sm"
                             >
-                              {"🗑️"}
+                              <TrashIcon
+                                aria-hidden="true"
+                                className="inline h-[1em] w-[1em] align-[-0.125em]"
+                              />
                             </Button>
                           </ConfirmActionDropdown>
                         </div>
@@ -832,7 +847,10 @@ export default function Affiliates() {
                           variant="light"
                           size="sm"
                         >
-                          {"🗑️"}
+                          <TrashIcon
+                            aria-hidden="true"
+                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                          />
                         </Button>
                       </ConfirmActionDropdown>
                     </div>

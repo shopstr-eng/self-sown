@@ -1,3 +1,4 @@
+import { CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect } from "react";
 import { trackEvent } from "@/utils/analytics";
 import {
@@ -274,7 +275,10 @@ export default function StorefrontEmailPopupComponent({
               style={{ color: text + "99" }}
             >
               <span aria-hidden="true" className="text-lg leading-none">
-                ✖️
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </span>
             </button>
 
@@ -363,7 +367,17 @@ export default function StorefrontEmailPopupComponent({
                               color: btnText,
                             }}
                           >
-                            {codeCopied ? "✓ Copied!" : "Copy Code"}
+                            {codeCopied ? (
+                              <>
+                                <CheckIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />{" "}
+                                Copied!
+                              </>
+                            ) : (
+                              "Copy Code"
+                            )}
                           </button>
                           <button
                             onClick={handleDismiss}

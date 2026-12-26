@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useEffect, useMemo, useState } from "react";
 import StorefrontThemeWrapper from "@/components/storefront/storefront-theme-wrapper";
 import SelfSownSpinner from "@/components/utility-components/ss-spinner";
@@ -135,7 +136,11 @@ export default function ThemedBlog({
             href={blogHref}
             className="font-body mb-6 text-sm font-semibold opacity-70 hover:opacity-100"
           >
-            ← Back to Blog
+            <ArrowLeftIcon
+              aria-hidden="true"
+              className="inline h-[1em] w-[1em] align-[-0.125em]"
+            />{" "}
+            Back to Blog
           </a>
           <h1 className="font-heading text-3xl font-bold sm:text-4xl">
             {post.title}
@@ -169,7 +174,11 @@ export default function ThemedBlog({
               rel="noopener noreferrer nofollow ugc"
               className="bg-primary-green mt-6 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-bold text-white transition-transform hover:-translate-y-0.5"
             >
-              Read the full article →
+              Read the full article{" "}
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </a>
           )}
           <div className="mt-8">
@@ -186,7 +195,11 @@ export default function ThemedBlog({
           href={stallHref}
           className="font-body mb-6 text-sm font-semibold opacity-70 hover:opacity-100"
         >
-          ← Back to Stall
+          <ArrowLeftIcon
+            aria-hidden="true"
+            className="inline h-[1em] w-[1em] align-[-0.125em]"
+          />{" "}
+          Back to Stall
         </a>
         <h1 className="font-heading text-3xl font-bold sm:text-4xl">Blog</h1>
         {posts.length === 0 ? (

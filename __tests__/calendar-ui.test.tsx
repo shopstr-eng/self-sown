@@ -81,7 +81,7 @@ test("seller cancellations require a second click on mobile and web", async () =
   render(<Editor seller={seller} call={call} />);
   await click("Cancel reservation");
   expect(call).toHaveBeenCalledTimes(1);
-  await click("Confirm");
+  await click("Cancel reservation");
   await screen.findByText("Cancelled.");
   expect(call).toHaveBeenCalledWith("cancelBooking", { id: "b" });
   await click("Edit event / series");
@@ -89,7 +89,7 @@ test("seller cancellations require a second click on mobile and web", async () =
   await click("Go back");
   expect(call).toHaveBeenCalledTimes(2);
   await click("Cancel series");
-  await click("Confirm");
+  await click("Cancel series");
   await screen.findByText("Calendar saved.");
   expect(call).toHaveBeenCalledWith(
     "save",
@@ -97,7 +97,7 @@ test("seller cancellations require a second click on mobile and web", async () =
   );
   await click("Edit date");
   await click("Cancel date");
-  await click("Confirm");
+  await click("Cancel date");
   await waitFor(() =>
     expect(call).toHaveBeenCalledWith(
       "save",
@@ -130,11 +130,11 @@ test("visitor confirms cancellation and explicitly opts into a public RSVP witho
       <Visitor seller={seller} canSign access={"b".repeat(64)} call={call} />
     );
     await click("Cancel reservation");
-    await click("Confirm");
+    await click("Cancel reservation");
     await screen.findByText(/Cancelled ·/);
     await click("Public RSVP");
     expect(call).not.toHaveBeenCalledWith("rsvp", expect.anything());
-    await click("Confirm");
+    await click("Publish attendance");
     await screen.findByText("Public RSVP published.");
     expect(call).toHaveBeenCalledWith("rsvp", {
       templates: [expect.objectContaining({ kind: 31925 })],

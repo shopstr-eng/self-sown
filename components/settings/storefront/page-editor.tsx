@@ -1,3 +1,4 @@
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import { brandSections } from "@self-sown/domain";
 import { InsertPosition } from "./design-controls";
 import { duplicateStallSection } from "@self-sown/domain";
@@ -420,7 +421,10 @@ export default function PageEditor({
                 onClick={() => removeExternalLink(extIdx)}
                 className="text-xs text-red-500"
               >
-                ✕
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </button>
             </div>
           ))}

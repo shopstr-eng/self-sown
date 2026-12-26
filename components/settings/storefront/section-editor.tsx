@@ -1,3 +1,8 @@
+import {
+  HandThumbDownIcon,
+  HandThumbUpIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { hexPattern, readableInk } from "@self-sown/domain";
 import { ContrastWarning } from "./design-controls";
 import { useDebounce } from "@/utils/hooks/useDebounce";
@@ -187,9 +192,7 @@ export default function SectionEditor({
       ref={cardRef}
       className={joinClassNames(
         "rounded-lg border-2 bg-white transition-all duration-500",
-        isFlashing
-          ? "border-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.4)]"
-          : "border-gray-200"
+        isFlashing ? "border-blue-500 ring-2 ring-blue-500" : "border-gray-200"
       )}
     >
       <div className="flex items-center justify-between px-4 py-3">
@@ -241,6 +244,7 @@ export default function SectionEditor({
           <label className="flex items-center gap-1 text-xs text-gray-500">
             <input
               type="checkbox"
+              className="ss-toggle"
               checked={section.enabled !== false}
               onChange={(e) => update({ enabled: e.target.checked })}
             />
@@ -258,15 +262,15 @@ export default function SectionEditor({
 
       {isExpanded && (
         <div className="space-y-4 border-t border-gray-100 px-4 py-4">
-          <p className="flex items-center gap-1.5 text-[11px] text-gray-400">
+          <p className="flex items-center gap-1.5 text-xs text-gray-400">
             <span>Formatting:</span>
-            <code className="rounded bg-gray-100 px-1 py-0.5 text-[10px] text-gray-500">
+            <code className="rounded bg-gray-100 px-1 py-0.5 text-xs text-gray-500">
               **bold**
             </code>
-            <code className="rounded bg-gray-100 px-1 py-0.5 text-[10px] text-gray-500">
+            <code className="rounded bg-gray-100 px-1 py-0.5 text-xs text-gray-500">
               *italic*
             </code>
-            <code className="rounded bg-gray-100 px-1 py-0.5 text-[10px] text-gray-500">
+            <code className="rounded bg-gray-100 px-1 py-0.5 text-xs text-gray-500">
               ***bold italic***
             </code>
           </p>
@@ -313,6 +317,7 @@ export default function SectionEditor({
             <label className="flex gap-2">
               <input
                 type="checkbox"
+                className="ss-toggle"
                 checked={!!section.dismissible}
                 onChange={(e) => update({ dismissible: e.target.checked })}
               />
@@ -568,6 +573,7 @@ export default function SectionEditor({
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={section.fullWidth || false}
                   onChange={(e) => update({ fullWidth: e.target.checked })}
                 />
@@ -719,10 +725,10 @@ export default function SectionEditor({
                 }
               >
                 <SelectItem key="left" className="text-black">
-                  Scroll left ←
+                  Scroll left
                 </SelectItem>
                 <SelectItem key="right" className="text-black">
-                  Scroll right →
+                  Scroll right
                 </SelectItem>
               </Select>
             </>
@@ -733,6 +739,7 @@ export default function SectionEditor({
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={section.fullWidth || false}
                   onChange={(e) => update({ fullWidth: e.target.checked })}
                 />
@@ -741,6 +748,7 @@ export default function SectionEditor({
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={section.bannerAutoplay || false}
                   onChange={(e) => update({ bannerAutoplay: e.target.checked })}
                 />
@@ -1068,6 +1076,7 @@ export default function SectionEditor({
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
+                      className="ss-toggle"
                       checked={section.showNameField !== false}
                       onChange={(e) =>
                         update({ showNameField: e.target.checked })
@@ -1078,6 +1087,7 @@ export default function SectionEditor({
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
+                      className="ss-toggle"
                       checked={section.showPhoneField !== false}
                       onChange={(e) =>
                         update({ showPhoneField: e.target.checked })
@@ -1088,6 +1098,7 @@ export default function SectionEditor({
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
+                      className="ss-toggle"
                       checked={section.showMessageField !== false}
                       onChange={(e) =>
                         update({ showMessageField: e.target.checked })
@@ -1188,6 +1199,7 @@ export default function SectionEditor({
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={section.mergeAutoSpecs === true}
                   onChange={(e) => update({ mergeAutoSpecs: e.target.checked })}
                 />
@@ -1224,6 +1236,7 @@ export default function SectionEditor({
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={section.useProductImages !== false}
                   onChange={(e) =>
                     update({ useProductImages: e.target.checked })
@@ -1281,6 +1294,7 @@ export default function SectionEditor({
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={section.excludeCurrentProduct !== false}
                   onChange={(e) =>
                     update({ excludeCurrentProduct: e.target.checked })
@@ -1317,6 +1331,7 @@ export default function SectionEditor({
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
+                      className="ss-toggle"
                       checked={section.socialPostsAutoplay !== false}
                       onChange={(e) =>
                         update({ socialPostsAutoplay: e.target.checked })
@@ -2046,7 +2061,10 @@ function SectionButtonsEditor({
               className="text-xs text-red-500"
               aria-label="Remove button"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
           <div className="flex gap-2">
@@ -2190,7 +2208,10 @@ function FaqEditor({
               onClick={() => remove(idx)}
               className="ml-2 text-xs text-red-500"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
         </div>
@@ -2286,7 +2307,10 @@ function TestimonialEditor({
               onClick={() => remove(idx)}
               className="ml-2 text-xs text-red-500"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
         </div>
@@ -2361,7 +2385,10 @@ function BannerSlidesEditor({
                 onClick={() => remove(idx)}
                 className="text-xs text-red-500"
               >
-                ✕
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </button>
             </div>
           </div>
@@ -2517,7 +2544,10 @@ function IngredientEditor({
                 onClick={() => remove(idx)}
                 className="text-xs text-red-500"
               >
-                ✕
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </button>
             </div>
             <div className="mt-2 flex items-center gap-2">
@@ -2590,7 +2620,7 @@ function IngredientEditor({
                       Upload
                     </FileUploaderButton>
                   </div>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-xs text-gray-500">
                     Recommended: 400 × 400 px (square, fits the circle)
                   </p>
                 </div>
@@ -2676,7 +2706,10 @@ function TimelineEditor({
               onClick={() => remove(idx)}
               className="ml-2 text-xs text-red-500"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
         </div>
@@ -2730,7 +2763,10 @@ function ComparisonEditor({
               }
               className="text-xs text-red-500"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
         ))}
@@ -2772,7 +2808,10 @@ function ComparisonEditor({
                 }
                 className="ml-2 text-xs text-red-500"
               >
-                ✕
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </button>
             </div>
             {features.map((f, rowIdx) => (
@@ -2893,7 +2932,7 @@ function ProductOrderList({
                 : "border border-transparent hover:bg-gray-50"
             )}
           >
-            <span className="flex flex-col gap-0.5 text-[10px] text-gray-400">
+            <span className="flex flex-col gap-0.5 text-xs text-gray-400">
               <button
                 type="button"
                 onClick={() => moveProduct(idx, idx - 1)}
@@ -2923,7 +2962,7 @@ function ProductOrderList({
               {product.title}
             </span>
             {isHero && (
-              <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">
+              <span className="rounded bg-blue-100 px-1.5 py-0.5 text-xs font-bold text-blue-700">
                 HERO
               </span>
             )}
@@ -3081,7 +3120,7 @@ function BlogPostOrderList({
               className="h-4 w-4 shrink-0 rounded border-gray-300"
             />
           )}
-          <span className="flex flex-col gap-0.5 text-[10px] text-gray-400">
+          <span className="flex flex-col gap-0.5 text-xs text-gray-400">
             <button
               type="button"
               onClick={() => movePost(idx, idx - 1)}
@@ -3233,7 +3272,7 @@ function ReviewOrderList({
             onDrop={handleDrop}
             className="flex cursor-grab items-center gap-2 rounded border border-transparent px-2 py-1.5 text-sm transition-colors hover:bg-gray-50 active:cursor-grabbing"
           >
-            <span className="flex flex-col gap-0.5 text-[10px] text-gray-400">
+            <span className="flex flex-col gap-0.5 text-xs text-gray-400">
               <button
                 type="button"
                 onClick={() => moveReview(idx, idx - 1)}
@@ -3260,7 +3299,17 @@ function ReviewOrderList({
                   : "bg-red-100 text-red-700"
               )}
             >
-              {review.isPositive ? "👍" : "👎"}
+              {review.isPositive ? (
+                <HandThumbUpIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
+              ) : (
+                <HandThumbDownIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
+              )}
             </span>
             <span className="flex-1 truncate text-black">
               {review.comment
@@ -3269,7 +3318,7 @@ function ReviewOrderList({
                   }"`
                 : "(no comment)"}
             </span>
-            <span className="shrink-0 text-[10px] text-gray-400">
+            <span className="shrink-0 text-xs text-gray-400">
               {review.reviewerPubkey.slice(0, 8)}...
             </span>
           </div>
@@ -3328,7 +3377,10 @@ function SpecificationEditor({
             onClick={() => remove(idx)}
             className="mt-2 text-xs text-red-500"
           >
-            ✕
+            <XMarkIcon
+              aria-hidden="true"
+              className="inline h-[1em] w-[1em] align-[-0.125em]"
+            />
           </button>
         </div>
       ))}
@@ -3403,7 +3455,10 @@ function GalleryImageEditor({
               className="text-xs text-red-500"
               aria-label="Remove image"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
         );
@@ -3414,7 +3469,7 @@ function GalleryImageEditor({
       >
         Upload Image
       </FileUploaderButton>
-      <p className="text-[11px] text-gray-500">
+      <p className="text-xs text-gray-500">
         Recommended: 1200 × 1200 px (square) for the product gallery grid.
       </p>
     </div>
@@ -3537,7 +3592,10 @@ function SocialPostsEditor({
               className="text-xs text-red-500"
               aria-label="Remove post"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
         </div>

@@ -1,3 +1,8 @@
+import {
+  ArrowTopRightOnSquareIcon,
+  CreditCardIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { useState, useContext } from "react";
 import type React from "react";
 import {
@@ -178,7 +183,10 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
       <ModalContent>
         <ModalHeader className="flex items-center gap-2 text-black">
           <span aria-hidden="true" className="text-2xl leading-none">
-            💳
+            <CreditCardIcon
+              aria-hidden="true"
+              className="inline h-[1em] w-[1em] align-[-0.125em]"
+            />
           </span>
           <span>Set Up Stripe Payments</span>
         </ModalHeader>
@@ -255,7 +263,10 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
             onClick={onClose}
             startContent={
               <span aria-hidden="true" className="text-sm leading-none">
-                ✖️
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </span>
             }
           >
@@ -268,7 +279,10 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
             startContent={
               !isLoading ? (
                 <span aria-hidden="true" className="text-sm leading-none">
-                  ↗️
+                  <ArrowTopRightOnSquareIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
               ) : undefined
             }

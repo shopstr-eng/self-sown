@@ -1,3 +1,5 @@
+import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+import { TrashIcon, StarIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import {
   Card,
@@ -362,7 +364,17 @@ export default function AddressPicker({
                     onClick={(e) => handleSetDefault(addr.id, e)}
                     title="Set as default"
                   >
-                    {addr.isDefault ? "⭐" : "☆"}
+                    {addr.isDefault ? (
+                      <StarSolidIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
+                    ) : (
+                      <StarIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
+                    )}
                   </Button>
                   <Button
                     isIconOnly
@@ -373,7 +385,10 @@ export default function AddressPicker({
                     onClick={(e) => handleDelete(addr.id, e)}
                     title="Delete address"
                   >
-                    {"🗑️"}
+                    <TrashIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
                   </Button>
                 </div>
               </div>
@@ -439,7 +454,10 @@ export default function AddressPicker({
       >
         <span className="flex items-center gap-3 text-base font-semibold text-black">
           <span aria-hidden="true" className="text-lg leading-none">
-            ⭐
+            <StarSolidIcon
+              aria-hidden="true"
+              className="inline h-[1em] w-[1em] align-[-0.125em]"
+            />
           </span>
           <span>Use a saved address</span>
         </span>

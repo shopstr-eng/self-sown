@@ -531,16 +531,6 @@ const NON_CLASS_TEMPLATE_ALLOWLIST: Array<{
   reason: string;
 }> = [
   // Review emoji rendered as Chip text, never a class.
-  {
-    file: "components/storefront/sections/section-reviews.tsx",
-    snippet: 'value === "1" ? "👍" : "👎"',
-    reason: "thumbs-up/down emoji in Chip label text",
-  },
-  {
-    file: "components/storefront/sections/section-product-reviews.tsx",
-    snippet: 'value === "1" ? "👍" : "👎"',
-    reason: "thumbs-up/down emoji in Chip label text",
-  },
   // Shipping-cost suffix appended to display text; the branch is itself a
   // text template, not a class token.
   {
@@ -697,11 +687,6 @@ const NON_CLASS_TEMPLATE_ALLOWLIST: Array<{
     reason: "variant-label fallback in order display text",
   },
   // Review emoji rendered as Chip text, never a class.
-  {
-    file: "components/utility-components/checkout-card.tsx",
-    snippet: 'value === "1" ? "👍" : "👎"',
-    reason: "thumbs-up/down emoji in Chip label text",
-  },
   // Display-text fallbacks in the seller orders dashboard.
   {
     file: "components/messages/orders-dashboard.tsx",
@@ -726,11 +711,6 @@ const NON_CLASS_TEMPLATE_ALLOWLIST: Array<{
   },
   // Review emoji rendered as Chip text on the landing marketplace, never a
   // class (matches both the overall and per-category Chips).
-  {
-    file: "components/home/marketplace.tsx",
-    snippet: 'value === "1" ? "👍" : "👎"',
-    reason: "thumbs-up/down emoji in Chip label text",
-  },
   // Savings-percentage suffix in bulk-selector display text.
   {
     file: "components/utility-components/bulk-selector.tsx",

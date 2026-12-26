@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  ArrowDownTrayIcon,
+  ArrowPathIcon,
+  CheckIcon,
+  EnvelopeIcon,
+  MagnifyingGlassIcon,
+} from "@heroicons/react/24/outline";
 import { useMemo, useState } from "react";
 import { Input, Button } from "@heroui/react";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -194,7 +201,10 @@ export default function ContactsDashboard({
             onChange={(e) => setSearch(e.target.value)}
             startContent={
               <span aria-hidden="true" className="text-sm leading-none">
-                🔍
+                <MagnifyingGlassIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </span>
             }
             classNames={{
@@ -213,7 +223,10 @@ export default function ContactsDashboard({
               className="rounded-lg border-2 border-black bg-white text-black"
               startContent={
                 <span aria-hidden="true" className="text-sm leading-none">
-                  🔄
+                  <ArrowPathIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
               }
             >
@@ -226,11 +239,24 @@ export default function ContactsDashboard({
               className="rounded-lg border-2 border-black bg-white text-black"
               startContent={
                 <span aria-hidden="true" className="text-sm leading-none">
-                  ✉️
+                  <EnvelopeIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
               }
             >
-              {copiedEmail === "__ALL__" ? "✓ Copied" : "Copy Emails"}
+              {copiedEmail === "__ALL__" ? (
+                <>
+                  <CheckIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />{" "}
+                  Copied
+                </>
+              ) : (
+                "Copy Emails"
+              )}
             </Button>
             <Button
               onPress={handleExport}
@@ -238,7 +264,10 @@ export default function ContactsDashboard({
               className="col-span-2 rounded-lg bg-black text-white sm:col-span-1"
               startContent={
                 <span aria-hidden="true" className="text-sm leading-none">
-                  📥
+                  <ArrowDownTrayIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
               }
             >
@@ -297,7 +326,11 @@ export default function ContactsDashboard({
                           </button>
                           {copiedEmail === c.email && (
                             <span className="ml-2 text-xs text-green-600">
-                              ✓ copied
+                              <CheckIcon
+                                aria-hidden="true"
+                                className="inline h-[1em] w-[1em] align-[-0.125em]"
+                              />{" "}
+                              copied
                             </span>
                           )}
                         </td>

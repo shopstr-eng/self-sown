@@ -1,3 +1,10 @@
+import {
+  ArrowDownTrayIcon,
+  ArrowUpTrayIcon,
+  BanknotesIcon,
+  BoltIcon,
+  ShoppingBagIcon,
+} from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { getLocalStorageData } from "@/utils/nostr/nostr-helper-functions";
 import { Transaction } from "@/utils/types/types";
@@ -67,35 +74,55 @@ const Transactions = () => {
                         aria-hidden="true"
                         className="mr-2 text-lg leading-none"
                       >
-                        📥
+                        <ArrowDownTrayIcon
+                          data-testid="tx-icon-1"
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
                       </span>
                     ) : transaction.type === 2 ? (
                       <span
                         aria-hidden="true"
                         className="mr-2 text-lg leading-none"
                       >
-                        📤
+                        <ArrowUpTrayIcon
+                          data-testid="tx-icon-2"
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
                       </span>
                     ) : transaction.type === 3 ? (
                       <span
                         aria-hidden="true"
                         className="mr-2 text-lg leading-none"
                       >
-                        🥜
+                        <BanknotesIcon
+                          data-testid="tx-icon-3"
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
                       </span>
                     ) : transaction.type === 4 ? (
                       <span
                         aria-hidden="true"
                         className="mr-2 text-lg leading-none"
                       >
-                        ⚡
+                        <BoltIcon
+                          data-testid="tx-icon-4"
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
                       </span>
                     ) : transaction.type === 5 ? (
                       <span
                         aria-hidden="true"
                         className="mr-2 text-lg leading-none"
                       >
-                        🛍️
+                        <ShoppingBagIcon
+                          data-testid="tx-icon-5"
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
                       </span>
                     ) : null}
                   </td>

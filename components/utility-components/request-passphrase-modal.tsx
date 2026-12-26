@@ -1,3 +1,4 @@
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
@@ -117,9 +118,9 @@ export default function PassphraseChallengeModal({
                 className="text-gray-400"
               >
                 {showPassword ? (
-                  <span className="text-lg leading-none">👁️⃠</span>
+                  <EyeSlashIcon aria-hidden="true" className="h-5 w-5" />
                 ) : (
-                  <span className="text-lg leading-none">👁️</span>
+                  <EyeIcon aria-hidden="true" className="h-5 w-5" />
                 )}
               </button>
             }
@@ -135,7 +136,7 @@ export default function PassphraseChallengeModal({
               type="checkbox"
               checked={remindToggled}
               onChange={() => setRemindToggled(!remindToggled)}
-              className="accent-primary-yellow h-5 w-5 cursor-pointer rounded border-2 border-black"
+              className="ss-toggle accent-primary-yellow h-5 w-5 cursor-pointer rounded border-2 border-black"
             />
             <label className="cursor-pointer text-sm font-semibold text-black">
               {memoryOnlyRemember ? "Keep unlocked until this page closes" : "Remember passphrase for this session"}
@@ -170,7 +171,7 @@ export default function PassphraseChallengeModal({
                 <SelfSownSpinner />
               </div>
             ) : (
-              "Submit"
+              "Unlock key"
             )}
           </Button>
         </ModalFooter>

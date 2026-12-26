@@ -37,7 +37,7 @@ export default function CompactPriceDisplay({
         </span>
       </div>
       {monetaryInfo.shippingType && (
-        <div className="w-full max-w-[120px] text-left text-[10px] font-semibold text-black">
+        <div className="w-full max-w-[120px] text-left text-xs font-semibold text-black">
           <span className="block truncate px-1">{getShippingLabel()}</span>
         </div>
       )}

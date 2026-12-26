@@ -756,7 +756,7 @@ function ConfigureStep({
           type="checkbox"
           checked={includeDrafts}
           onChange={(e) => setIncludeDrafts(e.target.checked)}
-          className="h-4 w-4 cursor-pointer accent-black"
+          className="ss-toggle h-4 w-4 cursor-pointer accent-black"
         />
         <label
           htmlFor="include-drafts"

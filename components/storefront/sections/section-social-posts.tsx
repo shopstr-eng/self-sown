@@ -1,3 +1,4 @@
+import { GlobeAltIcon, LinkIcon } from "@heroicons/react/24/outline";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { sanitizeUrl } from "@braintree/sanitize-url";
 import {
@@ -41,9 +42,9 @@ const SOCIAL_IMAGE_ICONS: Record<string, string> = {
   facebook: "/facebook-icon.png",
 };
 
-const SOCIAL_EMOJI_ICONS: Record<string, string> = {
-  website: "🌐",
-  other: "🔗",
+const SOCIAL_SVG_ICONS: Record<string, typeof LinkIcon> = {
+  website: GlobeAltIcon,
+  other: LinkIcon,
 };
 
 const PLATFORM_LABEL: Record<string, string> = {
@@ -98,7 +99,7 @@ function FallbackCard({
 }) {
   const href = sanitizeStorefrontSocialLink(post.url, "#");
   const iconSrc = SOCIAL_IMAGE_ICONS[post.platform];
-  const emoji = SOCIAL_EMOJI_ICONS[post.platform];
+  const FallbackIcon = SOCIAL_SVG_ICONS[post.platform] ?? LinkIcon;
 
   return (
     <a
@@ -140,7 +141,7 @@ function FallbackCard({
                 className="h-4 w-4 object-contain"
               />
             ) : (
-              emoji || SOCIAL_EMOJI_ICONS.other
+              <FallbackIcon aria-hidden="true" className="h-[1em] w-[1em]" />
             )}
           </span>
           <span

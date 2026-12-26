@@ -83,11 +83,13 @@ export function randomId() {
 // Native DOM views do not implement the browser confirmation panel.
 export function Confirm({
   question,
+  action,
   disabled,
   children,
   onClick,
 }: {
   question: string;
+  action: string;
   disabled: boolean;
   children: React.ReactNode;
   onClick: () => void;
@@ -115,7 +117,7 @@ export function Confirm({
             onClick();
           }}
         >
-          Confirm
+          {action}
         </button>
       </div>
     </div>

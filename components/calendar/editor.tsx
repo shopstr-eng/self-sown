@@ -200,6 +200,7 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
           <label>
             <input
               type="checkbox"
+              className="ss-toggle"
               checked={design.enabled}
               onChange={(e) => display({ enabled: e.target.checked })}
             />{" "}
@@ -287,6 +288,7 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
             <label>
               <input
                 type="checkbox"
+                className="ss-toggle"
                 checked={allDay}
                 onChange={() => {
                   dates(!allDay);
@@ -406,6 +408,7 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
               <label>
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={q.required}
                   onChange={(e) =>
                     patch({
@@ -450,6 +453,7 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
             {series.some((s) => s.id === draft.id) && (
               <Confirm
                 key={draft.id + one}
+                action={one ? "Cancel date" : "Cancel series"}
                 question={
                   one
                     ? "Cancel this occurrence?"
@@ -530,6 +534,7 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
           ) : (
             <Confirm
               question={"Cancel this reservation and stop reminders?"}
+              action="Cancel reservation"
               disabled={busy}
               onClick={() =>
                 void run(async () => {

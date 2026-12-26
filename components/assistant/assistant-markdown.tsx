@@ -54,12 +54,12 @@ export default function AssistantMarkdown({ content }: { content: string }) {
             <blockquote className="my-1.5 pl-2 italic">{children}</blockquote>
           ),
           code: ({ children }) => (
-            <code className="rounded bg-black/10 px-1 py-0.5 font-mono text-[13px]">
+            <code className="rounded bg-black/10 px-1 py-0.5 font-mono text-xs">
               {children}
             </code>
           ),
           pre: ({ children }) => (
-            <pre className="my-2 overflow-x-auto rounded-md bg-black/90 p-2.5 text-[13px] text-white">
+            <pre className="my-2 overflow-x-auto rounded-md bg-black/90 p-2.5 text-xs text-white">
               {children}
             </pre>
           ),

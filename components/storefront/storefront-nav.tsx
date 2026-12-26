@@ -1,3 +1,4 @@
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import {
   StorefrontColorScheme,
@@ -103,12 +104,23 @@ export default function StorefrontNav({
         <button
           className="flex h-8 w-8 items-center justify-center rounded md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
           style={{ color: text }}
         >
           {mobileOpen ? (
-            <span className="text-xl">✕</span>
+            <span className="text-xl">
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
+            </span>
           ) : (
-            <span className="text-xl">☰</span>
+            <span className="text-xl">
+              <Bars3Icon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
+            </span>
           )}
         </button>
       </div>

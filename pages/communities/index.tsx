@@ -1,3 +1,4 @@
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { useContext, useState, useMemo } from "react";
 import { CommunityContext } from "@/utils/context/context";
 import CommunityCard from "@/components/communities/CommunityCard";
@@ -77,7 +78,10 @@ const CommunitiesDiscoveryPage = ({
                     aria-hidden="true"
                     className="pointer-events-none shrink-0 text-lg leading-none"
                   >
-                    🔍
+                    <MagnifyingGlassIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
                   </span>
                 }
               />
@@ -87,7 +91,7 @@ const CommunitiesDiscoveryPage = ({
             {myCommunities.length > 0 && (
               <div className="mb-12">
                 <h2 className="mb-6 text-3xl font-bold text-black">
-                  My Community 📌
+                  My Community
                 </h2>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {myCommunities.map((community) => (

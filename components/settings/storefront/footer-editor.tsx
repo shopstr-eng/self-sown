@@ -1,3 +1,4 @@
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { Input, Select, SelectItem, Textarea } from "@heroui/react";
 import {
@@ -267,7 +268,7 @@ export default function FooterEditor({
                     onChange={(e) =>
                       updatePolicy(key, { enabled: e.target.checked })
                     }
-                    className="h-4 w-4"
+                    className="ss-toggle h-4 w-4"
                   />
                   <span className="flex-1 text-sm font-medium text-black">
                     {POLICY_LABELS[key]}
@@ -392,7 +393,10 @@ export default function FooterEditor({
                   onClick={() => removeSocial(idx)}
                   className="text-xs text-red-500"
                 >
-                  ✕
+                  <XMarkIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </button>
               </div>
             );
@@ -433,6 +437,7 @@ export default function FooterEditor({
               <label className="flex items-center gap-1 text-xs whitespace-nowrap text-gray-500">
                 <input
                   type="checkbox"
+                  className="ss-toggle"
                   checked={link.isPage || false}
                   onChange={(e) => updateNav(idx, { isPage: e.target.checked })}
                 />
@@ -443,7 +448,10 @@ export default function FooterEditor({
                 onClick={() => removeNav(idx)}
                 className="text-xs text-red-500"
               >
-                ✕
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </button>
             </div>
           ))}
@@ -468,6 +476,7 @@ export default function FooterEditor({
         <label className="mb-3 flex items-center gap-2 text-sm">
           <input
             type="checkbox"
+            className="ss-toggle"
             checked={newsletter.enabled || false}
             onChange={(e) => updateNewsletter({ enabled: e.target.checked })}
           />
@@ -528,6 +537,7 @@ export default function FooterEditor({
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                className="ss-toggle"
                 checked={newsletter.collectPhone || false}
                 onChange={(e) =>
                   updateNewsletter({ collectPhone: e.target.checked })
@@ -626,6 +636,7 @@ export default function FooterEditor({
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className="ss-toggle"
           checked={footer.showPoweredBy !== false}
           onChange={(e) =>
             onChange({ ...footer, showPoweredBy: e.target.checked })
@@ -638,6 +649,7 @@ export default function FooterEditor({
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
+            className="ss-toggle"
             checked={footer.showNip05 === true}
             onChange={(e) =>
               onChange({ ...footer, showNip05: e.target.checked })

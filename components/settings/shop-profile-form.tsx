@@ -1,3 +1,4 @@
+import { CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import {
   brandSectionError,
   brandSections,
@@ -1369,7 +1370,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
             Upload Banner
           </FileUploaderButton>
           {watchBanner && (
-            <span className="absolute bottom-2 left-2 z-20 rounded bg-black/60 px-2 py-1 text-[11px] text-white">
+            <span className="absolute bottom-2 left-2 z-20 rounded bg-black/60 px-2 py-1 text-xs text-white">
               Recommended: 1400 × 400 px
             </span>
           )}
@@ -1405,7 +1406,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
               imgCallbackOnUpload={(imgUrl) => setValue("picture", imgUrl)}
             />
           </div>
-          <p className="mt-2 text-[11px] text-gray-500">
+          <p className="mt-2 text-xs text-gray-500">
             Stall logo, recommended: 400 × 400 px (square)
           </p>
         </div>
@@ -1700,7 +1701,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                         checked={hasOtherPaymentMethod ? acceptBitcoin : true}
                         disabled={!hasOtherPaymentMethod}
                         onChange={(e) => setAcceptBitcoin(e.target.checked)}
-                        className="h-4 w-4 rounded border-gray-300 disabled:opacity-50"
+                        className="ss-toggle h-4 w-4 rounded border-gray-300 disabled:opacity-50"
                       />
                       Accept Bitcoin payments
                     </label>
@@ -1723,7 +1724,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                           type="checkbox"
                           checked={acceptsEscrow}
                           onChange={(e) => setAcceptsEscrow(e.target.checked)}
-                          className="h-4 w-4 rounded border-gray-300"
+                          className="ss-toggle h-4 w-4 rounded border-gray-300"
                         />
                         Accept escrow payments
                       </label>
@@ -2049,7 +2050,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                         {colorScheme[key]}
                                       </span>
                                     </div>
-                                    <p className="text-[11px] leading-tight text-gray-400">
+                                    <p className="text-xs leading-tight text-gray-400">
                                       {hint}
                                     </p>
                                   </div>
@@ -2128,7 +2129,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                       {navColors[key] || "default"}
                                     </span>
                                   </div>
-                                  <p className="text-[11px] leading-tight text-gray-400">
+                                  <p className="text-xs leading-tight text-gray-400">
                                     {hint}
                                   </p>
                                 </div>
@@ -2144,7 +2145,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                     className="ml-auto text-xs text-gray-400 hover:text-red-500"
                                     title="Reset to default"
                                   >
-                                    ✕
+                                    <XMarkIcon
+                                      aria-hidden="true"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
                                   </button>
                                 )}
                               </div>
@@ -2215,7 +2219,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                       {footerColors[key] || "default"}
                                     </span>
                                   </div>
-                                  <p className="text-[11px] leading-tight text-gray-400">
+                                  <p className="text-xs leading-tight text-gray-400">
                                     {hint}
                                   </p>
                                 </div>
@@ -2231,7 +2235,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                     className="ml-auto text-xs text-gray-400 hover:text-red-500"
                                     title="Reset to default"
                                   >
-                                    ✕
+                                    <XMarkIcon
+                                      aria-hidden="true"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
                                   </button>
                                 )}
                               </div>
@@ -2282,7 +2289,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                 <span className="block text-sm font-bold text-black">
                                   {style.label}
                                 </span>
-                                <span className="block text-[10px] leading-tight text-gray-500">
+                                <span className="block text-xs leading-tight text-gray-500">
                                   {style.desc}
                                 </span>
                               </button>
@@ -2327,7 +2334,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                 <span className="block text-sm font-bold text-black">
                                   {mode.label}
                                 </span>
-                                <span className="block text-[10px] leading-tight text-gray-500">
+                                <span className="block text-xs leading-tight text-gray-500">
                                   {mode.desc}
                                 </span>
                               </button>
@@ -2407,7 +2414,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                 <span className="block text-sm font-bold text-black">
                                   {layout.label}
                                 </span>
-                                <span className="block text-[10px] leading-tight text-gray-500">
+                                <span className="block text-xs leading-tight text-gray-500">
                                   {layout.desc}
                                 </span>
                               </button>
@@ -2576,7 +2583,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               type="checkbox"
                               checked={neoShadows}
                               onChange={(e) => setNeoShadows(e.target.checked)}
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Neo-brutalist Card Shadows
                           </label>
@@ -2716,7 +2723,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                         e.target.checked || undefined,
                                     }))
                                   }
-                                  className="h-4 w-4 rounded border-gray-300"
+                                  className="ss-toggle h-4 w-4 rounded border-gray-300"
                                 />
                                 Transparent over top banner
                               </label>
@@ -2739,7 +2746,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                         e.target.checked || undefined,
                                     }))
                                   }
-                                  className="h-4 w-4 rounded border-gray-300"
+                                  className="ss-toggle h-4 w-4 rounded border-gray-300"
                                 />
                                 Hide while scrolling down
                               </label>
@@ -2760,7 +2767,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               onChange={(e) =>
                                 setHideShopLink(!e.target.checked)
                               }
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Show Shop Link in Navigation
                           </label>
@@ -2781,7 +2788,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               onChange={(e) =>
                                 setShowCommunityPage(e.target.checked)
                               }
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Show Community Page
                           </label>
@@ -2801,7 +2808,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               onChange={(e) =>
                                 setShowWalletPage(e.target.checked)
                               }
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Show Bitcoin Wallet Page
                           </label>
@@ -2830,7 +2837,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                   ]);
                                 }
                               }}
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Show Blog Page
                           </label>
@@ -2851,7 +2858,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               onChange={(e) =>
                                 setAssistantBuyers(e.target.checked)
                               }
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Show AI Assistant to Shoppers
                           </label>
@@ -2872,7 +2879,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               onChange={(e) =>
                                 setAssistantSeller(e.target.checked)
                               }
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Show AI Assistant to Me on My Storefront
                           </label>
@@ -2894,7 +2901,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                   enabled: e.target.checked,
                                 })
                               }
-                              className="h-4 w-4 rounded border-gray-300"
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
                             />
                             Email Capture Popup
                           </label>
@@ -3021,7 +3028,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                           : 0,
                                       })
                                     }
-                                    className="h-4 w-4 rounded border-gray-300"
+                                    className="ss-toggle h-4 w-4 rounded border-gray-300"
                                   />
                                   Also discount shipping
                                 </label>
@@ -3218,7 +3225,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                           : false,
                                       })
                                     }
-                                    className="h-4 w-4 rounded border-gray-300"
+                                    className="ss-toggle h-4 w-4 rounded border-gray-300"
                                   />
                                   Collect phone number
                                 </label>
@@ -3233,7 +3240,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                           requirePhone: e.target.checked,
                                         })
                                       }
-                                      className="h-4 w-4 rounded border-gray-300"
+                                      className="ss-toggle h-4 w-4 rounded border-gray-300"
                                     />
                                     Make phone number required
                                   </label>
@@ -3286,7 +3293,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                             }
                                             className="text-xs text-red-400 hover:text-red-600"
                                           >
-                                            ✕
+                                            <XMarkIcon
+                                              aria-hidden="true"
+                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                            />
                                           </button>
                                         )}
                                       </div>
@@ -3331,7 +3341,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                             }
                                             className="text-xs text-red-400 hover:text-red-600"
                                           >
-                                            ✕
+                                            <XMarkIcon
+                                              aria-hidden="true"
+                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                            />
                                           </button>
                                         )}
                                       </div>
@@ -3376,7 +3389,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                             }
                                             className="text-xs text-red-400 hover:text-red-600"
                                           >
-                                            ✕
+                                            <XMarkIcon
+                                              aria-hidden="true"
+                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                            />
                                           </button>
                                         )}
                                       </div>
@@ -3421,7 +3437,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                             }
                                             className="text-xs text-red-400 hover:text-red-600"
                                           >
-                                            ✕
+                                            <XMarkIcon
+                                              aria-hidden="true"
+                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                            />
                                           </button>
                                         )}
                                       </div>
@@ -3466,7 +3485,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                             }
                                             className="text-xs text-red-400 hover:text-red-600"
                                           >
-                                            ✕
+                                            <XMarkIcon
+                                              aria-hidden="true"
+                                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                            />
                                           </button>
                                         )}
                                       </div>
@@ -3518,7 +3540,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                         Upload
                                       </FileUploaderButton>
                                     </div>
-                                    <p className="mt-1 text-[11px] text-gray-500">
+                                    <p className="mt-1 text-xs text-gray-500">
                                       Recommended: 800 × 600 px (4:3 popup
                                       background)
                                     </p>
@@ -3576,7 +3598,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                           }
                                           className="text-xs text-red-400 hover:text-red-600"
                                         >
-                                          ✕
+                                          <XMarkIcon
+                                            aria-hidden="true"
+                                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                          />
                                         </button>
                                       </div>
                                     )}
@@ -3599,7 +3624,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                           },
                                         })
                                       }
-                                      className="h-4 w-4 rounded border-gray-300"
+                                      className="ss-toggle h-4 w-4 rounded border-gray-300"
                                     />
                                     Use storefront custom fonts
                                   </label>
@@ -3654,7 +3679,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                     autoGenerate: e.target.checked,
                                   })
                                 }
-                                className="h-4 w-4 rounded border-gray-300"
+                                className="ss-toggle h-4 w-4 rounded border-gray-300"
                               />
                               Auto-generate from shop data
                             </label>
@@ -3959,103 +3984,86 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                   {
                                     type: "hero" as StorefrontSectionType,
                                     label: "Hero",
-                                    icon: "🖼",
                                     desc: "Full-width banner with call-to-action",
                                   },
                                   {
                                     type: "about" as StorefrontSectionType,
                                     label: "About",
-                                    icon: "👋",
                                     desc: "Tell your farm's story with an image",
                                   },
                                   {
                                     type: "story" as StorefrontSectionType,
                                     label: "Our Story",
-                                    icon: "📖",
                                     desc: "Timeline of your journey",
                                   },
                                   {
                                     type: "products" as StorefrontSectionType,
                                     label: "Products",
-                                    icon: "🛒",
                                     desc: "Display your product catalog",
                                   },
                                   {
                                     type: "testimonials" as StorefrontSectionType,
                                     label: "Testimonials",
-                                    icon: "⭐",
                                     desc: "Customer quotes and ratings",
                                   },
                                   {
                                     type: "faq" as StorefrontSectionType,
                                     label: "FAQ",
-                                    icon: "❓",
                                     desc: "Common questions and answers",
                                   },
                                   {
                                     type: "ingredients" as StorefrontSectionType,
                                     label: "Ingredients",
-                                    icon: "🌿",
                                     desc: "Highlight what goes into your products",
                                   },
                                   {
                                     type: "comparison" as StorefrontSectionType,
                                     label: "Comparison",
-                                    icon: "⚖️",
                                     desc: "Compare your products vs alternatives",
                                   },
                                   {
                                     type: "text" as StorefrontSectionType,
                                     label: "Text",
-                                    icon: "📝",
                                     desc: "Free-form text content block",
                                   },
                                   {
                                     type: "image" as StorefrontSectionType,
                                     label: "Image",
-                                    icon: "📷",
                                     desc: "Full or contained image with caption",
                                   },
                                   {
                                     type: "banner_carousel" as StorefrontSectionType,
                                     label: "Banner Carousel",
-                                    icon: "🎞",
                                     desc: "Rotating image slides with text overlays",
                                   },
                                   {
                                     type: "marquee" as StorefrontSectionType,
                                     label: "Moving Banner",
-                                    icon: "📣",
                                     desc: "Scrolling text/logo strip across the page",
                                   },
                                   {
                                     type: "contact" as StorefrontSectionType,
                                     label: "Contact",
-                                    icon: "📬",
                                     desc: "Email, phone, and address info",
                                   },
                                   {
                                     type: "contact_form" as StorefrontSectionType,
                                     label: "Contact Form",
-                                    icon: "✉️",
                                     desc: "Let visitors send you a message by email",
                                   },
                                   {
                                     type: "reviews" as StorefrontSectionType,
                                     label: "Reviews",
-                                    icon: "💬",
                                     desc: "Show customer reviews from Nostr",
                                   },
                                   {
                                     type: "social_posts" as StorefrontSectionType,
                                     label: "Social Posts",
-                                    icon: "📱",
                                     desc: "Link out to posts from X, Instagram, Nostr, etc.",
                                   },
                                   {
                                     type: "blog" as StorefrontSectionType,
                                     label: "Blog",
-                                    icon: "📝",
                                     desc: "Show your latest blog posts and articles",
                                   },
                                 ] as const
@@ -4115,7 +4123,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                                     <span className="block text-sm font-bold text-black">
                                       {st.label}
                                     </span>
-                                    <span className="block text-[10px] leading-tight text-gray-400 group-hover:text-gray-600">
+                                    <span className="block text-xs leading-tight text-gray-400 group-hover:text-gray-600">
                                       {st.desc}
                                     </span>
                                   </button>
@@ -4268,7 +4276,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                     onClick={() => setIsMobilePreviewClosing(true)}
                     className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-black text-black transition-colors hover:bg-gray-100"
                   >
-                    ✕
+                    <XMarkIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
                   </button>
                 </div>
                 <div className="flex-1 overflow-hidden">
@@ -4342,7 +4353,17 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
             isDisabled={isUploadingShopProfile || !!designError}
             isLoading={isUploadingShopProfile}
           >
-            {isSaved ? "✅ Saved!" : "Save Stall"}
+            {isSaved ? (
+              <>
+                <CheckIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />{" "}
+                Saved
+              </>
+            ) : (
+              "Save Stall"
+            )}
           </Button>
 
           {shopSlug && (
@@ -4507,7 +4528,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
               onClick={() => void handleStorefrontPasswordSubmit()}
               isDisabled={!storefrontPasswordInput.trim()}
             >
-              Submit
+              Verify password
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -5194,7 +5215,10 @@ function PopupFlowEditor({
               onClick={() => removeStep(stepIdx)}
               className="text-xs text-red-500 hover:text-red-700"
             >
-              ✕
+              <XMarkIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </button>
           </div>
           <div className="ml-8 space-y-2">
@@ -5239,7 +5263,10 @@ function PopupFlowEditor({
                   className="text-xs text-red-400 hover:text-red-600"
                   disabled={step.answers.length <= 1}
                 >
-                  ✕
+                  <XMarkIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </button>
               </div>
             ))}

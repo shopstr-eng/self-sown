@@ -103,7 +103,7 @@ export default function SellerReviewReply({
                     dropDownKeys={["shop", "copy_npub"]}
                   />
                   <span
-                    className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                    className="rounded px-1.5 py-0.5 text-xs font-bold"
                     style={
                       themed
                         ? { backgroundColor: badgeBg, color: badgeText }

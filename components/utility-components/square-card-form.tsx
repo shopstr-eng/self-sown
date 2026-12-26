@@ -1,3 +1,4 @@
+import { CreditCardIcon } from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
 import { getSquareWebSdkUrl } from "@/utils/square/square-config";
 import type { ShippingCheckoutContext } from "@/utils/shipping/checkout-context";
@@ -468,7 +469,10 @@ export default function SquareCardForm({
         ) : (
           <>
             <span aria-hidden="true" className="text-lg leading-none">
-              💳
+              <CreditCardIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </span>
             Pay now
           </>

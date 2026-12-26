@@ -1,3 +1,9 @@
+import {
+  BoltIcon,
+  CheckIcon,
+  ClipboardIcon,
+  DocumentIcon,
+} from "@heroicons/react/24/outline";
 import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { nip19 } from "nostr-tools";
@@ -578,7 +584,10 @@ const ChatMessage = ({
           <div className="rounded-lg border border-gray-300 bg-gray-50 p-3">
             <div className="mb-2 flex items-center gap-2">
               <span aria-hidden="true" className="text-lg leading-none">
-                📄
+                <DocumentIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </span>
               <span className="text-sm font-medium text-gray-700">
                 {isEncryptedAgreement
@@ -702,7 +711,11 @@ const ChatMessage = ({
                       aria-hidden="true"
                       className="ml-2 text-lg leading-none"
                     >
-                      ✔️
+                      <CheckIcon
+                        data-testid="copied-check"
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </span>
                   ) : (
                     <button
@@ -715,7 +728,10 @@ const ChatMessage = ({
                       }
                       className="ml-2 cursor-pointer text-lg leading-none transition-all hover:scale-110"
                     >
-                      📋
+                      <ClipboardIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </button>
                   )}
                 </div>
@@ -723,7 +739,11 @@ const ChatMessage = ({
             ) : orderData ? (
               <div className="flex flex-col gap-2 rounded-md bg-yellow-50 p-3">
                 <span className="text-sm font-bold uppercase opacity-70">
-                  ⚡ Zapsnag Order
+                  <BoltIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />{" "}
+                  Zapsnag Order
                 </span>
                 <div className="font-semibold">{orderData.shipping.name}</div>
                 <div className="text-sm">{orderData.shipping.address}</div>
@@ -782,7 +802,10 @@ const ChatMessage = ({
             <ModalHeader className="shrink-0 border-b bg-white">
               <div className="flex items-center gap-2">
                 <span aria-hidden="true" className="text-lg leading-none">
-                  📄
+                  <DocumentIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
                 Review & Sign Agreement
               </div>

@@ -1,3 +1,4 @@
+import { CheckIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect, useRef } from "react";
 import {
   readableInk,
@@ -174,7 +175,12 @@ export default function BrandSection({
                     className="inline-flex items-center gap-2 rounded-full border border-current px-4 py-2 text-sm font-semibold"
                   >
                     <span aria-hidden>
-                      {(typeof c.icon === "string" && c.icon) || "✓"}
+                      {(typeof c.icon === "string" && c.icon) || (
+                        <CheckIcon
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
+                      )}
                     </span>
                     {c.label}
                   </span>

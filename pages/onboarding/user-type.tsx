@@ -1,4 +1,9 @@
 import {
+  ArrowRightIcon,
+  ShoppingBagIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
+import {
   useSellerSource,
   finishRole,
 } from "@/components/analytics/seller-source";
@@ -119,7 +124,10 @@ const UserTypeSelection = () => {
                 )}
               >
                 <span aria-hidden="true" className="mb-4 text-4xl leading-none">
-                  👤
+                  <UserIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
                 <h3 className="mb-3 text-xl font-bold text-black">Shopper</h3>
                 <p className="text-center text-sm font-medium text-black">
@@ -137,7 +145,10 @@ const UserTypeSelection = () => {
                 )}
               >
                 <span aria-hidden="true" className="mb-4 text-4xl leading-none">
-                  🛍️
+                  <ShoppingBagIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
                 <h3 className="mb-3 text-xl font-bold text-black">Vendor</h3>
                 <p className="text-center text-sm font-medium text-black">
@@ -155,7 +166,10 @@ const UserTypeSelection = () => {
               >
                 Next{" "}
                 <span aria-hidden="true" className="ml-1 text-lg leading-none">
-                  ➡️
+                  <ArrowRightIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
                 </span>
               </Button>
             </div>

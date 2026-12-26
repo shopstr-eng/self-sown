@@ -1,3 +1,4 @@
+import { SparklesIcon } from "@heroicons/react/24/outline";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import { sanitizeUrl } from "@braintree/sanitize-url";
 import FormattedText from "../formatted-text";
@@ -76,7 +77,12 @@ export default function SectionIngredients({
                             color: colors.primary,
                           }}
                         >
-                          {item.emoji || "✦"}
+                          {item.emoji || (
+                            <SparklesIcon
+                              aria-hidden="true"
+                              className="h-8 w-8"
+                            />
+                          )}
                         </div>
                       )}
                       <h3 className="font-heading text-base font-bold">

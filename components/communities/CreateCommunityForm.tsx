@@ -1,3 +1,4 @@
+import { ArrowUpTrayIcon } from "@heroicons/react/24/outline";
 import React, { useEffect } from "react";
 import { Button, Input, Textarea, Image } from "@heroui/react";
 import { Community } from "@/utils/types/types";
@@ -125,7 +126,11 @@ const CreateCommunityForm: React.FC<CreateCommunityFormProps> = ({
           className={WHITEBUTTONCLASSNAMES}
           imgCallbackOnUpload={(imgUrl) => setValue("image", imgUrl)}
         >
-          📤 Upload Image
+          <ArrowUpTrayIcon
+            aria-hidden="true"
+            className="inline h-[1em] w-[1em] align-[-0.125em]"
+          />{" "}
+          Upload Image
         </FileUploaderButton>
       </div>
 

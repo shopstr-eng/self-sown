@@ -198,7 +198,7 @@ export default function RegulationsChatPage() {
                     )}
                   >
                     {entry.role === "assistant" && entry.tier && (
-                      <span className="mb-1 inline-block rounded-full border border-black bg-yellow-200 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-black uppercase">
+                      <span className="mb-1 inline-block rounded-full border border-black bg-yellow-200 px-2 py-0.5 text-xs font-semibold tracking-wide text-black uppercase">
                         {TIER_LABELS[entry.tier] ?? entry.tier}
                       </span>
                     )}
@@ -256,7 +256,7 @@ export default function RegulationsChatPage() {
                     )}
 
                     {entry.disclaimer && (
-                      <p className="mt-2 border-t border-zinc-200 pt-1 text-[11px] text-zinc-500 italic">
+                      <p className="mt-2 border-t border-zinc-200 pt-1 text-xs text-zinc-500 italic">
                         {entry.disclaimer}
                       </p>
                     )}

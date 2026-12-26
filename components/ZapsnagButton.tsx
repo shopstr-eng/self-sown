@@ -1,3 +1,4 @@
+import { BoltIcon } from "@heroicons/react/24/outline";
 import { useState, useContext, useEffect } from "react";
 import {
   Button,
@@ -305,7 +306,10 @@ export default function ZapsnagButton({ product }: { product: ProductData }) {
         startContent={
           !isSoldOut ? (
             <span aria-hidden="true" className="text-2xl leading-none">
-              ⚡
+              <BoltIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </span>
           ) : null
         }
@@ -322,7 +326,13 @@ export default function ZapsnagButton({ product }: { product: ProductData }) {
 
       <Modal isOpen={isOpen} onClose={onClose} size="2xl">
         <ModalContent>
-          <ModalHeader>⚡ Zapsnag: {product.title}</ModalHeader>
+          <ModalHeader>
+            <BoltIcon
+              aria-hidden="true"
+              className="inline h-[1em] w-[1em] align-[-0.125em]"
+            />{" "}
+            Zapsnag: {product.title}
+          </ModalHeader>
           <ModalBody>
             <p className="mb-4 text-sm text-gray-500">
               Flash Sale! Enter your shipping details once, and we&apos;ll

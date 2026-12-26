@@ -1,3 +1,4 @@
+import { EnvelopeIcon, PhoneIcon } from "@heroicons/react/24/outline";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import FormattedText from "../formatted-text";
 import SectionElementFlow, {
@@ -50,7 +51,10 @@ export default function SectionContact({
                 {section.email && (
                   <div className="flex items-center gap-3">
                     <span style={{ color: colors.accent }} className="text-xl">
-                      ✉
+                      <EnvelopeIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </span>
                     <a
                       href={`mailto:${section.email}`}
@@ -64,7 +68,10 @@ export default function SectionContact({
                 {section.phone && (
                   <div className="flex items-center gap-3">
                     <span style={{ color: colors.accent }} className="text-xl">
-                      ☏
+                      <PhoneIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </span>
                     <a
                       href={`tel:${section.phone}`}

@@ -1,6 +1,10 @@
 import {
   MagnifyingGlassIcon,
   InformationCircleIcon,
+  FaceFrownIcon,
+  FaceSmileIcon,
+  HandThumbDownIcon,
+  HandThumbUpIcon,
 } from "@heroicons/react/24/outline";
 import {
   Button,
@@ -367,7 +371,22 @@ function MarketplacePage({
                                       : "bg-red-500"
                                   )}
                                 >
-                                  {`overall: ${value === "1" ? "👍" : "👎"}`}
+                                  overall:{" "}
+                                  {value === "1" ? (
+                                    <HandThumbUpIcon
+                                      aria-hidden={false}
+                                      role="img"
+                                      aria-label="thumbs up"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
+                                  ) : (
+                                    <HandThumbDownIcon
+                                      aria-hidden={false}
+                                      role="img"
+                                      aria-label="thumbs down"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
+                                  )}
                                 </Chip>
                               );
                             } else {
@@ -381,9 +400,22 @@ function MarketplacePage({
                                       : "bg-red-500"
                                   )}
                                 >
-                                  {`${category}: ${
-                                    value === "1" ? "👍" : "👎"
-                                  }`}
+                                  {category}:{" "}
+                                  {value === "1" ? (
+                                    <HandThumbUpIcon
+                                      aria-hidden={false}
+                                      role="img"
+                                      aria-label="thumbs up"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
+                                  ) : (
+                                    <HandThumbDownIcon
+                                      aria-hidden={false}
+                                      role="img"
+                                      aria-label="thumbs down"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
+                                  )}
                                 </Chip>
                               );
                             }
@@ -707,14 +739,24 @@ function MarketplacePage({
                 <div className="shadow-neo inline-flex items-center gap-1 rounded-lg border-2 border-black bg-white px-2">
                   {merchantReview && merchantReview >= 0.5 ? (
                     <>
-                      <span className="text-2xl">😀</span>
+                      <span className="text-2xl">
+                        <FaceSmileIcon
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
+                      </span>
                       <span className="mr-2 text-sm whitespace-nowrap text-black">
                         {merchantQuality}
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="text-2xl">😢</span>
+                      <span className="text-2xl">
+                        <FaceFrownIcon
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
+                      </span>
                       <span className="mr-2 text-sm whitespace-nowrap text-black">
                         {merchantQuality}
                       </span>

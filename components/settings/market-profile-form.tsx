@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useContext, useMemo } from "react";
 import { useRouter } from "next/router";
 import { useForm, Controller } from "react-hook-form";
 import { Button, Input, Image, Checkbox, Tooltip } from "@heroui/react";
-import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { InformationCircleIcon, CheckIcon } from "@heroicons/react/24/outline";
 import { ProfileMapContext } from "@/utils/context/context";
 import { FiatOptionsType } from "@/utils/types/types";
 import {
@@ -580,7 +580,17 @@ const MarketProfileForm = ({ isOnboarding }: MarketProfileFormProps) => {
           isDisabled={isUploadingProfile}
           isLoading={isUploadingProfile}
         >
-          {isSaved ? "✅ Saved!" : "Save Profile"}
+          {isSaved ? (
+            <>
+              <CheckIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />{" "}
+              Saved
+            </>
+          ) : (
+            "Save Profile"
+          )}
         </Button>
       </form>
     </>

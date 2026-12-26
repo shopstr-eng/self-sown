@@ -1,3 +1,4 @@
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { ModalBody, ModalFooter, Button, Input } from "@heroui/react";
@@ -196,7 +197,7 @@ export default function EditAddressForm({
                     onChange(e.target.checked);
                   }}
                   disabled={isOnlyDefault}
-                  className="rounded disabled:cursor-not-allowed disabled:opacity-50"
+                  className="ss-toggle rounded disabled:cursor-not-allowed disabled:opacity-50"
                   id="default-address"
                 />
               )}
@@ -214,7 +215,11 @@ export default function EditAddressForm({
 
           {isOnlyDefault && (
             <p className="ml-6 text-xs text-yellow-700">
-              ⚠️ This is your only default address and cannot be unset
+              <ExclamationTriangleIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />{" "}
+              This is your only default address and cannot be unset
             </p>
           )}
         </div>

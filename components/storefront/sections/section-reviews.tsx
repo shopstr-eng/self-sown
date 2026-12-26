@@ -1,3 +1,7 @@
+import {
+  HandThumbDownIcon,
+  HandThumbUpIcon,
+} from "@heroicons/react/24/outline";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import { useContext, useMemo } from "react";
 import { ReviewsContext } from "@/utils/context/context";
@@ -171,7 +175,22 @@ export default function SectionReviews({
                                         borderColor: colors.text + "33",
                                       }}
                                     >
-                                      {`overall: ${value === "1" ? "👍" : "👎"}`}
+                                      overall:{" "}
+                                      {value === "1" ? (
+                                        <HandThumbUpIcon
+                                          aria-hidden={false}
+                                          role="img"
+                                          aria-label="thumbs up"
+                                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                        />
+                                      ) : (
+                                        <HandThumbDownIcon
+                                          aria-hidden={false}
+                                          role="img"
+                                          aria-label="thumbs down"
+                                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                        />
+                                      )}
                                     </Chip>
                                   );
                                 }
@@ -186,7 +205,22 @@ export default function SectionReviews({
                                     )}
                                     style={{ borderColor: colors.text + "33" }}
                                   >
-                                    {`${category}: ${value === "1" ? "👍" : "👎"}`}
+                                    {category}:{" "}
+                                    {value === "1" ? (
+                                      <HandThumbUpIcon
+                                        aria-hidden={false}
+                                        role="img"
+                                        aria-label="thumbs up"
+                                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                      />
+                                    ) : (
+                                      <HandThumbDownIcon
+                                        aria-hidden={false}
+                                        role="img"
+                                        aria-label="thumbs down"
+                                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                      />
+                                    )}
                                   </Chip>
                                 );
                               }

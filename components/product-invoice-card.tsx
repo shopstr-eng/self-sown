@@ -1,4 +1,14 @@
 import {
+  ArrowLeftIcon,
+  ArrowPathIcon,
+  BanknotesIcon,
+  BoltIcon,
+  CheckIcon,
+  ClipboardIcon,
+  CreditCardIcon,
+  WalletIcon,
+} from "@heroicons/react/24/outline";
+import {
   useContext,
   useState,
   useEffect,
@@ -6135,7 +6145,12 @@ export default function ProductInvoiceCard({
                 {isSubscription && subscriptionFrequency && (
                   <div className="mt-3 rounded-md border-2 border-purple-300 bg-purple-50 p-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">🔄</span>
+                      <span className="text-lg">
+                        <ArrowPathIcon
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
+                      </span>
                       <span className="font-semibold text-purple-700">
                         Subscribe & Save
                       </span>
@@ -6310,7 +6325,11 @@ export default function ProductInvoiceCard({
                 onClick={() => setIsBeingPaid(false)}
                 className="mt-4 text-black underline hover:text-gray-600"
               >
-                ← Back to product
+                <ArrowLeftIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />{" "}
+                Back to product
               </button>
             </div>
           </div>
@@ -6401,7 +6420,10 @@ export default function ProductInvoiceCard({
                               copiedToClipboard ? "hidden" : ""
                             )}
                           >
-                            📋
+                            <ClipboardIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
                           </button>
                           <span
                             aria-hidden="true"
@@ -6410,7 +6432,10 @@ export default function ProductInvoiceCard({
                               copiedToClipboard ? "" : "hidden"
                             )}
                           >
-                            ✔️
+                            <CheckIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
                           </span>
                         </div>
                       </>
@@ -6661,7 +6686,11 @@ export default function ProductInvoiceCard({
               onClick={() => setIsBeingPaid(false)}
               className="mt-4 text-black underline hover:text-gray-600"
             >
-              ← Back to product
+              <ArrowLeftIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />{" "}
+              Back to product
             </button>
           </div>
         </div>
@@ -6894,7 +6923,10 @@ export default function ProductInvoiceCard({
                                   aria-hidden="true"
                                   className="text-2xl leading-none"
                                 >
-                                  ⚡
+                                  <BoltIcon
+                                    aria-hidden="true"
+                                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                  />
                                 </span>
                               }
                             >
@@ -6923,7 +6955,10 @@ export default function ProductInvoiceCard({
                                     aria-hidden="true"
                                     className="text-2xl leading-none"
                                   >
-                                    🥜
+                                    <BanknotesIcon
+                                      aria-hidden="true"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
                                   </span>
                                 }
                               >
@@ -6981,7 +7016,10 @@ export default function ProductInvoiceCard({
                                     aria-hidden="true"
                                     className="text-2xl leading-none"
                                   >
-                                    👛
+                                    <WalletIcon
+                                      aria-hidden="true"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
                                   </span>
                                 }
                               >
@@ -7026,7 +7064,10 @@ export default function ProductInvoiceCard({
                               aria-hidden="true"
                               className="text-2xl leading-none"
                             >
-                              💳️
+                              <CreditCardIcon
+                                aria-hidden="true"
+                                className="inline h-[1em] w-[1em] align-[-0.125em]"
+                              />
                             </span>
                           }
                         >
@@ -7057,7 +7098,10 @@ export default function ProductInvoiceCard({
                                 aria-hidden="true"
                                 className="text-2xl leading-none"
                               >
-                                💵
+                                <BanknotesIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />
                               </span>
                             }
                           >

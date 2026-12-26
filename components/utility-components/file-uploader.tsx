@@ -12,6 +12,7 @@ import {
   ArrowUpTrayIcon,
   XCircleIcon,
   XMarkIcon,
+  CheckIcon,
 } from "@heroicons/react/24/outline";
 import { PRIMARYBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { joinClassNames } from "@/utils/class-names";
@@ -570,8 +571,24 @@ export const FileUploaderButton = ({
             />
             {/* Updated text color */}
             <div className="flex justify-between text-xs text-black">
-              <span>Preprocessing{progress >= 30 ? " ✓" : ""}</span>
-              <span>Uploading{progress >= 100 ? " ✓" : ""}</span>
+              <span>
+                Preprocessing
+                {progress >= 30 && (
+                  <CheckIcon
+                    aria-hidden="true"
+                    className="ml-1 inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                )}
+              </span>
+              <span>
+                Uploading
+                {progress >= 100 && (
+                  <CheckIcon
+                    aria-hidden="true"
+                    className="ml-1 inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                )}
+              </span>
               <span>Processing</span>
             </div>
           </motion.div>

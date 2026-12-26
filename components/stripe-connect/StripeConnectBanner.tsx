@@ -1,3 +1,4 @@
+import { CreditCardIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect, useContext } from "react";
 import type React from "react";
 import { Button, useDisclosure } from "@heroui/react";
@@ -61,7 +62,10 @@ const StripeConnectBanner: React.FC<StripeConnectBannerProps> = ({
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="shrink-0 text-2xl leading-none">
-              💳
+              <CreditCardIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </span>
             <div>
               <p className="text-sm font-bold text-black">

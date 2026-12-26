@@ -1,3 +1,4 @@
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { useState, useMemo } from "react";
 import {
   Select,
@@ -164,7 +165,10 @@ const LocationDropdown = ({
             type="text"
             startContent={
               <span aria-hidden="true" className="text-sm leading-none">
-                🔍
+                <MagnifyingGlassIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </span>
             }
             classNames={{

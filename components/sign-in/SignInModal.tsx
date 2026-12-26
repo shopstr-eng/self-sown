@@ -31,7 +31,11 @@ import FailureModal from "../../components/utility-components/failure-modal";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { NostrSigner } from "@/utils/nostr/signers/nostr-signer";
 import { NostrNSecSigner } from "@/utils/nostr/signers/nostr-nsec-signer";
-import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import {
+  InformationCircleIcon,
+  EyeIcon,
+  EyeSlashIcon,
+} from "@heroicons/react/24/outline";
 import RecoveryKeyModal from "./RecoveryKeyModal";
 import { joinClassNames } from "@/utils/class-names";
 
@@ -798,11 +802,15 @@ export default function SignInModal({
                               className="text-gray-400 hover:text-black"
                             >
                               {showPrivateKey ? (
-                                <span className="text-lg leading-none">
-                                  👁️⃠
-                                </span>
+                                <EyeSlashIcon
+                                  aria-hidden="true"
+                                  className="h-5 w-5"
+                                />
                               ) : (
-                                <span className="text-lg leading-none">👁️</span>
+                                <EyeIcon
+                                  aria-hidden="true"
+                                  className="h-5 w-5"
+                                />
                               )}
                             </button>
                           }
@@ -851,11 +859,15 @@ export default function SignInModal({
                               className="text-gray-400 hover:text-black"
                             >
                               {showPassphrase ? (
-                                <span className="text-lg leading-none">
-                                  👁️⃠
-                                </span>
+                                <EyeSlashIcon
+                                  aria-hidden="true"
+                                  className="h-5 w-5"
+                                />
                               ) : (
-                                <span className="text-lg leading-none">👁️</span>
+                                <EyeIcon
+                                  aria-hidden="true"
+                                  className="h-5 w-5"
+                                />
                               )}
                             </button>
                           }
@@ -1112,9 +1124,12 @@ export default function SignInModal({
                             className="text-gray-400 hover:text-black"
                           >
                             {showPrivateKey ? (
-                              <span className="text-lg leading-none">👁️⃠</span>
+                              <EyeSlashIcon
+                                aria-hidden="true"
+                                className="h-5 w-5"
+                              />
                             ) : (
-                              <span className="text-lg leading-none">👁️</span>
+                              <EyeIcon aria-hidden="true" className="h-5 w-5" />
                             )}
                           </button>
                         }
@@ -1163,9 +1178,12 @@ export default function SignInModal({
                             className="text-gray-400 hover:text-black"
                           >
                             {showPassphrase ? (
-                              <span className="text-lg leading-none">👁️⃠</span>
+                              <EyeSlashIcon
+                                aria-hidden="true"
+                                className="h-5 w-5"
+                              />
                             ) : (
-                              <span className="text-lg leading-none">👁️</span>
+                              <EyeIcon aria-hidden="true" className="h-5 w-5" />
                             )}
                           </button>
                         }
@@ -1260,9 +1278,12 @@ export default function SignInModal({
                           className="text-gray-400 hover:text-black"
                         >
                           {showPassword ? (
-                            <span className="text-lg leading-none">👁️⃠</span>
+                            <EyeSlashIcon
+                              aria-hidden="true"
+                              className="h-5 w-5"
+                            />
                           ) : (
-                            <span className="text-lg leading-none">👁️</span>
+                            <EyeIcon aria-hidden="true" className="h-5 w-5" />
                           )}
                         </button>
                       }

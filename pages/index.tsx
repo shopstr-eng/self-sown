@@ -13,6 +13,7 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ArrowRightIcon,
 } from "@heroicons/react/24/outline";
 import {
   GREENBUTTONCLASSNAMES,
@@ -205,9 +206,6 @@ const SHOWCASE_STALLS: ShowcaseStall[] = [
 function YourStallSlide() {
   return (
     <div className="bg-grid-pattern relative flex aspect-video w-full flex-col items-center justify-center gap-3 bg-white px-6 text-center md:gap-4">
-      <span className="shadow-neo bg-primary-yellow inline-block rounded-full border-2 border-black px-3 py-1 text-xs font-bold">
-        Your turn
-      </span>
       {/* Slide content, not a document heading: the showcase carousel renders
           before the hero H1, so this must not be an h3 (heading-level skip). */}
       <p className="text-xl font-black md:text-4xl">Your farm. Your stall.</p>
@@ -969,7 +967,11 @@ export default function StandaloneLanding() {
           </div>
 
           <p className="mb-2 text-right text-xs text-zinc-500 sm:hidden">
-            Swipe to compare all platforms &rarr;
+            Swipe to compare all platforms{" "}
+            <ArrowRightIcon
+              aria-hidden="true"
+              className="inline h-[1em] w-[1em] align-[-0.125em]"
+            />
           </p>
           <div className="shadow-neo overflow-x-auto rounded-lg border-2 border-black bg-white">
             <table className="w-full min-w-[780px] text-left">
@@ -1175,7 +1177,11 @@ export default function StandaloneLanding() {
               href="/vs"
               className="font-semibold text-zinc-700 underline underline-offset-2 hover:text-black"
             >
-              See all head-to-head comparisons &rarr;
+              See all head-to-head comparisons{" "}
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </Link>
           </p>
 

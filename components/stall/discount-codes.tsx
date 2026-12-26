@@ -1,3 +1,4 @@
+import { TrashIcon } from "@heroicons/react/24/outline";
 import { useContext, useEffect, useState } from "react";
 import { Button, Input, Card, CardBody, CardHeader, Chip } from "@heroui/react";
 import { BLUEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
@@ -247,7 +248,7 @@ export default function DiscountCodes() {
                   setNewShippingType(e.target.checked ? "free" : "none");
                   if (!e.target.checked) setNewShippingValue("");
                 }}
-                className="h-4 w-4 rounded border-gray-300"
+                className="ss-toggle h-4 w-4 rounded border-gray-300"
               />
               Also discount shipping
             </label>
@@ -398,7 +399,10 @@ export default function DiscountCodes() {
                         variant="light"
                         size="sm"
                       >
-                        {"🗑️"}
+                        <TrashIcon
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
                       </Button>
                     </ConfirmActionDropdown>
                   </div>

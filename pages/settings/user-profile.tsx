@@ -1,3 +1,9 @@
+import {
+  CheckIcon,
+  ClipboardIcon,
+  EyeIcon,
+  EyeSlashIcon,
+} from "@heroicons/react/24/outline";
 import { useEffect, useState, useContext, useMemo } from "react";
 import { SettingsBreadCrumbs } from "@/components/settings/settings-bread-crumbs";
 import { ProfileMapContext } from "@/utils/context/context";
@@ -262,7 +268,7 @@ const UserProfilePage = () => {
                 }}
               >
                 <span
-                  className="pr-2 text-[0.50rem] font-bold break-all text-black sm:text-xs md:text-sm lg:text-base"
+                  className="pr-2 text-xs font-bold break-all text-black sm:text-xs md:text-sm lg:text-base"
                   suppressHydrationWarning
                 >
                   {userNPub}
@@ -272,14 +278,20 @@ const UserProfilePage = () => {
                     aria-hidden="true"
                     className="shrink-0 text-sm leading-none"
                   >
-                    ✔️
+                    <CheckIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
                   </span>
                 ) : (
                   <span
                     aria-hidden="true"
                     className="shrink-0 text-sm leading-none"
                   >
-                    📋
+                    <ClipboardIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
                   </span>
                 )}
               </div>
@@ -287,7 +299,7 @@ const UserProfilePage = () => {
               {userNSec ? (
                 <div className="mx-auto mb-12 flex w-full max-w-2xl cursor-pointer flex-row items-center justify-center rounded-lg border-2 border-black p-2">
                   <span
-                    className="pr-2 text-[0.50rem] font-bold break-all text-black sm:text-xs md:text-sm lg:text-base"
+                    className="pr-2 text-xs font-bold break-all text-black sm:text-xs md:text-sm lg:text-base"
                     suppressHydrationWarning
                   >
                     {viewState === "shown"
@@ -299,7 +311,10 @@ const UserProfilePage = () => {
                       aria-hidden="true"
                       className="shrink-0 text-sm leading-none"
                     >
-                      ✔️
+                      <CheckIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </span>
                   ) : (
                     <button
@@ -314,7 +329,10 @@ const UserProfilePage = () => {
                         }, 2100);
                       }}
                     >
-                      📋
+                      <ClipboardIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </button>
                   )}
                   {viewState === "shown" ? (
@@ -326,7 +344,10 @@ const UserProfilePage = () => {
                         setViewState("hidden");
                       }}
                     >
-                      👁️⃠
+                      <EyeSlashIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </button>
                   ) : (
                     <button
@@ -335,7 +356,10 @@ const UserProfilePage = () => {
                       className="shrink-0 cursor-pointer px-1 text-xl leading-none"
                       onClick={() => void handleShowNSec()}
                     >
-                      👁️
+                      <EyeIcon
+                        aria-hidden="true"
+                        className="inline h-[1em] w-[1em] align-[-0.125em]"
+                      />
                     </button>
                   )}
                 </div>

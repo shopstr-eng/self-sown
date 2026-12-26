@@ -1,4 +1,14 @@
 import {
+  ArrowLeftIcon,
+  ArrowPathIcon,
+  BanknotesIcon,
+  BoltIcon,
+  CheckIcon,
+  ClipboardIcon,
+  CreditCardIcon,
+  WalletIcon,
+} from "@heroicons/react/24/outline";
+import {
   useContext,
   useState,
   useEffect,
@@ -8669,7 +8679,12 @@ export default function CartInvoiceCard({
                       </p>
                       {subscriptionSelections[product.id]?.enabled && (
                         <div className="mt-1 flex items-center gap-1">
-                          <span className="text-xs">🔄</span>
+                          <span className="text-xs">
+                            <ArrowPathIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
+                          </span>
                           <span className="text-xs font-semibold text-purple-600">
                             Subscription
                             {subscriptionSelections[product.id]?.frequency ===
@@ -8846,7 +8861,12 @@ export default function CartInvoiceCard({
                   {hasActiveSubscription && (
                     <div className="mt-3 rounded-md border-2 border-purple-300 bg-purple-50 p-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">🔄</span>
+                        <span className="text-lg">
+                          <ArrowPathIcon
+                            aria-hidden="true"
+                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                          />
+                        </span>
                         <span className="font-semibold text-purple-700">
                           Subscription Order
                         </span>
@@ -8929,7 +8949,11 @@ export default function CartInvoiceCard({
                 onClick={() => onBackToCart?.()}
                 className="mt-4 text-black underline hover:text-gray-700"
               >
-                ← Back to cart
+                <ArrowLeftIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />{" "}
+                Back to cart
               </button>
             </div>
           </div>
@@ -9006,7 +9030,10 @@ export default function CartInvoiceCard({
                               copiedToClipboard ? "hidden" : ""
                             )}
                           >
-                            📋
+                            <ClipboardIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
                           </button>
                           <span
                             aria-hidden="true"
@@ -9015,7 +9042,10 @@ export default function CartInvoiceCard({
                               copiedToClipboard ? "" : "hidden"
                             )}
                           >
-                            ✔️
+                            <CheckIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
                           </span>
                         </div>
                       </>
@@ -9198,7 +9228,12 @@ export default function CartInvoiceCard({
                     </p>
                     {subscriptionSelections[product.id]?.enabled && (
                       <div className="mt-1 flex items-center gap-1">
-                        <span className="text-xs">🔄</span>
+                        <span className="text-xs">
+                          <ArrowPathIcon
+                            aria-hidden="true"
+                            className="inline h-[1em] w-[1em] align-[-0.125em]"
+                          />
+                        </span>
                         <span className="text-xs font-semibold text-purple-600">
                           Subscription
                           {subscriptionSelections[product.id]?.frequency ===
@@ -9387,7 +9422,12 @@ export default function CartInvoiceCard({
                 {hasActiveSubscription && (
                   <div className="mt-3 rounded-md border-2 border-purple-300 bg-purple-50 p-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">🔄</span>
+                      <span className="text-lg">
+                        <ArrowPathIcon
+                          aria-hidden="true"
+                          className="inline h-[1em] w-[1em] align-[-0.125em]"
+                        />
+                      </span>
                       <span className="font-semibold text-purple-700">
                         Subscription Order
                       </span>
@@ -9471,7 +9511,11 @@ export default function CartInvoiceCard({
               onClick={() => onBackToCart?.()}
               className="mt-4 text-black underline hover:text-gray-700"
             >
-              ← Back to cart
+              <ArrowLeftIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />{" "}
+              Back to cart
             </button>
           </div>
         </div>
@@ -9792,7 +9836,10 @@ export default function CartInvoiceCard({
                                   aria-hidden="true"
                                   className="text-2xl leading-none"
                                 >
-                                  ⚡
+                                  <BoltIcon
+                                    aria-hidden="true"
+                                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                  />
                                 </span>
                               }
                             >
@@ -9822,7 +9869,10 @@ export default function CartInvoiceCard({
                                     aria-hidden="true"
                                     className="text-2xl leading-none"
                                   >
-                                    🥜
+                                    <BanknotesIcon
+                                      aria-hidden="true"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
                                   </span>
                                 }
                               >
@@ -9883,7 +9933,10 @@ export default function CartInvoiceCard({
                                     aria-hidden="true"
                                     className="text-2xl leading-none"
                                   >
-                                    👛
+                                    <WalletIcon
+                                      aria-hidden="true"
+                                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                    />
                                   </span>
                                 }
                               >
@@ -9937,7 +9990,10 @@ export default function CartInvoiceCard({
                                 aria-hidden="true"
                                 className="text-2xl leading-none"
                               >
-                                💳️
+                                <CreditCardIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />
                               </span>
                             }
                           >
@@ -9971,7 +10027,10 @@ export default function CartInvoiceCard({
                                 aria-hidden="true"
                                 className="text-2xl leading-none"
                               >
-                                💵
+                                <BanknotesIcon
+                                  aria-hidden="true"
+                                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                                />
                               </span>
                             }
                           >

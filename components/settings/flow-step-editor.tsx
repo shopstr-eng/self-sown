@@ -369,7 +369,7 @@ export const FlowStepEditor = ({
             })
           }
         >
-          <span className="rounded border border-black px-1 text-[9px] font-bold">
+          <span className="rounded border border-black px-1 text-xs font-bold">
             BTN
           </span>
         </Button>
@@ -442,7 +442,7 @@ export const FlowStepEditor = ({
           <p className="mb-2 text-xs font-bold text-gray-700">
             {insertModal.type === "button" ? "Insert Button" : "Insert Link"}
           </p>
-          <p className="mb-2 text-[11px] text-gray-500">
+          <p className="mb-2 text-xs text-gray-500">
             Links in sent emails are tracked so you can see how many clicks each
             flow gets.
           </p>

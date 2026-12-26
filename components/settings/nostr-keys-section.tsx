@@ -3,6 +3,10 @@ import { Button, Input, Tooltip } from "@heroui/react";
 import {
   InformationCircleIcon,
   ShieldCheckIcon,
+  CheckIcon,
+  ClipboardIcon,
+  EyeIcon,
+  EyeSlashIcon,
 } from "@heroicons/react/24/outline";
 import RecoveryKeyModal from "@/components/sign-in/RecoveryKeyModal";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
@@ -280,7 +284,17 @@ const NostrKeysSection = () => {
             className="h-6 w-6 min-w-0 shrink-0 p-0 text-black"
             onClick={() => void handleCopyNPub()}
           >
-            {isNPubCopied ? "✅" : "📋"}
+            {isNPubCopied ? (
+              <CheckIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
+            ) : (
+              <ClipboardIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
+            )}
           </Button>
         </Tooltip>
       </div>
@@ -308,7 +322,17 @@ const NostrKeysSection = () => {
                 className="h-6 w-6 min-w-0 p-0 text-black"
                 onClick={() => void handleToggleNSec()}
               >
-                {isNSecVisible ? "👁️⃠" : "👁️"}
+                {isNSecVisible ? (
+                  <EyeSlashIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                ) : (
+                  <EyeIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                )}
               </Button>
             </Tooltip>
             <Tooltip
@@ -325,7 +349,17 @@ const NostrKeysSection = () => {
                 className="h-6 w-6 min-w-0 p-0 text-black"
                 onClick={() => void handleCopyNSec()}
               >
-                {isNSecCopied ? "✅" : "📋"}
+                {isNSecCopied ? (
+                  <CheckIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                ) : (
+                  <ClipboardIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                )}
               </Button>
             </Tooltip>
           </div>
@@ -369,7 +403,17 @@ const NostrKeysSection = () => {
                   setIsNcryptsecVisible(!isNcryptsecVisible);
                 }}
               >
-                {isNcryptsecVisible ? "👁️⃠" : "👁️"}
+                {isNcryptsecVisible ? (
+                  <EyeSlashIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                ) : (
+                  <EyeIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                )}
               </Button>
             </Tooltip>
             <Tooltip
@@ -388,7 +432,17 @@ const NostrKeysSection = () => {
                 className="h-6 w-6 min-w-0 p-0 text-black"
                 onClick={() => void handleCopyNcryptsec()}
               >
-                {isNcryptsecCopied ? "✅" : "📋"}
+                {isNcryptsecCopied ? (
+                  <CheckIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                ) : (
+                  <ClipboardIcon
+                    aria-hidden="true"
+                    className="inline h-[1em] w-[1em] align-[-0.125em]"
+                  />
+                )}
               </Button>
             </Tooltip>
           </div>

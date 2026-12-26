@@ -37,6 +37,21 @@ Source: https://x.com/jaimintf/status/2136486360114659450 ("everyone talks about
 20. **Give QR codes space.** Keep a blank quiet zone of at least 4 modules on every side.
 21. **Keep the bag centered.** For spinning objects, set the rotation origin to the center of the object's base so it turns in place.
 
+## UI Unslop Rules (Part 2)
+
+From "How to unslop your UI, Part 2" (@gkurttech). Apply with judgment, alongside the rules above: fix real AI-default slop and keep intentional brand styling and real data.
+
+1. **No glows or gradients.** Replace decorative gradients and blurred glowing shadows on cards, badges and price blocks with solid fills and crisp contrast. Gradients that keep text readable over photos are fine.
+2. **Emoji are not icons.** Use monochrome SVG icons from @heroicons/react for navigation, lists, buttons and other UI. Emoji a seller typed as their own content stays.
+3. **No fake live dots.** No decorative or pulsing status dots. Live indicators are only for things active right now.
+4. **No eyebrow labels.** No generic all-caps pill labels above hero or section headings unless they give real context or navigation.
+5. **Fix your scrollbar.** Inner scroll areas use the thin, trackless scrollbar from styles/globals.css; keep scrolling accessible.
+6. **Buttons name the action.** No bare Submit, OK or Confirm. Use verb + object, such as Create stall, Send invite, Save changes.
+7. **Use fewer font sizes.** About 3 sizes per component or view, from the standard type scale. No arbitrary text-[10px] or text-[11px].
+8. **Avoid unusual characters.** No decorative symbols or stray glyphs (¶, §, ornamental bullets, text arrows) in headings, FAQs or copy.
+9. **Don't invent numbers.** No fabricated or inflated stats. Show real live data or remove the stat block.
+10. **Reuse components.** Same interaction, same control. On/off settings use the toggle (HeroUI Switch, or a checkbox with the ss-toggle class). Checkboxes are for consent and picking several items.
+
 # Stack
 
 - **Frontend**: Next.js 16 (App Router) + TypeScript v4, React 19, HeroUI, Tailwind, Framer Motion, PWA. State via React Context per domain; localStorage for prefs/auth; service worker caching.

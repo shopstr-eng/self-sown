@@ -1173,7 +1173,7 @@ export default function ProductForm({
                               color="danger"
                               aria-label="Trash"
                               radius="full"
-                              className="bg-linear-to-tr from-blue-950 to-red-950 text-white"
+                              className="bg-black text-white"
                               variant="bordered"
                               onClick={(e) => e.stopPropagation()}
                             >

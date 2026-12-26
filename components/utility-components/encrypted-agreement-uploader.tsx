@@ -1,3 +1,4 @@
+import { CheckIcon } from "@heroicons/react/24/outline";
 import { useState, useContext } from "react";
 import type React from "react";
 import { Button } from "@heroui/react";
@@ -124,7 +125,11 @@ export function EncryptedAgreementUploaderButton({
 
           {uploadedFileUrl && (
             <div className="space-y-2 text-sm font-medium text-green-600">
-              ✓ Encrypted agreement uploaded: {uploadedFileName}
+              <CheckIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />{" "}
+              Encrypted agreement uploaded: {uploadedFileName}
             </div>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { CreditCardIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect, useRef } from "react";
 import { loadStripe, Stripe } from "@stripe/stripe-js";
 import {
@@ -109,7 +110,10 @@ function CheckoutForm({
         ) : (
           <>
             <span aria-hidden="true" className="text-lg leading-none">
-              💳
+              <CreditCardIcon
+                aria-hidden="true"
+                className="inline h-[1em] w-[1em] align-[-0.125em]"
+              />
             </span>
             Pay now
           </>

@@ -342,7 +342,7 @@ const CommunityManagementPage = () => {
                   onClick={() => void handlePasswordSubmit()}
                   isDisabled={!passwordInput.trim()}
                 >
-                  Submit
+                  Verify password
                 </Button>
               </ModalFooter>
             </ModalContent>

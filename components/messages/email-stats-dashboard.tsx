@@ -65,10 +65,10 @@ const Metric = ({
 }) => (
   <div className="rounded-md border-2 border-black bg-white px-3 py-2">
     <p className="text-lg font-black text-black">{value}</p>
-    <p className="text-[11px] font-bold tracking-wide text-gray-500 uppercase">
+    <p className="text-xs font-bold tracking-wide text-gray-500 uppercase">
       {label}
     </p>
-    {hint ? <p className="mt-0.5 text-[10px] text-gray-400">{hint}</p> : null}
+    {hint ? <p className="mt-0.5 text-xs text-gray-400">{hint}</p> : null}
   </div>
 );
 
@@ -218,7 +218,7 @@ const EmailStatsDashboard = () => {
                       {FLOW_TYPE_LABELS[flow.flow_type] || flow.flow_type}
                     </span>
                     {flow.status !== "active" ? (
-                      <span className="rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-500">
+                      <span className="rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-xs font-bold text-gray-500">
                         {flow.status}
                       </span>
                     ) : null}
@@ -290,7 +290,7 @@ const EmailStatsDashboard = () => {
                         </div>
                         {step.top_links.length > 0 ? (
                           <div className="mt-3">
-                            <p className="mb-1 text-[11px] font-bold tracking-wide text-gray-500 uppercase">
+                            <p className="mb-1 text-xs font-bold tracking-wide text-gray-500 uppercase">
                               Top clicked links
                             </p>
                             <ul className="space-y-1">

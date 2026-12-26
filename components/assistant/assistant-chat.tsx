@@ -1,3 +1,7 @@
+import {
+  CheckIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
 import { useContext, useEffect, useRef, useState } from "react";
 import { Button, Input, Spinner } from "@heroui/react";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
@@ -336,7 +340,17 @@ export default function AssistantChat({
                     <div key={actionIndex}>
                       <div className="flex items-center gap-2 text-xs text-zinc-600">
                         <span aria-hidden="true">
-                          {action.ok ? "✅" : "⚠️"}
+                          {action.ok ? (
+                            <CheckIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
+                          ) : (
+                            <ExclamationTriangleIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
+                          )}
                         </span>
                         <span className="font-mono">{action.tool}</span>
                       </div>

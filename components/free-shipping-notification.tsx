@@ -1,3 +1,4 @@
+import { TruckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShopProfile } from "@/utils/types/types";
@@ -92,7 +93,10 @@ export default function FreeShippingNotification({
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span aria-hidden="true" className="text-lg leading-none">
-                🚚
+                <TruckIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </span>
               <span className="text-sm font-bold text-black">
                 Free Shipping Progress
@@ -104,7 +108,10 @@ export default function FreeShippingNotification({
               className="rounded-md p-0.5 transition-colors hover:bg-gray-100"
             >
               <span aria-hidden="true" className="text-sm leading-none">
-                ✖️
+                <XMarkIcon
+                  aria-hidden="true"
+                  className="inline h-[1em] w-[1em] align-[-0.125em]"
+                />
               </span>
             </button>
           </div>

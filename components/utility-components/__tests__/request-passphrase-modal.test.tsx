@@ -85,7 +85,9 @@ describe("PassphraseChallengeModal", () => {
     expect(screen.getByLabelText("Passphrase")).toBeInTheDocument();
     expect(screen.getByRole("checkbox")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Unlock key" })
+    ).toBeInTheDocument();
   });
 
   it("should update passphrase state on input change", () => {
@@ -112,7 +114,7 @@ describe("PassphraseChallengeModal", () => {
     const checkbox = screen.getByRole("checkbox");
     fireEvent.click(checkbox);
 
-    const submitButton = screen.getByRole("button", { name: "Submit" });
+    const submitButton = screen.getByRole("button", { name: "Unlock key" });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
@@ -165,7 +167,7 @@ describe("PassphraseChallengeModal", () => {
   it("should focus the input when trying to submit with an empty passphrase", () => {
     render(<PassphraseChallengeModal {...defaultProps} />);
     const input = screen.getByLabelText("Passphrase");
-    const submitButton = screen.getByRole("button", { name: "Submit" });
+    const submitButton = screen.getByRole("button", { name: "Unlock key" });
 
     fireEvent.click(submitButton);
 

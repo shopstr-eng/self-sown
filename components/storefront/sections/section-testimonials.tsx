@@ -1,3 +1,4 @@
+import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import { sanitizeUrl } from "@braintree/sanitize-url";
 import FormattedText from "../formatted-text";
@@ -60,7 +61,10 @@ export default function SectionTestimonials({
                                   : colors.text + "22",
                             }}
                           >
-                            ★
+                            <StarSolidIcon
+                              aria-hidden="true"
+                              className="inline h-[1em] w-[1em] align-[-0.125em]"
+                            />
                           </span>
                         ))}
                       </div>
