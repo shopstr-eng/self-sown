@@ -38,7 +38,7 @@ const config = {
   owner: "shopstr-markets",
   extra: { ...(projectId ? { eas: { projectId } } : {}), appVariant: variant },
   slug: "self-sown-mobile",
-  version: "1.4.1",
+  version: "1.4.2",
   orientation: "portrait",
   scheme: ["selfsown", "milkmarket"],
   userInterfaceStyle: "automatic",

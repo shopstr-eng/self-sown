@@ -1203,7 +1203,11 @@ describe("db-service helpers", () => {
   describe("db-service with Testcontainers (discounts, stats, cached events)", () => {
     maybeItTc("discount code CRUD using Postgres", async () => {
       await withPostgresDbService(async (db) => {
-        await waitForTables(db, ["discount_codes"]);
+        await waitForTables(db, [
+          "discount_codes",
+          "pro_memberships",
+          "pro_manual_invoices",
+        ]);
 
         const expiration = Math.floor(Date.now() / 1000) + 3600;
         await db.addDiscountCode("CODE1", "pk1", 25, expiration);
@@ -1214,6 +1218,16 @@ describe("db-service helpers", () => {
         expect(insertedCode.code).toBe("CODE1");
         expect(insertedCode.discount_percentage).toBeCloseTo(25);
         expect(insertedCode.expiration).toBe(expiration);
+
+        await expect(db.validateDiscountCode("CODE1", "pk1")).resolves.toEqual({
+          valid: false,
+        });
+
+        const { grantLifetimeMembership } = await import("../pro-membership");
+        await grantLifetimeMembership({
+          pubkey: "pk1",
+          billingMethod: "manual",
+        });
 
         const valid = await db.validateDiscountCode("CODE1", "pk1");
         expect(valid.valid).toBe(true);
