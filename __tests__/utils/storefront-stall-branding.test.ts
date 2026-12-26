@@ -1,4 +1,5 @@
 import {
+  buildStallDocumentTitle,
   buildStallMetaDescription,
   correctKnownStallCopy,
   resolveStallBranding,
@@ -12,4 +13,15 @@ test("corrects the known stall tagline typo in page copy and metadata", () => {
   expect(buildStallMetaDescription({ about: typo })).toBe(corrected);
   expect(buildStallMetaDescription({ metaDescription: typo })).toBe(corrected);
   expect(resolveStallBranding({ about: typo }, null).about).toBe(corrected);
+});
+
+test("stall document titles name the stall, never a platform-generic title", () => {
+  expect(buildStallDocumentTitle("Free Milk Farm")).toBe(
+    "Free Milk Farm | Self-sown"
+  );
+  expect(buildStallDocumentTitle("Free Milk Farm", "shop")).toBe(
+    "Free Milk Farm: Shop | Self-sown"
+  );
+  expect(buildStallDocumentTitle("  ")).toBe("Self-sown Stall");
+  expect(buildStallDocumentTitle(undefined, "shop")).toBe("Self-sown Stall");
 });

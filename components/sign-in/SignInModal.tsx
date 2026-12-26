@@ -1,6 +1,7 @@
 import {
   useSellerSource,
   sellerCreated,
+  stallSignupStarted,
 } from "@/components/analytics/seller-source";
 import { useEffect, useState, useContext } from "react";
 import {
@@ -358,6 +359,7 @@ export default function SignInModal({
         data.success === true &&
         data.pubkey === pubkey
       ) {
+        stallSignupStarted();
         sellerCreated(pubkey, discovery.source);
       }
       if (isEmailSignUp && data.recoveryKey) {

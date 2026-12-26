@@ -25,6 +25,7 @@ import {
   correctKnownStallCopy,
   resolveStallBranding,
   buildStallMetaTitle,
+  buildStallDocumentTitle,
   buildStallOgMeta,
   buildStallMetaDescription,
 } from "@/utils/storefront/stall-branding";
@@ -304,6 +305,10 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
                     // eventToBlogOgMeta already emits.
                     ogMeta: {
                       ...baseOg,
+                      documentTitle: buildStallDocumentTitle(
+                        ssrShopName,
+                        match.title
+                      ),
                       jsonLd: [
                         sellerLdNode(),
                         buildStallBreadcrumbJsonLd({
@@ -441,6 +446,7 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
                 productTitles: ssrProducts.map((p) => p.title),
                 subPage,
               }),
+              documentTitle: buildStallDocumentTitle(ssrShopName, subPage),
               jsonLd,
             },
             shopPubkey: pubkey,
@@ -468,6 +474,7 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
             title: ssrShopName
               ? `${ssrShopName} | Self-sown`
               : "Self-sown Stall",
+            documentTitle: buildStallDocumentTitle(ssrShopName, subPage),
             description: buildStallMetaDescription({
               about: ssrShopAbout,
               shopName: ssrShopName || slug,

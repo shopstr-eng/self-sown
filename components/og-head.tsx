@@ -3,6 +3,8 @@ import { SITE_HOST, SITE_URL } from "@/utils/site-url";
 
 export type OgMetaProps = {
   title: string;
+  /** HTML <title> when it must differ from the social preview title. */
+  documentTitle?: string;
   description: string;
   image: string;
   url: string;

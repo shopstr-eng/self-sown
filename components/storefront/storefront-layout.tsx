@@ -69,7 +69,10 @@ import {
   applyCustomDomainHref,
   useIsCustomDomain,
 } from "@/utils/storefront/custom-domain-context";
-import { correctKnownStallCopy } from "@/utils/storefront/stall-branding";
+import {
+  buildStallDocumentTitle,
+  correctKnownStallCopy,
+} from "@/utils/storefront/stall-branding";
 
 const DEFAULT_COLORS: StorefrontColorScheme = {
   primary: "#FFD23F",
@@ -840,7 +843,12 @@ export default function StorefrontLayout({
   return (
     <>
       <Head>
-        <title>{storefront.seoMeta?.metaTitle || shopName}</title>
+        <title>
+          {buildStallDocumentTitle(
+            shop?.content?.name || profile?.content?.name || ssrShopName,
+            currentPage
+          )}
+        </title>
         {storefront.seoMeta?.metaDescription && (
           <meta
             name="description"

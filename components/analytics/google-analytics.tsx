@@ -1,6 +1,7 @@
 import {
   enableSignupMeasurement,
   signupEvent,
+  subscribeStallSignup,
   validSource,
 } from "./seller-source";
 import { useEffect, useRef, useState } from "react";
@@ -293,10 +294,14 @@ export default function GoogleAnalytics() {
       });
     };
     window.addEventListener(signupEvent, signup);
+    const unsubscribeStall = subscribeStallSignup((step) => {
+      window.gtag?.("event", step, params(previousPage.current, ""));
+    });
     router.events.on("routeChangeComplete", view);
     return () => {
       router.events.off("routeChangeComplete", view);
       window.removeEventListener(signupEvent, signup);
+      unsubscribeStall();
     };
   }, [consent, hostAllowed, measurementId, router.events, router.isReady]);
   const chooseConsent = (choice: ConsentChoice) => {

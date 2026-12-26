@@ -38,11 +38,52 @@ export function validSource(value: unknown) {
     ? value
     : undefined;
 }
+// Stall signup funnel. Names only: no account data ever passes through here.
+type StallStep = "stall_signup_start" | "stall_signup_complete";
+const stallQueue: StallStep[] = [];
+let sendStall: ((step: StallStep) => void) | undefined;
+function flushStall() {
+  if (!sendStall) return;
+  for (const step of stallQueue.splice(0)) {
+    try {
+      sessionStorage.setItem("ss:" + step, "1");
+    } catch {
+      /* storage is optional */
+    }
+    sendStall(step);
+  }
+}
+// Child effects run before the consented tag subscribes, so queue until then.
+// Nothing is queued without stored consent. Each step is sent once per tab.
+function reportStall(step: StallStep) {
+  try {
+    if (localStorage.getItem("ss_ga4_analytics_consent_v1") !== "granted")
+      return;
+    if (sessionStorage.getItem("ss:" + step)) return;
+  } catch {
+    return;
+  }
+  if (!stallQueue.includes(step)) stallQueue.push(step);
+  flushStall();
+}
+export const stallSignupStarted = () => reportStall("stall_signup_start");
+export const stallSignupCompleted = () => reportStall("stall_signup_complete");
+export function subscribeStallSignup(send: (step: StallStep) => void) {
+  sendStall = send;
+  flushStall();
+  return () => {
+    sendStall = undefined;
+  };
+}
+
 const reported = new Set<string>();
 let measuring = false;
 export function enableSignupMeasurement(enabled: boolean) {
   measuring = enabled;
-  if (!enabled) finishRole(undefined, false, "");
+  if (!enabled) {
+    stallQueue.length = 0;
+    finishRole(undefined, false, "");
+  }
 }
 export function sellerCreated(pubkey: string, source: string) {
   if (!pubkey || reported.has(pubkey)) return;

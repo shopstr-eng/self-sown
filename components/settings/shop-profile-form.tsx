@@ -109,6 +109,7 @@ import {
   type ImportedStoreDesign,
 } from "@/utils/migrations/site-design";
 import UpgradeBanner from "@/components/pro/upgrade-banner";
+import { stallSignupCompleted } from "@/components/analytics/seller-source";
 import { useProMembership } from "@/components/utility-components/pro-membership-context";
 import type { MembershipView } from "@/utils/pro/constants";
 
@@ -1226,6 +1227,8 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
       signer!,
       JSON.stringify(transformedData)
     );
+    // Creation only: routine edits to an existing stall aren't signups.
+    if (isOnboarding || !existingShop) stallSignupCompleted();
     shopContext.updateShopData({
       pubkey: userPubkey!,
       content: transformedData,

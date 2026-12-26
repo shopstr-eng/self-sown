@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useRouter } from "next/router";
+import { stallSignupStarted } from "@/components/analytics/seller-source";
 import { Card, CardBody, Button, Image } from "@heroui/react";
 import { ArrowLeftEndOnRectangleIcon } from "@heroicons/react/24/outline";
 import { BLUEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
@@ -6,6 +8,7 @@ import ShopProfileForm from "@/components/settings/shop-profile-form";
 
 const OnboardingShopProfile = () => {
   const router = useRouter();
+  useEffect(() => stallSignupStarted(), []);
 
   const migrate = router.query.migrate as string | undefined;
   const plan = router.query.plan as string | undefined;

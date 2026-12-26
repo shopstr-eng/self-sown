@@ -21,6 +21,7 @@ import {
   correctKnownStallCopy,
   resolveStallBranding,
   buildStallMetaTitle,
+  buildStallDocumentTitle,
   buildStallOgMeta,
   buildStallMetaDescription,
 } from "@/utils/storefront/stall-branding";
@@ -228,6 +229,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
                   // (and thus JSON-LD) URL is the stall URL, not /listing/...
                   ogMeta: {
                     ...baseOg,
+                    documentTitle: buildStallDocumentTitle(ssrShopName),
                     jsonLd: [
                       buildStallStoreIdentityJsonLd({
                         url: canonicalStallUrl,
@@ -301,6 +303,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
                 keywordSeed: shopSlug,
                 productTitles: ssrProducts.map((p) => p.title),
               }),
+              documentTitle: buildStallDocumentTitle(ssrShopName),
               ...(jsonLd ? { jsonLd } : {}),
             },
             shopPubkey: pubkey,
@@ -336,9 +339,7 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
         props: {
           ogMeta: {
             ...DEFAULT_OG,
-            title: ssrShopName
-              ? `${ssrShopName} | Self-sown`
-              : "Self-sown Stall",
+            title: buildStallDocumentTitle(ssrShopName),
             description: buildStallMetaDescription({
               about: ssrShopAbout,
               shopName: ssrShopName || shopSlug,

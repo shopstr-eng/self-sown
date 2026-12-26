@@ -3,6 +3,8 @@ import {
   sellerCreated,
   awaitRole,
   finishRole,
+  stallSignupStarted,
+  stallSignupCompleted,
 } from "@/components/analytics/seller-source";
 
 import "@testing-library/jest-dom";
@@ -305,4 +307,21 @@ test("an OAuth round trip preserves the observed referral independently of the a
   expect(JSON.stringify(commands())).not.toMatch(
     /oauth-success|privateCode|accounts.google.com/
   );
+});
+
+test("stall signup events need consent, survive effect ordering and fire once", () => {
+  stallSignupStarted(); // no consent yet: dropped, not queued
+  localStorage.setItem("ss_ga4_analytics_consent_v1", "granted");
+  stallSignupCompleted(); // tag not subscribed yet: queued
+  render(<GoogleAnalytics />);
+  stallSignupStarted();
+  stallSignupStarted();
+  stallSignupCompleted();
+  const stall = commands().filter((c) =>
+    String(c[1]).startsWith("stall_signup_")
+  );
+  expect(stall.map((c) => c[1])).toEqual([
+    "stall_signup_complete",
+    "stall_signup_start",
+  ]);
 });

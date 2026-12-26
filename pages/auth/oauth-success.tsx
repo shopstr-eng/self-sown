@@ -1,4 +1,4 @@
-import { useSellerSource, sellerCreated } from "@/components/analytics/seller-source";
+import { useSellerSource, sellerCreated, stallSignupStarted } from "@/components/analytics/seller-source";
 import { useEffect, useRef, useState, useContext, type FormEvent } from "react";
 import { useRouter } from "next/router";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
@@ -89,7 +89,10 @@ export default function OAuthSuccess() {
       const destination = credentials.flow === "seller" ? "/settings"
         : credentials.isNewUser && localStorage.getItem("buyerOnlySignup") !== null
           ? "/onboarding/user-type" : "/marketplace";
-      if (credentials.isNewUser && credentials.flow === "seller") sellerCreated(credentials.pubkey, discovery.source);
+      if (credentials.isNewUser && credentials.flow === "seller") {
+        stallSignupStarted();
+        sellerCreated(credentials.pubkey, discovery.source);
+      }
       setSetup({ status: "complete" });
       setPassphrase("");
       setConfirmation("");

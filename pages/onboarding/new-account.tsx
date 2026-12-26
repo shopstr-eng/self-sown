@@ -2,6 +2,7 @@ import {
   useSellerSource,
   sellerCreated,
   awaitRole,
+  stallSignupStarted,
 } from "@/components/analytics/seller-source";
 import { useState, useEffect, useContext, useRef } from "react";
 import { useRouter } from "next/router";
@@ -78,6 +79,10 @@ const Keys = () => {
       return setLocalStorageDataOnSignIn({ signer });
     }
   };
+
+  useEffect(() => {
+    if (router.isReady && directSeller && !isLoggedIn) stallSignupStarted();
+  }, [router.isReady, directSeller, isLoggedIn]);
 
   // Logic from new-account.tsx (only generates nsec)
   useEffect(() => {

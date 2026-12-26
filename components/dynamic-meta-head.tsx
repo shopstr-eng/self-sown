@@ -363,7 +363,7 @@ const DynamicHead = ({
         name="viewport"
         content="width=device-width, initial-scale=1, maximum-scale=1"
       />
-      <title>{metaTags.title}</title>
+      <title>{ssrOgMeta?.documentTitle || metaTags.title}</title>
       <meta name="description" content={metaTags.description} />
       {robotsDirective && (
         <meta name="robots" content={robotsDirective} key="robots" />

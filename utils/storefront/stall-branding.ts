@@ -106,6 +106,22 @@ export function buildStallMetaTitle(params: {
 }
 
 /**
+ * HTML <title> for stall pages. Always names the stall; a custom SEO metaTitle
+ * only affects the social preview title (buildStallMetaTitle).
+ */
+export function buildStallDocumentTitle(
+  shopName: string | undefined,
+  section?: string
+): string {
+  const name = typeof shopName === "string" ? shopName.trim() : "";
+  if (!name) return "Self-sown Stall";
+  const suffix = section
+    ? `: ${section.charAt(0).toUpperCase() + section.slice(1)}`
+    : "";
+  return `${name}${suffix} | Self-sown`;
+}
+
+/**
  * Build a unique, crawler-friendly meta description (<= 160 chars) for a stall
  * or seller marketplace page. Falls back through custom SEO description →
  * seller bio → shop name + sample product titles → shop name → platform default
