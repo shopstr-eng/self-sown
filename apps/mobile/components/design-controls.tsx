@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import {
   Pressable,
   StyleSheet,
@@ -332,7 +333,11 @@ export function ListItemChrome({
               accessibilityLabel={`Move ${title} up`}
               style={[styles.iconButton, isFirst && styles.iconButtonDisabled]}
             >
-              <Text style={styles.iconButtonText}>↑</Text>
+              <Ionicons
+                name="arrow-up"
+                color={sellerThemeTokens.text}
+                size={16}
+              />
             </Pressable>
           ) : null}
           {onMoveDown ? (
@@ -343,7 +348,11 @@ export function ListItemChrome({
               accessibilityLabel={`Move ${title} down`}
               style={[styles.iconButton, isLast && styles.iconButtonDisabled]}
             >
-              <Text style={styles.iconButtonText}>↓</Text>
+              <Ionicons
+                name="arrow-down"
+                color={sellerThemeTokens.text}
+                size={16}
+              />
             </Pressable>
           ) : null}
           {onDelete ? (
@@ -353,7 +362,11 @@ export function ListItemChrome({
               accessibilityLabel={`Delete ${title}`}
               style={styles.iconButton}
             >
-              <Text style={[styles.iconButtonText, styles.deleteText]}>✕</Text>
+              <Ionicons
+                name="close"
+                color={sellerThemeTokens.danger}
+                size={16}
+              />
             </Pressable>
           ) : null}
         </View>
@@ -565,12 +578,6 @@ const styles = StyleSheet.create({
     backgroundColor: sellerThemeTokens.surface,
   },
   iconButtonDisabled: { opacity: 0.3 },
-  iconButtonText: {
-    color: sellerThemeTokens.text,
-    fontSize: 15,
-    fontFamily: sellerFonts.bold,
-  },
-  deleteText: { color: "#c0392b" },
   addButton: {
     borderWidth: 2,
     borderStyle: "dashed",

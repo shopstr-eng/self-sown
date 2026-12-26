@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import {
   KeyboardAvoidingView,
   Linking,
@@ -234,9 +235,28 @@ export default function AssistantScreen() {
               </Text>
               {message.actions?.map((action, actionIndex) => (
                 <View key={actionIndex} style={styles.actionRow}>
-                  <Text style={styles.actionText}>
-                    {action.ok ? "✓" : "✕"} {action.detail || action.tool}
-                  </Text>
+                  <View style={styles.actionLabel}>
+                    <Ionicons
+                      name={
+                        action.ok
+                          ? "checkmark-circle-outline"
+                          : "alert-circle-outline"
+                      }
+                      color={
+                        action.ok
+                          ? sellerThemeTokens.success
+                          : sellerThemeTokens.danger
+                      }
+                      size={16}
+                      accessibilityRole="image"
+                      accessibilityLabel={
+                        action.ok ? "Action succeeded" : "Action failed"
+                      }
+                    />
+                    <Text style={styles.actionText}>
+                      {action.detail || action.tool}
+                    </Text>
+                  </View>
                   {action.label?.trackingUrl ? (
                     <Pressable
                       accessibilityRole="link"
@@ -367,7 +387,13 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     gap: 4,
   },
+  actionLabel: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
   actionText: {
+    flexShrink: 1,
     color: sellerThemeTokens.mutedText,
     fontSize: 13,
     fontFamily: sellerFonts.regular,

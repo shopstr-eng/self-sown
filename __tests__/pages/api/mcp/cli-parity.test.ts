@@ -54,6 +54,14 @@ it("pins every live operation, top-level parameter and required flag used by ter
       .sort()
   ).toMatchSnapshot();
 });
+it("does not describe the free storefront root product option as Pro-only", async () => {
+  const { tools } = await client.listTools();
+  const field = tools.find(({ name }) => name === "set_shop_profile")
+    ?.inputSchema.properties?.storefrontLandingPageMode;
+
+  expect(field).toBeDefined();
+  expect(JSON.stringify(field)).not.toMatch(/Pro feature/i);
+});
 it.each(["checkout_create", "create_order"])(
   "forwards all supported selectors and manual payment fields: %s",
   async (name) => {

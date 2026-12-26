@@ -1234,7 +1234,7 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
         .enum(["default", "product"])
         .optional()
         .describe(
-          "What the storefront root serves: 'default' (normal landing page) or 'product' (a single product's page at the root). When 'product', set storefrontLandingProductDTag. Pro feature."
+          "What the storefront root serves: 'default' (normal landing page) or 'product' (a single product's page at the root). When 'product', also set storefrontLandingProductDTag."
         ),
       storefrontLandingProductDTag: z
         .string()
