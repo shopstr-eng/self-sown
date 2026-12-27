@@ -52,6 +52,16 @@ export async function sendSms(
   try {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(hashtext('sms-send'))");
+    if (kind === "update") {
+      const optOut = await client.query(
+        "SELECT 1 FROM sms_buyer_opt_outs WHERE phone = $1",
+        [phone]
+      );
+      if (optOut.rowCount) {
+        await client.query("COMMIT");
+        return false;
+      }
+    }
     await client.query(
       "DELETE FROM sms_messages WHERE created_at < now() - interval '30 days'"
     );
@@ -92,13 +102,21 @@ export async function sendSms(
       result.ok ? null : result.errorCode,
     ]
   );
-  // 21610: the recipient replied STOP. Twilio enforces it; reflect it for
-  // sellers so their settings don't claim alerts are on.
+  // Twilio handles STOP and reports 21610 on the next send. Keep buyer
+  // suppression separate from sellers' alert settings.
   if (!result.ok && result.errorCode === 21610) {
-    await getDbPool().query(
-      "UPDATE sms_seller_alerts SET enabled = FALSE WHERE phone = $1",
-      [phone]
-    );
+    if (kind === "update") {
+      await getDbPool().query(
+        `INSERT INTO sms_buyer_opt_outs (phone)
+         VALUES ($1) ON CONFLICT (phone) DO NOTHING`,
+        [phone]
+      );
+    } else {
+      await getDbPool().query(
+        "UPDATE sms_seller_alerts SET enabled = FALSE WHERE phone = $1",
+        [phone]
+      );
+    }
   }
   return result.ok;
 }

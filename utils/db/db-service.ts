@@ -1937,6 +1937,10 @@ async function initializeTables(): Promise<void> {
           consent_text TEXT NOT NULL,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      CREATE TABLE IF NOT EXISTS sms_buyer_opt_outs (
+          phone TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
       CREATE TABLE IF NOT EXISTS sms_messages (
           id SERIAL PRIMARY KEY,
           dedupe_key TEXT NOT NULL UNIQUE,

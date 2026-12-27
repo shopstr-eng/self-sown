@@ -169,15 +169,52 @@ maybeIt("verification, consent, dedupe, caps and STOP", async () => {
     expect(send.mock.calls[0]![1]).toContain("order from Green Farm has");
     expect(send.mock.calls.map((call) => call[0])).toEqual(["+15035550133"]);
 
+    // A buyer STOP / Twilio 21610 on one order suppresses updates for that
+    // phone on later orders without disabling seller alerts using that number.
+    send.mockClear();
+    await sms.saveBuyerSmsConsent("buyer-stop-1", "+15035550111");
+    await sms.saveBuyerSmsConsent("buyer-stop-2", "+15035550111");
+    send.mockResolvedValueOnce({ ok: false, errorCode: 21610 });
+    await sms.textBuyerOrderUpdate("buyer-stop-1", "shipped");
+    expect(send).toHaveBeenCalledTimes(1);
+    await sms.textBuyerOrderUpdate("buyer-stop-2", "confirmed");
+    expect(send).toHaveBeenCalledTimes(1);
+    expect((await sms.getSellerAlerts("seller")).enabled).toBe(true);
+    expect(
+      (
+        await db
+          .getDbPool()
+          .query("SELECT phone FROM sms_buyer_opt_outs WHERE phone = $1", [
+            "+15035550111",
+          ])
+      ).rows
+    ).toHaveLength(1);
+
     // Daily cap per number.
+    send.mockClear();
     for (let i = 0; i < 10; i += 1)
       await sms.textBuyerOrderUpdate("o2", `type-${i}`);
-    expect(send).toHaveBeenCalledTimes(5);
+    expect(send).toHaveBeenCalledTimes(4);
 
-    // A STOP reply turns the seller's setting off.
+    // A seller's 21610 still turns off seller alerts without creating a
+    // buyer opt-out for that seller's number.
+    await db.getDbPool().query(
+      `INSERT INTO sms_seller_alerts (pubkey, phone, enabled)
+         VALUES ($1, $2, TRUE)`,
+      ["seller2", "+15035550166"]
+    );
     send.mockResolvedValueOnce({ ok: false, errorCode: 21610 });
-    await sms.alertSellerOfNewOrder("seller", "o3");
-    expect((await sms.getSellerAlerts("seller")).enabled).toBe(false);
+    await sms.alertSellerOfNewOrder("seller2", "o3");
+    expect((await sms.getSellerAlerts("seller2")).enabled).toBe(false);
+    expect(
+      (
+        await db
+          .getDbPool()
+          .query("SELECT phone FROM sms_buyer_opt_outs WHERE phone = $1", [
+            "+15035550166",
+          ])
+      ).rows
+    ).toHaveLength(0);
   } finally {
     await db.closeDbPool();
     await container.stop();
