@@ -268,9 +268,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: sellerThemeTokens.primary,
     fontSize: 13,
-    fontFamily: sellerFonts.bold,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
+    fontFamily: sellerFonts.semibold,
   },
   title: {
     color: sellerThemeTokens.text,

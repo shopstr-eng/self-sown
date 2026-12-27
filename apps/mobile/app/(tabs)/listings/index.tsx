@@ -27,9 +27,12 @@ import { sellerThemeTokens } from "@/theme/tokens";
 export default function ListingsIndexScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { listingMessage } = useLocalSearchParams<{
+  const { draftWarning, listingMessage, onboarding } = useLocalSearchParams<{
     listingMessage?: string;
+    onboarding?: string;
+    draftWarning?: string;
   }>();
+  const isOnboarding = onboarding === "1";
   const session = useSessionStore((state) => state.session);
   const listingEventsQuery = useSellerListingEvents(session?.pubkey);
   const [actionError, setActionError] = useState("");
@@ -140,6 +143,15 @@ export default function ListingsIndexScreen() {
           title="Listings unavailable"
           description="Seller inventory could not be loaded yet."
         />
+        {isOnboarding && listingMessage ? (
+          <>
+            <Text style={styles.successText}>{listingMessage}</Text>
+            <ActionButton
+              label="Continue setup"
+              onPress={() => router.replace("/" as Href)}
+            />
+          </>
+        ) : null}
         <SellerCard title="Could not load seller listings">
           <Text style={styles.errorText}>
             {getErrorMessage(
@@ -163,9 +175,15 @@ export default function ListingsIndexScreen() {
   return (
     <ScreenScrollView catalog>
       <ScreenTitle
-        eyebrow="Seller listings"
-        title="Your products"
-        description="Keep your catalog ready for customers."
+        eyebrow={isOnboarding ? undefined : "Seller listings"}
+        title={
+          isOnboarding && listingMessage
+            ? "Your first product is published"
+            : "Your products"
+        }
+        description={
+          isOnboarding ? undefined : "Keep your catalog ready for customers."
+        }
       />
 
       {listingEventsQuery.isError ? (
@@ -185,6 +203,18 @@ export default function ListingsIndexScreen() {
       {listingMessage ? (
         <Text style={styles.successText}>{listingMessage}</Text>
       ) : null}
+      {isOnboarding && draftWarning === "1" ? (
+        <Text style={styles.errorText}>
+          The product was published, but this device could not clear its saved
+          draft.
+        </Text>
+      ) : null}
+      {isOnboarding && listingMessage ? (
+        <ActionButton
+          label="Continue setup"
+          onPress={() => router.replace("/" as Href)}
+        />
+      ) : null}
       {actionMessage ? (
         <Text style={styles.successText}>{actionMessage}</Text>
       ) : null}
@@ -193,6 +223,7 @@ export default function ListingsIndexScreen() {
       <ActionButton
         label="Add product"
         onPress={() => router.push("/listings/new" as Href)}
+        variant={isOnboarding && listingMessage ? "secondary" : "primary"}
       />
 
       {!listings.length ? (

@@ -173,7 +173,6 @@ export default function RecoverAccountScreen() {
   return (
     <ScreenScrollView>
       <ScreenTitle
-        eyebrow="Vendor access"
         title="Recover your account"
         description="Use your recovery key and the link we email you to restore access on this device."
       />

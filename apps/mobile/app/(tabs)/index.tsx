@@ -580,17 +580,17 @@ export default function DashboardScreen() {
     {
       label: "Stall basics saved",
       complete: Boolean(shopProfile?.content.name.trim()),
-      onPress: () => router.push("/storefront" as Href),
+      onPress: () => router.push("/storefront?onboarding=1" as Href),
     },
     {
       label: "First listing published",
       complete: Boolean(listingsQuery.data?.length),
-      onPress: () => router.push("/listings/new" as Href),
+      onPress: () => router.push("/listings/new?onboarding=1" as Href),
     },
     {
       label: "Notification email added",
       complete: Boolean(shopProfile?.notificationEmail ?? session.email),
-      onPress: () => router.push("/storefront" as Href),
+      onPress: () => router.push("/storefront?onboarding=1" as Href),
     },
     ...(squareConnected && !stripeStatus?.hasAccount
       ? []
@@ -1045,10 +1045,8 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     color: sellerThemeTokens.mutedText,
-    fontSize: 13,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 0.7,
+    fontSize: 14,
+    fontWeight: "600",
   },
   metaValue: {
     color: sellerThemeTokens.text,

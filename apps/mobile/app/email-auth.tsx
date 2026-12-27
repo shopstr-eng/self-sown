@@ -50,7 +50,9 @@ export default function EmailAuthScreen() {
       await saveSession(session);
       setLastUsedAuthMethod("email");
       // New sellers start on stall basics.
-      router.replace((mode === "sign-up" ? "/storefront" : "/") as Href);
+      router.replace(
+        (mode === "sign-up" ? "/storefront?onboarding=1" : "/") as Href
+      );
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -65,9 +67,9 @@ export default function EmailAuthScreen() {
   return (
     <ScreenScrollView>
       <ScreenTitle
-        eyebrow="Vendor access"
-        title={mode === "sign-in" ? "Email sign in" : "Create seller account"}
-        description="These flows reuse the existing web auth endpoints and restore the seller session securely on-device."
+        title={
+          mode === "sign-in" ? "Sign in with email" : "Create seller account"
+        }
       />
 
       <SellerCard title="Email credentials">
@@ -111,11 +113,7 @@ export default function EmailAuthScreen() {
         />
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
         <ActionButton
-          label={
-            mode === "sign-in"
-              ? "Continue to seller workspace"
-              : "Create seller account"
-          }
+          label={mode === "sign-in" ? "Sign in" : "Create seller account"}
           onPress={() => void handleSubmit()}
           loading={submitting}
           disabled={!email.trim() || !password.trim()}
@@ -146,7 +144,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     color: sellerThemeTokens.mutedText,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   toggleLabelActive: {
     color: sellerThemeTokens.text,

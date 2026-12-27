@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -31,14 +31,21 @@ import { useSellerBootstrap } from "@/hooks/use-seller-bootstrap";
 import { getApiBaseUrl } from "@/lib/api-base-url";
 import { mobileApiClient } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/error-utils";
+import {
+  clearStorefrontBasicsDraft,
+  readStorefrontBasicsDraft,
+  saveStorefrontBasicsDraft,
+} from "@/lib/storefront-basics-draft";
 import { useSessionStore } from "@/stores/session-store";
 import { sellerThemeTokens } from "@/theme/tokens";
 
 export default function StorefrontScreen() {
   const router = useRouter();
+  const { onboarding } = useLocalSearchParams<{ onboarding?: string }>();
+  const isOnboarding = onboarding === "1";
   const queryClient = useQueryClient();
   const session = useSessionStore((state) => state.session);
-  const { notificationEmailQuery, profileQuery, shopProfile } =
+  const { listingsQuery, notificationEmailQuery, profileQuery, shopProfile } =
     useSellerBootstrap(session);
   const sellerProfile = profileQuery.data ?? null;
   const sellerNotificationEmail = notificationEmailQuery.data?.email;
@@ -51,9 +58,12 @@ export default function StorefrontScreen() {
   const [lastHydratedSignature, setLastHydratedSignature] = useState<
     string | null
   >(null);
+  const [hydratedPubkey, setHydratedPubkey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [draftPersistenceError, setDraftPersistenceError] = useState("");
+  const draftWriteSequence = useRef(0);
   const [slugState, setSlugState] = useState<StorefrontSlugState>({
     value: "",
     status: "idle",
@@ -76,18 +86,57 @@ export default function StorefrontScreen() {
     };
     const nextSignature = JSON.stringify(nextDraft);
 
-    if (isDirty || lastHydratedSignature === nextSignature) {
+    if (
+      hydratedPubkey === session.pubkey &&
+      (isDirty || lastHydratedSignature === nextSignature)
+    ) {
       return;
     }
 
-    setDraft(nextDraft);
-    setSlugState({
-      value: nextDraft.shopSlug,
-      status: "idle",
-    });
-    setErrors({});
-    setSaveError("");
-    setLastHydratedSignature(nextSignature);
+    let active = true;
+    void (async () => {
+      try {
+        const persistedDraft = await readStorefrontBasicsDraft(session.pubkey);
+        if (!active) return;
+
+        const hydratedDraft = persistedDraft
+          ? { ...nextDraft, ...persistedDraft }
+          : nextDraft;
+        draftWriteSequence.current += 1;
+        setDraft(hydratedDraft);
+        setSlugState({
+          value: hydratedDraft.shopSlug,
+          status: "idle",
+        });
+        setErrors({});
+        setSaveError("");
+        setSaveMessage("");
+        setDraftPersistenceError("");
+        setIsDirty(false);
+        setLastHydratedSignature(nextSignature);
+        setHydratedPubkey(session.pubkey);
+      } catch {
+        if (!active) return;
+        draftWriteSequence.current += 1;
+        setDraft(nextDraft);
+        setSlugState({
+          value: nextDraft.shopSlug,
+          status: "idle",
+        });
+        setErrors({});
+        setSaveError("");
+        setDraftPersistenceError(
+          "The saved stall draft could not be restored. Save your changes before leaving."
+        );
+        setIsDirty(false);
+        setLastHydratedSignature(nextSignature);
+        setHydratedPubkey(session.pubkey);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, [
     notificationEmailQuery.isLoading,
     profileQuery.isLoading,
@@ -96,6 +145,7 @@ export default function StorefrontScreen() {
     sellerNotificationEmail,
     isDirty,
     lastHydratedSignature,
+    hydratedPubkey,
   ]);
 
   if (!session) {
@@ -107,26 +157,25 @@ export default function StorefrontScreen() {
   const storefrontLoadErrorMessage = storefrontLoadError
     ? getErrorMessage(storefrontLoadError, "Stall basics could not be loaded.")
     : "";
+  const hasHydratedCurrentSeller = hydratedPubkey === session.pubkey;
+  const hasPublishedListing = Boolean(listingsQuery.data?.length);
+  const showOnboardingNextAction =
+    isOnboarding &&
+    !isDirty &&
+    !listingsQuery.isLoading &&
+    (Boolean(saveMessage) ||
+      (hasPublishedListing
+        ? Boolean(shopProfile?.notificationEmail ?? session.email)
+        : Boolean(shopProfile?.content.name.trim())));
 
-  if (
-    (profileQuery.isLoading || notificationEmailQuery.isLoading) &&
-    !lastHydratedSignature
-  ) {
-    return <LoadingScreen message="Loading storefront basics..." />;
-  }
-
-  if (storefrontLoadErrorMessage && !lastHydratedSignature) {
+  if (storefrontLoadErrorMessage && !hasHydratedCurrentSeller) {
     return (
       <ScreenScrollView>
-        <ScreenTitle
-          eyebrow="Stall basics"
-          title="Stall data unavailable"
-          description="The seller storefront could not be loaded yet, so the form is paused until we can fetch the current values."
-        />
-        <SellerCard title="Could not load storefront basics">
+        <ScreenTitle title="Stall basics could not be loaded" />
+        <SellerCard>
           <Text style={styles.errorText}>{storefrontLoadErrorMessage}</Text>
           <ActionButton
-            label="Retry storefront load"
+            label="Retry loading stall details"
             onPress={() => {
               void Promise.allSettled([
                 profileQuery.refetch(),
@@ -143,14 +192,24 @@ export default function StorefrontScreen() {
     );
   }
 
+  if (
+    (profileQuery.isLoading ||
+      notificationEmailQuery.isLoading ||
+      !hasHydratedCurrentSeller) &&
+    !storefrontLoadErrorMessage
+  ) {
+    return <LoadingScreen message="Loading storefront basics..." />;
+  }
+
   const handleFieldChange = (
     field: keyof StorefrontBasicsDraft,
     value: string
   ) => {
-    setDraft((currentDraft) => ({
-      ...currentDraft,
+    const nextDraft = {
+      ...draft,
       [field]: value,
-    }));
+    };
+    setDraft(nextDraft);
     setIsDirty(true);
     setErrors((currentErrors) => ({
       ...currentErrors,
@@ -158,6 +217,21 @@ export default function StorefrontScreen() {
     }));
     setSaveError("");
     setSaveMessage("");
+    setDraftPersistenceError("");
+    const writeSequence = ++draftWriteSequence.current;
+    void saveStorefrontBasicsDraft(session.pubkey, nextDraft)
+      .then(() => {
+        if (draftWriteSequence.current === writeSequence) {
+          setDraftPersistenceError("");
+        }
+      })
+      .catch(() => {
+        if (draftWriteSequence.current === writeSequence) {
+          setDraftPersistenceError(
+            "This device could not save the draft. Save stall basics before leaving."
+          );
+        }
+      });
     if (field === "shopSlug") {
       setSlugState((currentState) => ({
         ...currentState,
@@ -293,6 +367,17 @@ export default function StorefrontScreen() {
             shopSlug: savedSlug,
           };
 
+          try {
+            await saveStorefrontBasicsDraft(
+              session.pubkey,
+              partiallySavedDraft
+            );
+            setDraftPersistenceError("");
+          } catch {
+            setDraftPersistenceError(
+              "This device could not save the updated stall draft."
+            );
+          }
           setDraft(partiallySavedDraft);
           setIsDirty(false);
           setLastHydratedSignature(JSON.stringify(partiallySavedDraft));
@@ -317,6 +402,14 @@ export default function StorefrontScreen() {
         shopSlug: savedSlug,
       };
 
+      try {
+        await clearStorefrontBasicsDraft(session.pubkey);
+        setDraftPersistenceError("");
+      } catch {
+        setDraftPersistenceError(
+          "Stall basics were saved, but this device could not clear the saved draft."
+        );
+      }
       setDraft(savedDraft);
       setIsDirty(false);
       setLastHydratedSignature(JSON.stringify(savedDraft));
@@ -352,30 +445,34 @@ export default function StorefrontScreen() {
 
   return (
     <ScreenScrollView>
-      <ScreenTitle title="Storefront" />
-      <SellerCard title="Storefront status">
-        {storefrontLoadErrorMessage ? (
-          <Text style={styles.errorText}>{storefrontLoadErrorMessage}</Text>
-        ) : null}
-        <StatusPill
-          tone={shopProfile?.content.name ? "success" : "warning"}
-          label={
-            shopProfile?.content.name
-              ? "Stall basics saved"
-              : "Needs seller details"
-          }
-        />
-        <Text style={styles.summaryText}>
-          Public slug: {shopProfile?.content.storefront?.shopSlug ?? "not set"}
-        </Text>
-      </SellerCard>
+      <ScreenTitle title={isOnboarding ? "Set up your stall" : "Storefront"} />
+      {!isOnboarding ? (
+        <SellerCard title="Storefront status">
+          {storefrontLoadErrorMessage ? (
+            <Text style={styles.errorText}>{storefrontLoadErrorMessage}</Text>
+          ) : null}
+          <StatusPill
+            tone={shopProfile?.content.name ? "success" : "warning"}
+            label={
+              shopProfile?.content.name
+                ? "Stall basics saved"
+                : "Needs seller details"
+            }
+          />
+          <Text style={styles.summaryText}>
+            Public slug:{" "}
+            {shopProfile?.content.storefront?.shopSlug ?? "not set"}
+          </Text>
+        </SellerCard>
+      ) : null}
 
-      <SellerCard title="Shop details">
+      <SellerCard title={isOnboarding ? "Stall details" : "Shop details"}>
         <SellerField
           label="Stall name"
           value={draft.shopName}
           onChangeText={(value) => handleFieldChange("shopName", value)}
           placeholder="Self-sown Farm"
+          editable={!saving}
           error={errors.shopName}
         />
         <SellerField
@@ -384,6 +481,7 @@ export default function StorefrontScreen() {
           onChangeText={(value) => handleFieldChange("about", value)}
           placeholder="Tell buyers what makes your storefront special."
           multiline
+          editable={!saving}
           error={errors.about}
         />
         <SellerField
@@ -395,6 +493,7 @@ export default function StorefrontScreen() {
           placeholder="seller@example.com"
           keyboardType="email-address"
           autoCapitalize="none"
+          editable={!saving}
           error={errors.notificationEmail}
         />
         <SellerField
@@ -403,71 +502,96 @@ export default function StorefrontScreen() {
           onChangeText={(value) => handleFieldChange("shopSlug", value)}
           placeholder="self-sown-farm"
           autoCapitalize="none"
+          editable={!saving}
           error={errors.shopSlug || slugState.error}
         />
         <Text style={styles.helperText}>
           Slugs are normalized to lowercase and used for the seller storefront
           URL.
         </Text>
+        {draftPersistenceError ? (
+          <Text style={styles.errorText}>{draftPersistenceError}</Text>
+        ) : null}
         {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
         {saveMessage ? (
           <Text style={styles.successText}>{saveMessage}</Text>
         ) : null}
-        <ActionButton
-          label="Save stall basics"
-          onPress={() => void handleSave()}
-          loading={saving}
-          disabled={
-            profileQuery.isFetching || notificationEmailQuery.isFetching
-          }
-        />
+        {showOnboardingNextAction ? (
+          <ActionButton
+            label={
+              hasPublishedListing ? "Continue setup" : "Add your first product"
+            }
+            onPress={() =>
+              hasPublishedListing
+                ? router.replace("/" as import("expo-router").Href)
+                : router.push(
+                    "/listings/new?onboarding=1" as import("expo-router").Href
+                  )
+            }
+          />
+        ) : (
+          <ActionButton
+            label="Save stall basics"
+            onPress={() => void handleSave()}
+            loading={saving}
+            disabled={
+              profileQuery.isFetching || notificationEmailQuery.isFetching
+            }
+          />
+        )}
       </SellerCard>
 
-      <SellerCard title="Stall design">
-        <ActionButton
-          label="Design & customization"
-          onPress={() => router.push("/storefront/design")}
-          variant="secondary"
-        />
-      </SellerCard>
+      {!isOnboarding ? (
+        <>
+          <SellerCard title="Stall design">
+            <ActionButton
+              label="Design & customization"
+              onPress={() => router.push("/storefront/design")}
+              variant="secondary"
+            />
+          </SellerCard>
 
-      <SellerCard title="Discount codes">
-        <ActionButton
-          label="Manage discount codes"
-          onPress={() => router.push("/storefront/discounts")}
-          variant="secondary"
-        />
-      </SellerCard>
+          <SellerCard title="Discount codes">
+            <ActionButton
+              label="Manage discount codes"
+              onPress={() => router.push("/storefront/discounts")}
+              variant="secondary"
+            />
+          </SellerCard>
 
-      <SellerCard title="Marketing">
-        <ActionButton
-          label="Email flows"
-          onPress={() => router.push("/storefront/email-flows")}
-          variant="secondary"
-        />
-        <ActionButton
-          label="Events & bookings"
-          onPress={() =>
-            router.push("/storefront/calendar" as import("expo-router").Href)
-          }
-          variant="secondary"
-        />
-        <ActionButton
-          label="Blog posts"
-          onPress={() => router.push("/storefront/blog")}
-          variant="secondary"
-        />
-        <ActionButton
-          label="Communities"
-          onPress={() => router.push("/storefront/community")}
-          variant="secondary"
-        />
-        <ActionButton
-          label="AI assistant"
-          onPress={() => router.push("/assistant")}
-          variant="secondary"
-        />
-      </SellerCard>
+          <SellerCard title="Marketing">
+            <ActionButton
+              label="Email flows"
+              onPress={() => router.push("/storefront/email-flows")}
+              variant="secondary"
+            />
+            <ActionButton
+              label="Events & bookings"
+              onPress={() =>
+                router.push(
+                  "/storefront/calendar" as import("expo-router").Href
+                )
+              }
+              variant="secondary"
+            />
+            <ActionButton
+              label="Blog posts"
+              onPress={() => router.push("/storefront/blog")}
+              variant="secondary"
+            />
+            <ActionButton
+              label="Communities"
+              onPress={() => router.push("/storefront/community")}
+              variant="secondary"
+            />
+            <ActionButton
+              label="AI assistant"
+              onPress={() => router.push("/assistant")}
+              variant="secondary"
+            />
+          </SellerCard>
+        </>
+      ) : null}
     </ScreenScrollView>
   );
 }

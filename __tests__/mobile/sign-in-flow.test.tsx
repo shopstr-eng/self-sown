@@ -69,7 +69,7 @@ jest.mock(
       SellerCard: ({ children }: any) =>
         React.createElement("View", null, children),
       ScreenTitle: ({ title }: any) => React.createElement("Text", null, title),
-      ActionButton: ({ label, onPress, disabled }: any) =>
+      ActionButton: ({ label, onPress, disabled, variant = "primary" }: any) =>
         React.createElement(
           "View",
           {
@@ -77,6 +77,7 @@ jest.mock(
             accessibilityLabel: label,
             onPress,
             disabled,
+            variant,
           },
           React.createElement("Text", null, label)
         ),
@@ -105,6 +106,19 @@ it("keeps Nostr methods inside their submenu and returns to the main menu", asyn
   expect(screen.queryByText("Import nsec or encrypted key")).toBeNull();
 });
 
+it("uses one primary sign-in method and keeps other providers secondary", async () => {
+  const screen = await render(<SignIn />);
+  expect(screen.getByLabelText("Sign in with Email").props.variant).toBe(
+    "primary"
+  );
+  expect(screen.getByLabelText("Sign in with Google").props.variant).toBe(
+    "secondary"
+  );
+  expect(screen.getByLabelText("Sign in with Apple").props.variant).toBe(
+    "secondary"
+  );
+});
+
 it("preserves sign-up mode through the Nostr submenu and email navigation", async () => {
   const screen = await render(<SignIn />);
   await fireEvent.press(screen.getByText("New here? Sign up"));
@@ -127,7 +141,7 @@ it("does not create a session when OAuth is cancelled", async () => {
 
 it.each([
   ["sign-in", "/"],
-  ["sign-up", "/storefront"],
+  ["sign-up", "/storefront?onboarding=1"],
 ])("sends an OAuth %s to %s", async (mode, destination) => {
   mockOAuth.mockResolvedValue({ pubkey: "pk" });
   const screen = await render(<SignIn />);

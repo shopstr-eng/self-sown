@@ -46,7 +46,9 @@ export default function SignInScreen() {
     try {
       const nextSession = await signInWithOAuth(nextProvider);
       if (!nextSession) return;
-      destination.current = (mode === "sign-up" ? "/storefront" : "/") as Href;
+      destination.current = (
+        mode === "sign-up" ? "/storefront?onboarding=1" : "/"
+      ) as Href;
       await saveSession(nextSession);
       setLastUsedAuthMethod(nextProvider);
       router.replace(destination.current);
@@ -67,18 +69,12 @@ export default function SignInScreen() {
   return (
     <ScreenScrollView>
       <ScreenTitle
-        eyebrow="Self-sown for sellers"
         title={
           showNostr
             ? `${action} with Nostr`
             : mode === "sign-up"
               ? "Create your seller account"
               : "Sign in to your seller workspace"
-        }
-        description={
-          showNostr
-            ? "Choose how to access your Nostr identity."
-            : "Continue with email, Google, Apple, or Nostr."
         }
       />
 
@@ -95,12 +91,14 @@ export default function SignInScreen() {
             <ActionButton
               label={`${action} with Google`}
               onPress={() => void handleOAuth("google")}
+              variant="secondary"
               disabled={provider !== null}
               loading={provider === "google"}
             />
             <ActionButton
               label={`${action} with Apple`}
               onPress={() => void handleOAuth("apple")}
+              variant="secondary"
               disabled={provider !== null}
               loading={provider === "apple"}
             />
@@ -171,8 +169,8 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   lastMethod: {
-    color: sellerThemeTokens.primary,
-    fontSize: 13,
-    fontWeight: "700",
+    color: sellerThemeTokens.mutedText,
+    fontSize: 14,
+    fontWeight: "600",
   },
 });

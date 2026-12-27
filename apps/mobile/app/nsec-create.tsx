@@ -63,7 +63,7 @@ export default function NsecCreateScreen() {
       );
       setLastUsedAuthMethod("nsec");
       // A new key is a new seller: start on stall basics.
-      router.replace("/storefront" as Href);
+      router.replace("/storefront?onboarding=1" as Href);
     } catch (caughtError) {
       setSaveError(
         getErrorMessage(caughtError, "Could not save the seller key.")
@@ -76,9 +76,8 @@ export default function NsecCreateScreen() {
   return (
     <ScreenScrollView>
       <ScreenTitle
-        eyebrow="Vendor access"
         title="Create a new seller key"
-        description="Create a seller key on this device. Save it securely to use this identity on the web or another device."
+        description="Save the nsec securely to use this identity on the web or another device."
       />
 
       <SellerCard title="Generated seller key">
@@ -123,10 +122,8 @@ const styles = StyleSheet.create({
   },
   secretLabel: {
     color: sellerThemeTokens.primary,
-    fontSize: 13,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
+    fontSize: 14,
+    fontWeight: "600",
   },
   secretValue: {
     color: sellerThemeTokens.text,

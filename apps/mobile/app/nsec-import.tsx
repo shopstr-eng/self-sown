@@ -38,13 +38,18 @@ export default function NsecImportScreen() {
     let privateKey = nsec.trim();
     try {
       if (privateKey.startsWith("ncryptsec1")) {
-        if (!password) throw new Error("Enter the password for your encrypted key.");
+        if (!password)
+          throw new Error("Enter the password for your encrypted key.");
         // Yield before the CPU-intensive NIP-49 operation so the loading state paints.
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
-        privateKey = nip19.nsecEncode(await nip49.decrypt(privateKey, password));
+        privateKey = nip19.nsecEncode(
+          await nip49.decrypt(privateKey, password)
+        );
       }
     } catch {
-      setError("Could not unlock the encrypted key. Check the key and password.");
+      setError(
+        "Could not unlock the encrypted key. Check the key and password."
+      );
       setSubmitting(false);
       return;
     }
@@ -80,7 +85,6 @@ export default function NsecImportScreen() {
   return (
     <ScreenScrollView>
       <ScreenTitle
-        eyebrow="Vendor access"
         title="Import an existing seller key"
         description="Use this when you already manage the same Self-sown seller identity on web and want to continue with that account on mobile."
       />
@@ -108,8 +112,8 @@ export default function NsecImportScreen() {
           />
         ) : null}
         <Text style={styles.helpText}>
-          Your key is stored in this device’s secure storage. Encrypted keys
-          are unlocked on this device; the password is not stored.
+          Your key is stored in this device’s secure storage. Encrypted keys are
+          unlocked on this device; the password is not stored.
         </Text>
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
         <ActionButton
