@@ -6,6 +6,8 @@ import {
 } from "@/utils/db/db-service";
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 import { applyRateLimit } from "@/utils/rate-limit";
+import { loadStorefrontBranding } from "@/utils/email/storefront-branding";
+import { textBuyerOrderUpdate } from "@/utils/sms/sms-service";
 
 const PER_IP_LIMIT = { limit: 300, windowMs: 60 * 1000 };
 const PER_PUBKEY_LIMIT = { limit: 200, windowMs: 60 * 1000 };
@@ -126,6 +128,17 @@ export default async function handler(
           ? { currentStatus: result.currentStatus }
           : {}),
       });
+    }
+
+    // Only alert on a newly applied transition. Exact retries from the mobile
+    // outbox are idempotent and must not send another text.
+    if (result.outcome === "updated") {
+      const branding = await loadStorefrontBranding(authResult.pubkey);
+      await textBuyerOrderUpdate(
+        orderId,
+        status === "shipped" ? "shipping" : "status",
+        branding?.shopName
+      );
     }
 
     return res.status(200).json({

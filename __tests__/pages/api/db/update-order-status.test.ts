@@ -1,5 +1,7 @@
 const verifyNip98RequestMock = jest.fn();
 const transitionSellerOrderStatusMock = jest.fn();
+const loadStorefrontBrandingMock = jest.fn();
+const textBuyerOrderUpdateMock = jest.fn();
 
 jest.mock("@/utils/nostr/nip98-auth", () => ({
   verifyNip98Request: (...args: unknown[]) => verifyNip98RequestMock(...args),
@@ -8,6 +10,16 @@ jest.mock("@/utils/nostr/nip98-auth", () => ({
 jest.mock("@/utils/db/db-service", () => ({
   transitionSellerOrderStatus: (...args: unknown[]) =>
     transitionSellerOrderStatusMock(...args),
+}));
+
+jest.mock("@/utils/email/storefront-branding", () => ({
+  loadStorefrontBranding: (...args: unknown[]) =>
+    loadStorefrontBrandingMock(...args),
+}));
+
+jest.mock("@/utils/sms/sms-service", () => ({
+  textBuyerOrderUpdate: (...args: unknown[]) =>
+    textBuyerOrderUpdateMock(...args),
 }));
 
 import handler from "@/pages/api/db/update-order-status";
@@ -64,6 +76,10 @@ describe("/api/db/update-order-status", () => {
       pubkey: sellerPubkey,
     });
     transitionSellerOrderStatusMock.mockReset();
+    loadStorefrontBrandingMock.mockReset().mockResolvedValue({
+      shopName: "Green Farm",
+    });
+    textBuyerOrderUpdateMock.mockReset().mockResolvedValue(undefined);
   });
 
   it("passes a payload-bound seller transition to the canonical order state", async () => {
@@ -96,6 +112,32 @@ describe("/api/db/update-order-status", () => {
       persisted: true,
       version: 1,
     });
+    expect(loadStorefrontBrandingMock).toHaveBeenCalledWith(sellerPubkey);
+    expect(textBuyerOrderUpdateMock).toHaveBeenCalledWith(
+      "order-123",
+      "status",
+      "Green Farm"
+    );
+  });
+
+  it("uses the shipping update type when the mobile order is shipped", async () => {
+    transitionSellerOrderStatusMock.mockResolvedValue({
+      outcome: "updated",
+      status: "shipped",
+      version: 2,
+    });
+    const req = createRequest(
+      validBody({ expectedStatus: "confirmed", status: "shipped" })
+    );
+    const res = createResponse();
+
+    await handler(req, res as any);
+
+    expect(textBuyerOrderUpdateMock).toHaveBeenCalledWith(
+      "order-123",
+      "shipping",
+      "Green Farm"
+    );
   });
 
   it("rejects an ephemeral outer author attempting a seller transition", async () => {
@@ -186,6 +228,7 @@ describe("/api/db/update-order-status", () => {
       persisted: true,
       version: 1,
     });
+    expect(textBuyerOrderUpdateMock).not.toHaveBeenCalled();
   });
 
   it.each([

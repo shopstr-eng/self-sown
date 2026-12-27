@@ -39,6 +39,21 @@ test("names that could carry a link or number are left out", async () => {
     expect(smsSafeName(bad)).toBeNull();
 });
 
+test("buyer update texts stay disabled unless SMS alerts are explicitly enabled", async () => {
+  const previous = process.env.SMS_ALERTS_ENABLED;
+  delete process.env.SMS_ALERTS_ENABLED;
+  try {
+    const { smsAlertsEnabled, textBuyerOrderUpdate } =
+      await import("@/utils/sms/sms-service");
+    expect(smsAlertsEnabled()).toBe(false);
+    await textBuyerOrderUpdate("order-flag-check", "status", "Green Farm");
+    expect(send).not.toHaveBeenCalled();
+  } finally {
+    if (previous === undefined) delete process.env.SMS_ALERTS_ENABLED;
+    else process.env.SMS_ALERTS_ENABLED = previous;
+  }
+});
+
 const maybeIt = process.env.RUN_TESTCONTAINERS === "1" ? test : test.skip;
 
 test("only usable US numbers are accepted", () => {
@@ -77,6 +92,11 @@ maybeIt("verification, consent, dedupe, caps and STOP", async () => {
     delete process.env.SMS_ALERTS_ENABLED;
     await sms.alertSellerOfNewOrder("seller", "o1");
     await sms.saveBuyerSmsConsent("o1", "+15035550100");
+    expect(send).not.toHaveBeenCalled();
+    process.env.SMS_ALERTS_ENABLED = "true";
+    await sms.saveBuyerSmsConsent("sms-flag-check", "+15035550123");
+    delete process.env.SMS_ALERTS_ENABLED;
+    await sms.textBuyerOrderUpdate("sms-flag-check", "status", "Green Farm");
     expect(send).not.toHaveBeenCalled();
     process.env.SMS_ALERTS_ENABLED = "true";
 
