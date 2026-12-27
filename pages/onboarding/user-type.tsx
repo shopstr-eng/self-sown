@@ -61,7 +61,7 @@ const UserTypeSelection = () => {
       router.replace(
         plan
           ? `/onboarding/choose-plan?type=seller&migrate=shopify${planSuffix}`
-          : "/onboarding/market-profile?type=seller&migrate=shopify"
+          : "/onboarding/shop-profile?type=seller&migrate=shopify"
       );
       return;
     }
@@ -80,7 +80,7 @@ const UserTypeSelection = () => {
       router.push(
         plan
           ? `/onboarding/choose-plan?type=seller${planSuffix}${migrateSuffix}`
-          : `/onboarding/market-profile?type=seller${migrateSuffix}`
+          : `/onboarding/shop-profile?type=seller${migrateSuffix}`
       );
     } else if (selectedType === "buyer") {
       router.push(`/onboarding/market-profile?type=buyer${migrateSuffix}`);
@@ -106,7 +106,7 @@ const UserTypeSelection = () => {
             </div>
             <div className="mb-8 text-center">
               <h2 className="mb-3 text-2xl font-bold text-black">
-                Step 2: Choose Your Role
+                Choose Your Role
               </h2>
               <p className="font-medium text-black">
                 Are you here to buy or sell products?

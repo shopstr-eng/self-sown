@@ -67,6 +67,18 @@ From "How to unslop your UI, part 3" (@gkurttech). Apply with judgment, alongsid
 40. **Keep every page the same width.** Sibling tabs/pages in one section share one content width and the same left/right edges.
 41. **Align everything exactly.** In forms, labels, inputs, and the submit button share one left edge.
 
+## Onboarding Psychology Rules
+
+From "The Hidden Psychology of High-Converting Onboarding" (@manu_zurcher): https://x.com/manu_zurcher/status/2136436724754780363. Apply to all onboarding and first-run screens, alongside rules 1–41.
+
+42. **Lead to the first useful task.** Seller sign-up should reach stall setup and the first product, not a settings menu.
+43. **Count decisions, not screens.** During onboarding, ask only what the first listing or stall needs; move the rest to settings.
+44. **Put value before profile.** Stall and first product come before profile, payment preferences, and plan choices.
+45. **Credit progress already made.** Show completed steps, including account creation, and name the next task.
+46. **Ask in context and keep a way out.** Explain payment or permission requests where they matter, and always allow skipping.
+47. **Protect unfinished work.** Onboarding drafts survive refreshes and payment round-trips.
+48. **End on the result and the next step.** Finish onboarding on the seller's own stall or listing with one specific next action.
+
 # Plan Limits
 
 - **Free**: stall design, custom product pages, community page and shipping labels, managed by hand, served under `/stall/`.

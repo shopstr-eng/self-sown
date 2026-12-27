@@ -1,4 +1,4 @@
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import {
   Card,
@@ -32,13 +32,20 @@ import {
 import { createSellerListingDTag } from "@self-sown/nostr";
 import { ProductFormValues } from "@/utils/types/types";
 import currencySelection from "../../public/currencySelection.json";
+import OnboardingProgress from "@/components/onboarding/onboarding-progress";
+import {
+  clearDraft,
+  markStepDone,
+  readDraft,
+  writeDraft,
+} from "@/utils/onboarding/storage";
 
 // Same currency source as the full product editor.
 const CURRENCY_OPTIONS = Object.keys(currencySelection);
 
 const OnboardingFirstProduct = () => {
   const router = useRouter();
-  const { signer, isLoggedIn } = useContext(SignerContext);
+  const { signer, isLoggedIn, pubkey } = useContext(SignerContext);
   const { nostr } = useContext(NostrContext);
   const productEventContext = useContext(ProductContext);
 
@@ -51,6 +58,30 @@ const OnboardingFirstProduct = () => {
   const [isPublishing, setIsPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Typed values survive a refresh. Restore once, then keep the draft current.
+  const [draftOwner, setDraftOwner] = useState<string>();
+  useEffect(() => {
+    if (!pubkey) return;
+    const draft = readDraft("product", pubkey);
+    if (draft?.title) setTitle(draft.title);
+    if (draft?.price) setPrice(draft.price);
+    if (draft?.currency) setCurrency(draft.currency);
+    if (draft?.description) setDescription(draft.description);
+    if (draft?.imageUrl) setImageUrl(draft.imageUrl);
+    setDraftOwner(pubkey);
+  }, [pubkey]);
+  useEffect(() => {
+    if (!pubkey || draftOwner !== pubkey) return;
+    const untouched = !title && !price && !description && !imageUrl;
+    writeDraft("product", pubkey, {
+      title,
+      price,
+      description,
+      imageUrl,
+      currency: untouched && currency === "USD" ? "" : currency,
+    });
+  }, [pubkey, draftOwner, title, price, currency, description, imageUrl]);
 
   const migrate = router.query.migrate as string | undefined;
   const plan = router.query.plan as string | undefined;
@@ -132,6 +163,8 @@ const OnboardingFirstProduct = () => {
       // Upsert into the local product context (deduped by pubkey:d-tag) so the
       // listing is visible immediately, without waiting on a relay round-trip.
       productEventContext.addNewlyCreatedProductEvent(signedListing);
+      clearDraft("product", userPubkey);
+      markStepDone(userPubkey, "product");
       router.push(`/onboarding/stripe-connect${buildQuery()}`);
     } catch (err) {
       console.error("First-product publish failed:", err);
@@ -163,14 +196,11 @@ const OnboardingFirstProduct = () => {
                 Self-sown
               </h1>
             </div>
+            <OnboardingProgress current="product" />
             <div className="mb-6 text-center">
-              <h2 className="mb-3 text-2xl font-bold text-black">
-                Step {plan ? 6 : 5}: Add Your First Product
+              <h2 className="text-2xl font-bold text-black">
+                Add Your First Product
               </h2>
-              <p className="font-medium text-black">
-                Your stall works best with something in it. Name one thing you
-                sell — you can add photos, shipping, and the rest later.
-              </p>
             </div>
 
             <div className="flex flex-col space-y-5">

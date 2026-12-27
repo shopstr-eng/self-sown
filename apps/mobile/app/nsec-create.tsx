@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -62,7 +62,8 @@ export default function NsecCreateScreen() {
         })
       );
       setLastUsedAuthMethod("nsec");
-      router.replace("/");
+      // A new key is a new seller: start on stall basics.
+      router.replace("/storefront" as Href);
     } catch (caughtError) {
       setSaveError(
         getErrorMessage(caughtError, "Could not save the seller key.")

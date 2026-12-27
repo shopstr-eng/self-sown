@@ -1,8 +1,9 @@
 import { NotificationSettings } from "@/components/notification-settings";
 import { TextAlertsCard } from "@/components/text-alerts-card";
+import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Image,
@@ -75,6 +76,8 @@ export default function DashboardScreen() {
   const [signOutError, setSignOutError] = useState("");
   const [stripeCountry, setStripeCountry] = useState("US");
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+  // Set when the setup row opened the picker, so choosing a country connects.
+  const connectAfterCountryPick = useRef(false);
 
   useEffect(() => {
     const callbackStatus =
@@ -255,26 +258,6 @@ export default function DashboardScreen() {
         "Stripe Connect status could not be loaded."
       )
     : "";
-  const setupItems = [
-    { label: "Vendor session ready", complete: true },
-    {
-      label: "Stall basics saved",
-      complete: Boolean(shopProfile?.content.name.trim()),
-    },
-    {
-      label: "First listing published",
-      complete: Boolean(listingsQuery.data?.length),
-    },
-    {
-      label: "Notification email added",
-      complete: Boolean(shopProfile?.notificationEmail ?? session.email),
-    },
-    {
-      label: "Stripe onboarding complete",
-      complete: Boolean(stripeStatus?.chargesEnabled),
-    },
-  ];
-  const completedCount = setupItems.filter((item) => item.complete).length;
 
   const stripeTone =
     stripeStatus?.chargesEnabled === true
@@ -328,7 +311,7 @@ export default function DashboardScreen() {
     }
   };
 
-  const handleStripeConnect = async () => {
+  const handleStripeConnect = async (country = stripeCountry) => {
     setStripeActionLoading(true);
     setStripeActionError("");
     setStripeActionMessage("");
@@ -341,7 +324,7 @@ export default function DashboardScreen() {
       const account = await mobileApiClient.createStripeConnectAccount({
         pubkey: session.pubkey,
         signedEvent: createAccountSignedEvent,
-        country: stripeCountry,
+        country,
       });
       const createLinkSignedEvent = await createSignedStripeConnectAuthEvent(
         session,
@@ -586,9 +569,96 @@ export default function DashboardScreen() {
     }
   };
 
+  // The account is the credited first step. A seller taking cards through
+  // Square has no Stripe task, because only one processor can be connected.
+  const setupItems: {
+    label: string;
+    complete: boolean;
+    onPress?: () => void;
+  }[] = [
+    { label: "Account created", complete: true },
+    {
+      label: "Stall basics saved",
+      complete: Boolean(shopProfile?.content.name.trim()),
+      onPress: () => router.push("/storefront" as Href),
+    },
+    {
+      label: "First listing published",
+      complete: Boolean(listingsQuery.data?.length),
+      onPress: () => router.push("/listings/new" as Href),
+    },
+    {
+      label: "Notification email added",
+      complete: Boolean(shopProfile?.notificationEmail ?? session.email),
+      onPress: () => router.push("/storefront" as Href),
+    },
+    ...(squareConnected && !stripeStatus?.hasAccount
+      ? []
+      : [
+          {
+            label: "Stripe onboarding complete",
+            complete: Boolean(stripeStatus?.chargesEnabled),
+            onPress: () => {
+              if (stripeActionLoading) return;
+              if (stripeStatusErrorMessage) {
+                void handleRefreshStripeStatus();
+              } else if (!stripeStatus?.hasAccount) {
+                // The account country is permanent, so ask before connecting.
+                connectAfterCountryPick.current = true;
+                setCountryPickerOpen(true);
+              } else {
+                void handleStripeConnect();
+              }
+            },
+          },
+        ]),
+  ];
+  const completedCount = setupItems.filter((item) => item.complete).length;
+  const setupLoading =
+    profileQuery.isLoading ||
+    listingsQuery.isLoading ||
+    stripeStatusQuery.isLoading;
+  const setupUnfinished = completedCount < setupItems.length;
+  const setupCard = setupLoading ? null : (
+    <SellerCard
+      title={`Setup progress: ${completedCount}/${setupItems.length}`}
+    >
+      {setupItems.map((item) =>
+        item.complete || !item.onPress ? (
+          <View key={item.label} style={styles.setupRow}>
+            <Text style={styles.checkLabel}>{item.label}</Text>
+            <StatusPill tone="success" label="Done" />
+          </View>
+        ) : (
+          <Pressable
+            key={item.label}
+            accessibilityRole="button"
+            onPress={item.onPress}
+            style={({ pressed }) => [
+              styles.setupRow,
+              pressed && styles.setupRowPressed,
+            ]}
+          >
+            <Text style={styles.checkLabel}>{item.label}</Text>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={sellerThemeTokens.mutedText}
+            />
+          </Pressable>
+        )
+      )}
+      {stripeActionError ? (
+        <Text style={styles.errorText}>{stripeActionError}</Text>
+      ) : null}
+    </SellerCard>
+  );
+
   return (
     <ScreenScrollView>
       <ScreenTitle title="Vendor dashboard" />
+
+      {setupUnfinished ? setupCard : null}
 
       <SellerCard title="Account">
         {nostrProfileQuery.data?.displayName ||
@@ -647,19 +717,7 @@ export default function DashboardScreen() {
         />
       </SellerCard>
 
-      <SellerCard
-        title={`Setup progress: ${completedCount}/${setupItems.length}`}
-      >
-        {setupItems.map((item) => (
-          <View key={item.label} style={styles.rowBetween}>
-            <Text style={styles.checkLabel}>{item.label}</Text>
-            <StatusPill
-              tone={item.complete ? "success" : "warning"}
-              label={item.complete ? "Done" : "Next"}
-            />
-          </View>
-        ))}
-      </SellerCard>
+      {setupUnfinished ? null : setupCard}
 
       <SellerCard title="Stall summary">
         <View style={styles.metaBlock}>
@@ -782,11 +840,17 @@ export default function DashboardScreen() {
               visible={countryPickerOpen}
               transparent
               animationType="fade"
-              onRequestClose={() => setCountryPickerOpen(false)}
+              onRequestClose={() => {
+                connectAfterCountryPick.current = false;
+                setCountryPickerOpen(false);
+              }}
             >
               <Pressable
                 style={styles.pickerBackdrop}
-                onPress={() => setCountryPickerOpen(false)}
+                onPress={() => {
+                  connectAfterCountryPick.current = false;
+                  setCountryPickerOpen(false);
+                }}
               >
                 <View style={styles.pickerSheet}>
                   <FlatList
@@ -798,6 +862,10 @@ export default function DashboardScreen() {
                         onPress={() => {
                           setStripeCountry(item.code);
                           setCountryPickerOpen(false);
+                          if (connectAfterCountryPick.current) {
+                            connectAfterCountryPick.current = false;
+                            void handleStripeConnect(item.code);
+                          }
                         }}
                       >
                         <Text style={styles.pickerOptionText}>{item.name}</Text>
@@ -934,6 +1002,16 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
+  setupRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    minHeight: 44,
+  },
+  setupRowPressed: {
+    backgroundColor: sellerThemeTokens.subduedSurface,
+  },
   rowBetween: {
     flexDirection: "row",
     alignItems: "center",

@@ -141,7 +141,7 @@ describe("SignInModal", () => {
 
     it("tags sellers with flow=seller when opened from a seller CTA", async () => {
       // flow=seller is what lets new-account skip the buyer-oriented role
-      // picker and land the seller on /settings (see onboarding-flow tests).
+      // picker and start the seller at stall setup (see onboarding-flow tests).
       const { user, push } = renderModal(true, true);
 
       await clickCreateNewAccount(user);
@@ -382,7 +382,7 @@ describe("SignInModal", () => {
       });
     });
 
-    it("extension sign-up navigates to settings in the seller flow", async () => {
+    it("extension sign-up navigates to stall setup in the seller flow", async () => {
       const signer = { getPubKey: jest.fn().mockResolvedValue("pk") };
       mockNewSigner.mockReturnValue(signer);
 
@@ -395,7 +395,7 @@ describe("SignInModal", () => {
         screen.getByRole("button", { name: /extension sign-up/i })
       );
       await waitFor(() => {
-        expect(push).toHaveBeenCalledWith("/settings");
+        expect(push).toHaveBeenCalledWith("/onboarding/shop-profile?type=seller");
       });
     });
 

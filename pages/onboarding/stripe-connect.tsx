@@ -29,6 +29,8 @@ import {
 } from "@/utils/mcp/request-proof";
 import { hasPendingImportDraft } from "@/utils/migrations/site-design";
 import { STRIPE_CONNECT_COUNTRIES } from "@/utils/stripe/connect-countries";
+import OnboardingProgress from "@/components/onboarding/onboarding-progress";
+import { markStepDone } from "@/utils/onboarding/storage";
 
 const OnboardingStripeConnect = () => {
   const router = useRouter();
@@ -77,6 +79,7 @@ const OnboardingStripeConnect = () => {
             const data = await res.json();
             if (data.chargesEnabled) {
               setSetupComplete(true);
+              markStepDone(pubkey, "payments");
             }
           }
         } catch {
@@ -205,7 +208,8 @@ const OnboardingStripeConnect = () => {
     if (hasPendingImportDraft()) {
       return "/settings/stall?tab=storefront&importDraft=1";
     }
-    return "/marketplace";
+    // Everyone else lands on their own listings with one next action.
+    return "/settings/stall?tab=products&onboarded=1";
   };
 
   const handleSkip = () => {
@@ -233,12 +237,13 @@ const OnboardingStripeConnect = () => {
                 Self-sown
               </h1>
             </div>
+            <OnboardingProgress current="payments" />
             <div className="mb-6 text-center">
               <h2 className="mb-3 text-2xl font-bold text-black">
-                Step {router.query.plan ? 7 : 6}: Accept Card Payments
+                Accept Card Payments
               </h2>
               <p className="font-medium text-black">
-                Set up Stripe to accept credit card payments from buyers.
+                Connecting Stripe turns on card payments. You can do it later.
               </p>
             </div>
 
@@ -262,7 +267,7 @@ const OnboardingStripeConnect = () => {
                   className={`${BLUEBUTTONCLASSNAMES} mt-6`}
                   onClick={handleFinish}
                 >
-                  Continue to Marketplace{" "}
+                  Continue{" "}
                   <ArrowLeftEndOnRectangleIcon className="ml-1 h-5 w-5" />
                 </Button>
               </div>

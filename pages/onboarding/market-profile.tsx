@@ -7,6 +7,7 @@ import {
 import { BLUEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import MarketProfileForm from "@/components/settings/market-profile-form";
 import BuyerProfileForm from "@/components/settings/buyer-profile-form";
+import OnboardingProgress from "@/components/onboarding/onboarding-progress";
 
 const OnboardingMarketProfile = () => {
   const router = useRouter();
@@ -49,9 +50,10 @@ const OnboardingMarketProfile = () => {
                 Self-sown
               </h1>
             </div>
+            {isSeller && <OnboardingProgress current="stall" />}
             <div className="mb-6 text-center">
               <h2 className="mb-3 text-2xl font-bold text-black">
-                Step {isSeller && plan ? 4 : 3}: Set Up Your Profile
+                Set Up Your Profile
               </h2>
               <p className="font-medium text-black">
                 {isBuyer

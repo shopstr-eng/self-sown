@@ -176,7 +176,7 @@ describe("new-account onboarding step", () => {
     window.removeEventListener("ss:seller-created", created);
   });
 
-  it("seller-flow sign-up skips user-type and lands on /settings", async () => {
+  it("seller-flow sign-up skips user-type and starts at stall setup", async () => {
     // SignInModal's "Create New Account" threads flow=seller from seller CTAs
     // ("Start Selling"), mirroring the OAuth seller flow.
     setRouter({ query: { flow: "seller" } });
@@ -187,7 +187,9 @@ describe("new-account onboarding step", () => {
     await user.click(screen.getByRole("button", { name: /Next/i }));
 
     await waitFor(() => {
-      expect(currentRouter.push).toHaveBeenCalledWith("/settings");
+      expect(currentRouter.push).toHaveBeenCalledWith(
+        "/onboarding/shop-profile?type=seller"
+      );
     });
   });
 
@@ -234,7 +236,9 @@ describe("new-account onboarding step", () => {
     await user.click(screen.getByRole("button", { name: /Next/i }));
 
     await waitFor(() => {
-      expect(currentRouter.push).toHaveBeenCalledWith("/settings");
+      expect(currentRouter.push).toHaveBeenCalledWith(
+        "/onboarding/shop-profile?type=seller"
+      );
     });
     expect(currentRouter.push).not.toHaveBeenCalledWith(
       expect.stringContaining("user-type")
@@ -250,7 +254,7 @@ describe("new-account onboarding step", () => {
 // plan deep-link), buyer → market-profile
 // ===========================================================================
 describe("user-type onboarding step", () => {
-  it("routes a seller straight to the profile step, skipping the plan screen", async () => {
+  it("routes a seller straight to stall setup, skipping the plan screen", async () => {
     setRouter({ query: {} });
     const user = userEvent.setup();
     render(<UserTypeSelection />);
@@ -259,7 +263,7 @@ describe("user-type onboarding step", () => {
     await user.click(screen.getByRole("button", { name: /Next/i }));
 
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller"
+      "/onboarding/shop-profile?type=seller"
     );
   });
 
@@ -341,7 +345,7 @@ describe("user-type onboarding step", () => {
     await user.click(screen.getByText("Vendor"));
     await user.click(screen.getByRole("button", { name: /Next/i }));
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller"
+      "/onboarding/shop-profile?type=seller"
     );
   });
 
@@ -361,7 +365,7 @@ describe("user-type onboarding step", () => {
     await user.click(screen.getByText("Vendor"));
     await user.click(screen.getByRole("button", { name: /Next/i }));
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller"
+      "/onboarding/shop-profile?type=seller"
     );
   });
 });
@@ -370,7 +374,7 @@ describe("user-type onboarding step", () => {
 // choose-plan.tsx — Step 3: Free vs Pro selection
 // ===========================================================================
 describe("choose-plan onboarding step", () => {
-  it("Free selection continues to market-profile with plan=free", async () => {
+  it("Free selection continues to stall setup with plan=free", async () => {
     setRouter({ query: { type: "seller" } });
     const user = userEvent.setup();
     render(<OnboardingChoosePlan />);
@@ -381,7 +385,7 @@ describe("choose-plan onboarding step", () => {
     );
 
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller&plan=free"
+      "/onboarding/shop-profile?type=seller&plan=free"
     );
   });
 
@@ -396,7 +400,7 @@ describe("choose-plan onboarding step", () => {
     );
 
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller&plan=free&migrate=shopify"
+      "/onboarding/shop-profile?type=seller&plan=free&migrate=shopify"
     );
   });
 
@@ -409,7 +413,7 @@ describe("choose-plan onboarding step", () => {
     await user.click(await screen.findByTestId("pro-complete"));
 
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller&plan=pro"
+      "/onboarding/shop-profile?type=seller&plan=pro"
     );
   });
 
@@ -421,7 +425,7 @@ describe("choose-plan onboarding step", () => {
     await user.click(screen.getByText(/Skip for now/i));
 
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller&plan=free&migrate=shopify"
+      "/onboarding/shop-profile?type=seller&plan=free&migrate=shopify"
     );
   });
 });
@@ -476,9 +480,7 @@ describe("shop-profile onboarding step", () => {
     const user = userEvent.setup();
     render(<OnboardingShopProfile />);
 
-    await user.click(
-      screen.getByRole("button", { name: /Finish \(or skip\)/i })
-    );
+    await user.click(screen.getByRole("button", { name: /Skip for Now/i }));
 
     expect(currentRouter.push).toHaveBeenCalledWith(
       "/onboarding/first-product?plan=pro&migrate=shopify"
@@ -490,9 +492,7 @@ describe("shop-profile onboarding step", () => {
     const user = userEvent.setup();
     render(<OnboardingShopProfile />);
 
-    await user.click(
-      screen.getByRole("button", { name: /Finish \(or skip\)/i })
-    );
+    await user.click(screen.getByRole("button", { name: /Skip for Now/i }));
 
     expect(currentRouter.push).toHaveBeenCalledWith(
       "/onboarding/first-product?plan=free"
@@ -560,14 +560,16 @@ describe("first-product onboarding step", () => {
 // stripe-connect.tsx — Step 6: final destination depends on migrate
 // ===========================================================================
 describe("stripe-connect onboarding step", () => {
-  it("a normal seller skips to the marketplace", async () => {
+  it("a normal seller skips to their own listings", async () => {
     setRouter({ query: { plan: "pro" } });
     const user = userEvent.setup();
     renderWithSigner(<OnboardingStripeConnect />);
 
     await user.click(screen.getByRole("button", { name: /Skip for Now/i }));
 
-    expect(currentRouter.push).toHaveBeenCalledWith("/marketplace");
+    expect(currentRouter.push).toHaveBeenCalledWith(
+      "/settings/stall?tab=products&onboarded=1"
+    );
   });
 
   it("a Shopify-migrating seller lands back on the stall import flow", async () => {
@@ -643,7 +645,7 @@ describe("seller flow param threading (end-to-end)", () => {
     let user = advance(OnboardingChoosePlan, { type: "seller", plan: "pro" });
     await user.click(await screen.findByTestId("pro-complete"));
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller&plan=pro"
+      "/onboarding/shop-profile?type=seller&plan=pro"
     );
 
     // market-profile -> shop-profile
@@ -655,9 +657,7 @@ describe("seller flow param threading (end-to-end)", () => {
 
     // shop-profile -> first-product
     user = advance(OnboardingShopProfile, { plan: "pro" });
-    await user.click(
-      screen.getByRole("button", { name: /Finish \(or skip\)/i })
-    );
+    await user.click(screen.getByRole("button", { name: /Skip for Now/i }));
     expect(currentRouter.push).toHaveBeenCalledWith(
       "/onboarding/first-product?plan=pro"
     );
@@ -674,7 +674,7 @@ describe("seller flow param threading (end-to-end)", () => {
       screen.getByRole("button", { name: /Continue with Free/i })
     );
     expect(currentRouter.push).toHaveBeenCalledWith(
-      "/onboarding/market-profile?type=seller&plan=free&migrate=shopify"
+      "/onboarding/shop-profile?type=seller&plan=free&migrate=shopify"
     );
 
     // market-profile -> shop-profile
@@ -693,9 +693,7 @@ describe("seller flow param threading (end-to-end)", () => {
       plan: "free",
       migrate: "shopify",
     });
-    await user.click(
-      screen.getByRole("button", { name: /Finish \(or skip\)/i })
-    );
+    await user.click(screen.getByRole("button", { name: /Skip for Now/i }));
     expect(currentRouter.push).toHaveBeenCalledWith(
       "/onboarding/first-product?plan=free&migrate=shopify"
     );
@@ -706,5 +704,47 @@ describe("seller flow param threading (end-to-end)", () => {
     expect(currentRouter.push).toHaveBeenCalledWith(
       "/settings/stall?tab=products&migrate=shopify"
     );
+  });
+});
+
+// ===========================================================================
+// Unfinished work survives a refresh, and the draft clears once published.
+// ===========================================================================
+describe("first-product draft", () => {
+  const signer = { getPubKey: jest.fn(async () => "pk_test") };
+  const renderPage = () =>
+    render(
+      <SignerContext.Provider
+        value={{ signer, isLoggedIn: true, pubkey: "pk_test" } as any}
+      >
+        <NostrContext.Provider value={{ nostr: {} } as any}>
+          <OnboardingFirstProduct />
+        </NostrContext.Provider>
+      </SignerContext.Provider>
+    );
+
+  it("restores typed values after a remount and clears them on publish", async () => {
+    setRouter({ query: {} });
+    const user = userEvent.setup();
+    renderPage();
+    await user.type(screen.getByPlaceholderText(/Fresh farm eggs/i), "Honey");
+    await user.type(screen.getByPlaceholderText(/12\.50/i), "9");
+    cleanup();
+
+    renderPage();
+    expect(screen.getByPlaceholderText(/Fresh farm eggs/i)).toHaveValue(
+      "Honey"
+    );
+    expect(screen.getByPlaceholderText(/12\.50/i)).toHaveValue("9");
+
+    await user.click(screen.getByRole("button", { name: /Publish Product/i }));
+    await waitFor(() => {
+      expect(currentRouter.push).toHaveBeenCalledWith(
+        "/onboarding/stripe-connect"
+      );
+    });
+    expect(
+      localStorage.getItem("ss:onboarding-draft:product:pk_test")
+    ).toBeNull();
   });
 });

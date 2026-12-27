@@ -79,7 +79,7 @@ export default function SignInModal({
   const signUpRedirect = isCustomStall
     ? "/onboarding/market-profile?type=buyer"
     : sellerFlow
-      ? "/settings"
+      ? "/onboarding/shop-profile?type=seller"
       : "/marketplace";
   // Sign-ins skip onboarding entirely: the seller flow (main-site "Start
   // Selling") lands on settings so sellers manage their shop options; buyer
@@ -91,7 +91,7 @@ export default function SignInModal({
   // ("Create New Account" → /onboarding/new-account, and OAuth → external
   // redirect) both funnel through /onboarding/user-type afterward — except in
   // the seller flow, which threads flow=seller (mirroring OAuth) so
-  // new-account lands the seller on /settings directly. For custom-stall
+  // new-account starts the seller at stall setup. For custom-stall
   // sign-ups we can't route directly, so we leave a short-lived marker that
   // user-type reads to skip the role step and force a buyer.
   const markBuyerOnlySignup = () => {
@@ -223,7 +223,7 @@ export default function SignInModal({
   const startNewAccountCreation = () => {
     markBuyerOnlySignup();
     // Seller CTAs ("Start Selling") skip the buyer-oriented role picker and
-    // land on settings after key creation — mirror the OAuth flow=seller
+    // go to stall setup after key creation — mirror the OAuth flow=seller
     // threading so new-account knows where to send them.
     const flowParam = sellerFlow && !isCustomStall ? "?flow=seller" : "";
     router.push(`/onboarding/new-account${flowParam}`);
@@ -391,7 +391,8 @@ export default function SignInModal({
     // Use window.location.href to get the full URL including port
     const currentUrl = new URL(window.location.href);
     const redirectUri = `${currentUrl.protocol}//${currentUrl.host}/api/auth/oauth-callback`;
-    // Seller CTAs skip buyer onboarding and land on /settings after login;
+    // Seller CTAs skip buyer onboarding (new sellers go to stall setup,
+    // returning sellers to /settings);
     // thread that through the OAuth handshake (oauth-redirect allowlists it).
     const flowParam = sellerFlow && !isCustomStall ? "&flow=seller" : "";
     window.location.href = `/api/auth/oauth-redirect?provider=${provider}&redirect_uri=${encodeURIComponent(

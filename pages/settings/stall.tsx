@@ -9,6 +9,7 @@ import ShopProfileForm from "@/components/settings/shop-profile-form";
 import StallFeed from "@/components/stall/stall-feed";
 import StripeConnectBanner from "@/components/stripe-connect/StripeConnectBanner";
 import ProtectedRoute from "@/components/utility-components/protected-route";
+import OnboardingNextStep from "@/components/onboarding/onboarding-next-step";
 
 const TAB_IDS = ["storefront", "products"] as const;
 type MarketTabId = (typeof TAB_IDS)[number];
@@ -93,6 +94,7 @@ const StallManagementPage = () => {
         <div className="mx-auto w-full px-4 pb-2 lg:w-[90%] lg:max-w-[1600px]">
           <SettingsBreadCrumbs />
         </div>
+        <OnboardingNextStep />
         <div className="sticky inset-x-0 top-0 z-30 flex w-full translate-y-0 flex-col border-0 backdrop-blur-xl transition-all md:translate-y-0">
           <div className="w-full overflow-x-auto">
             <div className="mx-auto flex flex-row items-center justify-center px-4 lg:w-[90%] lg:max-w-[1600px]">

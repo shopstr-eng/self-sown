@@ -81,7 +81,7 @@ beforeEach(() => {
 });
 
 describe("oauth-success post-login routing", () => {
-  it("seller flow lands on /settings for a new user", async () => {
+  it("seller flow starts a new user at stall setup", async () => {
     const created = jest.fn();
     window.addEventListener("ss:seller-created", created);
     (setLocalStorageDataOnSignIn as jest.Mock).mockRejectedValueOnce(new Error("storage failed"));
@@ -94,7 +94,7 @@ describe("oauth-success post-login routing", () => {
     expect(created.mock.calls[0][0].detail).toBe("other_ai");
     window.removeEventListener("ss:seller-created", created);
     await waitFor(() => {
-      expect(currentRouter.replace).toHaveBeenCalledWith("/settings");
+      expect(currentRouter.replace).toHaveBeenCalledWith("/onboarding/shop-profile?type=seller");
     });
   });
 
@@ -131,7 +131,7 @@ describe("oauth-success post-login routing", () => {
     localStorage.setItem("buyerOnlySignup", String(Date.now()));
     await renderWithParams({ isNewUser: "true", flow: "seller" });
     await waitFor(() => {
-      expect(currentRouter.replace).toHaveBeenCalledWith("/settings");
+      expect(currentRouter.replace).toHaveBeenCalledWith("/onboarding/shop-profile?type=seller");
     });
   });
 });

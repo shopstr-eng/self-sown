@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -49,7 +49,8 @@ export default function EmailAuthScreen() {
 
       await saveSession(session);
       setLastUsedAuthMethod("email");
-      router.replace("/");
+      // New sellers start on stall basics.
+      router.replace((mode === "sign-up" ? "/storefront" : "/") as Href);
     } catch (caughtError) {
       setError(
         caughtError instanceof Error

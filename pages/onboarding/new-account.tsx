@@ -22,6 +22,7 @@ import { NostrSigner } from "@/utils/nostr/signers/nostr-signer";
 import { NostrNSecSigner } from "@/utils/nostr/signers/nostr-nsec-signer";
 import FailureModal from "../../components/utility-components/failure-modal";
 import { hasPendingImportDraft } from "@/utils/migrations/site-design";
+import OnboardingProgress from "@/components/onboarding/onboarding-progress";
 
 const Keys = () => {
   const router = useRouter();
@@ -50,7 +51,7 @@ const Keys = () => {
       router.replace("/settings/stall?tab=products&migrate=shopify");
     } else if (router.query.flow === "seller") {
       // Already-signed-in seller who clicked "Create New Account" from a
-      // seller CTA: same destination as a fresh seller-flow account.
+      // seller CTA: they skip onboarding and go to settings.
       router.replace("/settings");
     } else if (hasPendingImportDraft()) {
       // Already-signed-in user with an unsaved imported design draft: skip
@@ -128,18 +129,18 @@ const Keys = () => {
         router.push(
           plan
             ? `/onboarding/choose-plan?type=seller&migrate=shopify${planSuffix}`
-            : "/onboarding/market-profile?type=seller&migrate=shopify"
+            : "/onboarding/shop-profile?type=seller&migrate=shopify"
         );
       } else if (router.query.flow === "seller") {
         // Seller-flow sign-ups ("Start Selling" → "Create New Account") skip
         // the buyer-oriented role picker, mirroring the OAuth seller flow.
         // A plan deep-link (pricing-page "Start 30-Day Free Trial") still
         // needs the plan/checkout step, so route to choose-plan as an
-        // already-decided seller; otherwise land straight on settings.
+        // already-decided seller; otherwise go straight to stall setup.
         router.push(
           plan
             ? `/onboarding/choose-plan?type=seller${planSuffix}`
-            : "/settings"
+            : "/onboarding/shop-profile?type=seller"
         );
       } else {
         // Forward plan (paid-tier preselect) and preselect=seller (set by
@@ -173,9 +174,11 @@ const Keys = () => {
                 </h1>
               </div>
 
+              {directSeller && <OnboardingProgress current="account" />}
+
               <div className="mb-6 text-center">
                 <h2 className="mb-3 text-2xl font-bold text-black">
-                  Step 1: Account Creation
+                  Create Your Account
                 </h2>
                 <p className="text-black">
                   Enter a passphrase to make sure your data is secured. You can

@@ -105,6 +105,12 @@ import StorefrontPreviewPanel from "./storefront/storefront-preview-panel";
 import { sanitizeStorefrontConfigLinks } from "@/utils/storefront-links";
 import { isEscrowClientEnabled } from "@/utils/cashu/escrow-config";
 import {
+  clearDraft as clearOnboardingDraft,
+  markStepDone,
+  readDraft,
+  writeDraft,
+} from "@/utils/onboarding/storage";
+import {
   IMPORT_DESIGN_DRAFT_KEY,
   LEGACY_IMPORT_DESIGN_DRAFT_KEY,
   type ImportedStoreDesign,
@@ -806,6 +812,30 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
     }
   }, [userPubkey, signer]);
 
+  // Onboarding only: typed values survive a refresh. Re-applied after each
+  // late load so stored data never overwrites what the seller just typed.
+  useEffect(() => {
+    if (!isOnboarding || !userPubkey || isFetchingShop) return;
+    const draft = readDraft("stall", userPubkey);
+    if (draft?.name) setValue("name", draft.name);
+    if (draft?.email) setNotificationEmail(draft.email);
+  }, [
+    isOnboarding,
+    userPubkey,
+    isFetchingShop,
+    shopContext.shopData,
+    notificationEmail,
+    setValue,
+  ]);
+
+  const saveStallDraft = (field: "name" | "email", value: string) => {
+    if (!isOnboarding || !userPubkey) return;
+    writeDraft("stall", userPubkey, {
+      ...(readDraft("stall", userPubkey) as Record<string, string>),
+      [field]: value,
+    });
+  };
+
   const handleSaveSlug = async () => {
     if (!shopSlug || !userPubkey || !signer?.sign) return;
     setSlugStatus("saving");
@@ -1240,6 +1270,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
       signer!,
       JSON.stringify(transformedData)
     );
+    let emailSaved = true;
     if (isNewStall && saveConfirmed) stallSignupCompleted();
     shopContext.updateShopData({
       pubkey: userPubkey!,
@@ -1259,7 +1290,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
             "notification-email-write"
           )
         );
-        await fetch("/api/email/notification-email", {
+        const emailResponse = await fetch("/api/email/notification-email", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1269,7 +1300,9 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
             signedEvent,
           }),
         });
+        emailSaved = emailResponse?.ok !== false;
       } catch (e) {
+        emailSaved = false;
         console.error("Failed to save notification email:", e);
       }
     }
@@ -1278,6 +1311,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
     setIsSaved(true);
 
     if (isOnboarding) {
+      if (saveConfirmed) {
+        if (emailSaved) clearOnboardingDraft("stall", userPubkey!);
+        markStepDone(userPubkey!, "stall");
+      }
       // Advance to the first-product step, preserving the plan/migrate params
       // the page-level "Finish (or skip)" button carries.
       const params = new URLSearchParams();
@@ -1346,7 +1383,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
 
   return (
     <>
-      <div className="mx-auto mb-8 lg:max-w-[600px]">
+      {/* Onboarding asks only for a name and an email; the rest stays in settings. */}
+      <div
+        className={isOnboarding ? "hidden" : "mx-auto mb-8 lg:max-w-[600px]"}
+      >
         <div className="bg-primary-green relative flex h-48 items-center justify-center overflow-hidden rounded-xl border-3 border-black">
           {watchBanner ? (
             <img
@@ -1444,7 +1484,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                     isInvalid={isErrored}
                     errorMessage={errorMessage}
                     placeholder="Add your shop's name..."
-                    onChange={onChange}
+                    onChange={(e) => {
+                      onChange(e);
+                      saveStallDraft("name", e.target.value);
+                    }}
                     onBlur={onBlur}
                     value={value}
                   />
@@ -1456,6 +1499,12 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
           <div>
             <label className="mb-2 block text-base font-bold text-black">
               Notification Email
+              {isOnboarding && (
+                <span className="text-sm font-normal text-gray-500">
+                  {" "}
+                  (Optional)
+                </span>
+              )}
             </label>
             <Input
               classNames={{
@@ -1468,285 +1517,297 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
               type="email"
               placeholder="Email for order notifications..."
               value={notificationEmail}
-              onChange={(e) => setNotificationEmail(e.target.value)}
+              onChange={(e) => {
+                setNotificationEmail(e.target.value);
+                saveStallDraft("email", e.target.value);
+              }}
             />
             <p className="mt-1 text-xs text-gray-500">
               Receive email alerts when customers place orders
             </p>
           </div>
 
-          <TextAlertsSettings />
+          {!isOnboarding && (
+            <>
+              <TextAlertsSettings />
 
-          <div>
-            <label className="mb-2 block text-base font-bold text-black">
-              Free Shipping Threshold
-            </label>
-            <p className="mb-3 text-sm text-gray-500">
-              Set a minimum order amount to offer free shipping. When a buyer's
-              order total from your shop reaches this amount, shipping costs
-              will be waived.
-            </p>
-            <div className="flex gap-3">
-              <div className="flex-1">
-                <Input
-                  classNames={{
-                    inputWrapper:
-                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                    input: "text-base !text-black",
-                  }}
-                  variant="bordered"
-                  fullWidth={true}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="e.g. 50.00"
-                  value={freeShippingThreshold}
-                  onChange={(e) => setFreeShippingThreshold(e.target.value)}
-                />
-              </div>
-              <div className="w-32">
-                <Select
-                  classNames={{
-                    trigger:
-                      "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white",
-                    value: "text-base !text-black",
-                    popoverContent: "border-2 border-black rounded-lg bg-white",
-                    listbox: "!text-black",
-                  }}
-                  variant="bordered"
-                  selectedKeys={[freeShippingCurrency]}
-                  onChange={(e) => {
-                    if (e.target.value) setFreeShippingCurrency(e.target.value);
-                  }}
-                  aria-label="Currency"
-                >
-                  {CURRENCY_OPTIONS.map((currency) => (
-                    <SelectItem key={currency} className="text-black">
-                      {currency}
-                    </SelectItem>
-                  ))}
-                </Select>
-              </div>
-            </div>
-            {freeShippingThreshold && parseFloat(freeShippingThreshold) > 0 && (
-              <p className="mt-2 text-sm text-green-600">
-                Shoppers will get free shipping on orders of{" "}
-                {parseFloat(freeShippingThreshold).toFixed(2)}{" "}
-                {freeShippingCurrency} or more from your shop.
-              </p>
-            )}
-          </div>
-
-          {(() => {
-            const fiatMethods = userPubkey
-              ? Object.keys(
-                  profileContext.profileData.get(userPubkey)?.content
-                    ?.fiat_options || {}
-                ).map((key) => ({
-                  key,
-                  // "Apple Pay" here is a nominative payment-method label in a
-                  // settings form, not an advertising placement — exempt from
-                  // Apple's service-notice rule (registry + rationale:
-                  // __tests__/pages/apple-pay-marks.test.ts).
-                  label:
-                    (
-                      {
-                        cash: "Cash",
-                        venmo: "Venmo",
-                        zelle: "Zelle",
-                        cashapp: "Cash App",
-                        applepay: "Apple Pay",
-                        googlepay: "Google Pay",
-                        paypal: "PayPal",
-                      } as Record<string, string>
-                    )[key] || key,
-                }))
-              : [];
-            const availableMethods = [
-              { key: "bitcoin", label: "Bitcoin (Lightning / Cashu / NWC)" },
-              ...(hasStripeAccount
-                ? [{ key: "stripe", label: "Card (Stripe)" }]
-                : []),
-              ...fiatMethods,
-            ];
-            if (availableMethods.length <= 1) return null;
-            return (
               <div>
                 <label className="mb-2 block text-base font-bold text-black">
-                  Payment Method Discounts
+                  Free Shipping Threshold
                 </label>
                 <p className="mb-3 text-sm text-gray-500">
-                  Offer flat percentage discounts for specific payment methods.
-                  Shoppers will see the discounted price on each payment button
-                  at checkout.
+                  Set a minimum order amount to offer free shipping. When a
+                  buyer's order total from your shop reaches this amount,
+                  shipping costs will be waived.
                 </p>
-                <div className="space-y-3">
-                  {availableMethods.map((method) => (
-                    <div key={method.key} className="flex items-center gap-3">
-                      <span className="w-56 text-sm font-medium text-black">
-                        {method.label}
-                      </span>
-                      <div className="flex-1">
-                        <Input
-                          classNames={{
-                            inputWrapper:
-                              "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
-                            input: "text-base !text-black",
-                          }}
-                          variant="bordered"
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="0.1"
-                          placeholder="0"
-                          value={paymentMethodDiscounts[method.key] || ""}
-                          onChange={(e) => {
-                            setPaymentMethodDiscounts((prev) => ({
-                              ...prev,
-                              [method.key]: e.target.value,
-                            }));
-                          }}
-                          endContent={
-                            <span className="text-sm text-gray-500">%</span>
-                          }
-                        />
-                      </div>
-                    </div>
-                  ))}
+                <div className="flex gap-3">
+                  <div className="flex-1">
+                    <Input
+                      classNames={{
+                        inputWrapper:
+                          "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                        input: "text-base !text-black",
+                      }}
+                      variant="bordered"
+                      fullWidth={true}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="e.g. 50.00"
+                      value={freeShippingThreshold}
+                      onChange={(e) => setFreeShippingThreshold(e.target.value)}
+                    />
+                  </div>
+                  <div className="w-32">
+                    <Select
+                      classNames={{
+                        trigger:
+                          "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white",
+                        value: "text-base !text-black",
+                        popoverContent:
+                          "border-2 border-black rounded-lg bg-white",
+                        listbox: "!text-black",
+                      }}
+                      variant="bordered"
+                      selectedKeys={[freeShippingCurrency]}
+                      onChange={(e) => {
+                        if (e.target.value)
+                          setFreeShippingCurrency(e.target.value);
+                      }}
+                      aria-label="Currency"
+                    >
+                      {CURRENCY_OPTIONS.map((currency) => (
+                        <SelectItem key={currency} className="text-black">
+                          {currency}
+                        </SelectItem>
+                      ))}
+                    </Select>
+                  </div>
                 </div>
-                {Object.entries(paymentMethodDiscounts).some(
-                  ([, v]) => parseFloat(v) > 0
-                ) && (
-                  <p className="mt-2 text-sm text-green-600">
-                    Discounts will be shown to buyers on the payment buttons at
-                    checkout.
-                  </p>
-                )}
+                {freeShippingThreshold &&
+                  parseFloat(freeShippingThreshold) > 0 && (
+                    <p className="mt-2 text-sm text-green-600">
+                      Shoppers will get free shipping on orders of{" "}
+                      {parseFloat(freeShippingThreshold).toFixed(2)}{" "}
+                      {freeShippingCurrency} or more from your shop.
+                    </p>
+                  )}
               </div>
-            );
-          })()}
 
-          {shopSlug &&
-            (() => {
-              const fiatMethodCount = userPubkey
-                ? Object.keys(
-                    profileContext.profileData.get(userPubkey)?.content
-                      ?.fiat_options || {}
-                  ).length
-                : 0;
-              const hasOtherPaymentMethod =
-                hasStripeAccount || fiatMethodCount > 0;
-              const groupLabels: Record<StorefrontPaymentMethodGroup, string> =
-                {
-                  bitcoin: "Bitcoin (Lightning / Cashu / NWC)",
-                  card: "Card (Stripe / Square)",
-                  fiat: "Cash / Payment app",
-                };
-              const order = orderedPaymentMethodGroups(paymentMethodOrder);
-              const move = (index: number, dir: -1 | 1) => {
-                const target = index + dir;
-                if (target < 0 || target >= order.length) return;
-                const next = [...order];
-                [next[index], next[target]] = [next[target]!, next[index]!];
-                setPaymentMethodOrder(next);
-              };
-              return (
-                <div className="space-y-6">
+              {(() => {
+                const fiatMethods = userPubkey
+                  ? Object.keys(
+                      profileContext.profileData.get(userPubkey)?.content
+                        ?.fiat_options || {}
+                    ).map((key) => ({
+                      key,
+                      // "Apple Pay" here is a nominative payment-method label in a
+                      // settings form, not an advertising placement — exempt from
+                      // Apple's service-notice rule (registry + rationale:
+                      // __tests__/pages/apple-pay-marks.test.ts).
+                      label:
+                        (
+                          {
+                            cash: "Cash",
+                            venmo: "Venmo",
+                            zelle: "Zelle",
+                            cashapp: "Cash App",
+                            applepay: "Apple Pay",
+                            googlepay: "Google Pay",
+                            paypal: "PayPal",
+                          } as Record<string, string>
+                        )[key] || key,
+                    }))
+                  : [];
+                const availableMethods = [
+                  {
+                    key: "bitcoin",
+                    label: "Bitcoin (Lightning / Cashu / NWC)",
+                  },
+                  ...(hasStripeAccount
+                    ? [{ key: "stripe", label: "Card (Stripe)" }]
+                    : []),
+                  ...fiatMethods,
+                ];
+                if (availableMethods.length <= 1) return null;
+                return (
                   <div>
                     <label className="mb-2 block text-base font-bold text-black">
-                      Checkout Button Order
+                      Payment Method Discounts
                     </label>
                     <p className="mb-3 text-sm text-gray-500">
-                      Choose the order buyers see the payment buttons at
-                      checkout. The group at the top shows first.
+                      Offer flat percentage discounts for specific payment
+                      methods. Shoppers will see the discounted price on each
+                      payment button at checkout.
                     </p>
-                    <div className="space-y-2">
-                      {order.map((group, index) => (
+                    <div className="space-y-3">
+                      {availableMethods.map((method) => (
                         <div
-                          key={group}
-                          className="flex items-center gap-3 rounded-lg border-3 border-black bg-white p-3"
+                          key={method.key}
+                          className="flex items-center gap-3"
                         >
-                          <span className="flex-1 text-sm font-medium text-black">
-                            {index + 1}. {groupLabels[group]}
+                          <span className="w-56 text-sm font-medium text-black">
+                            {method.label}
                           </span>
-                          <button
-                            type="button"
-                            aria-label={`Move ${groupLabels[group]} up`}
-                            disabled={index === 0}
-                            onClick={() => move(index, -1)}
-                            className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-black bg-white text-lg font-bold text-black disabled:cursor-not-allowed disabled:opacity-30"
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Move ${groupLabels[group]} down`}
-                            disabled={index === order.length - 1}
-                            onClick={() => move(index, 1)}
-                            className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-black bg-white text-lg font-bold text-black disabled:cursor-not-allowed disabled:opacity-30"
-                          >
-                            ↓
-                          </button>
+                          <div className="flex-1">
+                            <Input
+                              classNames={{
+                                inputWrapper:
+                                  "border-3 border-black rounded-lg bg-white shadow-none hover:bg-white data-[hover=true]:bg-white group-data-[focus=true]:border-4 group-data-[focus=true]:border-black",
+                                input: "text-base !text-black",
+                              }}
+                              variant="bordered"
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="0.1"
+                              placeholder="0"
+                              value={paymentMethodDiscounts[method.key] || ""}
+                              onChange={(e) => {
+                                setPaymentMethodDiscounts((prev) => ({
+                                  ...prev,
+                                  [method.key]: e.target.value,
+                                }));
+                              }}
+                              endContent={
+                                <span className="text-sm text-gray-500">%</span>
+                              }
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                      <input
-                        type="checkbox"
-                        checked={hasOtherPaymentMethod ? acceptBitcoin : true}
-                        disabled={!hasOtherPaymentMethod}
-                        onChange={(e) => setAcceptBitcoin(e.target.checked)}
-                        className="ss-toggle h-4 w-4 rounded border-gray-300 disabled:opacity-50"
-                      />
-                      Accept Bitcoin payments
-                    </label>
-                    <p className="ml-7 text-sm text-gray-500">
-                      Shows the Lightning, Cashu, and NWC buttons at checkout.
-                      {!hasOtherPaymentMethod && (
-                        <span className="mt-1 block">
-                          To turn Bitcoin off, first add a card (Stripe) or a
-                          cash / payment-app method — otherwise buyers would
-                          have no way to pay.
-                        </span>
-                      )}
-                    </p>
-                  </div>
-
-                  {isEscrowClientEnabled() && (
-                    <div>
-                      <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
-                        <input
-                          type="checkbox"
-                          checked={acceptsEscrow}
-                          onChange={(e) => setAcceptsEscrow(e.target.checked)}
-                          className="ss-toggle h-4 w-4 rounded border-gray-300"
-                        />
-                        Accept escrow payments
-                      </label>
-                      <p className="ml-7 text-sm text-gray-500">
-                        Lets buyers lock their Cashu payment in escrow: funds
-                        are released to you when the order completes, and the
-                        buyer can reclaim them after the lock expires if it
-                        never does.
+                    {Object.entries(paymentMethodDiscounts).some(
+                      ([, v]) => parseFloat(v) > 0
+                    ) && (
+                      <p className="mt-2 text-sm text-green-600">
+                        Discounts will be shown to buyers on the payment buttons
+                        at checkout.
                       </p>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+                    )}
+                  </div>
+                );
+              })()}
 
-          {isOnboarding && (
-            <div className="rounded-lg border-3 border-black bg-gray-50 p-4">
-              <p className="text-sm text-gray-600">
-                <span className="font-bold text-black">
-                  Custom storefront & page settings
-                </span>{" "}
-                are available after onboarding in your shop settings.
-              </p>
-            </div>
+              {shopSlug &&
+                (() => {
+                  const fiatMethodCount = userPubkey
+                    ? Object.keys(
+                        profileContext.profileData.get(userPubkey)?.content
+                          ?.fiat_options || {}
+                      ).length
+                    : 0;
+                  const hasOtherPaymentMethod =
+                    hasStripeAccount || fiatMethodCount > 0;
+                  const groupLabels: Record<
+                    StorefrontPaymentMethodGroup,
+                    string
+                  > = {
+                    bitcoin: "Bitcoin (Lightning / Cashu / NWC)",
+                    card: "Card (Stripe / Square)",
+                    fiat: "Cash / Payment app",
+                  };
+                  const order = orderedPaymentMethodGroups(paymentMethodOrder);
+                  const move = (index: number, dir: -1 | 1) => {
+                    const target = index + dir;
+                    if (target < 0 || target >= order.length) return;
+                    const next = [...order];
+                    [next[index], next[target]] = [next[target]!, next[index]!];
+                    setPaymentMethodOrder(next);
+                  };
+                  return (
+                    <div className="space-y-6">
+                      <div>
+                        <label className="mb-2 block text-base font-bold text-black">
+                          Checkout Button Order
+                        </label>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Choose the order buyers see the payment buttons at
+                          checkout. The group at the top shows first.
+                        </p>
+                        <div className="space-y-2">
+                          {order.map((group, index) => (
+                            <div
+                              key={group}
+                              className="flex items-center gap-3 rounded-lg border-3 border-black bg-white p-3"
+                            >
+                              <span className="flex-1 text-sm font-medium text-black">
+                                {index + 1}. {groupLabels[group]}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Move ${groupLabels[group]} up`}
+                                disabled={index === 0}
+                                onClick={() => move(index, -1)}
+                                className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-black bg-white text-lg font-bold text-black disabled:cursor-not-allowed disabled:opacity-30"
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Move ${groupLabels[group]} down`}
+                                disabled={index === order.length - 1}
+                                onClick={() => move(index, 1)}
+                                className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-black bg-white text-lg font-bold text-black disabled:cursor-not-allowed disabled:opacity-30"
+                              >
+                                ↓
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                          <input
+                            type="checkbox"
+                            checked={
+                              hasOtherPaymentMethod ? acceptBitcoin : true
+                            }
+                            disabled={!hasOtherPaymentMethod}
+                            onChange={(e) => setAcceptBitcoin(e.target.checked)}
+                            className="ss-toggle h-4 w-4 rounded border-gray-300 disabled:opacity-50"
+                          />
+                          Accept Bitcoin payments
+                        </label>
+                        <p className="ml-7 text-sm text-gray-500">
+                          Shows the Lightning, Cashu, and NWC buttons at
+                          checkout.
+                          {!hasOtherPaymentMethod && (
+                            <span className="mt-1 block">
+                              To turn Bitcoin off, first add a card (Stripe) or
+                              a cash / payment-app method — otherwise buyers
+                              would have no way to pay.
+                            </span>
+                          )}
+                        </p>
+                      </div>
+
+                      {isEscrowClientEnabled() && (
+                        <div>
+                          <label className="mb-2 flex items-center gap-3 text-base font-bold text-black">
+                            <input
+                              type="checkbox"
+                              checked={acceptsEscrow}
+                              onChange={(e) =>
+                                setAcceptsEscrow(e.target.checked)
+                              }
+                              className="ss-toggle h-4 w-4 rounded border-gray-300"
+                            />
+                            Accept escrow payments
+                          </label>
+                          <p className="ml-7 text-sm text-gray-500">
+                            Lets buyers lock their Cashu payment in escrow:
+                            funds are released to you when the order completes,
+                            and the buyer can reclaim them after the lock
+                            expires if it never does.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+            </>
           )}
         </div>
 
@@ -4350,7 +4411,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
             )}
           </Button>
 
-          {shopSlug && (
+          {!isOnboarding && shopSlug && (
             <div className="mt-6 border-t-2 border-dashed border-gray-300 pt-4">
               <Dropdown
                 placement="top-start"

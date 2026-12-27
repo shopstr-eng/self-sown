@@ -3,8 +3,9 @@ import { useRouter } from "next/router";
 import { stallSignupStarted } from "@/components/analytics/seller-source";
 import { Card, CardBody, Button, Image } from "@heroui/react";
 import { ArrowLeftEndOnRectangleIcon } from "@heroicons/react/24/outline";
-import { BLUEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
+import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import ShopProfileForm from "@/components/settings/shop-profile-form";
+import OnboardingProgress from "@/components/onboarding/onboarding-progress";
 
 const OnboardingShopProfile = () => {
   const router = useRouter();
@@ -41,20 +42,18 @@ const OnboardingShopProfile = () => {
                 Self-sown
               </h1>
             </div>
+            <OnboardingProgress current="stall" />
             <div className="mb-6 text-center">
-              <h2 className="mb-3 text-2xl font-bold text-black">
-                Step {plan ? 5 : 4}: Set Up Your Stall
+              <h2 className="text-2xl font-bold text-black">
+                Set Up Your Stall
               </h2>
-              <p className="font-medium text-black">
-                Set up your shop details or skip this step to finish onboarding.
-              </p>
             </div>
 
             <ShopProfileForm isOnboarding={true} />
 
             <div className="mt-6 flex justify-center">
-              <Button className={BLUEBUTTONCLASSNAMES} onClick={handleFinish}>
-                Finish (or skip){" "}
+              <Button className={WHITEBUTTONCLASSNAMES} onClick={handleFinish}>
+                Skip for Now{" "}
                 <ArrowLeftEndOnRectangleIcon className="ml-1 h-5 w-5" />
               </Button>
             </div>

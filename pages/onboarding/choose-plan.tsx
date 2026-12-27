@@ -8,6 +8,7 @@ import {
 import { BLUEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { joinClassNames } from "@/utils/class-names";
 import ProCheckout from "@/components/pro/pro-checkout";
+import OnboardingProgress from "@/components/onboarding/onboarding-progress";
 import { FREE_FEATURES, PRO_FEATURES } from "@/components/pro/plan-features";
 
 const OnboardingChoosePlan = () => {
@@ -50,7 +51,7 @@ const OnboardingChoosePlan = () => {
   };
 
   const continueWith = (plan: "free" | "pro") => {
-    router.push(`/onboarding/market-profile${buildQuery(plan)}`);
+    router.push(`/onboarding/shop-profile${buildQuery(plan)}`);
   };
 
   return (
@@ -70,9 +71,10 @@ const OnboardingChoosePlan = () => {
                 Self-sown
               </h1>
             </div>
+            <OnboardingProgress current="plan" />
             <div className="mb-8 text-center">
               <h2 className="mb-3 text-2xl font-bold text-black">
-                Step 3: Choose Your Plan
+                Choose Your Plan
               </h2>
               <p className="font-medium text-black">
                 Start free and upgrade anytime, or try Herd free for 30 days to

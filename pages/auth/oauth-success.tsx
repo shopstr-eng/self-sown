@@ -86,7 +86,8 @@ export default function OAuthSuccess() {
       localStorage.setItem("authProvider", credentials.provider);
       if (credentials.email) localStorage.setItem("authEmail", credentials.email);
       else localStorage.removeItem("authEmail");
-      const destination = credentials.flow === "seller" ? "/settings"
+      const destination = credentials.flow === "seller"
+        ? credentials.isNewUser ? "/onboarding/shop-profile?type=seller" : "/settings"
         : credentials.isNewUser && localStorage.getItem("buyerOnlySignup") !== null
           ? "/onboarding/user-type" : "/marketplace";
       if (credentials.isNewUser && credentials.flow === "seller") {
