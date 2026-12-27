@@ -18,3 +18,8 @@ Source: https://x.com/gkurttech/status/2137095387035128179. Also recorded in rep
 
 **Why:** the user asked for these to guide all future changes. SEO/AEO copy and marketing pages are never edited for them.
 **How to apply:** check every UI change. Dates and prices go through the shared web date and price formatters, not ad-hoc toLocale calls.
+
+**Current scoped exception:** Keep the mobile Assistant tab's `sparkles` / `sparkles-outline` icon for now because it identifies that AI feature.
+
+**Why:** the user explicitly chose to retain this specific icon despite the general no-sparkles rule.
+**How to apply:** preserve this tab icon unless the user asks to change it; do not extend the exception to other screens.
