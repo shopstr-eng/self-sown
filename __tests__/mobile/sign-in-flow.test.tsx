@@ -21,12 +21,16 @@ jest.mock(
       create: (styles: unknown) => styles,
       flatten: (styles: unknown) => styles,
     },
+    Image: "Image",
     BackHandler: {
       addEventListener: jest.fn(() => ({ remove: mockBackRemove })),
     },
   }),
   { virtual: true }
 );
+jest.mock("react-native-svg", () => ({ SvgXml: "SvgXml" }), {
+  virtual: true,
+});
 const mockSaveSession = jest.fn();
 const mockSetLastUsed = jest.fn();
 jest.mock(
@@ -69,7 +73,13 @@ jest.mock(
       SellerCard: ({ children }: any) =>
         React.createElement("View", null, children),
       ScreenTitle: ({ title }: any) => React.createElement("Text", null, title),
-      ActionButton: ({ label, onPress, disabled, variant = "primary" }: any) =>
+      ActionButton: ({
+        label,
+        onPress,
+        disabled,
+        variant = "primary",
+        leadingIcon,
+      }: any) =>
         React.createElement(
           "View",
           {
@@ -79,6 +89,7 @@ jest.mock(
             disabled,
             variant,
           },
+          leadingIcon,
           React.createElement("Text", null, label)
         ),
     };
@@ -117,6 +128,16 @@ it("uses one primary sign-in method and keeps other providers secondary", async 
   expect(screen.getByLabelText("Sign in with Apple").props.variant).toBe(
     "secondary"
   );
+});
+
+it("uses the web brand marks on the shared sign-in and sign-up buttons", async () => {
+  const screen = await render(<SignIn />);
+  expect(screen.getByTestId("google-logo")).toBeTruthy();
+  expect(screen.getByTestId("apple-logo")).toBeTruthy();
+
+  await fireEvent.press(screen.getByText("New here? Sign up"));
+  expect(screen.getByTestId("google-logo")).toBeTruthy();
+  expect(screen.getByTestId("apple-logo")).toBeTruthy();
 });
 
 it("preserves sign-up mode through the Nostr submenu and email navigation", async () => {

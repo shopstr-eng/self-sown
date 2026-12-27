@@ -1,4 +1,4 @@
-import { useContext, type PropsWithChildren } from "react";
+import { useContext, type PropsWithChildren, type ReactNode } from "react";
 import { CatalogAppearance, catalogTheme } from "./catalog-appearance";
 import {
   ActivityIndicator,
@@ -166,12 +166,14 @@ export function SellerField({
 export function ActionButton({
   label,
   onPress,
+  leadingIcon,
   variant = "primary",
   disabled = false,
   loading = false,
 }: {
   label: string;
   onPress: () => void;
+  leadingIcon?: ReactNode;
   variant?: "primary" | "secondary";
   disabled?: boolean;
   loading?: boolean;
@@ -208,17 +210,22 @@ export function ActionButton({
           }
         />
       ) : (
-        <Text
-          style={[
-            styles.buttonLabel,
-            isPrimary ? styles.buttonLabelPrimary : styles.buttonLabelSecondary,
-            catalog && {
-              color: isPrimary ? catalogTheme.surface : catalogTheme.text,
-            },
-          ]}
-        >
-          {label}
-        </Text>
+        <View style={styles.buttonContent}>
+          {leadingIcon}
+          <Text
+            style={[
+              styles.buttonLabel,
+              isPrimary
+                ? styles.buttonLabelPrimary
+                : styles.buttonLabelSecondary,
+              catalog && {
+                color: isPrimary ? catalogTheme.surface : catalogTheme.text,
+              },
+            ]}
+          >
+            {label}
+          </Text>
+        </View>
       )}
     </Pressable>
   );
@@ -344,6 +351,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     ...neoShadow,
+  },
+  buttonContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
   },
   buttonPrimary: {
     backgroundColor: sellerThemeTokens.primary,
