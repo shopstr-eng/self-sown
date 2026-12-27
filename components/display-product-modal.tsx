@@ -1,3 +1,5 @@
+import { formatDate } from "@/utils/format-date";
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useContext, useEffect, useState } from "react";
 import { trackEvent } from "@/utils/analytics";
 import {
@@ -92,8 +94,11 @@ export default function DisplayProductModal({
   const displayDate = (timestamp: number): [string, string] => {
     if (timestamp == 0 || !timestamp) return ["", ""];
     const d = new Date(timestamp * 1000);
-    const dateString = d.toLocaleString().split(",")[0]!.trim();
-    const timeString = d.toLocaleString().split(",")[1]!.trim();
+    const dateString = formatDate(d);
+    const timeString = d.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
     return [dateString, timeString];
   };
 
@@ -180,8 +185,7 @@ export default function DisplayProductModal({
               </h2>
               {productData.expiration && (
                 <p className="text-sm text-gray-500">
-                  Valid until:{" "}
-                  {new Date(productData.expiration * 1000).toLocaleDateString()}
+                  Valid until: {formatDate(productData.expiration * 1000)}
                 </p>
               )}
               <div>
@@ -313,7 +317,8 @@ export default function DisplayProductModal({
                     .sort((a, b) => a[0] - b[0])
                     .map(([units, price]) => (
                       <span key={units} className="mr-4 mb-2 text-black">
-                        {units} units: {price} {productData.currency}
+                        {units} units:{" "}
+                        {formatWithCommas(Number(price), productData.currency)}
                       </span>
                     ))}
                 </div>
@@ -336,7 +341,7 @@ export default function DisplayProductModal({
                           .sort((a, b) => a[0] - b[0])
                           .map(
                             ([units, price]) =>
-                              `${units} units: ${price} ${productData.currency}`
+                              `${units} units: ${formatWithCommas(Number(price), productData.currency)}`
                           )
                           .join(", ")}
                       </span>

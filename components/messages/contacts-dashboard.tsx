@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/utils/format-date";
 import {
   ArrowDownTrayIcon,
   ArrowPathIcon,
@@ -32,13 +33,7 @@ function sourceLabel(source: ContactSource): string {
 
 function formatDate(value: string): string {
   try {
-    return new Date(value).toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatDateTime(value);
   } catch {
     return value;
   }

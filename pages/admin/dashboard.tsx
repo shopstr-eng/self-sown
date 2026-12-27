@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/utils/format-date";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import ProtectedRoute from "@/components/utility-components/protected-route";
@@ -349,7 +350,7 @@ function AdminDomainsInner() {
                   </p>
                   <p className="text-xs text-gray-500">
                     {d.domainType} → /stall/{d.shopSlug} · submitted{" "}
-                    {new Date(d.createdAt).toLocaleString()}
+                    {formatDateTime(d.createdAt)}
                   </p>
                   <p className="mt-1 font-mono text-xs break-all text-gray-400">
                     Seller: {d.pubkey}

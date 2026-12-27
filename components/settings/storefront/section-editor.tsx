@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import {
   HandThumbDownIcon,
   HandThumbUpIcon,
@@ -962,7 +963,10 @@ export default function SectionEditor({
                     >
                       {sellerProducts.map((p) => (
                         <SelectItem key={p.id} className="text-black">
-                          {p.title} {p.price ? `($${p.price})` : ""}
+                          {p.title}{" "}
+                          {p.price
+                            ? `(${formatWithCommas(Number(p.price), p.currency)})`
+                            : ""}
                         </SelectItem>
                       ))}
                     </Select>
@@ -2967,7 +2971,9 @@ function ProductOrderList({
               </span>
             )}
             <span className="text-xs text-gray-500">
-              {product.price ? `$${product.price}` : ""}
+              {product.price
+                ? formatWithCommas(Number(product.price), product.currency)
+                : ""}
             </span>
           </div>
         );

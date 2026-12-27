@@ -76,7 +76,7 @@ const OnboardingChoosePlan = () => {
               </h2>
               <p className="font-medium text-black">
                 Start free and upgrade anytime, or try Herd free for 30 days to
-                unlock everything from day one, with no payment required. Prefer
+                get every feature from day one, with no payment required. Prefer
                 to pay once? Choose Wrangler for lifetime access.
               </p>
             </div>

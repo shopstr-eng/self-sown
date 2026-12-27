@@ -1,3 +1,5 @@
+import { formatDate } from "@/utils/format-date";
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { GetServerSideProps } from "next";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
@@ -76,7 +78,7 @@ function formatAmount(amountSmallest: string, currency: string): string {
   if (currency.toLowerCase() === "sats") {
     return `${n.toLocaleString()} sats`;
   }
-  return `${(n / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  return formatWithCommas(n / 100, currency);
 }
 
 function describeBuyerDiscount(c: SelfCode): string {
@@ -474,7 +476,7 @@ export default function AffiliateClaimPage({ token, initial }: Props) {
                 {stats.payouts.map((p) => (
                   <tr key={p.id} className="border-t border-gray-100">
                     <td className="py-1 text-gray-700">
-                      {new Date(p.paid_at).toLocaleDateString()}
+                      {formatDate(p.paid_at)}
                     </td>
                     <td className="py-1 text-gray-700">{p.method}</td>
                     <td className="py-1 text-gray-700">

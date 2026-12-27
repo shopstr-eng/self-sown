@@ -53,7 +53,7 @@ const AddressesSettingsPage = () => {
   return (
     <ProtectedRoute>
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full min-w-0 px-4 lg:w-1/2 xl:w-2/5">
+        <div className="mx-auto w-full max-w-3xl min-w-0 px-4">
           <SettingsBreadCrumbs />
 
           <div className="mb-8">

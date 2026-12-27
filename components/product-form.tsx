@@ -1229,7 +1229,7 @@ export default function ProductForm({
 
               <FileUploaderButton
                 isProductUpload={true}
-                className="mb-4 w-full rounded-md border-2 border-black bg-blue-400 py-4 text-base font-bold text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                className="mb-4 w-full rounded-md border-2 border-black bg-white py-4 text-base font-bold text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                 imgCallbackOnUpload={(imgUrl) => {
                   if (imgUrl && imgUrl.length > 0) {
                     setImageError(null);

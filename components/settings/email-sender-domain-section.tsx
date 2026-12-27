@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/utils/format-date";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { createSellerActionAuthEventTemplate } from "@self-sown/nostr";
@@ -364,7 +365,7 @@ export default function EmailSenderDomainSection() {
                 {record.domain}
               </p>
               <p className="text-xs text-gray-500">
-                Added {new Date(record.createdAt).toLocaleString()}
+                Added {formatDateTime(record.createdAt)}
               </p>
             </div>
             <span

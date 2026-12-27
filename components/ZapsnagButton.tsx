@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { BoltIcon } from "@heroicons/react/24/outline";
 import { useState, useContext, useEffect } from "react";
 import {
@@ -321,7 +322,7 @@ export default function ZapsnagButton({ product }: { product: ProductData }) {
             ? "Sold Out"
             : remaining !== null
               ? `Zap to Buy (${remaining} left)`
-              : `Zap to Buy (${product.price} ${product.currency || "sats"})`}
+              : `Zap to Buy (${formatWithCommas(Number(product.price), product.currency || "sats")})`}
       </Button>
 
       <Modal isOpen={isOpen} onClose={onClose} size="2xl">
@@ -415,7 +416,11 @@ export default function ZapsnagButton({ product }: { product: ProductData }) {
             </div>
 
             <div className="py-6 text-center text-xl font-bold">
-              Total: {product.price} {product.currency || "sats"}
+              Total:{" "}
+              {formatWithCommas(
+                Number(product.price),
+                product.currency || "sats"
+              )}
             </div>
 
             <Button

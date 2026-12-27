@@ -27,7 +27,7 @@ describe("parseCommunityEvent", () => {
     expect(result).not.toBeNull();
     expect(result?.name).toBe("test-community");
     expect(result?.description).toBe("");
-    expect(result?.image).toBe("https://robohash.org/test-id");
+    expect(result?.image).toBe("/no-image-placeholder.png");
     expect(result?.moderators).toEqual(["creator-pubkey"]);
     expect(result?.relays.all).toEqual([]);
     expect(result?.relaysList).toBeUndefined();

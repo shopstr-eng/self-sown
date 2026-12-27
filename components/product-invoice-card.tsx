@@ -1,3 +1,4 @@
+import { formatDate } from "@/utils/format-date";
 import {
   ArrowLeftIcon,
   ArrowPathIcon,
@@ -3513,7 +3514,7 @@ export default function ProductInvoiceCard({
               " on Self-sown. The funds are locked in escrow " +
               escrowId +
               " until " +
-              new Date(escrowExpiresAt * 1000).toLocaleDateString() +
+              formatDate(escrowExpiresAt * 1000) +
               "; they are released to you when the order completes, otherwise the buyer can reclaim them after that date."
             : "This is a Cashu token payment from " +
               (userNPub || "a guest buyer") +

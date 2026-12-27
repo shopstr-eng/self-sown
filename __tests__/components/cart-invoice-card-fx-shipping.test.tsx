@@ -253,7 +253,7 @@ describe("CartInvoiceCard shipping FX conversion", () => {
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("10.00 USD");
+      expect(totalRow).toHaveTextContent("$10.00");
     });
     // The raw-foreign-amount regression would show $38,010.00 — assert it does
     // NOT, proving shipping degraded to 0.
@@ -271,7 +271,7 @@ describe("CartInvoiceCard shipping FX conversion", () => {
 
     // The card button surfaces the same degraded USD total — no NaN, no crash.
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("10.00 USD");
+    expect(cardButton).toHaveTextContent("$10.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -288,13 +288,13 @@ describe("CartInvoiceCard shipping FX conversion", () => {
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("25.00 USD");
+      expect(totalRow).toHaveTextContent("$25.00");
     });
     expect(totalRow).toHaveTextContent("39,000 sats");
     expect(totalRow.textContent ?? "").not.toMatch(/NaN/);
 
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("25.00 USD");
+    expect(cardButton).toHaveTextContent("$25.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -371,7 +371,7 @@ describe("CartInvoiceCard consolidated multi-product shipping FX conversion", ()
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("20.00 USD");
+      expect(totalRow).toHaveTextContent("$20.00");
     });
     // The raw-foreign-amount regression would show $38,020.00 — assert it does
     // NOT, proving consolidated shipping degraded to 0.
@@ -389,7 +389,7 @@ describe("CartInvoiceCard consolidated multi-product shipping FX conversion", ()
     });
 
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("20.00 USD");
+    expect(cardButton).toHaveTextContent("$20.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -406,13 +406,13 @@ describe("CartInvoiceCard consolidated multi-product shipping FX conversion", ()
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("35.00 USD");
+      expect(totalRow).toHaveTextContent("$35.00");
     });
     expect(totalRow).toHaveTextContent("40,000 sats");
     expect(totalRow.textContent ?? "").not.toMatch(/NaN/);
 
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("35.00 USD");
+    expect(cardButton).toHaveTextContent("$35.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -456,7 +456,7 @@ describe("CartInvoiceCard combined (mixed delivery) shipping FX conversion", () 
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("20.00 USD");
+      expect(totalRow).toHaveTextContent("$20.00");
     });
     expect(totalRow.textContent ?? "").not.toMatch(/38,020/);
     expect(totalRow.textContent ?? "").not.toMatch(/NaN/);
@@ -469,7 +469,7 @@ describe("CartInvoiceCard combined (mixed delivery) shipping FX conversion", () 
     });
 
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("20.00 USD");
+    expect(cardButton).toHaveTextContent("$20.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -486,13 +486,13 @@ describe("CartInvoiceCard combined (mixed delivery) shipping FX conversion", () 
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("35.00 USD");
+      expect(totalRow).toHaveTextContent("$35.00");
     });
     expect(totalRow).toHaveTextContent("40,000 sats");
     expect(totalRow.textContent ?? "").not.toMatch(/NaN/);
 
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("35.00 USD");
+    expect(cardButton).toHaveTextContent("$35.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -586,7 +586,7 @@ describe("CartInvoiceCard combined cart pickup shipping parity (fiat vs sats)", 
     // $58.00. The pickup seller's $50 is excluded. The pre-fix bug would have
     // produced $108.00 ($20 + $38 + $50).
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("58.00 USD");
+      expect(totalRow).toHaveTextContent("$58.00");
     });
     expect(totalRow.textContent ?? "").not.toMatch(/108/);
     expect(totalRow.textContent ?? "").not.toMatch(/NaN/);
@@ -599,7 +599,7 @@ describe("CartInvoiceCard combined cart pickup shipping parity (fiat vs sats)", 
 
     // The card-payment button surfaces the same parity'd fiat total.
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("58.00 USD");
+    expect(cardButton).toHaveTextContent("$58.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -687,7 +687,7 @@ describe("CartInvoiceCard combined cart pickup preference shipping parity", () =
     // product's shipping. Fiat = $20 items + $38 shipping = $58.00; sats =
     // 2,000 items + 38,000 shipping = 40,000.
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("58.00 USD");
+      expect(totalRow).toHaveTextContent("$58.00");
     });
     await waitFor(() => {
       expect(totalRow).toHaveTextContent("40,000 sats");
@@ -706,7 +706,7 @@ describe("CartInvoiceCard combined cart pickup preference shipping parity", () =
     // to the $20 items, sats back to the 2,000 items. The pre-fix sats path
     // would stay at 40,000 (and fiat at $58) — assert neither lingers.
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("20.00 USD");
+      expect(totalRow).toHaveTextContent("$20.00");
     });
     await waitFor(() => {
       expect(totalRow).toHaveTextContent("2,000 sats");
@@ -717,7 +717,7 @@ describe("CartInvoiceCard combined cart pickup preference shipping parity", () =
 
     // The card-payment button surfaces the same no-shipping fiat total.
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("20.00 USD");
+    expect(cardButton).toHaveTextContent("$20.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -756,7 +756,7 @@ describe("CartInvoiceCard combined cart pickup→shipping round-trip parity", ()
     // product's shipping. Fiat = $20 items + $38 shipping = $58.00; sats =
     // 2,000 items + 38,000 shipping = 40,000.
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("58.00 USD");
+      expect(totalRow).toHaveTextContent("$58.00");
     });
     await waitFor(() => {
       expect(totalRow).toHaveTextContent("40,000 sats");
@@ -771,7 +771,7 @@ describe("CartInvoiceCard combined cart pickup→shipping round-trip parity", ()
     fireEvent.click(pickupButton as HTMLButtonElement);
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("20.00 USD");
+      expect(totalRow).toHaveTextContent("$20.00");
     });
     await waitFor(() => {
       expect(totalRow).toHaveTextContent("2,000 sats");
@@ -791,7 +791,7 @@ describe("CartInvoiceCard combined cart pickup→shipping round-trip parity", ()
     // sats back to 2,000 items + 38,000 shipping = 40,000. A regression would
     // leave fiat at $20.00 and sats at 2,000 (shipping silently dropped).
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("58.00 USD");
+      expect(totalRow).toHaveTextContent("$58.00");
     });
     await waitFor(() => {
       expect(totalRow).toHaveTextContent("40,000 sats");
@@ -800,7 +800,7 @@ describe("CartInvoiceCard combined cart pickup→shipping round-trip parity", ()
 
     // The card-payment button surfaces the same re-added-shipping fiat total.
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("58.00 USD");
+    expect(cardButton).toHaveTextContent("$58.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });

@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useContext, useEffect, useMemo, useState, useRef, useId } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
@@ -1217,10 +1218,19 @@ export default function Component() {
                                   <div className="flex flex-col items-end">
                                     <p className="text-lg font-bold">
                                       {product.bulkPrice !== undefined
-                                        ? `${product.bulkPrice} ${product.currency}`
+                                        ? formatWithCommas(
+                                            Number(product.bulkPrice),
+                                            product.currency
+                                          )
                                         : product.volumePrice !== undefined
-                                          ? `${product.volumePrice} ${product.currency}`
-                                          : `${product.price} ${product.currency}`}
+                                          ? formatWithCommas(
+                                              Number(product.volumePrice),
+                                              product.currency
+                                            )
+                                          : formatWithCommas(
+                                              Number(product.price),
+                                              product.currency
+                                            )}
                                     </p>
                                     {product.currency.toLowerCase() !==
                                       "sats" &&
@@ -1565,8 +1575,15 @@ export default function Component() {
                               </div>
                               <div className="mt-2 flex items-center justify-between">
                                 <p className="text-xs text-gray-500">
-                                  {sellerSubtotal.toFixed(2)} /{" "}
-                                  {threshold.toFixed(2)} {thresholdCurrency}
+                                  {formatWithCommas(
+                                    sellerSubtotal,
+                                    thresholdCurrency
+                                  )}{" "}
+                                  /{" "}
+                                  {formatWithCommas(
+                                    threshold,
+                                    thresholdCurrency
+                                  )}
                                 </p>
                                 {!isFreeShipping && (
                                   <Button
@@ -1649,7 +1666,10 @@ export default function Component() {
                       cartCurrency.toLowerCase() !== "sats" &&
                       cartCurrency.toLowerCase() !== "sat" ? (
                         <>
-                          {subtotalNative} {cartCurrency}
+                          {formatWithCommas(
+                            Number(subtotalNative),
+                            cartCurrency
+                          )}
                           <span className="ml-2 text-base font-normal text-gray-500">
                             ≈ {subtotal} sats
                           </span>

@@ -1,3 +1,4 @@
+import { formatDate as formatShortDate } from "@/utils/format-date";
 import { joinClassNames } from "@/utils/class-names";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
@@ -34,11 +35,7 @@ function formatDate(iso: string | null): string | null {
   if (!iso) return null;
   const ms = new Date(iso).getTime();
   if (!Number.isFinite(ms)) return null;
-  return new Date(ms).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  return formatShortDate(ms);
 }
 
 function planLabel(membership: MembershipView): string {
@@ -50,7 +47,7 @@ function planLabel(membership: MembershipView): string {
 
 function formatMoney(amountCents: number, currency: string): string {
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: (currency || "usd").toUpperCase(),
     }).format(amountCents / 100);
@@ -66,13 +63,8 @@ function formatCoverage(
   const s = start ? new Date(start).getTime() : NaN;
   const e = end ? new Date(end).getTime() : NaN;
   if (!Number.isFinite(s) || !Number.isFinite(e)) return null;
-  const opts: Intl.DateTimeFormatOptions = {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  };
-  const startStr = new Date(s).toLocaleDateString(undefined, opts);
-  const endStr = new Date(e).toLocaleDateString(undefined, opts);
+  const startStr = formatShortDate(s);
+  const endStr = formatShortDate(e);
   return `${startStr} – ${endStr}`;
 }
 

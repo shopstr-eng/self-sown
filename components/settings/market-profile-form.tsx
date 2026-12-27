@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useContext, useMemo } from "react";
+import { useEffect, useRef, useState, useContext } from "react";
 import { useRouter } from "next/router";
 import { useForm, Controller } from "react-hook-form";
 import { Button, Input, Image, Checkbox, Tooltip } from "@heroui/react";
@@ -63,9 +63,7 @@ const MarketProfileForm = ({ isOnboarding }: MarketProfileFormProps) => {
   const withDonationMigration = migrateLegacyDonationKey;
 
   const watchPicture = watch("picture");
-  const defaultImage = useMemo(() => {
-    return "https://robohash.org/" + userPubkey;
-  }, [userPubkey]);
+  const defaultImage = "/no-avatar.png";
 
   // Whether the seller's storefront accepts Bitcoin — drives the derived
   // (read-only) payment preference. Defaults to true like checkout does.

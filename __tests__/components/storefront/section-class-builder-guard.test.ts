@@ -536,7 +536,7 @@ const NON_CLASS_TEMPLATE_ALLOWLIST: Array<{
   {
     file: "components/storefront/sections/section-product-shipping-returns.tsx",
     snippet:
-      "product.shippingCost ? `: ${product.shippingCost} ${product.currency}` :",
+      "product.shippingCost ? `: ${formatWithCommas(Number(product.shippingCost), product.currency)}` :",
     reason: "shipping-cost suffix in shipping-returns display text",
   },
   // React element key for bold/emphasis inline nodes.
@@ -806,11 +806,6 @@ const NON_CLASS_TEMPLATE_ALLOWLIST: Array<{
     reason: "path separator in OG image URL text",
   },
   // Currency fallback in purchase-button display text.
-  {
-    file: "components/ZapsnagButton.tsx",
-    snippet: 'product.currency || "sats"',
-    reason: "currency fallback in purchase-button display text",
-  },
   // Wallet-connection error message (components/settings/nwc-section.tsx).
   {
     file: "components/settings/nwc-section.tsx",

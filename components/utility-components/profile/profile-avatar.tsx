@@ -35,7 +35,7 @@ export const ProfileAvatar = ({
     setPfp(
       profile && profile.content.picture
         ? profile.content.picture
-        : `https://robohash.org/${pubkey}`
+        : "/no-avatar.png"
     );
   }, [profileContext, pubkey, npub]);
 

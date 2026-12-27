@@ -295,7 +295,7 @@ describe("ProductInvoiceCard live USPS shipping", () => {
     // $10 item + $12 LIVE shipping = $22.00 (NOT the $15.00 static fallback).
     await waitFor(
       () => {
-        expect(totalRow).toHaveTextContent("22.00 USD");
+        expect(totalRow).toHaveTextContent("$22.00");
       },
       { timeout: 4000 }
     );
@@ -330,7 +330,7 @@ describe("ProductInvoiceCard live USPS shipping", () => {
     );
     await waitFor(
       () => {
-        expect(totalRow).toHaveTextContent("15.00 USD");
+        expect(totalRow).toHaveTextContent("$15.00");
       },
       { timeout: 4000 }
     );
@@ -374,7 +374,7 @@ describe("ProductInvoiceCard live USPS shipping", () => {
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     // First destination gets the $12 live quote → $22 total.
-    await waitFor(() => expect(totalRow).toHaveTextContent("22.00 USD"), {
+    await waitFor(() => expect(totalRow).toHaveTextContent("$22.00"), {
       timeout: 4000,
     });
 
@@ -391,10 +391,10 @@ describe("ProductInvoiceCard live USPS shipping", () => {
     });
 
     expect(totalRow.textContent ?? "").not.toMatch(/22\.00/);
-    expect(totalRow).toHaveTextContent("15.00 USD");
+    expect(totalRow).toHaveTextContent("$15.00");
 
     // And it stays on the static cost after the (failed) re-quote settles.
-    await waitFor(() => expect(totalRow).toHaveTextContent("15.00 USD"), {
+    await waitFor(() => expect(totalRow).toHaveTextContent("$15.00"), {
       timeout: 4000,
     });
     expect(totalRow.textContent ?? "").not.toMatch(/22\.00/);
@@ -428,7 +428,7 @@ describe("ProductInvoiceCard live USPS shipping", () => {
 
     const totalRow = (await screen.findByText("Total:"))
       .parentElement as HTMLElement;
-    await waitFor(() => expect(totalRow).toHaveTextContent("15.00 USD"), {
+    await waitFor(() => expect(totalRow).toHaveTextContent("$15.00"), {
       timeout: 4000,
     });
   });

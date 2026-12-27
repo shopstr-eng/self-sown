@@ -74,7 +74,7 @@ export const parseCommunityEvent = (event: NostrEvent): Community | null => {
     d: dTag,
     name: nameTag || dTag,
     description: descriptionTag || "",
-    image: imageTag || `https://robohash.org/${event.id}`,
+    image: imageTag || "/no-image-placeholder.png",
     moderators: Array.from(new Set([event.pubkey, ...moderators])),
     relays,
     relaysList: relays.all.length ? relays.all : undefined,

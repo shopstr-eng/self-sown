@@ -52,6 +52,21 @@ From "How to unslop your UI, Part 2" (@gkurttech). Apply with judgment, alongsid
 9. **Don't invent numbers.** No fabricated or inflated stats. Show real live data or remove the stat block.
 10. **Reuse components.** Same interaction, same control. On/off settings use the toggle (HeroUI Switch, or a checkbox with the ss-toggle class). Checkboxes are for consent and picking several items.
 
+## UI Unslop Rules (Part 3)
+
+From "How to unslop your UI, part 3" (@gkurttech). Apply with judgment, alongside rules 1–31.
+
+32. **Don't draw your photos.** Replace illustrated, gradient, or drawn placeholder images for real things (listings, stalls, products) with real photos. Keep a neutral placeholder only when no photo exists.
+33. **Never use the sparkles icon.** No sparkle/✨ icons on AI or "magic" actions (assistant, generate, improve, summarize). Use a plain monochrome icon from @heroicons/react, or a text label alone.
+34. **Write dates and numbers one way.** One date format (e.g., Jan 4, 2027) and one currency format (e.g., $1,250.00) within a view; no mixing 01/05/27, 2027-01-06, 7th of January, weekday-only, 980 USD, $1.4k, or 2310$.
+35. **Use color only for meaning.** Keep icons, labels, and buttons neutral; reserve color for states that need attention or intentional brand accents. No rainbow icon tiles or randomly tinted tags.
+36. **Highlight rows on hover.** Clickable list rows show a full-row hover background and pressed state.
+37. **One primary button.** One filled primary action per view or action group; secondary actions (Download, Duplicate, Edit) are neutral/gray.
+38. **Delete AI words.** Remove filler like "Seamlessly", "Unlock effortless", "Supercharge your", "Elevate your", "cutting-edge" from UI copy. Never change SEO/AEO copy.
+39. **Use fewer borders.** Drop nested boxes (card inside card, bordered box around every field or value); use one container with plain rows and light dividers.
+40. **Keep every page the same width.** Sibling tabs/pages in one section share one content width and the same left/right edges.
+41. **Align everything exactly.** In forms, labels, inputs, and the submit button share one left edge.
+
 # Plan Limits
 
 - **Free**: stall design, custom product pages, community page and shipping labels, managed by hand, served under `/stall/`.

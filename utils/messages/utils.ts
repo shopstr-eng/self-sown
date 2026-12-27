@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/utils/format-date";
 import { ChatsMap } from "../context/context";
 import { NostrMessageEvent } from "../types/types";
 
@@ -14,7 +15,7 @@ export const timeSinceMessageDisplayText = (
   const days = Math.floor(hours / 24);
   const weeks = Math.floor(days / 7);
 
-  const dateTimeText = new Date(timeSent * 1000).toLocaleString();
+  const dateTimeText = formatDateTime(timeSent * 1000);
 
   // Output the result
   if (weeks > 0) {

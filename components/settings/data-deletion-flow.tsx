@@ -383,7 +383,7 @@ export default function DataDeletionFlow() {
                     "cursor-pointer rounded-md border-2 p-4",
                     mode === value
                       ? "bg-earth-cream border-black"
-                      : "border-zinc-300"
+                      : "border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
                   )}
                 >
                   <input

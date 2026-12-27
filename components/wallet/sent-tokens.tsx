@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/utils/format-date";
 import { useContext, useEffect, useState } from "react";
 import { Button } from "@heroui/react";
 import { ClipboardIcon, CheckIcon } from "@heroicons/react/24/outline";
@@ -166,7 +167,7 @@ const SentTokens = () => {
             <div className="flex flex-col">
               <span className="font-bold text-black">{entry.amount} sats</span>
               <span className="text-xs text-gray-600">
-                {new Date(entry.createdAt).toLocaleString()} ·{" "}
+                {formatDateTime(entry.createdAt)} ·{" "}
                 {STATUS_LABELS[entry.status]}
               </span>
             </div>

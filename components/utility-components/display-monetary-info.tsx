@@ -15,11 +15,6 @@ export default function CompactPriceDisplay({
 }) {
   const { shippingType, price, currency } = monetaryInfo;
 
-  const formatter = new Intl.NumberFormat("en-GB", {
-    notation: "compact",
-    compactDisplay: "short",
-  });
-
   const getShippingLabel = () => {
     if (shippingType === "Added Cost") return "+ shipping";
     else if (shippingType === "Free") return "Free Ship";
@@ -33,7 +28,7 @@ export default function CompactPriceDisplay({
     <div className="flex min-w-0 flex-col items-start gap-1">
       <div className="shadow-neo inline-flex items-center rounded-md border-2 border-black bg-black px-2 py-1">
         <span className="text-xs font-bold whitespace-nowrap text-white">
-          {formatter.format(Number(price))} {currency}
+          {formatWithCommas(Number(price), currency)}
         </span>
       </div>
       {monetaryInfo.shippingType && (
@@ -125,35 +120,32 @@ const ZERO_DECIMAL_FIAT = new Set([
   "xpf",
 ]);
 
+// One price format app-wide: "$1,250.00" for fiat, "1,250 sats" for bitcoin.
 export function formatWithCommas(amount: number, currency: string) {
   const cur = (currency || "").toLowerCase();
-  const isWholeUnit = SATS_CURRENCIES.has(cur) || ZERO_DECIMAL_FIAT.has(cur);
+  const isSats = SATS_CURRENCIES.has(cur);
   const isBtc = cur === "btc";
+  const isZeroDecimal = ZERO_DECIMAL_FIAT.has(cur);
+  const digits = isSats || isZeroDecimal ? 0 : isBtc ? 8 : 2;
+  // Round prices up to the currency's smallest unit, ignoring float noise
+  // (1.1 * 100 is 110.00000000000001, which must not become $1.11).
+  const scale = 10 ** digits;
+  const value = amount
+    ? Math.ceil(Number((amount * scale).toFixed(6))) / scale
+    : 0;
 
-  if (!amount || amount === 0) {
-    return `0 ${currency}`;
+  if (!isSats && !isBtc && /^[a-z]{3}$/.test(cur)) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: cur.toUpperCase(),
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(value);
   }
 
-  let normalized: number;
-  if (isWholeUnit) {
-    normalized = Math.ceil(amount);
-  } else if (isBtc) {
-    // BTC has 1-satoshi precision (8 decimals)
-    normalized = Math.ceil(amount * 100000000) / 100000000;
-  } else {
-    normalized = Math.ceil(amount * 100) / 100;
-  }
-
-  const fixed = isWholeUnit
-    ? normalized.toString()
-    : isBtc
-      ? normalized.toFixed(8).replace(/\.?0+$/, "")
-      : normalized.toFixed(2);
-
-  const [integerPart, fractionalPart] = fixed.split(".");
-  const integerWithCommas = integerPart!.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const formattedAmount = fractionalPart
-    ? `${integerWithCommas}.${fractionalPart}`
-    : integerWithCommas;
-  return `${formattedAmount} ${currency}`;
+  const number = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: digits,
+  }).format(value);
+  const unit = isSats ? "sats" : currency;
+  return `${number} ${unit}`;
 }

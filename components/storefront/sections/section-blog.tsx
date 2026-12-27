@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate as formatShortDate } from "@/utils/format-date";
 import { useEffect, useMemo, useState } from "react";
 import {
   StorefrontSection,
@@ -53,11 +54,7 @@ function applyBlogOrder(posts: BlogPost[], refs?: string[]): BlogPost[] {
 
 function formatDate(seconds: number): string {
   try {
-    return new Date(seconds * 1000).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+    return formatShortDate(seconds * 1000);
   } catch {
     return "";
   }

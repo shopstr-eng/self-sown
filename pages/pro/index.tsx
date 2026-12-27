@@ -4,7 +4,6 @@ import { Card, CardBody, Button, Image } from "@heroui/react";
 import {
   CheckCircleIcon,
   ArrowLongRightIcon,
-  SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { BLUEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import ProtectedRoute from "@/components/utility-components/protected-route";
@@ -65,9 +64,9 @@ const ProUpgradePage = () => {
                   </h2>
                   <p className="mb-6 max-w-md text-sm font-medium text-black">
                     {completion === "paid"
-                      ? "Your features are now unlocked. Head to your stall to start customizing."
+                      ? "Your features are now on. Head to your stall to start customizing."
                       : completion === "trial"
-                        ? "All Herd features are unlocked for the next 30 days, with no payment needed yet. We'll remind you to pay for your plan before the trial ends."
+                        ? "All Herd features are on for the next 30 days, with no payment needed yet. We'll remind you to pay for your plan before the trial ends."
                         : "We'll activate your membership as soon as your payment is confirmed. You can keep using your stall in the meantime."}
                   </p>
                   <Button
@@ -80,7 +79,7 @@ const ProUpgradePage = () => {
                 </div>
               ) : membership.isPro ? (
                 <div className="bg-primary-yellow flex flex-col items-center justify-center rounded-md border-2 border-black p-8 text-center">
-                  <SparklesIcon className="mb-4 h-16 w-16 text-black" />
+                  <CheckCircleIcon className="mb-4 h-16 w-16 text-black" />
                   <h2 className="mb-2 text-2xl font-bold text-black">
                     {membership.isLifetime
                       ? "You're a Wrangler member"
@@ -89,7 +88,7 @@ const ProUpgradePage = () => {
                   <p className="mb-6 max-w-md text-sm font-medium text-black">
                     {membership.isLifetime
                       ? "Your Wrangler lifetime access never expires. Manage your account from your settings."
-                      : "All Herd features are unlocked. Manage your membership and billing from your account settings."}
+                      : "All Herd features are on. Manage your membership and billing from your account settings."}
                   </p>
                   <div className="flex flex-wrap justify-center gap-3">
                     <Button
@@ -112,7 +111,7 @@ const ProUpgradePage = () => {
                     <h2 className="mb-3 text-2xl font-bold text-black">
                       {membership.isReadOnly || membership.isHidden
                         ? "Re-subscribe to restore Herd"
-                        : "Upgrade to unlock everything"}
+                        : "Upgrade to Herd"}
                     </h2>
                     <p className="font-medium text-black">
                       Custom domains, affiliates, discount codes, email flows

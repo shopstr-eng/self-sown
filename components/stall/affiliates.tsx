@@ -1,3 +1,5 @@
+import { formatDateTime } from "@/utils/format-date";
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import {
   BoltIcon,
   ClipboardIcon,
@@ -114,7 +116,7 @@ interface Payout {
 function formatAmount(smallest: string | number, currency: string) {
   const n = typeof smallest === "string" ? Number(smallest) : smallest;
   if (currency.toLowerCase() === "sats") return `${n} sats`;
-  return `${(n / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  return formatWithCommas(n / 100, currency);
 }
 
 export default function Affiliates() {
@@ -151,7 +153,6 @@ export default function Affiliates() {
 
   useEffect(() => {
     if (pubkey && signer) refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pubkey, signer]);
 
   async function refresh() {
@@ -938,7 +939,7 @@ export default function Affiliates() {
                             {formatAmount(p.amount_smallest, p.currency)}
                           </p>
                           <p className="text-xs break-all text-gray-500">
-                            {p.method} · {new Date(p.paid_at).toLocaleString()}
+                            {p.method} · {formatDateTime(p.paid_at)}
                             {p.external_ref ? ` · ${p.external_ref}` : ""}
                           </p>
                           {p.note && (

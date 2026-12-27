@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/utils/format-date";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { nip19 } from "nostr-tools";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
@@ -71,7 +72,7 @@ const MONTH_OPTIONS = [1, 2, 3, 6, 12, 24] as const;
 function fmt(iso: string | null): string {
   if (!iso) return "—";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString();
+  return Number.isNaN(d.getTime()) ? "—" : formatDateTime(d);
 }
 
 export default function SellerMembershipsPanel() {

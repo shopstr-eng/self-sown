@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/utils/format-date";
 import {
   DocumentIcon,
   HandThumbDownIcon,
@@ -986,7 +987,7 @@ const OrdersDashboard = ({
     const valueByDate: { [key: string]: number } = {};
 
     orders.forEach((order) => {
-      const date = new Date(order.timestamp * 1000).toLocaleDateString();
+      const date = formatDate(order.timestamp * 1000);
       const convertedAmount = getConvertedAmount(
         order.amount,
         order.currency || "sats"
@@ -1134,14 +1135,7 @@ const OrdersDashboard = ({
         futureTimestamp = currentTimestamp + daysToAdd * 24 * 60 * 60;
       }
 
-      const humanReadableDate = new Date(
-        futureTimestamp * 1000
-      ).toLocaleDateString("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+      const humanReadableDate = formatDate(futureTimestamp * 1000);
 
       const shippingCarrier = data["Shipping Carrier"];
       const trackingNumber = data["Tracking Number"];
@@ -2391,9 +2385,7 @@ const OrdersDashboard = ({
                           </div>
                         </td>
                         <td className="px-4 py-4 text-sm whitespace-nowrap text-black">
-                          {new Date(
-                            order.timestamp * 1000
-                          ).toLocaleDateString()}
+                          {formatDate(order.timestamp * 1000)}
                         </td>
                         <td className="px-4 py-4 align-top text-sm text-black">
                           <div
@@ -2548,7 +2540,7 @@ const OrdersDashboard = ({
                             <button
                               onClick={() => void handleViewHerdshare(order)}
                               disabled={isLoadingAgreement}
-                              className="inline-flex items-center gap-1 rounded-md border-2 border-black bg-blue-200 px-2 py-1 text-xs font-bold text-black hover:bg-blue-300"
+                              className="inline-flex items-center gap-1 rounded-md border-2 border-black bg-white px-2 py-1 text-xs font-bold text-black hover:bg-gray-100"
                             >
                               <span
                                 aria-hidden="true"

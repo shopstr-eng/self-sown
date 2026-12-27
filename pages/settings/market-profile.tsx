@@ -7,7 +7,7 @@ const ProfilePage = () => {
   return (
     <ProtectedRoute>
       <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-white pt-24 pb-24 md:pb-32">
-        <div className="mx-auto h-full w-full px-4 lg:w-1/2 xl:w-2/5">
+        <div className="mx-auto h-full w-full max-w-3xl px-4">
           <StripeConnectBanner
             returnPath="/settings/market-profile?stripe=success"
             refreshPath="/settings/market-profile?stripe=refresh"

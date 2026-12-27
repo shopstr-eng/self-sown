@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDate } from "@/utils/format-date";
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useEffect, useState, useContext } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { nip19 } from "nostr-tools";
@@ -659,8 +661,10 @@ const SubscriptionManagement = ({
                           <div className="flex justify-between text-sm">
                             <span className="text-gray-600">Price:</span>
                             <span className="font-bold text-black">
-                              {sub.subscription_price}{" "}
-                              {sub.currency.toUpperCase()}
+                              {formatWithCommas(
+                                Number(sub.subscription_price),
+                                sub.currency
+                              )}
                             </span>
                           </div>
                           {sub.discount_percent > 0 && (
@@ -674,7 +678,10 @@ const SubscriptionManagement = ({
                           <div className="flex justify-between text-sm">
                             <span className="text-gray-600">Base Price:</span>
                             <span className="text-black line-through">
-                              {sub.base_price} {sub.currency.toUpperCase()}
+                              {formatWithCommas(
+                                Number(sub.base_price),
+                                sub.currency
+                              )}
                             </span>
                           </div>
                           <div className="flex justify-between text-sm">
@@ -699,9 +706,7 @@ const SubscriptionManagement = ({
                             <span className="text-gray-600">Next Billing:</span>
                             <span className="font-bold text-black">
                               {sub.next_billing_date
-                                ? new Date(
-                                    sub.next_billing_date
-                                  ).toLocaleDateString()
+                                ? formatDate(sub.next_billing_date)
                                 : "N/A"}
                             </span>
                           </div>
@@ -720,7 +725,7 @@ const SubscriptionManagement = ({
                       <div className="flex flex-wrap gap-2 border-t-2 border-black pt-4">
                         <button
                           onClick={() => handleChangeDateClick(sub)}
-                          className="bg-primary-yellow shadow-neo flex-1 rounded-md border-2 border-black px-3 py-2 text-xs font-bold text-black transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                          className="shadow-neo flex-1 rounded-md border-2 border-black bg-white px-3 py-2 text-xs font-bold text-black transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
                         >
                           Change Date
                         </button>
@@ -797,8 +802,10 @@ const SubscriptionManagement = ({
                               {FREQUENCY_LABELS[sub.frequency] || sub.frequency}
                             </td>
                             <td className="px-4 py-4 text-sm whitespace-nowrap text-black">
-                              {sub.subscription_price}{" "}
-                              {sub.currency.toUpperCase()}
+                              {formatWithCommas(
+                                Number(sub.subscription_price),
+                                sub.currency
+                              )}
                             </td>
                             <td className="px-4 py-4 text-sm whitespace-nowrap">
                               <span
@@ -813,7 +820,7 @@ const SubscriptionManagement = ({
                               </span>
                             </td>
                             <td className="px-4 py-4 text-sm whitespace-nowrap text-black">
-                              {new Date(sub.created_at).toLocaleDateString()}
+                              {formatDate(sub.created_at)}
                             </td>
                           </tr>
                         ))}
@@ -847,9 +854,7 @@ const SubscriptionManagement = ({
               Are you sure you want to cancel this subscription? It will remain
               active until the end of the current billing period
               {cancelSubscription?.next_billing_date
-                ? ` (${new Date(
-                    cancelSubscription.next_billing_date
-                  ).toLocaleDateString()})`
+                ? ` (${formatDate(cancelSubscription.next_billing_date)})`
                 : ""}
               .
             </p>

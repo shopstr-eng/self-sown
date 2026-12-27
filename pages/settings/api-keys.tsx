@@ -316,7 +316,7 @@ const ApiKeysPage = () => {
   return (
     <ProtectedRoute>
       <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-white pt-24 pb-20">
-        <div className="mx-auto w-full min-w-0 px-4 lg:w-1/2 xl:w-2/5">
+        <div className="mx-auto w-full max-w-3xl min-w-0 px-4">
           <SettingsBreadCrumbs />
           <div className="mb-8">
             <h2 className="mb-2 text-2xl font-bold text-black">
@@ -510,9 +510,7 @@ const ApiKeysPage = () => {
                             <span
                               className={joinClassNames(
                                 "rounded-md border px-2 py-0.5 text-xs font-bold",
-                                key.audience === "shopping"
-                                  ? "border-green-300 bg-green-100 text-green-700"
-                                  : "border-blue-300 bg-blue-100 text-blue-700"
+                                "border-gray-300 bg-gray-100 text-gray-700"
                               )}
                             >
                               {key.audience === "shopping"

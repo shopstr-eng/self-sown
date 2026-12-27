@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { Select, SelectItem, SelectSection } from "@heroui/react";
 
 interface BulkSelectorProps {
@@ -66,10 +67,10 @@ export default function BulkSelector({
           {[
             <SelectItem
               key="1"
-              textValue={`1 unit - ${basePrice} ${currency}`}
+              textValue={`1 unit - ${formatWithCommas(Number(basePrice), currency)}`}
               className="hover:bg-primary-yellow data-[hover=true]:bg-primary-yellow data-[selected=true]:bg-primary-yellow font-semibold text-black"
             >
-              1 unit - {basePrice} {currency}
+              1 unit - {formatWithCommas(Number(basePrice), currency)}
             </SelectItem>,
             ...sortedEntries.map(([units, price]) => {
               const savings = getSavingsPercent(units, price);
@@ -77,17 +78,18 @@ export default function BulkSelector({
               return (
                 <SelectItem
                   key={units.toString()}
-                  textValue={`${units} units - ${price} ${currency}${
+                  textValue={`${units} units - ${formatWithCommas(Number(price), currency)}${
                     savings > 0 ? ` (Save ${savings}%)` : ""
                   }`}
                   className="hover:bg-primary-yellow data-[hover=true]:bg-primary-yellow data-[selected=true]:bg-primary-yellow font-semibold text-black"
                 >
                   <div className="flex flex-col">
                     <span>
-                      {units} units - {price} {currency}
+                      {units} units -{" "}
+                      {formatWithCommas(Number(price), currency)}
                     </span>
                     <span className="text-tiny text-gray-500">
-                      {perUnit} {currency}/unit
+                      {formatWithCommas(Number(perUnit), currency)}/unit
                       {savings > 0 && (
                         <span className="ml-1 font-semibold text-green-600">
                           (Save {savings}%)

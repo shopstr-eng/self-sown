@@ -15,7 +15,6 @@ import {
 import {
   GlobeAltIcon,
   ExclamationTriangleIcon,
-  SparklesIcon,
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import {
@@ -336,7 +335,6 @@ export default function ImportDesignModal({
               <Spinner size="lg" />
               <div>
                 <p className="flex items-center justify-center gap-2 font-bold">
-                  <SparklesIcon className="h-5 w-5" />
                   {isProductMode
                     ? "Building your product page…"
                     : "Building your stall design…"}
@@ -361,7 +359,6 @@ export default function ImportDesignModal({
                 </p>
                 {!isProductDesign(design) && design.aiApplied && (
                   <span className="bg-primary-yellow flex items-center gap-1 rounded-full border-2 border-black px-2 py-0.5 text-xs font-bold whitespace-nowrap">
-                    <SparklesIcon className="h-3.5 w-3.5" />
                     AI styled
                   </span>
                 )}
@@ -456,7 +453,6 @@ export default function ImportDesignModal({
                 className={BLUEBUTTONCLASSNAMES}
                 onClick={() => void handleGenerate()}
                 isDisabled={isLoading || proLoading || !isPro}
-                startContent={<SparklesIcon className="h-4 w-4" />}
               >
                 {isProductMode ? "Build product page" : "Build my design"}
               </Button>

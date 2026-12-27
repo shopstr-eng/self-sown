@@ -20,7 +20,7 @@ import { DEFAULT_SELLER_RELAYS } from "@self-sown/domain";
 import { getLocalStorageData } from "@/utils/nostr/nostr-helper-functions";
 import { locationAvatar } from "./dropdowns/location-dropdown";
 import ImageCarousel from "./image-carousel";
-import CompactPriceDisplay from "./display-monetary-info";
+import CompactPriceDisplay, { formatWithCommas } from "./display-monetary-info";
 import { ProductData } from "@/utils/parsers/product-parser-functions";
 import { ProfileWithDropdown } from "./profile/profile-dropdown";
 import { useRouter } from "next/router";
@@ -308,7 +308,10 @@ export default function ProductCard({
             ) : (
               <div className="flex items-center justify-start rounded-md bg-black/10 px-2 py-1">
                 <span className="text-sm font-bold text-yellow-600">
-                  {productData.price} {productData.currency}
+                  {formatWithCommas(
+                    Number(productData.price),
+                    productData.currency
+                  )}
                 </span>
               </div>
             )}

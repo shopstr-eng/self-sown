@@ -8,7 +8,6 @@ import {
   ArrowLeftIcon,
   CheckCircleIcon,
   ClipboardDocumentIcon,
-  SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { useProMembership } from "@/components/utility-components/pro-membership-context";
 import StripeCardForm from "@/components/utility-components/stripe-card-form";
@@ -274,7 +273,6 @@ export default function ProCheckout({
             paid.
           </p>
           {qrDataUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={qrDataUrl}
               alt="Lightning invoice QR code"
@@ -342,7 +340,7 @@ export default function ProCheckout({
             </p>
           )}
           <p className="mt-4 text-xs text-zinc-500">
-            Your features unlock as soon as your payment is confirmed.
+            Your features turn on as soon as your payment is confirmed.
           </p>
           <button
             type="button"
@@ -436,7 +434,6 @@ export default function ProCheckout({
             disabled={loading}
             className={`${BLUEBUTTONCLASSNAMES} w-full justify-center disabled:opacity-50`}
           >
-            <SparklesIcon className="mr-2 h-5 w-5" />
             Start {PRO_NEW_USER_TRIAL_DAYS}-day free trial
           </button>
           <p className="mt-2 text-center text-xs font-medium text-zinc-600">

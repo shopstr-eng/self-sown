@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate as formatShortDate } from "@/utils/format-date";
 import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useEffect, useMemo, useState } from "react";
 import StorefrontThemeWrapper from "@/components/storefront/storefront-theme-wrapper";
@@ -27,11 +28,7 @@ interface ThemedBlogProps {
 
 function formatDate(seconds: number): string {
   try {
-    return new Date(seconds * 1000).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return formatShortDate(seconds * 1000);
   } catch {
     return "";
   }

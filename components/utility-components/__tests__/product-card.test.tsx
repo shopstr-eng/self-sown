@@ -34,6 +34,8 @@ jest.mock(
 jest.mock("../display-monetary-info", () => ({
   __esModule: true,
   default: (_props: any) => <div data-testid="compact-price-display" />,
+  formatWithCommas: (amount: number, currency: string) =>
+    `${amount} ${currency}`,
 }));
 jest.mock("../dropdowns/location-dropdown", () => ({
   locationAvatar: (location: string) => <div>{`Avatar for ${location}`}</div>,

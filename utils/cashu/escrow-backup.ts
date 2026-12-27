@@ -17,6 +17,7 @@
 //     locked set — a partial restore would fail the payout validator's
 //     exact-amount check, so it is reported as unrecoverable instead.
 
+import { formatDate } from "@/utils/format-date";
 import { getEncodedToken, type Proof } from "@cashu/cashu-ts";
 import type { EventTemplate } from "nostr-tools";
 import {
@@ -512,9 +513,9 @@ export function describeEscrowRestore(result: EscrowRestoreResult): string {
   );
   for (const escrow of lost) {
     notes.push(
-      `Escrowed payment for order ${escrow.orderId} (${escrow.amountSats} sats, expires ${new Date(
+      `Escrowed payment for order ${escrow.orderId} (${escrow.amountSats} sats, expires ${formatDate(
         escrow.expiresAt * 1000
-      ).toLocaleDateString()}) could not be recovered — contact support before it expires.`
+      )}) could not be recovered — contact support before it expires.`
     );
   }
   return notes.join(" ");

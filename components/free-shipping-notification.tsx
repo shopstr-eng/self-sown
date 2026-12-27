@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { TruckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -125,12 +126,12 @@ export default function FreeShippingNotification({
                 )}
                 {progress.amountAway > 0 ? (
                   <p className="mb-1 text-xs text-gray-600">
-                    ${progress.amountAway.toFixed(2)} {progress.currency} away
-                    from free shipping!
+                    {formatWithCommas(progress.amountAway, progress.currency)}{" "}
+                    away from free shipping!
                   </p>
                 ) : (
                   <p className="mb-1 text-xs font-bold text-green-600">
-                    Free shipping unlocked!
+                    You get free shipping
                   </p>
                 )}
                 <div className="h-2 w-full overflow-hidden rounded-full border border-black bg-gray-200">

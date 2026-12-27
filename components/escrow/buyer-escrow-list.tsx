@@ -15,6 +15,7 @@
 // payout token), so the card comes back with its Redeem button even though
 // the lockedToken died with the browser.
 
+import { formatDate as formatShortDate } from "@/utils/format-date";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { nip19 } from "nostr-tools";
 import { Mint as CashuMint, Wallet as CashuWallet } from "@cashu/cashu-ts";
@@ -60,11 +61,7 @@ function shortNpub(hexPubkey: string): string {
 }
 
 function formatDate(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return formatShortDate(unixSeconds * 1000);
 }
 
 function statusChip(view: EscrowView, nowSeconds: number) {
@@ -88,7 +85,7 @@ function statusChip(view: EscrowView, nowSeconds: number) {
     };
   }
   if (status.status === "refunded") {
-    return { label: "Refunded", className: "bg-blue-100 text-blue-800" };
+    return { label: "Refunded", className: "bg-gray-100 text-gray-800" };
   }
   if (status.pendingAction === "refund") {
     return status.payloadAttached
@@ -125,7 +122,7 @@ function statusChip(view: EscrowView, nowSeconds: number) {
       className: "bg-orange-100 text-orange-800",
     };
   }
-  return { label: "Locked", className: "bg-purple-100 text-purple-800" };
+  return { label: "Locked", className: "bg-gray-100 text-gray-800" };
 }
 
 export default function BuyerEscrowList() {
@@ -434,7 +431,7 @@ export default function BuyerEscrowList() {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleRedeem(view)}
-                      className="rounded-md border-2 border-black bg-blue-300 px-3 py-1 text-xs font-bold text-black hover:bg-blue-400 disabled:opacity-50"
+                      className="rounded-md border-2 border-black bg-white px-3 py-1 text-xs font-bold text-black hover:bg-gray-100 disabled:opacity-50"
                     >
                       {busy ? "Redeeming…" : "Redeem refund to wallet"}
                     </button>

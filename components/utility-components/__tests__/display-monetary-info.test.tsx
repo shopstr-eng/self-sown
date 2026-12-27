@@ -10,10 +10,10 @@ import CompactPriceDisplay, {
 type MonetaryInfo = ComponentProps<typeof CompactPriceDisplay>["monetaryInfo"];
 
 describe("CompactPriceDisplay", () => {
-  it("formats large prices with compact notation", () => {
+  it("formats large prices in full", () => {
     const monetaryInfo: MonetaryInfo = { price: 50000, currency: "SATS" };
     render(<CompactPriceDisplay monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText(/50k\s+SATS/i)).toBeInTheDocument();
+    expect(screen.getByText(/50,000\s+sats/)).toBeInTheDocument();
   });
 
   it('displays "Added Cost" shipping correctly', () => {
@@ -24,7 +24,7 @@ describe("CompactPriceDisplay", () => {
       shippingCost: 50,
     };
     render(<CompactPriceDisplay monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText(/1k\s+USD/i)).toBeInTheDocument();
+    expect(screen.getByText("$1,000.00")).toBeInTheDocument();
     expect(screen.getByText("+ shipping")).toBeInTheDocument();
   });
 
@@ -35,7 +35,7 @@ describe("CompactPriceDisplay", () => {
       shippingType: "Free",
     };
     render(<CompactPriceDisplay monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText(/2k\s+SATS/i)).toBeInTheDocument();
+    expect(screen.getByText("2,000 sats")).toBeInTheDocument();
     expect(screen.getByText("Free Ship")).toBeInTheDocument();
   });
 
@@ -46,7 +46,7 @@ describe("CompactPriceDisplay", () => {
       shippingType: "Pickup",
     };
     render(<CompactPriceDisplay monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText(/300\s+SATS/i)).toBeInTheDocument();
+    expect(screen.getByText(/300\s+sats/)).toBeInTheDocument();
     expect(screen.getByText("Pickup Only")).toBeInTheDocument();
   });
 
@@ -57,7 +57,7 @@ describe("CompactPriceDisplay", () => {
       shippingType: "Free/Pickup",
     };
     render(<CompactPriceDisplay monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText(/450\s+SATS/i)).toBeInTheDocument();
+    expect(screen.getByText(/450\s+sats/)).toBeInTheDocument();
     expect(screen.getByText("Free/Pickup")).toBeInTheDocument();
   });
 
@@ -69,15 +69,15 @@ describe("CompactPriceDisplay", () => {
       shippingCost: 50,
     };
     render(<CompactPriceDisplay monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText(/1k\s+SATS/i)).toBeInTheDocument();
+    expect(screen.getByText("1,000 sats")).toBeInTheDocument();
     expect(screen.getByText("+ shipping")).toBeInTheDocument();
   });
 
   it("does not display a shipping label if no shipping type is provided", () => {
     const monetaryInfo: MonetaryInfo = { price: 100, currency: "SATS" };
     render(<CompactPriceDisplay monetaryInfo={monetaryInfo} />);
-    const mainSpan = screen.getByText(/100 SATS/);
-    expect(mainSpan.textContent?.trim()).toBe("100 SATS");
+    const mainSpan = screen.getByText(/100 sats/);
+    expect(mainSpan.textContent?.trim()).toBe("100 sats");
   });
 });
 
@@ -89,14 +89,14 @@ describe("DisplayCheckoutCost", () => {
       shippingType: "Free",
     };
     render(<DisplayCheckoutCost monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText("1,500.00 USD")).toBeInTheDocument();
+    expect(screen.getByText("$1,500.00")).toBeInTheDocument();
     expect(screen.getByText("Shipping: Free")).toBeInTheDocument();
   });
 
   it("renders only price if shipping type is not provided", () => {
     const monetaryInfo: MonetaryInfo = { price: 2500, currency: "SATS" };
     render(<DisplayCheckoutCost monetaryInfo={monetaryInfo} />);
-    expect(screen.getByText("2,500 SATS")).toBeInTheDocument();
+    expect(screen.getByText("2,500 sats")).toBeInTheDocument();
     expect(screen.queryByText(/Shipping:/)).not.toBeInTheDocument();
   });
 });
@@ -120,18 +120,22 @@ describe("calculateTotalCost", () => {
 
 describe("formatWithCommas", () => {
   it("formats a number with commas", () => {
-    expect(formatWithCommas(1234567, "SATS")).toBe("1,234,567 SATS");
+    expect(formatWithCommas(1234567, "SATS")).toBe("1,234,567 sats");
   });
 
   it("does not add commas to numbers less than 1000", () => {
-    expect(formatWithCommas(999, "SATS")).toBe("999 SATS");
+    expect(formatWithCommas(999, "SATS")).toBe("999 sats");
   });
 
   it("handles numbers with decimal points", () => {
-    expect(formatWithCommas(1234.56, "USD")).toBe("1,234.56 USD");
+    expect(formatWithCommas(1234.56, "USD")).toBe("$1,234.56");
   });
 
-  it('returns "0 SATS" for an amount of 0', () => {
-    expect(formatWithCommas(0, "SATS")).toBe("0 SATS");
+  it("does not round a price up through float noise", () => {
+    expect(formatWithCommas(1.1, "USD")).toBe("$1.10");
+  });
+
+  it('returns "0 sats" for an amount of 0', () => {
+    expect(formatWithCommas(0, "SATS")).toBe("0 sats");
   });
 });

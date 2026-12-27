@@ -1,3 +1,4 @@
+import { formatDate } from "@/utils/format-date";
 import {
   ArrowLeftIcon,
   ArrowPathIcon,
@@ -6598,9 +6599,7 @@ export default function CartInvoiceCard({
               ? " The funds are locked in escrow " +
                 productEscrowId +
                 " until " +
-                new Date(
-                  (productEscrowExpiresAt ?? 0) * 1000
-                ).toLocaleDateString() +
+                formatDate((productEscrowExpiresAt ?? 0) * 1000) +
                 "; they are released to you when the order completes, otherwise the buyer can reclaim them after that date."
               : null;
             if (quantities[product.id] && quantities[product.id]! > 1) {

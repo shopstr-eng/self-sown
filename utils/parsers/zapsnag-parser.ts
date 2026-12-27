@@ -31,10 +31,10 @@ export const parseZapsnagNote = (event: NostrEvent): ProductData => {
 
   const imageRegex = /(https?:\/\/[^\s]+\.(?:png|jpg|jpeg|gif|webp))/i;
   const imageMatch = content.match(imageRegex);
-  let image = imageMatch ? imageMatch[0] : `https://robohash.org/${event.id}`;
+  let image = imageMatch ? imageMatch[0] : "/no-image-placeholder.png";
 
   if (!image.startsWith("http")) {
-    image = `https://robohash.org/${event.id}`;
+    image = "/no-image-placeholder.png";
   }
 
   const cleanContent = content

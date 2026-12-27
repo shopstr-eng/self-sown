@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/utils/format-date";
 import { TrashIcon } from "@heroicons/react/24/outline";
 import { useContext, useEffect, useState } from "react";
 import { Button, Input, Card, CardBody, CardHeader, Chip } from "@heroui/react";
@@ -394,7 +395,7 @@ export default function DiscountCodes() {
                           {isExpired(code.expiration)
                             ? "Expired on: "
                             : "Expires: "}
-                          {new Date(code.expiration * 1000).toLocaleString()}
+                          {formatDateTime(code.expiration * 1000)}
                         </p>
                       )}
                     </div>

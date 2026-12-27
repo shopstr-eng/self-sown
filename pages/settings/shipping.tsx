@@ -1,3 +1,5 @@
+import { formatDateTime } from "@/utils/format-date";
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useCallback, useContext, useEffect, useState } from "react";
 import {
   Button,
@@ -365,7 +367,7 @@ const ShippingSettingsPage = () => {
   return (
     <ProtectedRoute>
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full max-w-4xl px-4">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
           <h1 className="mb-2 text-4xl font-bold text-black">Shipping</h1>
           <p className="mb-6 text-sm text-gray-600">
@@ -811,11 +813,11 @@ const ShippingSettingsPage = () => {
                               </span>
                             )}
                             <span className="text-sm text-gray-700">
-                              ${l.rateUsd.toFixed(2)} {l.currency}
+                              {formatWithCommas(l.rateUsd, l.currency)}
                             </span>
                           </div>
                           <div className="mt-0.5 text-xs text-gray-600">
-                            {new Date(l.purchasedAt).toLocaleString()}
+                            {formatDateTime(l.purchasedAt)}
                             {l.toSummary ? ` • To: ${l.toSummary}` : ""}
                           </div>
                           {l.trackingCode && (

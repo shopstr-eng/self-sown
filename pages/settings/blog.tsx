@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/utils/format-date";
 import { useState, useEffect, useContext, useCallback, useMemo } from "react";
 import { Button, Input, Textarea, Spinner, Switch } from "@heroui/react";
 import { SettingsBreadCrumbs } from "@/components/settings/settings-bread-crumbs";
@@ -602,9 +603,7 @@ const BlogSettingsPage = () => {
           : "";
       setSuccessMessage(
         (scheduledEpoch !== null
-          ? `Post scheduled for ${new Date(
-              scheduledEpoch * 1000
-            ).toLocaleString()}.`
+          ? `Post scheduled for ${formatDateTime(scheduledEpoch * 1000)}.`
           : "Draft saved.") + emailNote
       );
       closeEditor();
@@ -732,7 +731,7 @@ const BlogSettingsPage = () => {
   if (!isLoggedIn) {
     return (
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full px-4 lg:w-1/2 xl:w-2/5">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
           <div className="shadow-neo mt-8 rounded-md border-2 border-black bg-yellow-50 p-6">
             <p className="text-center text-lg font-bold text-black">
@@ -764,7 +763,7 @@ const BlogSettingsPage = () => {
   if (showEditor) {
     return (
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full px-4 lg:w-2/3 xl:w-1/2">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
 
           <button
@@ -935,7 +934,7 @@ const BlogSettingsPage = () => {
               </Button>
               {membership.isPro && scheduleAt && (
                 <Button
-                  className={BLACKBUTTONCLASSNAMES}
+                  className={WHITEBUTTONCLASSNAMES}
                   onClick={() => void handleSave(localInputToEpoch(scheduleAt))}
                   isLoading={isScheduling}
                   isDisabled={
@@ -977,7 +976,7 @@ const BlogSettingsPage = () => {
 
   return (
     <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-      <div className="mx-auto w-full px-4 lg:w-2/3 xl:w-1/2">
+      <div className="mx-auto w-full max-w-3xl px-4">
         <SettingsBreadCrumbs />
 
         {banner}
@@ -1050,7 +1049,7 @@ const BlogSettingsPage = () => {
                               className={joinClassNames(
                                 "inline-flex items-center gap-1 rounded border-2 border-black px-2 py-0.5 text-xs font-bold",
                                 item.status === "scheduled"
-                                  ? "bg-blue-100 text-blue-800"
+                                  ? "bg-gray-100 text-gray-700"
                                   : "bg-gray-100 text-gray-700"
                               )}
                             >
@@ -1064,7 +1063,7 @@ const BlogSettingsPage = () => {
                                 : "Draft"}
                             </span>
                             {item.sendAsEmail && (
-                              <span className="inline-flex items-center gap-1 rounded border-2 border-black bg-green-100 px-2 py-0.5 text-xs font-bold text-green-800">
+                              <span className="inline-flex items-center gap-1 rounded border-2 border-black bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
                                 <PaperAirplaneIcon className="h-3 w-3" />
                                 Email
                               </span>
@@ -1094,9 +1093,7 @@ const BlogSettingsPage = () => {
                           {item.status === "scheduled" && item.scheduledAt && (
                             <p className="mt-1 text-xs text-gray-600">
                               Publishes{" "}
-                              {new Date(
-                                item.scheduledAt * 1000
-                              ).toLocaleString()}
+                              {formatDateTime(item.scheduledAt * 1000)}
                             </p>
                           )}
                           {health && (
@@ -1229,7 +1226,7 @@ const BlogSettingsPage = () => {
                             </option>
                           </select>
                           <Button
-                            className={BLUEBUTTONCLASSNAMES}
+                            className={WHITEBUTTONCLASSNAMES}
                             size="sm"
                             isLoading={emailingDTag === post.dTag}
                             onClick={() => void handleEmailExisting(post)}

@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import { ProductData } from "@/utils/parsers/product-parser-functions";
 import FormattedText from "../formatted-text";
@@ -22,7 +23,7 @@ export default function SectionProductShippingReturns({
     (product.shippingType
       ? `${product.shippingType}${
           product.shippingCost
-            ? `: ${product.shippingCost} ${product.currency}`
+            ? `: ${formatWithCommas(Number(product.shippingCost), product.currency)}`
             : ""
         }`
       : "");

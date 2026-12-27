@@ -179,7 +179,7 @@ export default function SellerReviewReply({
               className={
                 themed
                   ? "rounded-lg font-bold text-white"
-                  : "shadow-neo rounded-lg border-2 border-black bg-blue-500 font-bold text-white"
+                  : "shadow-neo bg-primary-green rounded-lg border-2 border-black font-bold text-white"
               }
               style={themed ? { backgroundColor: accentColor } : undefined}
             >

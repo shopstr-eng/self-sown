@@ -167,3 +167,4 @@
 - [Design math rules](design-math-rules.md) — user-mandated: list columns, concentric radii, 3-line product titles, QR quiet zone and six more; check every UI change.
 - [UI unslop rules Part 2](ui-unslop-part2-rules.md) — user-mandated: SVG icons not emoji, verb+object buttons, one toggle for on/off, no glows or invented stats; check every UI change.
 - [Commit hook formats the whole repo](commit-hook-repo-wide-format.md) — raise the Node heap to commit; expect unrelated reformatted files afterward.
+- [UI unslop rules Part 3](ui-unslop-part3-rules.md) — user-mandated: no sparkle icons, one date/price format, one primary button, color only for meaning; check every UI change.

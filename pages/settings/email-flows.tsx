@@ -720,7 +720,7 @@ const EmailFlowsPage = () => {
   if (!isLoggedIn) {
     return (
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full px-4 lg:w-1/2 xl:w-2/5">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
           <div className="shadow-neo mt-8 rounded-md border-2 border-black bg-yellow-50 p-6">
             <p className="text-center text-lg font-bold text-black">
@@ -735,7 +735,7 @@ const EmailFlowsPage = () => {
   if (editingFlow) {
     return (
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full px-4 lg:w-2/3 xl:w-1/2">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
 
           <button
@@ -842,22 +842,22 @@ const EmailFlowsPage = () => {
               <div className="text-sm text-blue-800">
                 <p className="font-bold">Merge tags you can use:</p>
                 <p className="mt-1">
-                  <code className="rounded bg-blue-100 px-1">
+                  <code className="rounded bg-gray-100 px-1">
                     {"{{buyer_name}}"}
                   </code>{" "}
-                  <code className="rounded bg-blue-100 px-1">
+                  <code className="rounded bg-gray-100 px-1">
                     {"{{shop_name}}"}
                   </code>{" "}
-                  <code className="rounded bg-blue-100 px-1">
+                  <code className="rounded bg-gray-100 px-1">
                     {"{{product_title}}"}
                   </code>{" "}
-                  <code className="rounded bg-blue-100 px-1">
+                  <code className="rounded bg-gray-100 px-1">
                     {"{{order_id}}"}
                   </code>{" "}
-                  <code className="rounded bg-blue-100 px-1">
+                  <code className="rounded bg-gray-100 px-1">
                     {"{{shop_url}}"}
                   </code>{" "}
-                  <code className="rounded bg-blue-100 px-1">
+                  <code className="rounded bg-gray-100 px-1">
                     {"{{review_link}}"}
                   </code>
                 </p>
@@ -1072,7 +1072,7 @@ const EmailFlowsPage = () => {
 
   return (
     <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-      <div className="mx-auto w-full px-4 lg:w-1/2 xl:w-2/5">
+      <div className="mx-auto w-full max-w-3xl px-4">
         <SettingsBreadCrumbs />
 
         {error && (
@@ -1260,7 +1260,7 @@ const EmailFlowsPage = () => {
                                   : "Total link clicks in this flow's emails"
                               }
                             >
-                              <span className="rounded-md border border-blue-300 bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-700">
+                              <span className="rounded-md border border-gray-300 bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
                                 {stat.total} click{stat.total === 1 ? "" : "s"}
                               </span>
                             </Tooltip>
@@ -1311,11 +1311,7 @@ const EmailFlowsPage = () => {
                         }
                       >
                         <Button
-                          className={
-                            flow.status === "active"
-                              ? PRIMARYBUTTONCLASSNAMES
-                              : BLUEBUTTONCLASSNAMES
-                          }
+                          className={WHITEBUTTONCLASSNAMES}
                           size="sm"
                           onClick={() => void handleToggle(flow)}
                         >

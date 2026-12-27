@@ -16,7 +16,7 @@ import {
   TruckIcon,
   MapPinIcon,
   ServerStackIcon,
-  SparklesIcon,
+  ChatBubbleLeftRightIcon,
 } from "@heroicons/react/24/outline";
 import { LogOut } from "@/utils/nostr/nostr-helper-functions";
 import ProtectedRoute from "@/components/utility-components/protected-route";
@@ -47,7 +47,7 @@ const SettingsPage = () => {
       id: "assistant",
       title: "AI Assistant",
       description: "Chat to manage your stall, products, and orders",
-      icon: SparklesIcon,
+      icon: ChatBubbleLeftRightIcon,
       iconBg: "bg-slate-600",
       route: "/settings/assistant",
     },
@@ -146,7 +146,7 @@ const SettingsPage = () => {
   return (
     <ProtectedRoute>
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full px-4 lg:w-1/2 xl:w-2/5">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <h1 className="mb-6 text-4xl font-bold text-black">Settings</h1>
 
           {/* Account Section */}

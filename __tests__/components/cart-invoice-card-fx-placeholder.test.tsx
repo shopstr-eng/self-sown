@@ -265,7 +265,7 @@ describe("CartInvoiceCard FX-unavailable placeholder", () => {
     await waitFor(() => {
       expect(cardButton.textContent ?? "").toContain("≈");
     });
-    expect(cardButton).toHaveTextContent("USD");
+    expect(cardButton).toHaveTextContent("$1.00");
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
 });

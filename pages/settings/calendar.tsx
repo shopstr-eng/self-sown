@@ -5,7 +5,7 @@ import { calendarClient } from "@/utils/calendar/client";
 export default function CalendarSettings() {
   const { signer, pubkey } = useContext(SignerContext);
   return (
-    <main className="mx-auto max-w-5xl py-24">
+    <main className="mx-auto w-full max-w-3xl px-4 py-24">
       {pubkey && signer?.sign ? (
         <Editor
           key={pubkey}

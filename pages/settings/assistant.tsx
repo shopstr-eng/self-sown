@@ -124,7 +124,7 @@ const AssistantSettingsPage = () => {
   return (
     <ProtectedRoute>
       <div className="bg-earth-cream flex min-h-screen flex-col py-8 md:pb-20">
-        <div className="container mx-auto max-w-4xl px-4">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-black">AI Assistant</h1>

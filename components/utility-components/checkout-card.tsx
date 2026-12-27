@@ -1,3 +1,5 @@
+import { formatDate } from "@/utils/format-date";
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useContext, useEffect, useRef, useState } from "react";
 import { Event, nip19 } from "nostr-tools";
 import parseTags, {
@@ -1041,9 +1043,7 @@ export default function CheckoutCard({
                     )}
                   >
                     {isExpired ? "Expired on: " : "Valid until: "}{" "}
-                    {new Date(
-                      productData.expiration * 1000
-                    ).toLocaleDateString()}
+                    {formatDate(productData.expiration * 1000)}
                   </p>
                 )}
 
@@ -1212,7 +1212,7 @@ export default function CheckoutCard({
                                 {appliedDiscount > 0 && hasShip
                                   ? `${appliedDiscount}% discount + ${shipLabel} applied!`
                                   : appliedDiscount > 0
-                                    ? `${appliedDiscount}% discount applied! You save ${currentPrice - discountedPrice} ${productData.currency}`
+                                    ? `${appliedDiscount}% discount applied! You save ${formatWithCommas(currentPrice - discountedPrice, productData.currency)}`
                                     : `${shipLabel.charAt(0).toUpperCase()}${shipLabel.slice(1)} applied!`}
                               </p>
                             )}
@@ -1264,10 +1264,10 @@ export default function CheckoutCard({
                             Buy Now
                           </Button>
 
-                          {/* Add To Cart - Light Blue */}
+                          {/* Add To Cart - secondary */}
                           <Button
                             className={joinClassNames(
-                              "shadow-neo rounded-md border-2 border-black bg-blue-100 px-6 py-2 font-bold text-black transition-transform hover:-translate-y-0.5 hover:bg-blue-200 active:translate-y-0.5",
+                              "shadow-neo rounded-md border-2 border-black bg-white px-6 py-2 font-bold text-black transition-transform hover:-translate-y-0.5 hover:bg-gray-100 active:translate-y-0.5",
                               isAdded ||
                                 (hasSizes && !selectedSize) ||
                                 (hasVolumes && !selectedVolume) ||
@@ -1300,9 +1300,9 @@ export default function CheckoutCard({
                         </Button>
                       )}
 
-                      {/* Share - Light Blue */}
+                      {/* Share - secondary */}
                       <Button
-                        className="shadow-neo rounded-md border-2 border-black bg-blue-100 px-6 py-2 font-bold text-black transition-transform hover:-translate-y-0.5 hover:bg-blue-200 active:translate-y-0.5"
+                        className="shadow-neo rounded-md border-2 border-black bg-white px-6 py-2 font-bold text-black transition-transform hover:-translate-y-0.5 hover:bg-gray-100 active:translate-y-0.5"
                         onClick={() => handleShare()}
                         size="lg"
                       >

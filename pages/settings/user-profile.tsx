@@ -4,7 +4,7 @@ import {
   EyeIcon,
   EyeSlashIcon,
 } from "@heroicons/react/24/outline";
-import { useEffect, useState, useContext, useMemo } from "react";
+import { useEffect, useState, useContext } from "react";
 import { SettingsBreadCrumbs } from "@/components/settings/settings-bread-crumbs";
 import { ProfileMapContext } from "@/utils/context/context";
 import { useForm, Controller } from "react-hook-form";
@@ -67,9 +67,7 @@ const UserProfilePage = () => {
     !!userPubkey && profileContext.profileData.has(userPubkey);
   const isFetchingProfile =
     !userPubkey || (profileContext.isLoading && !hasCurrentUserProfile);
-  const defaultImage = useMemo(() => {
-    return "https://robohash.org/" + userPubkey;
-  }, [userPubkey]);
+  const defaultImage = "/no-avatar.png";
 
   const profileImageSrc = watchPicture || defaultImage;
 
@@ -213,7 +211,7 @@ const UserProfilePage = () => {
   return (
     <ProtectedRoute>
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 md:pb-20">
-        <div className="mx-auto h-full w-full px-4 lg:w-1/2">
+        <div className="mx-auto h-full w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
           {isFetchingProfile ? (
             <SelfSownSpinner />

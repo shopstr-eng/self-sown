@@ -9,6 +9,7 @@
 // the payout worker completes, the seller-locked payout token can be
 // redeemed into the local wallet.
 
+import { formatDate as formatShortDate } from "@/utils/format-date";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Mint as CashuMint, Wallet as CashuWallet } from "@cashu/cashu-ts";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
@@ -28,11 +29,7 @@ import {
 import { persistReceivedTokens } from "@/utils/cashu/wallet-mint-sync";
 
 function formatDate(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return formatShortDate(unixSeconds * 1000);
 }
 
 export default function SellerEscrowCell({ escrowId }: { escrowId: string }) {

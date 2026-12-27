@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useEffect, useState, useContext, useMemo, useRef } from "react";
 import { useRouter } from "next/router";
 import {
@@ -261,7 +262,7 @@ export default function StorefrontOrderConfirmation({
                       </div>
                     </div>
                     <p className="font-bold" style={{ color: colors.text }}>
-                      {item.amount} {item.currency}
+                      {formatWithCommas(Number(item.amount), item.currency)}
                     </p>
                   </div>
                 ))}
@@ -372,8 +373,10 @@ export default function StorefrontOrderConfirmation({
                         Subtotal
                       </span>
                       <span style={{ color: colors.text }}>
-                        {Number(orderData.subtotal).toLocaleString()}{" "}
-                        {orderData.currency}
+                        {formatWithCommas(
+                          Number(orderData.subtotal),
+                          orderData.currency
+                        )}
                       </span>
                     </div>
                     <div
@@ -390,14 +393,15 @@ export default function StorefrontOrderConfirmation({
                               className="line-through"
                               style={{ color: colors.text + "55" }}
                             >
-                              {Number(
-                                orderData.originalShippingCost
-                              ).toLocaleString()}{" "}
-                              {orderData.currency}
+                              {formatWithCommas(
+                                Number(orderData.originalShippingCost),
+                                orderData.currency
+                              )}
                             </span>
                           )}
                           <span style={{ color: colors.text }}>
-                            0 {orderData.currency} (Free Shipping)
+                            {formatWithCommas(0, orderData.currency)} (Free
+                            Shipping)
                           </span>
                           <span
                             className="rounded-full px-2 py-0.5 text-xs font-semibold"
@@ -411,11 +415,15 @@ export default function StorefrontOrderConfirmation({
                         </span>
                       ) : (
                         <span style={{ color: colors.text }}>
-                          {(
-                            Number(orderData.amount) -
-                            Number(orderData.subtotal)
-                          ).toLocaleString()}{" "}
-                          {orderData.currency}
+                          {formatWithCommas(
+                            Number(
+                              (
+                                Number(orderData.amount) -
+                                Number(orderData.subtotal)
+                              ).toFixed(8)
+                            ),
+                            orderData.currency
+                          )}
                         </span>
                       )}
                     </div>
@@ -430,8 +438,10 @@ export default function StorefrontOrderConfirmation({
                         Subtotal
                       </span>
                       <span style={{ color: colors.text }}>
-                        {Number(orderData.amount).toLocaleString()}{" "}
-                        {orderData.currency}
+                        {formatWithCommas(
+                          Number(orderData.amount),
+                          orderData.currency
+                        )}
                       </span>
                     </div>
                     <div
@@ -447,14 +457,15 @@ export default function StorefrontOrderConfirmation({
                             className="line-through"
                             style={{ color: colors.text + "55" }}
                           >
-                            {Number(
-                              orderData.originalShippingCost
-                            ).toLocaleString()}{" "}
-                            {orderData.currency}
+                            {formatWithCommas(
+                              Number(orderData.originalShippingCost),
+                              orderData.currency
+                            )}
                           </span>
                         )}
                         <span style={{ color: colors.text }}>
-                          0 {orderData.currency} (Free Shipping)
+                          {formatWithCommas(0, orderData.currency)} (Free
+                          Shipping)
                         </span>
                         <span
                           className="rounded-full px-2 py-0.5 text-xs font-semibold"
@@ -479,11 +490,15 @@ export default function StorefrontOrderConfirmation({
                         Subtotal
                       </span>
                       <span style={{ color: colors.text }}>
-                        {(
-                          Number(orderData.amount) -
-                          Number(orderData.shippingCost)
-                        ).toLocaleString()}{" "}
-                        {orderData.currency}
+                        {formatWithCommas(
+                          Number(
+                            (
+                              Number(orderData.amount) -
+                              Number(orderData.shippingCost)
+                            ).toFixed(8)
+                          ),
+                          orderData.currency
+                        )}
                       </span>
                     </div>
                     <div
@@ -494,8 +509,10 @@ export default function StorefrontOrderConfirmation({
                         Shipping
                       </span>
                       <span style={{ color: colors.text }}>
-                        {Number(orderData.shippingCost).toLocaleString()}{" "}
-                        {orderData.currency}
+                        {formatWithCommas(
+                          Number(orderData.shippingCost),
+                          orderData.currency
+                        )}
                       </span>
                     </div>
                   </>
@@ -512,8 +529,10 @@ export default function StorefrontOrderConfirmation({
                     className="text-lg font-bold"
                     style={{ color: colors.text }}
                   >
-                    {Number(orderData.amount).toLocaleString()}{" "}
-                    {orderData.currency}
+                    {formatWithCommas(
+                      Number(orderData.amount),
+                      orderData.currency
+                    )}
                   </span>
                 </div>
               </div>

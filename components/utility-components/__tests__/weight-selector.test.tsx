@@ -57,9 +57,9 @@ describe("WeightSelector", () => {
 
   it("should render all weights with their correct prices and currency", () => {
     render(<WeightSelector {...defaultProps} />);
-    expect(screen.getByText("2oz - 50 SATS")).toBeInTheDocument();
-    expect(screen.getByText("4oz - 90 SATS")).toBeInTheDocument();
-    expect(screen.getByText("8oz - 150 SATS")).toBeInTheDocument();
+    expect(screen.getByText("2oz - 50 sats")).toBeInTheDocument();
+    expect(screen.getByText("4oz - 90 sats")).toBeInTheDocument();
+    expect(screen.getByText("8oz - 150 sats")).toBeInTheDocument();
   });
 
   it("should correctly display the selected weight", () => {
@@ -76,7 +76,7 @@ describe("WeightSelector", () => {
       weightPrices: new Map([["2oz", 50]]),
     };
     render(<WeightSelector {...propsWithMissingPrice} />);
-    expect(screen.getByText("16oz - 0 SATS")).toBeInTheDocument();
+    expect(screen.getByText("16oz - 0 sats")).toBeInTheDocument();
   });
 
   it("should call onWeightChange with the new weight when a selection is made", () => {

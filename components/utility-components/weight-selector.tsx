@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { Select, SelectItem, SelectSection } from "@heroui/react";
 
 interface WeightSelectorProps {
@@ -54,10 +55,10 @@ export default function WeightSelector({
             return (
               <SelectItem
                 key={weight}
-                textValue={`${weight} - ${price} ${currency}`}
+                textValue={`${weight} - ${formatWithCommas(Number(price), currency)}`}
                 className="hover:bg-primary-yellow data-[hover=true]:bg-primary-yellow data-[selected=true]:bg-primary-yellow font-semibold text-black"
               >
-                {weight} - {price} {currency}
+                {weight} - {formatWithCommas(Number(price), currency)}
               </SelectItem>
             );
           })}

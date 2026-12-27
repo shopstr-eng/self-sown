@@ -1,4 +1,4 @@
-import { SparklesIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/24/outline";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import { sanitizeUrl } from "@braintree/sanitize-url";
 import FormattedText from "../formatted-text";
@@ -78,10 +78,7 @@ export default function SectionIngredients({
                           }}
                         >
                           {item.emoji || (
-                            <SparklesIcon
-                              aria-hidden="true"
-                              className="h-8 w-8"
-                            />
+                            <CheckIcon aria-hidden="true" className="h-8 w-8" />
                           )}
                         </div>
                       )}

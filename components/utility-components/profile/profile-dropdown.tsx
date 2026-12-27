@@ -280,7 +280,7 @@ export const ProfileWithDropdown = ({
     name = name.length > 15 ? name.slice(0, 15) + "..." : name;
     return name;
   })();
-  const pfp = profileContent?.picture || `https://robohash.org/${pubkey}`;
+  const pfp = profileContent?.picture || "/no-avatar.png";
   const isNip05Verified = profile?.nip05Verified || false;
   const profileBadges = (profile?.badges || [])
     .filter((badge: Nip58ProfileBadge) => badge.thumbnail || badge.image)
@@ -332,7 +332,7 @@ export const ProfileWithDropdown = ({
       key: "shop",
       color: "default",
       className:
-        "!text-black hover:!bg-blue-400 hover:!text-white font-bold data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white",
+        "!text-black hover:!bg-gray-100 hover:!text-black font-bold data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black",
       startContent: (
         <BuildingStorefrontIcon className={"h-5 w-5 !text-black"} />
       ),
@@ -357,7 +357,7 @@ export const ProfileWithDropdown = ({
       key: "storefront",
       color: "default",
       className:
-        "!text-black hover:!bg-blue-400 hover:!text-white font-bold data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white",
+        "!text-black hover:!bg-gray-100 hover:!text-black font-bold data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black",
       startContent: <GlobeAltIcon className={"h-5 w-5 !text-black"} />,
       as: NextLink as unknown as DropdownItemProps["as"],
       href: storefrontHref,
@@ -372,7 +372,7 @@ export const ProfileWithDropdown = ({
       key: "shop_profile",
       color: "default",
       className:
-        "!text-black hover:!bg-blue-400 hover:!text-white font-bold data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white",
+        "!text-black hover:!bg-gray-100 hover:!text-black font-bold data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black",
       startContent: (
         <BuildingStorefrontIcon className={"h-5 w-5 !text-black"} />
       ),
@@ -389,7 +389,7 @@ export const ProfileWithDropdown = ({
       key: "inquiry",
       color: "default",
       className:
-        "!text-black hover:!bg-blue-400 hover:!text-white font-bold data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white",
+        "!text-black hover:!bg-gray-100 hover:!text-black font-bold data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black",
       startContent: (
         <ChatBubbleBottomCenterIcon className={"h-5 w-5 !text-black"} />
       ),
@@ -417,7 +417,7 @@ export const ProfileWithDropdown = ({
       key: "user_profile",
       color: "default",
       className:
-        "!text-black hover:!bg-blue-400 hover:!text-white font-bold data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white",
+        "!text-black hover:!bg-gray-100 hover:!text-black font-bold data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black",
       startContent: <UserIcon className={"h-5 w-5 !text-black"} />,
       as: NextLink as unknown as DropdownItemProps["as"],
       href: "/settings/market-profile",
@@ -432,7 +432,7 @@ export const ProfileWithDropdown = ({
       key: "settings",
       color: "default",
       className:
-        "!text-black hover:!bg-blue-400 hover:!text-white font-bold data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white",
+        "!text-black hover:!bg-gray-100 hover:!text-black font-bold data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black",
       startContent: <Cog6ToothIcon className={"h-5 w-5 !text-black"} />,
       as: NextLink as unknown as DropdownItemProps["as"],
       href: "/settings",
@@ -447,10 +447,10 @@ export const ProfileWithDropdown = ({
       key: "logout",
       color: "danger",
       className:
-        "!text-red-600 hover:!bg-red-600 hover:!text-white font-bold data-[hover=true]:!bg-red-600 data-[hover=true]:!text-white",
+        "!text-red-600 hover:!bg-red-600 hover:!text-black font-bold data-[hover=true]:!bg-red-600 data-[hover=true]:!text-black",
       startContent: (
         <ArrowRightStartOnRectangleIcon
-          className={"h-5 w-5 !text-red-600 group-hover:!text-white"}
+          className={"h-5 w-5 !text-red-600 group-hover:!text-black"}
         />
       ),
       onPress: () => {
@@ -466,7 +466,7 @@ export const ProfileWithDropdown = ({
       key: "copy_npub",
       color: "default",
       className:
-        "!text-black hover:!bg-blue-400 hover:!text-white font-bold data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white",
+        "!text-black hover:!bg-gray-100 hover:!text-black font-bold data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black",
       startContent: isNPubCopied ? (
         <CheckIcon className="h-5 w-5 !text-green-600" />
       ) : (
@@ -481,10 +481,10 @@ export const ProfileWithDropdown = ({
       key: "report_profile",
       color: "danger",
       className:
-        "!text-red-600 hover:!bg-red-600 hover:!text-white font-bold data-[hover=true]:!bg-red-600 data-[hover=true]:!text-white",
+        "!text-red-600 hover:!bg-red-600 hover:!text-black font-bold data-[hover=true]:!bg-red-600 data-[hover=true]:!text-black",
       startContent: (
         <ExclamationTriangleIcon
-          className={"h-5 w-5 !text-red-600 group-hover:!text-white"}
+          className={"h-5 w-5 !text-red-600 group-hover:!text-black"}
         />
       ),
       onPress: () => {
@@ -548,7 +548,7 @@ export const ProfileWithDropdown = ({
               list: "bg-white gap-1",
             }}
             itemClasses={{
-              base: "!text-black data-[hover=true]:!bg-blue-400 data-[hover=true]:!text-white rounded-xs",
+              base: "!text-black data-[hover=true]:!bg-gray-100 data-[hover=true]:!text-black rounded-xs",
             }}
           >
             {(item) => {

@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useEffect, useState, useContext, useMemo } from "react";
 import {
   Button,
@@ -380,8 +381,8 @@ export default function BuyShippingLabelModal({
                   Label purchased successfully
                 </p>
                 <p className="text-sm">
-                  {purchased.carrier} {purchased.service}: $
-                  {purchased.rate.toFixed(2)} {purchased.currency}
+                  {purchased.carrier} {purchased.service}:{" "}
+                  {formatWithCommas(purchased.rate, purchased.currency)}
                 </p>
                 {purchased.trackingCode && (
                   <p className="text-sm">
@@ -483,7 +484,7 @@ export default function BuyShippingLabelModal({
                           "flex cursor-pointer items-center justify-between rounded-md border-2 p-3",
                           selectedRateId === r.id
                             ? "border-black bg-yellow-50"
-                            : "border-gray-300 bg-white"
+                            : "border-gray-300 bg-white hover:bg-gray-50 active:bg-gray-100"
                         )}
                       >
                         <span className="flex items-center gap-2">
@@ -503,7 +504,7 @@ export default function BuyShippingLabelModal({
                           </span>
                         </span>
                         <span className="font-semibold">
-                          ${r.rate.toFixed(2)} {r.currency}
+                          {formatWithCommas(r.rate, r.currency)}
                         </span>
                       </label>
                     ))}

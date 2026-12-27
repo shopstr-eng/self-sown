@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/utils/format-date";
 import {
   useCallback,
   useContext,
@@ -88,9 +89,9 @@ const STATUS_COPY: Record<
   },
   dns_verified: {
     label: "DNS verified, provisioning",
-    tone: "bg-blue-100 text-blue-800",
+    tone: "bg-gray-100 text-gray-800",
   },
-  attached: { label: "Issuing certificate", tone: "bg-blue-100 text-blue-800" },
+  attached: { label: "Issuing certificate", tone: "bg-gray-100 text-gray-800" },
   active: { label: "Active", tone: "bg-green-100 text-green-800" },
   failed: { label: "Failed", tone: "bg-red-100 text-red-800" },
 };
@@ -587,7 +588,7 @@ export default function CustomDomainSection() {
                 {domain.domain}
               </p>
               <p className="text-xs text-gray-500">
-                Submitted {new Date(domain.createdAt).toLocaleString()}
+                Submitted {formatDateTime(domain.createdAt)}
               </p>
             </div>
             {status && (

@@ -197,7 +197,7 @@ describe("ProductInvoiceCard FX-unavailable placeholder", () => {
     // The native USD total still renders.
     const totalLabel = await screen.findByText("Total:");
     const totalRow = totalLabel.parentElement as HTMLElement;
-    expect(totalRow).toHaveTextContent("10.00 USD");
+    expect(totalRow).toHaveTextContent("$10.00");
 
     // Give the on-mount estimate effect a chance to resolve to null.
     await waitFor(() => {
@@ -218,7 +218,7 @@ describe("ProductInvoiceCard FX-unavailable placeholder", () => {
 
     const totalLabel = await screen.findByText("Total:");
     const totalRow = totalLabel.parentElement as HTMLElement;
-    expect(totalRow).toHaveTextContent("10.00 USD");
+    expect(totalRow).toHaveTextContent("$10.00");
 
     // The "≈ 5,000 sats" approximation appears once the estimate resolves.
     await waitFor(() => {

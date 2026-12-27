@@ -63,7 +63,7 @@ describe("ProfileAvatar", () => {
     expect(screen.getByTestId("mock-name")).toHaveTextContent(truncatedNpub);
 
     const avatar = screen.getByTestId("mock-avatar") as HTMLImageElement;
-    expect(avatar.src).toBe(`https://robohash.org/${pubkey}`);
+    expect(avatar.src).toBe("http://localhost/no-avatar.png");
 
     expect(screen.getByTestId("mock-description")).toHaveTextContent(
       mockDescription
@@ -181,6 +181,6 @@ describe("ProfileAvatar", () => {
     expect(screen.getByTestId("mock-name")).toHaveTextContent("");
 
     const avatar = screen.getByTestId("mock-avatar") as HTMLImageElement;
-    expect(avatar.src).toBe("https://robohash.org/");
+    expect(avatar.src).toBe("http://localhost/no-avatar.png");
   });
 });

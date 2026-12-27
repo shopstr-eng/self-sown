@@ -1,5 +1,5 @@
 import { CheckIcon } from "@heroicons/react/24/outline";
-import { useEffect, useState, useContext, useMemo } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useRouter } from "next/router";
 import { useForm, Controller } from "react-hook-form";
 import { Button, Input, Image } from "@heroui/react";
@@ -41,9 +41,7 @@ const BuyerProfileForm = ({ isOnboarding }: BuyerProfileFormProps) => {
   });
 
   const watchPicture = watch("picture");
-  const defaultImage = useMemo(() => {
-    return "https://robohash.org/" + userPubkey;
-  }, [userPubkey]);
+  const defaultImage = "/no-avatar.png";
 
   useEffect(() => {
     if (!userPubkey) return;

@@ -126,10 +126,7 @@ describe("MarketProfileForm", () => {
   test("displays default image when no picture is available", async () => {
     renderWithProviders(<MarketProfileForm />, new Map());
     const profileImage = await screen.findByAltText("User Profile Picture");
-    expect(profileImage).toHaveAttribute(
-      "src",
-      `https://robohash.org/${mockUserPubkey}`
-    );
+    expect(profileImage).toHaveAttribute("src", "/no-avatar.png");
   });
 
   test("submits form data and calls update functions", async () => {

@@ -1,3 +1,4 @@
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import { useEffect, useRef, useState, useContext } from "react";
 import { useRouter } from "next/router";
 import { Button } from "@heroui/react";
@@ -220,7 +221,7 @@ export default function OrderSummary() {
                         </div>
                       </div>
                       <p className="font-bold text-black">
-                        {item.amount} {item.currency}
+                        {formatWithCommas(Number(item.amount), item.currency)}
                       </p>
                     </div>
                   ))}
@@ -297,8 +298,10 @@ export default function OrderSummary() {
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                         <span className="text-gray-600">Subtotal</span>
                         <span className="text-black">
-                          {Number(orderData.subtotal).toLocaleString()}{" "}
-                          {orderData.currency}
+                          {formatWithCommas(
+                            Number(orderData.subtotal),
+                            orderData.currency
+                          )}
                         </span>
                       </div>
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2">
@@ -307,14 +310,15 @@ export default function OrderSummary() {
                           <span className="flex items-center gap-2">
                             {orderData.originalShippingCost && (
                               <span className="text-gray-400 line-through">
-                                {Number(
-                                  orderData.originalShippingCost
-                                ).toLocaleString()}{" "}
-                                {orderData.currency}
+                                {formatWithCommas(
+                                  Number(orderData.originalShippingCost),
+                                  orderData.currency
+                                )}
                               </span>
                             )}
                             <span className="text-black">
-                              0 {orderData.currency} (Free Shipping)
+                              {formatWithCommas(0, orderData.currency)} (Free
+                              Shipping)
                             </span>
                             <span className="text-sm font-medium text-green-800">
                               Free
@@ -322,11 +326,15 @@ export default function OrderSummary() {
                           </span>
                         ) : (
                           <span className="text-black">
-                            {(
-                              Number(orderData.amount) -
-                              Number(orderData.subtotal)
-                            ).toLocaleString()}{" "}
-                            {orderData.currency}
+                            {formatWithCommas(
+                              Number(
+                                (
+                                  Number(orderData.amount) -
+                                  Number(orderData.subtotal)
+                                ).toFixed(8)
+                              ),
+                              orderData.currency
+                            )}
                           </span>
                         )}
                       </div>
@@ -336,8 +344,10 @@ export default function OrderSummary() {
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                         <span className="text-gray-600">Subtotal</span>
                         <span className="text-black">
-                          {Number(orderData.amount).toLocaleString()}{" "}
-                          {orderData.currency}
+                          {formatWithCommas(
+                            Number(orderData.amount),
+                            orderData.currency
+                          )}
                         </span>
                       </div>
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2">
@@ -345,14 +355,15 @@ export default function OrderSummary() {
                         <span className="flex items-center gap-2">
                           {orderData.originalShippingCost && (
                             <span className="text-gray-400 line-through">
-                              {Number(
-                                orderData.originalShippingCost
-                              ).toLocaleString()}{" "}
-                              {orderData.currency}
+                              {formatWithCommas(
+                                Number(orderData.originalShippingCost),
+                                orderData.currency
+                              )}
                             </span>
                           )}
                           <span className="text-black">
-                            0 {orderData.currency} (Free Shipping)
+                            {formatWithCommas(0, orderData.currency)} (Free
+                            Shipping)
                           </span>
                           <span className="text-sm font-medium text-green-800">
                             Free
@@ -366,18 +377,24 @@ export default function OrderSummary() {
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                         <span className="text-gray-600">Subtotal</span>
                         <span className="text-black">
-                          {(
-                            Number(orderData.amount) -
-                            Number(orderData.shippingCost)
-                          ).toLocaleString()}{" "}
-                          {orderData.currency}
+                          {formatWithCommas(
+                            Number(
+                              (
+                                Number(orderData.amount) -
+                                Number(orderData.shippingCost)
+                              ).toFixed(8)
+                            ),
+                            orderData.currency
+                          )}
                         </span>
                       </div>
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                         <span className="text-gray-600">Shipping</span>
                         <span className="text-black">
-                          {Number(orderData.shippingCost).toLocaleString()}{" "}
-                          {orderData.currency}
+                          {formatWithCommas(
+                            Number(orderData.shippingCost),
+                            orderData.currency
+                          )}
                         </span>
                       </div>
                     </>
@@ -386,8 +403,10 @@ export default function OrderSummary() {
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-lg font-bold text-black">Total</span>
                     <span className="text-lg font-bold text-black">
-                      {Number(orderData.amount).toLocaleString()}{" "}
-                      {orderData.currency}
+                      {formatWithCommas(
+                        Number(orderData.amount),
+                        orderData.currency
+                      )}
                     </span>
                   </div>
                 </div>

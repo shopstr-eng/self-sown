@@ -54,11 +54,11 @@ describe("parseZapsnagNote", () => {
     expect(result.images[0]).toBe("https://example.com/image.jpg");
   });
 
-  it("uses RoboHash fallback when no image is present", () => {
+  it("uses the neutral placeholder when no image is present", () => {
     const event = createEvent("Just text, no images", "unique-id-999");
     const result = parseZapsnagNote(event);
 
-    expect(result.images[0]).toBe("https://robohash.org/unique-id-999");
+    expect(result.images[0]).toBe("/no-image-placeholder.png");
   });
 
   it("generates a clean title by removing price, tags, and URLs", () => {

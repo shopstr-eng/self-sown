@@ -1,3 +1,4 @@
+import { formatDate } from "@/utils/format-date";
 import {
   useEffect,
   useContext,
@@ -319,14 +320,7 @@ const ChatPanel = ({
       const futureTimestamp = currentTimestamp + daysToAdd * 24 * 60 * 60; // Add days in seconds
 
       // Create a human-readable date format
-      const humanReadableDate = new Date(
-        futureTimestamp * 1000
-      ).toLocaleDateString("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+      const humanReadableDate = formatDate(futureTimestamp * 1000);
 
       const shippingCarrier = data["Shipping Carrier"];
       const trackingNumber = data["Tracking Number"];

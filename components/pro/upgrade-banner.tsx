@@ -21,15 +21,13 @@ export default function UpgradeBanner({
 
   if (loading || membership.isPro) return null;
 
-  const title = feature
-    ? `${feature} is a Herd feature`
-    : "Unlock Self-sown Herd";
+  const title = feature ? `${feature} is a Herd feature` : "Get Self-sown Herd";
 
   const body =
     membership.isReadOnly || membership.isHidden
       ? "Your Herd plan has lapsed. Re-subscribe to restore your Herd features."
       : membership.status === "free"
-        ? "Try Herd free for 30 days, no payment required, or go Wrangler for one-time lifetime access. Unlock affiliates, discount codes, custom domains, email flows, the MCP API, and the in-app AI assistant."
+        ? "Try Herd free for 30 days, no payment required, or go Wrangler for one-time lifetime access. Herd includes affiliates, discount codes, custom domains, email flows, the MCP API, and the in-app AI assistant."
         : "Upgrade to use affiliates, discount codes, custom domains, email flows, the MCP API, and the in-app AI assistant.";
 
   return (

@@ -57,9 +57,9 @@ describe("VolumeSelector", () => {
 
   it("should render all volumes with their correct prices and currency", () => {
     render(<VolumeSelector {...defaultProps} />);
-    expect(screen.getByText("Small - 100 SATS")).toBeInTheDocument();
-    expect(screen.getByText("Medium - 200 SATS")).toBeInTheDocument();
-    expect(screen.getByText("Large - 300 SATS")).toBeInTheDocument();
+    expect(screen.getByText("Small - 100 sats")).toBeInTheDocument();
+    expect(screen.getByText("Medium - 200 sats")).toBeInTheDocument();
+    expect(screen.getByText("Large - 300 sats")).toBeInTheDocument();
   });
 
   it("should correctly display the selected volume", () => {
@@ -76,7 +76,7 @@ describe("VolumeSelector", () => {
       volumePrices: new Map([["Small", 100]]),
     };
     render(<VolumeSelector {...propsWithMissingPrice} />);
-    expect(screen.getByText("Extra Large - 0 SATS")).toBeInTheDocument();
+    expect(screen.getByText("Extra Large - 0 sats")).toBeInTheDocument();
   });
 
   it("should call onVolumeChange with the new volume when a selection is made", () => {

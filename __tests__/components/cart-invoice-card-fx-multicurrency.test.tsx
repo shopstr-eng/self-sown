@@ -259,7 +259,7 @@ describe("CartInvoiceCard multi-currency FX conversion", () => {
     // The native USD total renders (raw-amount fallback) alongside the sats
     // approximation, with no NaN anywhere.
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("30.00 USD");
+      expect(totalRow).toHaveTextContent("$30.00");
     });
     expect(totalRow).toHaveTextContent("3,000 sats");
     expect(totalRow.textContent ?? "").not.toMatch(/NaN/);
@@ -275,7 +275,7 @@ describe("CartInvoiceCard multi-currency FX conversion", () => {
 
     // The card button surfaces the same native USD total — no NaN, no crash.
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("30.00 USD");
+    expect(cardButton).toHaveTextContent("$30.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
@@ -292,12 +292,12 @@ describe("CartInvoiceCard multi-currency FX conversion", () => {
     const totalRow = totalLabel.parentElement as HTMLElement;
 
     await waitFor(() => {
-      expect(totalRow).toHaveTextContent("25.00 USD");
+      expect(totalRow).toHaveTextContent("$25.00");
     });
     expect(totalRow).toHaveTextContent("3,000 sats");
 
     const cardButton = await screen.findByText(/Pay with Card:/);
-    expect(cardButton).toHaveTextContent("25.00 USD");
+    expect(cardButton).toHaveTextContent("$25.00");
 
     expect(document.body.textContent).not.toMatch(/NaN/);
   });

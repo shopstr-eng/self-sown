@@ -16,7 +16,6 @@ import {
 } from "@heroui/react";
 import { Relay } from "nostr-tools";
 import {
-  BLACKBUTTONCLASSNAMES,
   WHITEBUTTONCLASSNAMES,
   BLUEBUTTONCLASSNAMES,
 } from "@/utils/STATIC-VARIABLES";
@@ -264,7 +263,7 @@ const AccountSettingsPage = () => {
   return (
     <ProtectedRoute>
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
-        <div className="mx-auto w-full min-w-0 px-4 lg:w-1/2 xl:w-2/5">
+        <div className="mx-auto w-full max-w-3xl min-w-0 px-4">
           <SettingsBreadCrumbs />
 
           <div className="mb-6">
@@ -359,11 +358,11 @@ const AccountSettingsPage = () => {
             {relays.length === 0 ? (
               <p className="mb-4 text-gray-500">No relays added...</p>
             ) : (
-              <div className="mb-4 space-y-2">
+              <div className="mb-4 divide-y divide-gray-200 rounded-lg border-2 border-black bg-white">
                 {relays.map((relay) => (
                   <div
                     key={relay}
-                    className="flex items-center justify-between rounded-lg border-3 border-black bg-white px-4 py-3"
+                    className="flex items-center justify-between px-4 py-3"
                   >
                     <div className="flex-1 text-sm break-all">{relay}</div>
                     {relays.length > 1 && (
@@ -381,14 +380,14 @@ const AccountSettingsPage = () => {
 
             <div className="flex gap-2">
               <Button
-                className={BLUEBUTTONCLASSNAMES}
+                className={WHITEBUTTONCLASSNAMES}
                 onClick={() => handleToggleRelayModal("all")}
               >
                 Add Relay
               </Button>
               {relaysAreChanged && (
                 <Button
-                  className={BLACKBUTTONCLASSNAMES}
+                  className={BLUEBUTTONCLASSNAMES}
                   onClick={() => publishRelays()}
                 >
                   Save
@@ -404,11 +403,11 @@ const AccountSettingsPage = () => {
             {readRelays.length === 0 ? (
               <p className="mb-4 text-gray-500">No relays added...</p>
             ) : (
-              <div className="mb-4 space-y-2">
+              <div className="mb-4 divide-y divide-gray-200 rounded-lg border-2 border-black bg-white">
                 {readRelays.map((relay) => (
                   <div
                     key={relay}
-                    className="flex items-center justify-between rounded-lg border-3 border-black bg-white px-4 py-3"
+                    className="flex items-center justify-between px-4 py-3"
                   >
                     <div className="flex-1 text-sm break-all">{relay}</div>
                     {readRelays.length > 1 && (
@@ -426,14 +425,14 @@ const AccountSettingsPage = () => {
 
             <div className="flex gap-2">
               <Button
-                className={BLUEBUTTONCLASSNAMES}
+                className={WHITEBUTTONCLASSNAMES}
                 onClick={() => handleToggleRelayModal("read")}
               >
                 Add Relay
               </Button>
               {relaysAreChanged && (
                 <Button
-                  className={BLACKBUTTONCLASSNAMES}
+                  className={BLUEBUTTONCLASSNAMES}
                   onClick={() => publishRelays()}
                 >
                   Save
@@ -449,11 +448,11 @@ const AccountSettingsPage = () => {
             {writeRelays.length === 0 ? (
               <p className="mb-4 text-gray-500">No relays added...</p>
             ) : (
-              <div className="mb-4 space-y-2">
+              <div className="mb-4 divide-y divide-gray-200 rounded-lg border-2 border-black bg-white">
                 {writeRelays.map((relay) => (
                   <div
                     key={relay}
-                    className="flex items-center justify-between rounded-lg border-3 border-black bg-white px-4 py-3"
+                    className="flex items-center justify-between px-4 py-3"
                   >
                     <div className="flex-1 text-sm break-all">{relay}</div>
                     {writeRelays.length > 1 && (
@@ -471,14 +470,14 @@ const AccountSettingsPage = () => {
 
             <div className="flex gap-2">
               <Button
-                className={BLUEBUTTONCLASSNAMES}
+                className={WHITEBUTTONCLASSNAMES}
                 onClick={() => handleToggleRelayModal("write")}
               >
                 Add Relay
               </Button>
               {relaysAreChanged && (
                 <Button
-                  className={BLACKBUTTONCLASSNAMES}
+                  className={BLUEBUTTONCLASSNAMES}
                   onClick={() => publishRelays()}
                 >
                   Save
@@ -530,7 +529,7 @@ const AccountSettingsPage = () => {
               </Button>
               {blossomServersAreChanged && (
                 <Button
-                  className={BLACKBUTTONCLASSNAMES}
+                  className={BLUEBUTTONCLASSNAMES}
                   onClick={() => publishBlossomServers()}
                 >
                   Save

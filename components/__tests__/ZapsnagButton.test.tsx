@@ -175,10 +175,10 @@ describe("ZapsnagButton Component", () => {
 
   test("displays a fiat listing in fiat", () => {
     renderComponent({}, { ...mockProduct, price: 75, currency: "USD" });
-    expect(screen.getByText(/75 USD/i)).toBeInTheDocument();
+    expect(screen.getByText(/\$75\.00/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText(/Zap to Buy/i));
-    expect(screen.getByText("Total: 75 USD")).toBeInTheDocument();
+    expect(screen.getByText("Total: $75.00")).toBeInTheDocument();
   });
 
   test("opens modal when clicked", () => {

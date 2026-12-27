@@ -1,5 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
-
 import router from "next/router";
 import { useContext, useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
@@ -327,7 +325,7 @@ const StallPage = () => {
             Add Listing
           </Button>
           <Button
-            className={`${BLUEBUTTONCLASSNAMES} flex-1`}
+            className={`${WHITEBUTTONCLASSNAMES} flex-1`}
             onClick={() => handleEditShop()}
           >
             Edit Stall
@@ -368,7 +366,7 @@ const StallPage = () => {
                 Add Listing
               </Button>
               <Button
-                className={`${BLUEBUTTONCLASSNAMES} w-full`}
+                className={`${WHITEBUTTONCLASSNAMES} w-full`}
                 onClick={() => handleEditShop()}
               >
                 Edit Stall
