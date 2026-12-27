@@ -39,6 +39,36 @@ test("names that could carry a link or number are left out", async () => {
     expect(smsSafeName(bad)).toBeNull();
 });
 
+test.each([
+  ["confirmed", "Self-sown: Your order from Green Farm is confirmed."],
+  ["shipped", "Self-sown: Your order from Green Farm has shipped."],
+  ["completed", "Self-sown: Your order from Green Farm is complete."],
+  ["canceled", "Self-sown: Your order from Green Farm was canceled."],
+])("buyer update text describes the %s status", async (status, expected) => {
+  const { formatBuyerOrderUpdateText } =
+    await import("@/utils/sms/sms-service");
+  const text = formatBuyerOrderUpdateText(status, "Green Farm");
+
+  expect(text).toBe(`${expected} Reply STOP to opt out.`);
+  expect(text.length).toBeLessThanOrEqual(160);
+});
+
+test("buyer update text excludes unsafe shop names and stays within SMS length limits", async () => {
+  const { formatBuyerOrderUpdateText } =
+    await import("@/utils/sms/sms-service");
+  const text = formatBuyerOrderUpdateText("confirmed", "evil.com");
+
+  expect(text).toBe(
+    "Self-sown: Your order is confirmed. Reply STOP to opt out."
+  );
+  expect(
+    formatBuyerOrderUpdateText("confirmed", "Á".repeat(40)).length
+  ).toBeLessThanOrEqual(160);
+  expect(
+    formatBuyerOrderUpdateText("custom", "Á".repeat(40)).length
+  ).toBeLessThanOrEqual(160);
+});
+
 test("buyer update texts stay disabled unless SMS alerts are explicitly enabled", async () => {
   const previous = process.env.SMS_ALERTS_ENABLED;
   delete process.env.SMS_ALERTS_ENABLED;

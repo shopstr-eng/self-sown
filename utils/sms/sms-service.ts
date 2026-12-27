@@ -222,6 +222,25 @@ export async function saveBuyerSmsConsent(
   }
 }
 
+export function formatBuyerOrderUpdateText(
+  updateType: string,
+  shopName?: string
+): string {
+  const name = smsSafeName(shopName);
+  const subject = `Your order${name ? ` from ${name}` : ""}`;
+  const statusText: Record<string, string> = {
+    confirmed: "is confirmed.",
+    shipped: "has shipped.",
+    shipping: "has shipped.",
+    completed: "is complete.",
+    canceled: "was canceled.",
+  };
+  const status = statusText[updateType];
+  return `Self-sown: ${subject} ${status ?? "has an update."}${
+    status ? "" : " Check your email or messages for details."
+  } Reply STOP to opt out.`;
+}
+
 /** Never throws. At most one text per order and update type each day. */
 export async function textBuyerOrderUpdate(
   orderId: string,
@@ -238,12 +257,11 @@ export async function textBuyerOrderUpdate(
     if (!phone) return;
     const day = new Date().toISOString().slice(0, 10);
     const type = createHash("sha256").update(updateType).digest("hex");
-    const name = smsSafeName(shopName);
     await sendSms(
       "update",
       `update:${orderId}:${type}:${day}`,
       phone,
-      `Self-sown: your order${name ? ` from ${name}` : ""} has an update. Check your email or messages for details. Reply STOP to opt out.`
+      formatBuyerOrderUpdateText(updateType, shopName)
     );
   } catch (error) {
     console.error("Order update text failed:", error);
