@@ -22,6 +22,9 @@ prefix. Exception: affiliate invite links stay on the platform origin because
 **Browser share constraint:** `navigator.share` must be invoked synchronously
 inside the click's transient user activation — awaiting a network lookup first
 makes the sheet fail with `NotAllowedError`. Preload share-URL data before the
-click and read it synchronously; on a cold cache fall back to the platform URL
-and let the prefetch serve the next click; recover from genuine share failures
-with a visible clipboard-copy fallback (user-dismissed AbortError stays silent).
+click and read it synchronously for native share. `prefetchSellerCustomDomainBaseUrl`
+also resolves when the lookup settles, so clipboard-only flows can wait for it
+before enabling copy; use `getCachedSellerCustomDomainBaseUrl` at click time and
+fall back to the platform URL only after that settled lookup returns null.
+Recover from genuine share failures with a visible clipboard-copy fallback
+(user-dismissed AbortError stays silent).

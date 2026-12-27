@@ -65,8 +65,7 @@ describe("custom-domain cache", () => {
       ok: true,
       json: async () => ({ verified: true, domain: "shop.example.com" }),
     });
-    prefetchSellerCustomDomainBaseUrl(PUBKEY);
-    await flushMicrotasks();
+    await prefetchSellerCustomDomainBaseUrl(PUBKEY);
 
     expect(getCachedSellerCustomDomainBaseUrl(PUBKEY)).toBe(
       "https://shop.example.com"

@@ -27,6 +27,7 @@ type CacheEntry = {
   settled: boolean;
   value: string | null;
   settledAt: number;
+  pending: Promise<void> | null;
 };
 
 const cache = new Map<string, CacheEntry>();
@@ -59,12 +60,18 @@ async function fetchCustomDomainBaseUrl(
 function ensureEntry(pubkey: string): CacheEntry {
   const existing = cache.get(pubkey);
   if (existing) return existing;
-  const entry: CacheEntry = { settled: false, value: null, settledAt: 0 };
+  const entry: CacheEntry = {
+    settled: false,
+    value: null,
+    settledAt: 0,
+    pending: null,
+  };
   cache.set(pubkey, entry);
-  void fetchCustomDomainBaseUrl(pubkey).then((value) => {
+  entry.pending = fetchCustomDomainBaseUrl(pubkey).then((value) => {
     entry.settled = true;
     entry.value = value;
     entry.settledAt = Date.now();
+    entry.pending = null;
   });
   return entry;
 }
@@ -72,10 +79,14 @@ function ensureEntry(pubkey: string): CacheEntry {
 /**
  * Start resolving the seller's custom domain in the background. Call this as
  * soon as the seller pubkey is known (e.g. component mount) so the share
- * click never has to wait on the network.
+ * click never has to wait on the network. The returned promise settles after
+ * the lookup so clipboard-only callers can wait before choosing a fallback.
  */
-export function prefetchSellerCustomDomainBaseUrl(pubkey: string): void {
-  ensureEntry(pubkey);
+export function prefetchSellerCustomDomainBaseUrl(
+  pubkey: string
+): Promise<void> {
+  const entry = ensureEntry(pubkey);
+  return entry.pending ?? Promise.resolve();
 }
 
 /**
