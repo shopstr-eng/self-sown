@@ -115,9 +115,10 @@ describe("/api/db/update-order-status", () => {
     expect(loadStorefrontBrandingMock).toHaveBeenCalledWith(sellerPubkey);
     expect(textBuyerOrderUpdateMock).toHaveBeenCalledWith(
       "order-123",
-      "status",
+      "confirmed",
       "Green Farm"
     );
+    expect(textBuyerOrderUpdateMock).toHaveBeenCalledTimes(1);
   });
 
   it("uses the shipping update type when the mobile order is shipped", async () => {
@@ -138,6 +139,7 @@ describe("/api/db/update-order-status", () => {
       "shipping",
       "Green Farm"
     );
+    expect(textBuyerOrderUpdateMock).toHaveBeenCalledTimes(1);
   });
 
   it("rejects an ephemeral outer author attempting a seller transition", async () => {
@@ -155,6 +157,7 @@ describe("/api/db/update-order-status", () => {
     expect(res.jsonBody).toEqual({
       error: "You are not allowed to update this order.",
     });
+    expect(textBuyerOrderUpdateMock).not.toHaveBeenCalled();
   });
 
   it("rejects a buyer attempting a seller-only transition", async () => {
@@ -171,6 +174,19 @@ describe("/api/db/update-order-status", () => {
     expect(transitionSellerOrderStatusMock).toHaveBeenCalledWith(
       expect.objectContaining({ actorPubkey: buyerPubkey, status: "shipped" })
     );
+    expect(textBuyerOrderUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it("does not text when the order message is missing", async () => {
+    transitionSellerOrderStatusMock.mockResolvedValue({ outcome: "not_found" });
+    const req = createRequest(validBody());
+    const res = createResponse();
+
+    await handler(req, res as any);
+
+    expect(res.statusCode).toBe(404);
+    expect(res.jsonBody).toEqual({ error: "Order message not found." });
+    expect(textBuyerOrderUpdateMock).not.toHaveBeenCalled();
   });
 
   it("returns conflict for a skipped lifecycle transition", async () => {
@@ -190,6 +206,7 @@ describe("/api/db/update-order-status", () => {
       error: "Order status changed. Refresh before retrying.",
       currentStatus: "pending",
     });
+    expect(textBuyerOrderUpdateMock).not.toHaveBeenCalled();
   });
 
   it("returns conflict for a concurrent stale write", async () => {
@@ -207,6 +224,7 @@ describe("/api/db/update-order-status", () => {
       error: "Order status changed. Refresh before retrying.",
       currentStatus: "confirmed",
     });
+    expect(textBuyerOrderUpdateMock).not.toHaveBeenCalled();
   });
 
   it("accepts an exact idempotent retry without another transition", async () => {

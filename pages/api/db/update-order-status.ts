@@ -134,7 +134,9 @@ export default async function handler(
     // outbox are idempotent and must not send another text.
     if (result.outcome === "updated") {
       const branding = await loadStorefrontBranding(authResult.pubkey);
-      await textBuyerOrderUpdate(orderId, status, branding?.shopName);
+      const updateType =
+        result.status === "shipped" ? "shipping" : result.status;
+      await textBuyerOrderUpdate(orderId, updateType, branding?.shopName);
     }
 
     return res.status(200).json({
