@@ -91,6 +91,27 @@ describe("product-filter-helpers", () => {
         false
       );
     });
+
+    it.each(["United States", "United States of America"])(
+      "matches U.S. state listings when %s is selected",
+      (selectedCountry) => {
+        expect(
+          productSatisfiesLocationFilter(
+            { ...mockProduct, location: "Washington" },
+            selectedCountry
+          )
+        ).toBe(true);
+      }
+    );
+
+    it("does not treat non-state locations as U.S. listings", () => {
+      expect(
+        productSatisfiesLocationFilter(
+          { ...mockProduct, location: "Toronto" },
+          "United States"
+        )
+      ).toBe(false);
+    });
   });
 
   describe("productSatisfiesSearchFilter", () => {

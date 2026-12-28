@@ -1,8 +1,13 @@
 import { nip19 } from "nostr-tools";
+import locationSelection from "../../public/locationSelection.json";
 import { ProductData } from "./product-parser-functions";
 
 const escapeRegExp = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const usStates = new Set(
+  locationSelection.states.map(({ state }) => state.toLowerCase())
+);
 
 /**
  * Checks if a product satisfies the category filter.
@@ -34,7 +39,17 @@ export const productSatisfiesLocationFilter = (
   productData: ProductData,
   selectedLocation: string
 ) => {
-  return !selectedLocation || productData.location === selectedLocation;
+  if (!selectedLocation || productData.location === selectedLocation) return true;
+
+  const selectedCountry = selectedLocation.trim().toLowerCase();
+  if (
+    selectedCountry === "united states" ||
+    selectedCountry === "united states of america"
+  ) {
+    return usStates.has(productData.location.trim().toLowerCase());
+  }
+
+  return false;
 };
 
 /**
