@@ -177,6 +177,22 @@ describe("POST /api/assistant/chat", () => {
     expect(runSellerAssistantMock).not.toHaveBeenCalled();
   });
 
+  it("keeps a long chat working by dropping old turns and clipping long replies", async () => {
+    makePro();
+    const messages = Array.from({ length: 41 }, (_, i) => ({
+      role: i % 2 === 0 ? "user" : "assistant",
+      content: i === 39 ? "y".repeat(5000) : `turn ${i}`,
+    }));
+    const res = createMockRes();
+    await chatHandler(createReq({ body: { messages } }), res);
+    expect(res.statusCode).toBe(200);
+    const sent = runSellerAssistantMock.mock.calls[0][0].messages;
+    expect(sent).toHaveLength(20);
+    expect(sent[0].content).toBe("turn 21");
+    expect(sent[18].content).toHaveLength(4000);
+    expect(sent[19].content).toBe("turn 40");
+  });
+
   it("200s with reply, actions, and write state for a Pro seller", async () => {
     makePro();
     const res = createMockRes();

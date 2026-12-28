@@ -119,10 +119,12 @@ const MAX_MESSAGE_CHARS = 4_000;
 function parseMessages(body: unknown): AssistantChatMessage[] | null {
   const messages = (body as { messages?: unknown })?.messages;
   if (!Array.isArray(messages) || messages.length === 0) return null;
-  if (messages.length > MAX_MESSAGES) return null;
 
   const parsed: AssistantChatMessage[] = [];
-  for (const message of messages) {
+  // Clients send the whole transcript; keep the recent part so a long chat
+  // never stops working.
+  const recent = messages.slice(-MAX_MESSAGES);
+  for (const [index, message] of recent.entries()) {
     if (
       !message ||
       (message.role !== "user" && message.role !== "assistant") ||
@@ -130,7 +132,11 @@ function parseMessages(body: unknown): AssistantChatMessage[] | null {
     ) {
       return null;
     }
-    const content = message.content.trim();
+    let content = message.content.trim();
+    // A long earlier reply is clipped; only the new message is refused.
+    if (index < recent.length - 1) {
+      content = content.slice(0, MAX_MESSAGE_CHARS);
+    }
     if (!content || content.length > MAX_MESSAGE_CHARS) return null;
     parsed.push({ role: message.role, content });
   }

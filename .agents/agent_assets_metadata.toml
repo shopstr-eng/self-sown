@@ -224,3 +224,17 @@ mtime_ms = 1797620080169
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/b705370b-1f4f-4ee5-9823-a0f739b6cc4f/e0a4e154-3926-457a-b8ae-cf2d213c1167"
 storage_version_token = "1797620086569340"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "meVxsaS5k2DjsYVJXiJt8"
+uri = "file://.local/previews/sprout-icons.png"
+type = "image"
+title = "Sprout character options"
+description = "Three character icons for Sprout, each large, on the chat button and at small size."
+logical_id = "ab322562-2058-4801-b500-849211a1c0e4"
+content_hash = "sha256:edc4ecc9c94ed3dcf434f30d698a87f301b71325f4c3292792f4b4cc7839267e"
+size = 70276
+mtime_ms = 1798416172792
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/ab322562-2058-4801-b500-849211a1c0e4/cf2bb699-b0fa-4c4f-9962-c07d4895b531"
+storage_version_token = "1798416177896468"
+content_type = "image/png"
