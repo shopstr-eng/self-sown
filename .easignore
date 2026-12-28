@@ -10,3 +10,23 @@ attached_assets/
 generated-artifacts/
 coverage/
 .next-last-good.prev/
+
+# Signing keys, service accounts and local env files must never be uploaded.
+# This file replaces .gitignore for EAS, so ignored secrets have to be repeated.
+# EAS reads local credentials on this machine, not from the archive.
+apps/mobile/keys/
+apps/mobile/credentials.json
+credentials.json
+.env
+.env.local
+.env*.local
+*.pem
+*.p8
+*.p12
+*.p12.pass
+*.jks
+*.keystore
+*.mobileprovision
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
