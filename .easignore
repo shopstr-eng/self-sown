@@ -7,3 +7,6 @@
 .next-last-good/
 attached_assets/
 *.log
+generated-artifacts/
+coverage/
+.next-last-good.prev/
