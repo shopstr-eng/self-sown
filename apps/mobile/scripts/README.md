@@ -1,5 +1,19 @@
 # App Store submission gate (Tap to Pay entitlement)
 
+## EAS archive credential check
+
+`.easignore` replaces `.gitignore` when EAS creates a cloud-build archive. Run
+the check before changing either ignore file or adding a local credential:
+
+```sh
+pnpm --filter @self-sown/mobile verify:easignore-secrets
+```
+
+The check scans Git-ignored files with signing-key or service-account-like
+names/extensions and fails if `.easignore` does not exclude them. It prints
+filenames only. The mobile test command also runs the check and its regression
+tests.
+
 ## Xcode 27 preparation
 
 Production iOS uses the named EAS image `macos-tahoe-26.6-xcode-27.2`,

@@ -85,6 +85,11 @@ jobs:
         with:
           node-version: "22.x"
 
+      - name: Check EAS archive excludes ignored signing files
+        run: |
+          node apps/mobile/scripts/check-easignore-secrets.mjs
+          node --test apps/mobile/scripts/check-easignore-secrets.test.mjs
+
       # npm (not pnpm): setup-node guarantees npm and this dependency-free
       # job skips the corepack/pnpm setup the other jobs need — the harnesses
       # are plain bash + node.
