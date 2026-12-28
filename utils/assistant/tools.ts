@@ -20,6 +20,7 @@ export type AssistantToolClass = "read" | "write";
 const READ_TOOLS = [
   // catalog / storefront reads
   "search_products",
+  "search_marketplace",
   "get_categories",
   "get_product_details",
   "list_companies",

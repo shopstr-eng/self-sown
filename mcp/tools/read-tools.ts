@@ -3,6 +3,9 @@ import { createHash } from "crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   fetchAllProductsFromDb,
+  fetchProductsByPubkeyPageFromDb,
+  fetchAllProductsPageFromDb,
+  getAuthedSellerPubkeys,
   fetchAllProfilesFromDb,
   fetchCachedEvents,
   validateDiscountCode,
@@ -18,6 +21,8 @@ import { NostrEvent } from "@/utils/types/types";
 import { getMembershipView } from "@/utils/pro/membership";
 import { registerTool } from "./register-tool";
 import { ToolContext } from "../audit-log";
+import parseTags from "@/utils/parsers/product-parser-functions";
+import { isMarketplaceListing } from "@/utils/parsers/product-filter-helpers";
 import { SITE_HOST } from "@/utils/site-url";
 
 const DB_TIMEOUT_MS = 15_000;
@@ -471,7 +476,53 @@ async function attachRepliesToReviews(
   }));
 }
 
+// Optional MCP request metadata narrows public reads only. No metadata grants
+// account access; owner identity comes exclusively from the authenticated key.
+async function catalogEvents(scope: unknown, owner?: string) {
+  if (scope === undefined) return fetchAllProductsFromDb();
+  const pubkey = scope === "owner" ? owner : scope;
+  if (
+    scope !== "marketplace" &&
+    (typeof pubkey !== "string" || !/^[0-9a-f]{64}$/.test(pubkey))
+  )
+    throw new Error("Invalid catalog scope");
+  const deadline = Date.now() + DB_TIMEOUT_MS;
+  const sellers =
+    scope === "marketplace" ? new Set(await getAuthedSellerPubkeys()) : null;
+  const events: NostrEvent[] = [];
+  // Follow SQL offsets like the grid, including pages emptied by moderation.
+  let offset: number | null = 0;
+  while (offset !== null) {
+    if (Date.now() >= deadline) throw new Error("Catalog timed out");
+    const page: { events: NostrEvent[]; nextOffset: number | null } =
+      !sellers && typeof pubkey === "string"
+        ? await fetchProductsByPubkeyPageFromDb(pubkey, 500, offset)
+        : await fetchAllProductsPageFromDb(500, offset);
+    events.push(...page.events);
+    offset = page.nextOffset;
+  }
+  return dedupProducts(events).filter((event) => {
+    if (!sellers && event.pubkey !== pubkey) return false;
+    if (scope === "owner") return true;
+    try {
+      const product = parseTags(event);
+      return (
+        product &&
+        (sellers
+          ? isMarketplaceListing(product, sellers)
+          : !product.contentWarning)
+      );
+    } catch {
+      return false; // malformed listing
+    }
+  });
+}
+
 export function registerReadTools(server: McpServer, context?: ToolContext) {
+  const scopeOf = (extra?: { _meta?: Record<string, unknown> }) =>
+    extra?._meta?.["self-sown.com/catalog"];
+  const catalog = (extra?: Parameters<typeof scopeOf>[0]) =>
+    catalogEvents(scopeOf(extra), context?.pubkey);
   const reg = (
     name: string,
     description: string,
@@ -539,17 +590,20 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
           "Opaque cursor from a previous identical search. It prevents repeat results while the cached catalog changes."
         ),
     },
-    async ({
-      keyword,
-      category,
-      location,
-      minPrice,
-      maxPrice,
-      currency,
-      seller,
-      limit,
-      cursor,
-    }) => {
+    async (
+      {
+        keyword,
+        category,
+        location,
+        minPrice,
+        maxPrice,
+        currency,
+        seller,
+        limit,
+        cursor,
+      },
+      extra
+    ) => {
       const startTime = Date.now();
       try {
         if (
@@ -595,7 +649,7 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
           };
         }
         const events = await withTimeout(
-          fetchAllProductsFromDb(),
+          catalog(extra),
           DB_TIMEOUT_MS,
           "fetchAllProductsFromDb"
         );
@@ -690,7 +744,30 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
                 {
                   count: products.length,
                   totalMatches,
-                  products,
+                  products:
+                    scopeOf(extra) === undefined
+                      ? products
+                      : products.map(
+                          ({
+                            id,
+                            pubkey,
+                            title,
+                            currency,
+                            price,
+                            location,
+                            status,
+                            quantity,
+                          }) => ({
+                            id,
+                            pubkey,
+                            title: title.slice(0, 160),
+                            price,
+                            currency,
+                            location: location.slice(0, 100),
+                            status,
+                            quantity,
+                          })
+                        ),
                   _pagination: { nextCursor, hasMore },
                   _meta: {
                     responseTimeMs: Date.now() - startTime,
@@ -702,7 +779,7 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
                   },
                 },
                 null,
-                2
+                scopeOf(extra) === undefined ? 2 : 0
               ),
             },
           ],
@@ -725,18 +802,20 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
         .optional()
         .describe("Maximum number of categories to return (default 50)"),
     },
-    async ({ limit }) => {
+    async ({ limit }, extra) => {
       const startTime = Date.now();
       try {
         let categories =
-          categoryCache?.expiresAt && categoryCache.expiresAt > Date.now()
+          scopeOf(extra) === undefined &&
+          categoryCache?.expiresAt &&
+          categoryCache.expiresAt > Date.now()
             ? categoryCache.categories
             : undefined;
         let cached = !!categories;
         if (!categories) {
           const events = dedupProducts(
             await withTimeout(
-              fetchAllProductsFromDb(500),
+              catalog(extra),
               DB_TIMEOUT_MS,
               "fetchAllProductsFromDb"
             )
@@ -745,6 +824,11 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
           for (const event of events) {
             const unique = new Set(
               getAllTagValues(event.tags || [], "t")
+                .filter(
+                  (c) =>
+                    scopeOf(extra) === undefined ||
+                    !/^(selfsown|milkmarket|freemilk|savebeef)$/i.test(c)
+                )
                 .filter(validCategory)
                 .map(normalizeCategory)
             );
@@ -754,10 +838,11 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
           categories = [...counts.entries()]
             .map(([name, count]) => ({ name, count }))
             .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-          categoryCache = {
-            categories,
-            expiresAt: Date.now() + CATEGORY_CACHE_MS,
-          };
+          if (scopeOf(extra) === undefined)
+            categoryCache = {
+              categories,
+              expiresAt: Date.now() + CATEGORY_CACHE_MS,
+            };
           cached = false;
         }
         const returned = categories.slice(0, limit || 50);
@@ -796,11 +881,11 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
     {
       productId: z.string().max(200).describe("The product event ID"),
     },
-    async ({ productId }) => {
+    async ({ productId }, extra) => {
       const startTime = Date.now();
       try {
         const events = await withTimeout(
-          fetchAllProductsFromDb(),
+          catalog(extra),
           DB_TIMEOUT_MS,
           "fetchAllProductsFromDb"
         );
@@ -923,13 +1008,13 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
     {
       pubkey: z.string().describe("The seller's public key (hex)"),
     },
-    async ({ pubkey }) => {
+    async ({ pubkey }, extra) => {
       const startTime = Date.now();
       try {
         const [profileEvents, productEvents, reviewEvents] = await withTimeout(
           Promise.all([
             fetchAllProfilesFromDb(),
-            fetchAllProductsFromDb(),
+            catalog(extra),
             fetchCachedEvents(31555),
           ]),
           DB_TIMEOUT_MS,
@@ -1084,7 +1169,7 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
         .optional()
         .describe("Seller's public key (hex). Use if slug is not known."),
     },
-    async ({ slug, pubkey }) => {
+    async ({ slug, pubkey }, extra) => {
       const startTime = Date.now();
 
       if (!slug && !pubkey) {
@@ -1135,7 +1220,7 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
         }
 
         const [profileEvents, productEvents] = await withTimeout(
-          Promise.all([fetchAllProfilesFromDb(), fetchAllProductsFromDb()]),
+          Promise.all([fetchAllProfilesFromDb(), catalog(extra)]),
           DB_TIMEOUT_MS,
           "get_storefront"
         );

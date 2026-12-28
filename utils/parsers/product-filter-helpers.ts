@@ -118,6 +118,22 @@ export const productSatisfiesPriceFilter = (productData: ProductData) => {
   return Number(productData.price) >= 1;
 };
 
+// Shared by the marketplace grid and Sprout's public catalog. The owner
+// exception is for the signed-in grid viewer only, never a public search.
+export function isMarketplaceListing(
+  product: ProductData,
+  sellers: ReadonlySet<string> | null,
+  viewer?: string | null
+): boolean {
+  return (
+    productSatisfiesPriceFilter(product) &&
+    !!product.currency &&
+    product.images.length > 0 &&
+    !product.contentWarning &&
+    (viewer === product.pubkey || !!sellers?.has(product.pubkey))
+  );
+}
+
 /**
  * Orchestrates all individual filters for a product.
  */

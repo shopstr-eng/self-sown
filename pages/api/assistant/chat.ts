@@ -93,7 +93,7 @@ async function handleBuyerChat(
     });
   }
 
-  const bridge = new McpLoopbackClient(); // anonymous session: public reads only
+  const bridge = new McpLoopbackClient(undefined, stallPubkey ?? "marketplace");
   try {
     await bridge.connect();
     const result = await withDeadline(
@@ -258,7 +258,7 @@ export default async function handler(
     }
 
     const runOnce = async (rawKey: string) => {
-      const bridge = new McpLoopbackClient(rawKey);
+      const bridge = new McpLoopbackClient(rawKey, "owner");
       try {
         await bridge.connect();
         // await, not bare return — the bridge must close even when the loop

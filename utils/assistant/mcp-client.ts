@@ -62,7 +62,10 @@ export class McpLoopbackClient {
 
   // No key = an anonymous MCP session, which the server restricts to public
   // catalog read tools — exactly the buyer-facing assistant's surface.
-  constructor(private readonly rawKey?: string) {}
+  constructor(
+    private readonly rawKey?: string,
+    private readonly catalog = "marketplace"
+  ) {}
 
   private headers(): Record<string, string> {
     const headers: Record<string, string> = {
@@ -138,7 +141,18 @@ export class McpLoopbackClient {
     const result = (await this.call("tools/list", {})) as {
       tools?: McpToolDescriptor[];
     };
-    return Array.isArray(result?.tools) ? result.tools : [];
+    const tools = Array.isArray(result?.tools) ? result.tools : [];
+    // Give sellers an explicit public search without mixing results into their inventory.
+    const search = tools.find((t) => t.name === "search_products");
+    if (this.catalog === "owner" && search) {
+      tools.push({
+        ...search,
+        name: "search_marketplace",
+        description:
+          "Search listings visible to public marketplace visitors, not your inventory.",
+      });
+    }
+    return tools;
   }
 
   async callTool(
@@ -146,8 +160,12 @@ export class McpLoopbackClient {
     args: Record<string, unknown>
   ): Promise<McpToolResult> {
     const result = (await this.call("tools/call", {
-      name,
+      name: name === "search_marketplace" ? "search_products" : name,
       arguments: args,
+      _meta: {
+        "self-sown.com/catalog":
+          name === "search_marketplace" ? "marketplace" : this.catalog,
+      },
     })) as {
       content?: Array<{ type?: string; text?: string }>;
       isError?: boolean;

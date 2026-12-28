@@ -179,7 +179,7 @@ describe("POST /api/assistant/chat — buyer/guest storefront mode", () => {
       audience: "buyer",
     });
     // No raw key argument = anonymous session = public catalog tools only.
-    expect(mcpConstructorMock).toHaveBeenCalledWith();
+    expect(mcpConstructorMock).toHaveBeenCalledWith(undefined, STALL_PUBKEY);
     expect(mcpConstructorMock).not.toHaveBeenCalledWith(expect.anything());
     expect(runBuyerAssistantMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -215,9 +215,9 @@ describe("POST /api/assistant/chat — buyer/guest storefront mode", () => {
     );
     expect(res.statusCode).toBe(200);
     expect(res.body).toMatchObject({ audience: "buyer" });
-    // No shop to check: no profile lookup, anonymous session, no grounding.
+    // No shop to check: no profile lookup, anonymous session, marketplace scope.
     expect(fetchShopProfileMock).not.toHaveBeenCalled();
-    expect(mcpConstructorMock).toHaveBeenCalledWith();
+    expect(mcpConstructorMock).toHaveBeenCalledWith(undefined, "marketplace");
     expect(runBuyerAssistantMock).toHaveBeenCalledWith(
       expect.objectContaining({ shopName: null, stallPubkey: null })
     );

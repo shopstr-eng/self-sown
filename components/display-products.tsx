@@ -16,7 +16,10 @@ import {
   SignerContext,
 } from "@/components/utility-components/nostr-context-provider";
 import { getListingSlug } from "@/utils/url-slugs";
-import { productSatisfiesAllFilters } from "@/utils/parsers/product-filter-helpers";
+import {
+  isMarketplaceListing,
+  productSatisfiesAllFilters,
+} from "@/utils/parsers/product-filter-helpers";
 
 const DisplayProducts = ({
   focusedPubkey,
@@ -180,18 +183,7 @@ const DisplayProducts = ({
         })
       )
         return false;
-      if (!product.currency) return false;
-      if (product.images.length === 0) return false;
-      if (product.contentWarning) return false;
-      // Only show products from sellers who have entered the listing password.
-      // A seller can always see their own products. Fail closed while the
-      // allowlist is still loading (authedSellers === null).
-      if (userPubkey !== product.pubkey) {
-        if (!authedSellers || !authedSellers.has(product.pubkey)) {
-          return false;
-        }
-      }
-      return true;
+      return isMarketplaceListing(product, authedSellers, userPubkey);
     });
 
     setFilteredProducts(filtered);
