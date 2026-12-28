@@ -27,6 +27,12 @@ Gotchas learned standing up EAS cloud builds (all cost failed builds to learn):
 - **Neither Apple nor Google let APIs create the app record itself** — the ASC app (com.selfsown.mobile) and Play Console app must be created in their web UIs by a human; eas submit only works after that.
 - **Adding an iOS entitlement (e.g. associatedDomains) to app.config.ts invalidates the local provisioning profile** — production builds fail at "Run fastlane" with "doesn't include the X capability". Regenerate via ASC API: enable the capability on the bundle ID (POST /v1/bundleIdCapabilities), match the local dist cert by DER bytes (not serial — formats differ), POST /v1/profiles, overwrite keys/profile.mobileprovision. `eas submit` (unlike `build`) does NOT read profile env — export EAS_PROJECT_ID or it prompts "EAS project not configured" and dies in --non-interactive.
 
+## .easignore replaces .gitignore
+
+Every gitignored secret must be repeated in `.easignore`, or cloud builds upload it. Verify with `eas build:inspect --stage archive` (local only, uploads nothing) after changing it or adding secret files.
+
+**Why:** builds before 2026-12-27 uploaded the signing keys and store service-account keys to Expo. EAS reads local credentials on this machine and does not need them in the archive.
+
 ## Store submission notes (Oct 2026)
 
 - Expo build signing credentials and store-upload credentials are separate. A finished production build does not imply that the Expo submission tool has the Apple API key or Google Play service account it needs. Configure submission credentials on the production app record, without replacing build signing, staging, or Firebase credentials.
