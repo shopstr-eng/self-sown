@@ -1586,6 +1586,9 @@ export default function StandaloneLanding() {
               <Link href="/tap-to-pay" className="text-sm hover:underline">
                 Tap to Pay
               </Link>
+              <Link href="/sprout" className="text-sm hover:underline">
+                Chat with Sprout
+              </Link>
               <Link href="/developers" className="text-sm hover:underline">
                 Developers
               </Link>

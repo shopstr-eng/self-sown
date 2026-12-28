@@ -166,6 +166,7 @@ const AGENT_VIEW_PATHS = new Set([
   "/",
   "/about",
   "/manifesto",
+  "/sprout",
   "/faq",
   "/contact",
   "/vendor-guide",

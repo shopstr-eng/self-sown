@@ -47,7 +47,7 @@ export async function getAssistantWritesEnabled(
     throw new Error(
       await readErrorMessage(
         response,
-        "Assistant setup state could not be loaded."
+        "Sprout's setup state could not be loaded."
       )
     );
   }
@@ -59,7 +59,9 @@ export async function enableAssistantWrites(
   session: SellerSession
 ): Promise<void> {
   if (session.authMethod === "bunker") {
-    throw new Error("Enabling delegated assistant writes requires a seller key. Remote signer keys cannot be exported.");
+    throw new Error(
+      "Letting Sprout make changes requires a seller key. Remote signer keys cannot be exported."
+    );
   }
   const url = `${getApiBaseUrl()}/api/assistant/setup`;
   // The mobile session already holds the seller's key, so enabling writes is
@@ -132,7 +134,7 @@ export async function sendAssistantChat(
   });
   if (!response.ok) {
     throw new Error(
-      await readErrorMessage(response, "The assistant request failed.")
+      await readErrorMessage(response, "Sprout couldn't answer that.")
     );
   }
   const data = (await response.json()) as {

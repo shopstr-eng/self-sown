@@ -52,6 +52,11 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
       description:
         "Questions about selling your farm food or handmade goods on Self-sown? Email hello@self-sown.com or send a message, and Cristian and Zoé will get back to you.",
     },
+    "/sprout": {
+      title: "Chat with Sprout: Find Local Food | Self-sown",
+      description:
+        "Ask Sprout, Self-sown's AI market helper, to find local food, artisan goods, shops, reviews and discount codes. Free to use, no account needed.",
+    },
     "/developers": {
       title: "Developers & AI Agents | Self-sown",
       description:

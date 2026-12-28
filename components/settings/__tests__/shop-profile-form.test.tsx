@@ -392,7 +392,7 @@ describe("ShopProfileForm", () => {
     const { rerender } = render(tree(new Map()));
 
     const buyersToggle = await screen.findByRole("checkbox", {
-      name: /Show AI Assistant to Shoppers/i,
+      name: /Show Sprout to Shoppers/i,
     });
     // Stale cached opt-out visibly applied first (proves the race setup).
     await waitFor(() => expect(buyersToggle).not.toBeChecked());
@@ -406,7 +406,7 @@ describe("ShopProfileForm", () => {
     await waitFor(() => expect(buyersToggle).toBeChecked());
     expect(
       screen.getByRole("checkbox", {
-        name: /Show AI Assistant to Me on My Storefront/i,
+        name: /Show Sprout to Me on My Storefront/i,
       })
     ).toBeChecked();
     expect(screen.getByPlaceholderText("Add your shop's name...")).toHaveValue(

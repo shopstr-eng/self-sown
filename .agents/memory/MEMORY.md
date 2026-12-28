@@ -169,3 +169,4 @@
 - [Commit hook formats the whole repo](commit-hook-repo-wide-format.md) — raise the Node heap to commit; expect unrelated reformatted files afterward.
 - [UI unslop rules Part 3](ui-unslop-part3-rules.md) — no-sparkles rule with a temporary exception for the mobile AI Assistant tab.
 - [Onboarding psychology rules](onboarding-psychology-rules.md) — user-mandated rules 42–48: first product before profile, credit progress, keep drafts, end on a next action.
+- [Sprout assistant persona](sprout-assistant-persona.md) — user-facing name is Sprout everywhere, public at /sprout; internal identifiers stay "assistant".

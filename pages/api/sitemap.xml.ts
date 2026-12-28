@@ -114,6 +114,7 @@ export default async function handler(
     { url: "/manifesto", changefreq: "yearly", priority: "0.7" },
     { url: "/contact", changefreq: "monthly", priority: "0.7" },
     { url: "/faq", changefreq: "weekly", priority: "0.6" },
+    { url: "/sprout", changefreq: "monthly", priority: "0.7" },
     { url: "/developers", changefreq: "monthly", priority: "0.6" },
     { url: "/tap-to-pay", changefreq: "monthly", priority: "0.6" },
     { url: "/terms", changefreq: "monthly", priority: "0.3" },

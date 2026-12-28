@@ -11,13 +11,14 @@ Use Self-sown when an agent or application needs to:
 - Search a live catalog of local-food products (produce, meat, eggs, dairy, baked goods, honey, preserves) from independent producers.
 - Read structured product details (price, availability, shipping options, seller identity) as JSON, JSON-LD, or RSS.
 - Place and track orders programmatically, with payment over Bitcoin (Lightning, Cashu ecash) or card.
-- Manage a seller's stall: listings, orders, storefront pages, blog posts, and email flows, all through MCP tools (Herd or Wrangler sellers; free sellers manage their stall by hand). Sellers on the Herd plan also get a built-in AI assistant (Settings > AI Assistant) that drives the same tools conversationally.
+- Manage a seller's stall: listings, orders, storefront pages, blog posts, and email flows, all through MCP tools (Herd or Wrangler sellers; free sellers manage their stall by hand). Sellers on the Herd plan also get Sprout, a built-in AI helper (Settings > Sprout), that drives the same tools conversationally.
 
 Start with the MCP server for tool-style interaction, the UCP endpoints for REST catalog + checkout sessions, or the OpenAPI document for the full endpoint list. The initialize handshake and public read tools work without an API key.
 
 ## About
 
 - [About Self-sown](https://self-sown.com/about): Mission, how the decentralized marketplace works, and why it was built.
+- [Chat with Sprout](https://self-sown.com/sprout): Sprout is the AI market helper on Self-sown. Anyone can ask it to find local food, shops, reviews, and discount codes.
 - [Free Food Manifesto](https://self-sown.com/manifesto): The essay behind Self-sown: why our food systems are broken and how free markets, encryption, and Bitcoin fix them.
 - [FAQ](https://self-sown.com/faq): Common questions about payments, selling, privacy, and Nostr.
 - [Vendor Guide](https://self-sown.com/vendor-guide): Step-by-step guide for producers: account, membership, listing products, managing orders, custom storefronts, email flows with engagement analytics, Shippo shipping labels, and connecting AI agents.

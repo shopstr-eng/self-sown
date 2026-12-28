@@ -33,7 +33,7 @@ Producers follow a guided onboarding (see the Vendor Guide):
    (Herd) Add a self-serve custom domain, discount codes, affiliate management, and extra stall options such as removing the "Powered by Self-sown" line. Without a paid plan a stall is served only under /stall/.
 6. (Herd) Automate email flows (welcome series, order follow-ups, and re-engagement) with open, click, and conversion analytics for every flow and one-time send, viewable in the orders dashboard or via the MCP get_email_analytics tool. Herd sellers can send these flow emails and order confirmations from their own authenticated email domain; if the domain is not verified, sending automatically falls back to the platform's verified sender so messages always go out. Analytics are private to each seller: every request is scoped to the seller's own account, so no seller can see another seller's analytics, and the platform does not access or use an individual seller's raw email analytics (the platform runs its own storefront as an ordinary seller account with no special access).
 7. (Free) Buy shipping labels through Shippo: connect your own Shippo account (Shippo bills you directly), then quote live rates, buy labels, and issue return labels from the orders dashboard.
-8. (Herd) Connect AI agents through the Model Context Protocol (MCP) so autonomous agents can manage listings and orders. A built-in AI seller assistant (Settings > AI Assistant) chats over the same tools. Herd sellers can also connect their own LNbits Lightning node (Settings > Payments) so agent-paid Lightning checkouts (x402) are invoiced by — and settle directly to — their own infrastructure, with each invoice cryptographically bound to the exact order request.
+8. (Herd) Connect AI agents through the Model Context Protocol (MCP) so autonomous agents can manage listings and orders. Sprout, the built-in AI helper (Settings > Sprout), chats over the same tools. Herd sellers can also connect their own LNbits Lightning node (Settings > Payments) so agent-paid Lightning checkouts (x402) are invoiced by — and settle directly to — their own infrastructure, with each invoice cryptographically bound to the exact order request.
 9. Grow your business: update listings, build relationships, share the producer's story, and expand reach.
 
 Sellers who connect a Stripe account can also turn on automatic US sales tax (free, not part of Herd): once enabled with their registered states, Stripe calculates tax from the buyer's shipping address and collects it at checkout on card orders.
@@ -45,7 +45,7 @@ Sellers who connect a Stripe account can also turn on automatic US sales tax (fr
 - Protocol: Nostr for events, Blossom for media, NIP-05 for DNS-based identity verification. Implements 15+ NIPs.
 - Payments: Lightning (incl. seller-owned LNbits nodes), Cashu mints, Stripe Connect, Square, manual fiat.
 - Email: SendGrid — transactional/order email, seller sender-domain authentication, and bounce/engagement webhooks.
-- AI: Anthropic powers the built-in seller assistant, which drives the same MCP tools.
+- AI: Anthropic powers Sprout, the built-in AI helper, which drives the same MCP tools.
 - Sign-in: Nostr keys (NIP-07 browser signers, NIP-46 remote signers, direct nsec) plus Apple and Google OAuth.
 - Content: YouTube Data API feeds the landing-page video carousel.
 
@@ -79,6 +79,7 @@ Agents that send `Accept: text/markdown`, `Accept: application/json`, or identif
 - Vendor Guide: https://self-sown.com/vendor-guide
 - About: https://self-sown.com/about
 - Free Food Manifesto: https://self-sown.com/manifesto
+- Chat with Sprout (AI market helper): https://self-sown.com/sprout
 - FAQ: https://self-sown.com/faq
 - Tap to Pay on iPhone: https://self-sown.com/tap-to-pay
 - Android app (Google Play): https://play.google.com/store/apps/details?id=com.selfsown.mobile

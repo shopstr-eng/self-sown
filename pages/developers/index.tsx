@@ -164,9 +164,9 @@ export default function Developers() {
                 <code className="rounded bg-zinc-100 px-1">initialize</code>{" "}
                 handshake, tool listing, and the public read tools (product
                 search and details) work without an API key. Sellers on the Herd
-                plan can also skip writing code entirely: the built-in AI
-                assistant (<em>Settings → AI Assistant</em>) drives this same
-                server conversationally.
+                plan can also skip writing code entirely: Sprout, the built-in
+                AI helper (<em>Settings → Sprout</em>), drives this same server
+                conversationally.
               </p>
               <p className="mt-4 text-zinc-700">
                 Self-serve all the way: the free tier needs no sales contact,

@@ -127,9 +127,9 @@ const AssistantSettingsPage = () => {
         <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
           <div className="mb-6">
-            <h1 className="text-3xl font-bold text-black">AI Assistant</h1>
+            <h1 className="text-3xl font-bold text-black">Sprout</h1>
             <p className="mt-2 text-zinc-600">
-              Chat with your stall. The assistant works through the same MCP
+              Sprout is your AI stall helper. It works through the same MCP
               tools external AI agents use — it can answer questions about
               orders, listings, stock, discounts, and analytics, and make
               changes for you on the spot: update listings and email flows, send
@@ -145,9 +145,9 @@ const AssistantSettingsPage = () => {
             </div>
           ) : !membership.isPro ? (
             <div className="space-y-4">
-              <UpgradeBanner feature="The AI assistant" />
+              <UpgradeBanner feature="Sprout for sellers" />
               <p className="text-sm text-zinc-600">
-                The in-app AI assistant is included with Herd (and Wrangler
+                Sprout can run your stall with you on Herd (and Wrangler
                 lifetime). Upgrade to manage your stall by chatting instead of
                 clicking.
               </p>
@@ -160,8 +160,8 @@ const AssistantSettingsPage = () => {
                     Enable write actions
                   </h2>
                   <p className="mt-1 text-sm text-zinc-700">
-                    Right now the assistant is read-only. To let it make changes
-                    — update listings, adjust stock, edit your storefront — it
+                    Right now Sprout is read-only. To let it make changes —
+                    update listings, adjust stock, edit your storefront — it
                     needs your Nostr signing key. The key is stored encrypted
                     and used only for actions you trigger in this chat. Moving
                     money, deleting listings or discount codes, and sending
@@ -193,8 +193,8 @@ const AssistantSettingsPage = () => {
               )}
               {writesEnabled === true && (
                 <p className="mb-4 text-sm font-medium text-green-700">
-                  Write actions are enabled — the assistant can update your
-                  stall, listings, stock, discounts, and orders.
+                  Write actions are enabled — Sprout can update your stall,
+                  listings, stock, discounts, and orders.
                 </p>
               )}
               <AssistantChat onWritesStateChange={setWritesEnabled} />

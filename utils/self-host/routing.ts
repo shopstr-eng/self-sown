@@ -17,6 +17,7 @@ const SELF_HOST_BLOCKED_PAGE_PREFIXES = [
   "/communities",
   "/about",
   "/manifesto",
+  "/sprout",
   "/faq",
   "/vendor-guide",
   "/contact",

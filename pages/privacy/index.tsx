@@ -99,7 +99,7 @@ export default function PrivacyPolicy() {
     {
       title: "AI Features (Anthropic)",
       content:
-        "Self-sown offers optional AI features: a seller assistant (Settings → AI Assistant) that can manage a seller's own shop conversationally, and an AI-assisted website import for new storefronts. When you use these features, the content you submit and the account data the assistant reads (including order details) are processed by our AI provider, Anthropic, under its own privacy policy, solely to generate the response you asked for. The seller assistant is restricted to the seller's own account and a limited set of actions — it cannot move funds or read end-to-end-encrypted message contents.",
+        "Self-sown offers optional AI features: Sprout, an AI helper that anyone can chat with about public listings (at /sprout and on storefronts) and that can manage a seller's own shop conversationally (Settings → Sprout), and an AI-assisted website import for new storefronts. When you use these features, the content you submit and the account data Sprout reads (including order details) are processed by our AI provider, Anthropic, under its own privacy policy, solely to generate the response you asked for. The seller assistant is restricted to the seller's own account and a limited set of actions — it cannot move funds or read end-to-end-encrypted message contents.",
     },
     {
       title: "Order & Shipping Information",
@@ -129,7 +129,7 @@ export default function PrivacyPolicy() {
     {
       title: "Third-Party Services",
       content:
-        "Depending on how you use Self-sown, your data may be handled by third parties with their own privacy practices, including Stripe and Square (card payments, payouts, and sales-tax calculation), SendGrid (email delivery), Shippo (shipping address verification, rate quotes, and labels when a seller uses our shipping-label tools), Anthropic (AI assistant and website-import features), Apple and Google (OAuth sign-in), YouTube (video content linked from our pages), Neon (database hosting), Google Fonts (storefront typography), Nostr relays you select, Bitcoin/Lightning nodes (including seller-operated LNbits nodes used for agent-paid checkouts), Cashu mints, Blossom media hosts, and DNS providers (for custom domains and NIP-05 verification). We recommend reviewing the privacy policies of any third-party services you rely on.",
+        "Depending on how you use Self-sown, your data may be handled by third parties with their own privacy practices, including Stripe and Square (card payments, payouts, and sales-tax calculation), SendGrid (email delivery), Shippo (shipping address verification, rate quotes, and labels when a seller uses our shipping-label tools), Anthropic (Sprout and website-import features), Apple and Google (OAuth sign-in), YouTube (video content linked from our pages), Neon (database hosting), Google Fonts (storefront typography), Nostr relays you select, Bitcoin/Lightning nodes (including seller-operated LNbits nodes used for agent-paid checkouts), Cashu mints, Blossom media hosts, and DNS providers (for custom domains and NIP-05 verification). We recommend reviewing the privacy policies of any third-party services you rely on.",
     },
     {
       title: "Data Retention",

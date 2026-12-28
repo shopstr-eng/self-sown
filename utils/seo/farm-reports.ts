@@ -62,7 +62,7 @@ export const pricing: SeoPageContent = {
           ["Discount codes and affiliates", "No", "Yes", "Yes"],
           ["Email automation and analytics", "No", "Yes", "Yes"],
           ["Shippo shipping labels", "Yes", "Yes", "Yes"],
-          ["AI assistant and agent tools", "No", "Yes", "Yes"],
+          ["Sprout AI helper and agent tools", "No", "Yes", "Yes"],
           ["Private self-hosting", "No", "No", "One store"],
         ],
       },

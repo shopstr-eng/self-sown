@@ -80,7 +80,7 @@ async function handleBuyerChat(
     if (!visibility.buyers) {
       return res
         .status(403)
-        .json({ error: "The assistant is not available on this shop." });
+        .json({ error: "Sprout is not available on this shop." });
     }
     shopName = visibility.shopName;
   }
@@ -103,12 +103,11 @@ async function handleBuyerChat(
   } catch (error) {
     if (error instanceof AssistantUnavailableError) {
       return res.status(503).json({
-        error:
-          "The AI assistant is temporarily unavailable. Try again shortly.",
+        error: "Sprout is resting for a moment. Try again shortly.",
       });
     }
     console.error("buyer assistant chat failed:", error);
-    return res.status(500).json({ error: "Assistant request failed" });
+    return res.status(500).json({ error: "Sprout couldn't answer that" });
   } finally {
     await bridge.close();
   }
@@ -241,6 +240,16 @@ export default async function handler(
     await ensureAssistantTables();
     const keyRow = await getOrCreateAssistantKey(auth.pubkey);
     const canWrite = await getAssistantSigningState(auth.pubkey, keyRow);
+    // Best-effort: Sprout greets the seller by stall name when there is one.
+    let sellerName: string | null = null;
+    try {
+      const shopEvent = await fetchShopProfileByPubkeyFromDb(auth.pubkey);
+      sellerName = parseAssistantVisibilityFromContent(
+        shopEvent?.content
+      ).shopName;
+    } catch {
+      sellerName = null;
+    }
 
     const runOnce = async (rawKey: string) => {
       const bridge = new McpLoopbackClient(rawKey);
@@ -251,6 +260,7 @@ export default async function handler(
         return await runSellerAssistant({
           pubkey: auth.pubkey,
           canWrite,
+          sellerName,
           messages,
           mcp: bridge,
         });
@@ -277,11 +287,10 @@ export default async function handler(
   } catch (error) {
     if (error instanceof AssistantUnavailableError) {
       return res.status(503).json({
-        error:
-          "The AI assistant is temporarily unavailable. Try again shortly.",
+        error: "Sprout is resting for a moment. Try again shortly.",
       });
     }
     console.error("assistant chat failed:", error);
-    return res.status(500).json({ error: "Assistant request failed" });
+    return res.status(500).json({ error: "Sprout couldn't answer that" });
   }
 }

@@ -447,7 +447,7 @@ export default function FloatingAssistant({
     try {
       if (!(signer instanceof NostrNSecSigner)) {
         setSetupError(
-          "Write actions can't be enabled from a browser extension or remote signer."
+          "Sprout can't make changes with a browser extension or remote signer."
         );
         return;
       }
@@ -520,11 +520,7 @@ export default function FloatingAssistant({
         ref={bubbleRef}
         type="button"
         data-overlay-container
-        aria-label={
-          audience === "buyer"
-            ? "Open the shopping assistant"
-            : "Open the seller assistant"
-        }
+        aria-label="Chat with Sprout"
         aria-haspopup="dialog"
         onClick={onBubbleClick}
         onPointerDown={onDragStart}
@@ -548,9 +544,7 @@ export default function FloatingAssistant({
     <div
       ref={panelRef}
       role="dialog"
-      aria-label={
-        audience === "buyer" ? "Shopping assistant" : "Seller assistant"
-      }
+      aria-label="Sprout"
       tabIndex={-1}
       data-overlay-container
       className="shadow-neo fixed z-50 flex w-[380px] max-w-[calc(100vw-6rem)] flex-col overflow-hidden rounded-lg border-2 border-black bg-white outline-hidden"
@@ -560,7 +554,7 @@ export default function FloatingAssistant({
         <span
           role="button"
           tabIndex={-1}
-          aria-label="Drag the assistant panel"
+          aria-label="Drag the Sprout panel"
           title="Drag to move"
           onPointerDown={onDragStart}
           onPointerMove={onDragMove}
@@ -569,12 +563,10 @@ export default function FloatingAssistant({
         >
           <DragGripIcon />
         </span>
-        <span className="flex-1 text-sm font-bold text-black">
-          {audience === "buyer" ? "Shopping assistant" : "Seller assistant"}
-        </span>
+        <span className="flex-1 text-sm font-bold text-black">Sprout</span>
         <button
           type="button"
-          aria-label="Collapse the assistant"
+          aria-label="Collapse Sprout"
           title="Collapse"
           onClick={() => setOpen(false)}
           className="flex h-8 w-8 items-center justify-center rounded border-2 border-black bg-white text-black transition-colors hover:bg-zinc-100"
@@ -604,9 +596,9 @@ export default function FloatingAssistant({
           </div>
         ) : !membership.isPro ? (
           <div className="space-y-3 overflow-y-auto p-4">
-            <UpgradeBanner feature="The AI assistant" />
+            <UpgradeBanner feature="Sprout for sellers" />
             <p className="text-sm text-zinc-600">
-              The in-app AI assistant is included with Herd (and Wrangler
+              Sprout can run your stall with you on Herd (and Wrangler
               lifetime). Upgrade to manage your stall by chatting instead of
               clicking.
             </p>
@@ -622,7 +614,7 @@ export default function FloatingAssistant({
                       {signerType === "nip07"
                         ? "a browser extension"
                         : "a remote signer"}{" "}
-                      — every assistant request is confirmed through it, so you
+                      — every request to Sprout is confirmed through it, so you
                       never paste a key here. Write actions need a signing key
                       the server can hold, which your signer can't export; chat
                       is read-only until one is set up.
@@ -632,7 +624,7 @@ export default function FloatingAssistant({
                       className={`${WHITEBUTTONCLASSNAMES} mt-2 w-full`}
                       onPress={() => void router.push("/settings/assistant")}
                     >
-                      Open assistant settings
+                      Open Sprout settings
                     </Button>
                   </>
                 ) : (

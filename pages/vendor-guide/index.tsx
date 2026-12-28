@@ -316,7 +316,7 @@ const VendorGuidePage = () => {
                 {
                   "@type": "HowToStep",
                   name: "Enable AI Agent (MCP) Access",
-                  text: "Activate the Model Context Protocol endpoint so AI agents can manage your stall (creating and updating listings, tracking inventory, and handling orders), and so agentic shopping tools can discover and purchase from your stall automatically. A built-in AI seller assistant (Settings -> AI Assistant) chats over the same tools.",
+                  text: "Activate the Model Context Protocol endpoint so AI agents can manage your stall (creating and updating listings, tracking inventory, and handling orders), and so agentic shopping tools can discover and purchase from your stall automatically. Sprout, the built-in AI helper (Settings -> Sprout), chats over the same tools.",
                   url: `${SITE_URL}/vendor-guide#step-8`,
                 },
                 {
@@ -595,8 +595,8 @@ const VendorGuidePage = () => {
                           Go Herd for $21/month (or $168/year, saving 33%) for
                           custom domains, discount codes, affiliate tools, email
                           flows with open/click analytics, AI agent (MCP)
-                          access, and the in-app AI seller assistant &mdash; or
-                          go Wrangler for one-time $2,100 lifetime access
+                          access, and Sprout, the in-app AI stall helper &mdash;
+                          or go Wrangler for one-time $2,100 lifetime access
                         </li>
                         <li>
                           New sellers get a 30-day free trial of Herd with no
@@ -877,9 +877,8 @@ const VendorGuidePage = () => {
                         track inventory, and handle orders
                       </li>
                       <li>
-                        Chat with the built-in AI seller assistant under
-                        Settings &gt; AI Assistant to run your stall
-                        conversationally
+                        Chat with Sprout, the built-in AI helper, under Settings
+                        &gt; Sprout to run your stall conversationally
                       </li>
                       <li>
                         Let shopping agents browse your listings and check live

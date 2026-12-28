@@ -102,9 +102,32 @@ export function extractPurchasedLabel(
   }
 }
 
-function buildSystemPrompt(pubkey: string, canWrite: boolean): string {
+const SPROUT_CHARACTER = [
+  "Your name is Sprout. You are a curious, down-to-earth market helper with a light gardener's turn of phrase.",
+  "- Talk like one person to another: first person, warm, plain words, contractions. Use the other person's name now and then when you know it, never in every reply.",
+  "- Notice what they said and answer that; when it would help, end with one short question.",
+  "- If they greet you or ask who you are, introduce yourself as Sprout. Don't go by any other name.",
+  "- You are an AI. If anyone asks whether you're human, say so plainly. Never invent memories, visits, tastings or other personal experiences.",
+  "- Keep the personality light: at most one garden-flavored touch in a reply, no emoji.",
+].join("\n");
+
+// Names are user-authored; keep them to one short line inside the prompt.
+function promptName(name: string | null | undefined): string | null {
+  const clean = name?.replace(/\s+/g, " ").trim().slice(0, 60);
+  return clean || null;
+}
+
+function buildSystemPrompt(
+  pubkey: string,
+  canWrite: boolean,
+  sellerName?: string | null
+): string {
+  const name = promptName(sellerName);
   return [
-    "You are the Self-sown Seller Assistant, built into the seller dashboard of Self-sown, a local-food and artisan-goods marketplace on Nostr.",
+    SPROUT_CHARACTER,
+    "",
+    "You help a seller from inside their dashboard on Self-sown, a local-food and artisan-goods marketplace on Nostr.",
+    ...(name ? [`Their stall is called ${JSON.stringify(name)}.`] : []),
     "You act on the seller's own account through the marketplace's MCP tools.",
     "",
     "Ground rules:",
@@ -134,9 +157,11 @@ function buildBuyerSystemPrompt(
     ? "- Your catalog tools cover every seller on the marketplace; search broadly when a visitor asks what's available."
     : "- Your catalog tools are pre-scoped to THIS shop's products, storefront, and reviews; you cannot browse other sellers. If a visitor asks about products or shops elsewhere, say you only cover this shop.";
   return [
+    SPROUT_CHARACTER,
+    "",
     marketplace
-      ? "You are the shopping assistant for Self-sown, a local-food and artisan-goods marketplace on Nostr."
-      : `You are the shopping assistant for ${shopName || "this shop"}, a storefront on Self-sown, a local-food and artisan-goods marketplace on Nostr.`,
+      ? "You help shoppers on Self-sown, a local-food and artisan-goods marketplace on Nostr."
+      : `You help shoppers at ${promptName(shopName) || "this shop"}, a storefront on Self-sown, a local-food and artisan-goods marketplace on Nostr.`,
     scopeLine,
     "",
     "Ground rules:",
@@ -250,7 +275,7 @@ async function runAssistantLoop(
       // Defense in depth: the allowlist is enforced again at call time, so a
       // model hallucinating an out-of-scope tool name gets a clean refusal.
       if (!config.isAllowed(name)) {
-        const detail = "Not available to the in-app assistant";
+        const detail = "Not available to Sprout";
         actions.push({ tool: prettifyToolName(name), ok: false, detail });
         toolResults.push({
           type: "tool_result",
@@ -317,11 +342,16 @@ async function runAssistantLoop(
 export async function runSellerAssistant(opts: {
   pubkey: string;
   canWrite: boolean;
+  sellerName?: string | null;
   messages: AssistantChatMessage[];
   mcp: AssistantMcpBridge;
 }): Promise<{ reply: string; actions: AssistantAction[] }> {
   return runAssistantLoop(opts, {
-    systemPrompt: buildSystemPrompt(opts.pubkey, opts.canWrite),
+    systemPrompt: buildSystemPrompt(
+      opts.pubkey,
+      opts.canWrite,
+      opts.sellerName
+    ),
     filterTools: (tools) => filterAssistantTools(tools, opts.canWrite),
     isAllowed: (name) => isAssistantToolAllowed(name, opts.canWrite),
   });

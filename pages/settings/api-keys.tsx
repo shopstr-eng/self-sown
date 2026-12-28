@@ -296,13 +296,13 @@ const ApiKeysPage = () => {
       if (revoked) {
         sessionRef.current = null;
         setSuccessMessage(
-          "All assistant sessions signed out. New actions will ask for a fresh approval."
+          "All Sprout sessions signed out. New actions will ask for a fresh approval."
         );
       } else {
-        setError("Failed to sign out assistant sessions. Please try again.");
+        setError("Failed to sign out Sprout sessions. Please try again.");
       }
     } catch {
-      setError("Failed to sign out assistant sessions. Please try again.");
+      setError("Failed to sign out Sprout sessions. Please try again.");
     } finally {
       setIsRevokingSessions(false);
     }
@@ -332,8 +332,8 @@ const ApiKeysPage = () => {
                   <code className="rounded bg-gray-200 px-1">
                     Authorization
                   </code>{" "}
-                  header as a Bearer token. The in-app AI assistant (Settings
-                  &rarr; AI Assistant) drives this same endpoint &mdash;
+                  header as a Bearer token. Sprout, the in-app AI helper
+                  (Settings &rarr; Sprout), drives this same endpoint &mdash;
                   configure agent signing on any key and it can make changes
                   from chat automatically.
                 </p>
@@ -541,7 +541,7 @@ const ApiKeysPage = () => {
 
           <div className="mb-8">
             <h2 className="mb-4 text-2xl font-bold text-black">
-              Assistant Sessions
+              Sprout Sessions{" "}
             </h2>
             <div className="shadow-neo rounded-md border-2 border-black bg-white p-4">
               <div className="mb-3 flex items-start gap-2">
@@ -563,7 +563,7 @@ const ApiKeysPage = () => {
               >
                 {isRevokingSessions
                   ? "Signing out..."
-                  : "Sign Out of All Assistant Sessions"}
+                  : "Sign Out of All Sprout Sessions"}
               </Button>
             </div>
           </div>

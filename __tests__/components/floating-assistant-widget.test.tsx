@@ -159,31 +159,27 @@ describe("FloatingAssistant — keyboard + drag behavior", () => {
     render(renderWidget(PUBKEY_A));
 
     // Marketplace audience is the shopping assistant for everyone now.
-    const bubble = await screen.findByLabelText("Open the shopping assistant");
+    const bubble = await screen.findByLabelText("Chat with Sprout");
     bubble.focus();
     await user.keyboard("{Enter}");
 
     const panel = await screen.findByRole("dialog", {
-      name: "Shopping assistant",
+      name: "Sprout",
     });
     // Focus moved into the panel.
     await waitFor(() => expect(panel).toHaveFocus());
 
-    await user.click(screen.getByLabelText("Collapse the assistant"));
+    await user.click(screen.getByLabelText("Collapse Sprout"));
 
     // Panel is gone, the bubble is back, and focus returned to it.
-    expect(
-      screen.queryByRole("dialog", { name: "Shopping assistant" })
-    ).toBeNull();
-    const bubbleAgain = await screen.findByLabelText(
-      "Open the shopping assistant"
-    );
+    expect(screen.queryByRole("dialog", { name: "Sprout" })).toBeNull();
+    const bubbleAgain = await screen.findByLabelText("Chat with Sprout");
     await waitFor(() => expect(bubbleAgain).toHaveFocus());
   });
 
   it("does NOT open when a drag ends (the trailing click is suppressed)", async () => {
     render(renderWidget(PUBKEY_A));
-    const bubble = await screen.findByLabelText("Open the shopping assistant");
+    const bubble = await screen.findByLabelText("Chat with Sprout");
 
     fireEvent.pointerDown(bubble, { pointerId: 1, clientY: 500 });
     fireEvent.pointerMove(bubble, { pointerId: 1, clientY: 200 });
@@ -195,9 +191,7 @@ describe("FloatingAssistant — keyboard + drag behavior", () => {
     // Browsers fire click after pointerup — a drag must not toggle the panel.
     fireEvent.click(bubble);
 
-    expect(
-      screen.queryByRole("dialog", { name: "Shopping assistant" })
-    ).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Sprout" })).toBeNull();
     // The drag snapped the bubble to the left edge.
     expect(bubble).toHaveStyle({ left: "16px" });
   });
@@ -206,14 +200,12 @@ describe("FloatingAssistant — keyboard + drag behavior", () => {
 describe("FloatingAssistant — marketplace audience", () => {
   it("shows the shopping assistant bubble to GUESTS on the main site", async () => {
     render(renderGuestWidget());
-    expect(
-      await screen.findByLabelText("Open the shopping assistant")
-    ).toBeTruthy();
+    expect(await screen.findByLabelText("Chat with Sprout")).toBeTruthy();
   });
 
   it("shows the shopping assistant (not seller setup) to signed-in accounts on the main site", async () => {
     render(renderWidget(PUBKEY_A));
-    const bubble = await screen.findByLabelText("Open the shopping assistant");
+    const bubble = await screen.findByLabelText("Chat with Sprout");
     fireEvent.click(bubble);
     // Buyer chat, not the seller setup card — and no setup-status fetch.
     expect(await screen.findByTestId("assistant-chat")).toBeTruthy();
@@ -231,7 +223,7 @@ describe("FloatingAssistant — account switch isolation", () => {
     const { rerender } = render(renderWidget(PUBKEY_A, PUBKEY_A));
 
     // Open the panel and let the setup-status fetch resolve (writes OFF).
-    const bubble = await screen.findByLabelText("Open the seller assistant");
+    const bubble = await screen.findByLabelText("Chat with Sprout");
     fireEvent.click(bubble);
     await screen.findByText("Enable write actions");
 
@@ -348,9 +340,7 @@ describe("FloatingAssistant — stall-context resolution", () => {
 
     // Without slug resolution this stays hidden (or worse, shows marketplace
     // behavior); with it, an opted-in stall shows guests the buyer bubble.
-    expect(
-      await screen.findByLabelText("Open the shopping assistant")
-    ).toBeTruthy();
+    expect(await screen.findByLabelText("Chat with Sprout")).toBeTruthy();
   });
 
   it("shows nothing on an unresolved stall route rather than the marketplace audience", () => {
@@ -402,16 +392,14 @@ describe("FloatingAssistant — stall-context resolution", () => {
     const { rerender } = render(
       renderGuestWidget({ stallSlug: "shop-a", stallPubkey: SHOP_A })
     );
-    expect(
-      await screen.findByLabelText("Open the shopping assistant")
-    ).toBeTruthy();
+    expect(await screen.findByLabelText("Chat with Sprout")).toBeTruthy();
 
     // Navigate A→B: the slug is already B, but _app's pubkey state still
     // holds A (it updates asynchronously). B has the buyer assistant OFF, so
     // the widget must resolve B and HIDE — never keep serving A's assistant.
     rerender(renderGuestWidget({ stallSlug: "shop-b", stallPubkey: SHOP_A }));
     await waitFor(() =>
-      expect(screen.queryByLabelText("Open the shopping assistant")).toBeNull()
+      expect(screen.queryByLabelText("Chat with Sprout")).toBeNull()
     );
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("slug=shop-b")
@@ -422,7 +410,7 @@ describe("FloatingAssistant — stall-context resolution", () => {
     mockStallFetches(STALL, true);
     const { rerender } = render(renderWidget(PUBKEY_A, STALL));
 
-    const bubble = await screen.findByLabelText("Open the shopping assistant");
+    const bubble = await screen.findByLabelText("Chat with Sprout");
     fireEvent.click(bubble);
     await screen.findByTestId("assistant-chat");
     const mountsBefore = chatMountCount;

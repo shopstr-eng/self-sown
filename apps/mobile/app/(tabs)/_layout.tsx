@@ -135,8 +135,8 @@ export default function SellerTabsLayout() {
       <Tabs.Screen
         name="assistant"
         options={{
-          title: "Assistant",
-          tabBarLabel: "Assistant",
+          title: "Sprout",
+          tabBarLabel: "Sprout",
           tabBarIcon: makeTabIcon("sparkles", "sparkles-outline"),
         }}
       />

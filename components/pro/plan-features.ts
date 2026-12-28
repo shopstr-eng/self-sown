@@ -25,7 +25,7 @@ export const PRO_FEATURES: string[] = [
   "Send email from your own domain",
   'Remove "Powered by Self-sown" & more stall options',
 
-  "AI assistant & agentic management tools",
+  "Sprout AI helper & agentic management tools",
 ];
 
 // Wrangler (lifetime) includes everything in Herd PLUS the ability to run your

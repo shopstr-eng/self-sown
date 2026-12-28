@@ -1733,6 +1733,7 @@ function SelfSown({ props }: { props: AppProps }) {
                               router.pathname !== "/manifesto" &&
                               router.pathname !== "/tap-to-pay" &&
                               router.pathname !== "/developers" &&
+                              router.pathname !== "/sprout" &&
                               router.pathname !== "/contact" &&
                               router.pathname !== "/vs" &&
                               !router.pathname.startsWith("/vs/") &&
@@ -1810,7 +1811,8 @@ function SelfSown({ props }: { props: AppProps }) {
                                 the app chrome is hidden and on its own
                                 full-page settings view. */}
                             {!isMachineReadableRoute(router.asPath) &&
-                              router.pathname !== "/settings/assistant" && (
+                              router.pathname !== "/settings/assistant" &&
+                              router.pathname !== "/sprout" && (
                                 <FloatingAssistant
                                   stallPubkey={
                                     isStorefrontRoute
@@ -1878,6 +1880,7 @@ const PUBLIC_CACHEABLE_ROUTES = new Set([
   "/manifesto",
   "/privacy",
   "/regulations",
+  "/sprout",
   "/tap-to-pay",
   "/terms",
   "/vendor-guide",

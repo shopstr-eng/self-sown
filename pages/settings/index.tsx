@@ -45,7 +45,7 @@ const SettingsPage = () => {
     },
     {
       id: "assistant",
-      title: "AI Assistant",
+      title: "Sprout",
       description: "Chat to manage your stall, products, and orders",
       icon: ChatBubbleLeftRightIcon,
       iconBg: "bg-slate-600",

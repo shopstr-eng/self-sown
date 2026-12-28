@@ -2,6 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  SPROUT_LOADING_INTERVAL_MS,
+  SPROUT_SCREEN_LOADING,
+  sproutGreeting,
+  sproutLoadingLine,
+} from "@self-sown/domain";
+import {
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -20,6 +26,7 @@ import {
   StatusPill,
 } from "@/components/seller-ui";
 import LoadingScreen from "@/components/loading-screen";
+import { useSellerBootstrap } from "@/hooks/use-seller-bootstrap";
 import {
   enableAssistantWrites,
   getAssistantWritesEnabled,
@@ -35,9 +42,26 @@ import { neoShadow, sellerFonts, sellerThemeTokens } from "@/theme/tokens";
 
 type ChatEntry = AssistantChatMessage & { actions?: AssistantAction[] };
 
+function SproutThinking() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(
+      () => setStep((current) => current + 1),
+      SPROUT_LOADING_INTERVAL_MS
+    );
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <Text style={styles.thinkingText} accessibilityLabel="Sprout is replying">
+      {sproutLoadingLine("seller", step)}
+    </Text>
+  );
+}
+
 export default function AssistantScreen() {
   const router = useRouter();
   const session = useSessionStore((state) => state.session);
+  const { shopProfile } = useSellerBootstrap(session);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -63,9 +87,7 @@ export default function AssistantScreen() {
         setWritesEnabled(await getAssistantWritesEnabled(session));
       }
     } catch (caughtError) {
-      setLoadError(
-        getErrorMessage(caughtError, "The assistant could not be loaded.")
-      );
+      setLoadError(getErrorMessage(caughtError, "Sprout could not be loaded."));
     } finally {
       setLoading(false);
     }
@@ -118,10 +140,7 @@ export default function AssistantScreen() {
         ...nextMessages,
         {
           role: "assistant",
-          content: getErrorMessage(
-            caughtError,
-            "The assistant request failed."
-          ),
+          content: getErrorMessage(caughtError, "Sprout couldn't answer that."),
         },
       ]);
     } finally {
@@ -131,13 +150,13 @@ export default function AssistantScreen() {
   };
 
   if (loading) {
-    return <LoadingScreen message="Loading the assistant..." />;
+    return <LoadingScreen message={SPROUT_SCREEN_LOADING} />;
   }
 
   if (loadError) {
     return (
       <View style={styles.centered}>
-        <SellerCard title="Assistant unavailable">
+        <SellerCard title="Sprout is unavailable">
           <Text style={styles.errorText}>{loadError}</Text>
           <ActionButton
             label="Retry"
@@ -153,7 +172,7 @@ export default function AssistantScreen() {
     return (
       <View style={styles.centered}>
         <SellerCard
-          title="The AI assistant is a Herd feature"
+          title="Sprout for sellers is a Herd feature"
           description="Chat with your stall to answer questions about orders, listings, stock, discounts, and analytics — and let it make changes for you on the spot."
         >
           <ActionButton
@@ -174,15 +193,15 @@ export default function AssistantScreen() {
         <View style={styles.enableCard}>
           <Text style={styles.enableTitle}>Enable write actions</Text>
           <Text style={styles.enableBody}>
-            Right now the assistant is read-only. One tap enables changes —
-            updating listings, stock, discounts, and orders — using the key
-            already stored in this app. Moving money, deleting listings or
-            discount codes, and messaging buyers always stay manual.
+            Right now Sprout is read-only. One tap enables changes — updating
+            listings, stock, discounts, and orders — using the key already
+            stored in this app. Moving money, deleting listings or discount
+            codes, and messaging buyers always stay manual.
           </Text>
           <Text style={styles.enableBody}>
             Enabling writes sends your full signing key to the Self-sown server,
-            where it is stored encrypted so the assistant can sign changes on
-            your behalf. Only enable this if you are comfortable with the server
+            where it is stored encrypted so Sprout can sign changes on your
+            behalf. Only enable this if you are comfortable with the server
             holding your key.
           </Text>
           {enableError ? (
@@ -210,8 +229,8 @@ export default function AssistantScreen() {
         ) : null}
         {messages.length === 0 ? (
           <EmptyState
-            title="Chat with your stall"
-            description="Ask about orders, listings, stock, discounts, or analytics — the assistant works through the same tools external AI agents use."
+            title="Meet Sprout"
+            description={sproutGreeting("seller", shopProfile?.content.name)}
           />
         ) : (
           messages.map((message, index) => (
@@ -277,9 +296,7 @@ export default function AssistantScreen() {
             </View>
           ))
         )}
-        {sending ? (
-          <Text style={styles.thinkingText}>Assistant is thinking…</Text>
-        ) : null}
+        {sending ? <SproutThinking /> : null}
       </ScrollView>
 
       <View style={styles.inputRow}>
@@ -287,11 +304,11 @@ export default function AssistantScreen() {
           style={styles.input}
           value={input}
           onChangeText={setInput}
-          placeholder="Ask about your stall..."
+          placeholder="Ask Sprout about your stall..."
           placeholderTextColor={sellerThemeTokens.mutedText}
           multiline
           editable={!sending}
-          accessibilityLabel="Message the assistant"
+          accessibilityLabel="Message Sprout"
         />
         <Pressable
           accessibilityRole="button"

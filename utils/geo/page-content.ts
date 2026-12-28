@@ -102,6 +102,25 @@ To rebuild local and decentralized food supply chains, giving producers a direct
 
 Links: [Marketplace](${SITE}/marketplace) · [Vendor Guide](${SITE}/vendor-guide) · [FAQ](${SITE}/faq) · [Contact](${SITE}/contact)`,
   },
+  "/sprout": {
+    title: "Chat with Sprout",
+    description:
+      "Sprout is Self-sown's AI market helper. Ask it to find local food, artisan goods, shops, reviews and discount codes.",
+    markdown: `# Chat with Sprout
+
+Sprout is Self-sown's AI market helper. Anyone can chat with Sprout at [${SITE}/sprout](${SITE}/sprout), no account needed.
+
+## What you can ask
+
+- What can I buy on here?
+- What's popular right now?
+- Are there any discount codes?
+- Tell me about this marketplace.
+
+Sprout reads public listings, shops and reviews. It can't see anyone's account or place orders. Herd sellers can also ask Sprout to help run their stall from Settings.
+
+Sprout is an AI and can make mistakes. Chats are processed by Anthropic. Agents that want structured data should use the [MCP server](${SITE}/developers) instead.`,
+  },
   "/manifesto": {
     title: "Free Food Manifesto",
     description:
@@ -158,7 +177,7 @@ How to start selling local food and goods on Self-sown.
 5. **Customize your storefront** (free): colors, fonts, page builder, custom product pages, SEO/OG meta, and a community page at /stall/your-name. Herd adds a custom domain, discount codes, affiliate management, and removal of the "Powered by Self-sown" line. Free stalls are managed by hand; the AI tools are Herd.
 6. **Automate your email flows** (Herd): welcome series, order follow-ups, re-engagement, with open, click, and conversion analytics for every flow and one-time send. You can also send these emails (plus order confirmations) from your own SendGrid-authenticated domain; if your domain isn't verified, sending automatically falls back to the platform's verified sender so messages always go out. Analytics are private to each seller: every request is scoped to the seller's own account, so no other seller can see them and the platform does not access an individual seller's raw email analytics.
 7. **Buy shipping labels** (free; Shippo bills you directly): connect your own Shippo account, quote live rates, buy labels, and issue returns from the orders dashboard.
-8. **Connect AI agents with MCP** (Herd) so autonomous agents can manage listings and orders — or chat with the built-in AI seller assistant (Settings > AI Assistant), which drives the same MCP tools. Herd sellers can also connect their own LNbits Lightning node (Settings > Payments) so agent-paid Lightning checkouts (x402) are invoiced by — and settle directly to — their own infrastructure.
+8. **Connect AI agents with MCP** (Herd) so autonomous agents can manage listings and orders — or chat with Sprout, the built-in AI helper (Settings > Sprout), which drives the same MCP tools. Herd sellers can also connect their own LNbits Lightning node (Settings > Payments) so agent-paid Lightning checkouts (x402) are invoiced by — and settle directly to — their own infrastructure.
 9. **Grow your business**: update listings, build relationships, share your story, and expand reach.
 
 To accept card payments, connect either Stripe or Square (one card processor per stall, your choice). If you connect a Stripe account, you can also turn on automatic US sales tax (free). Stripe calculates it from the buyer's shipping address and shows it at checkout on card orders.

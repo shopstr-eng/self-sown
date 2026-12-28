@@ -90,7 +90,7 @@ export async function runProLifecycle(
         await notifySeller(row.pubkey, {
           column: "trial_reminder_sent_at",
           subject: "Your Self-sown Herd trial is ending soon",
-          body: "Your free Self-sown Herd trial ends soon. Subscribe to keep your Herd features (custom domains, discount codes, affiliates, email flows, the AI assistant, and the MCP API) active.",
+          body: "Your free Self-sown Herd trial ends soon. Subscribe to keep your Herd features (custom domains, discount codes, affiliates, email flows, Sprout, and the MCP API) active.",
         });
         result.trialEndingNotices += 1;
       }

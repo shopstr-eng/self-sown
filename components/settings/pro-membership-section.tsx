@@ -213,7 +213,7 @@ const ProMembershipSection = () => {
               <p className="text-sm text-gray-600">
                 Upgrade to Herd for custom domains, discount codes, affiliates,
                 email flows with open &amp; click analytics, the MCP API, and
-                the in-app AI assistant. Start with a 30-day free trial, no
+                Sprout, the in-app AI helper. Start with a 30-day free trial, no
                 payment required, or go Wrangler for one-time lifetime access.
               </p>
             </div>

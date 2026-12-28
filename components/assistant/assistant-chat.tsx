@@ -3,7 +3,10 @@ import {
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 import { useContext, useEffect, useRef, useState } from "react";
-import { Button, Input, Spinner } from "@heroui/react";
+import { Button, Input } from "@heroui/react";
+import { sproutGreeting } from "@self-sown/domain";
+import { ProfileMapContext } from "@/utils/context/context";
+import SproutThinking from "@/components/assistant/sprout-thinking";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
 import { mintScopedSessionToken } from "@/utils/assistant/session-client";
@@ -129,7 +132,14 @@ export default function AssistantChat({
   fillHeight = false,
   buyerMode,
 }: AssistantChatProps) {
-  const { signer } = useContext(SignerContext);
+  const { signer, pubkey } = useContext(SignerContext);
+  const { profileData } = useContext(ProfileMapContext);
+  const profile = pubkey ? profileData.get(pubkey)?.content : undefined;
+  const audience = !buyerMode
+    ? "seller"
+    : "marketplace" in buyerMode
+      ? "marketplace"
+      : "shop";
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -282,11 +292,7 @@ export default function AssistantChat({
         {messages.length === 0 && (
           <div className="space-y-3">
             <p className="text-sm text-zinc-600">
-              {buyerMode
-                ? "marketplace" in buyerMode
-                  ? "Ask me about products, shops, reviews, or deals across the marketplace. A few things you can try:"
-                  : "Ask me about this shop's products, reviews, or discount codes. A few things you can try:"
-                : "Ask about your orders, listings, stock, discounts, or analytics — or tell me to make a change. A few things you can try:"}
+              {sproutGreeting(audience, profile?.display_name || profile?.name)}
             </p>
             <div className="flex flex-wrap gap-2">
               {(buyerMode
@@ -365,24 +371,18 @@ export default function AssistantChat({
           </div>
         ))}
 
-        {sending && (
-          <div className="flex justify-start">
-            <div className="flex items-center gap-2 rounded-lg border-2 border-black bg-white px-3 py-2 text-sm text-zinc-500">
-              <Spinner size="sm" /> Working…
-            </div>
-          </div>
-        )}
+        {sending && <SproutThinking audience={audience} />}
       </div>
 
       <div className="flex gap-2 border-t-2 border-black p-3">
         <Input
-          aria-label="Message the assistant"
+          aria-label="Message Sprout"
           placeholder={
             buyerMode
               ? "marketplace" in buyerMode
-                ? "Ask about the marketplace…"
-                : "Ask about this shop…"
-              : "Ask or tell me to do something…"
+                ? "Ask Sprout anything…"
+                : "Ask Sprout about this shop…"
+              : "Ask Sprout or tell it what to do…"
           }
           value={input}
           onValueChange={setInput}

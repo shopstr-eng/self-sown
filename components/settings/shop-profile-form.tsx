@@ -2915,15 +2915,14 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             }
                             className="ss-toggle h-4 w-4 rounded border-gray-300"
                           />
-                          Show AI Assistant to Shoppers{" "}
+                          Show Sprout to Shoppers{" "}
                           <HerdOnly locked={paidLocked} />
                         </label>
                         <p className="ml-7 text-sm text-gray-500">
-                          Adds a chat bubble to your storefront that helps
-                          visitors browse your products, reviews, and discount
-                          codes. It can only see your public catalog — never
-                          your account or orders. On by default — turn off to
-                          hide it.
+                          Adds Sprout to your storefront to help visitors browse
+                          your products, reviews, and discount codes. It can
+                          only see your public catalog — never your account or
+                          orders. On by default — turn off to hide it.
                         </p>
                       </div>
 
@@ -2938,13 +2937,13 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             }
                             className="ss-toggle h-4 w-4 rounded border-gray-300"
                           />
-                          Show AI Assistant to Me on My Storefront{" "}
+                          Show Sprout to Me on My Storefront{" "}
                           <HerdOnly locked={paidLocked} />
                         </label>
                         <p className="ml-7 text-sm text-gray-500">
-                          Shows your own seller assistant while you browse your
-                          storefront. Turn off to hide it there — it stays
-                          available everywhere else in the app.
+                          Shows Sprout while you browse your own storefront.
+                          Turn off to hide it there — it stays available
+                          everywhere else in the app.
                         </p>
                       </div>
 

@@ -27,6 +27,7 @@ describe("isSelfHostBlockedPage", () => {
       "/about",
       "/about/team",
       "/manifesto",
+      "/sprout",
       "/faq",
       "/vendor-guide",
       "/vendor-guide/raw-milk",

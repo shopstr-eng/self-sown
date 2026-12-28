@@ -585,7 +585,7 @@ export default function StorefrontScreen() {
               variant="secondary"
             />
             <ActionButton
-              label="AI assistant"
+              label="Sprout"
               onPress={() => router.push("/assistant")}
               variant="secondary"
             />

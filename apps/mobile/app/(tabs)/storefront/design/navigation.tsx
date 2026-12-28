@@ -308,12 +308,12 @@ export default function NavigationEditorScreen() {
 
       <SellerCard>
         <DesignSectionTitle
-          title="Shopping assistant"
-          description="The AI assistant on your storefront. On for everyone unless you turn it off — matches the web settings."
+          title="Sprout"
+          description="Sprout, the AI helper on your storefront. On for everyone unless you turn it off — matches the web settings."
         />
         {isHerd && (
           <ToggleRow
-            label="Show assistant to buyers"
+            label="Show Sprout to buyers"
             value={draft.assistantVisibility?.buyers !== false}
             onChange={(value) =>
               update((current) => ({
@@ -330,7 +330,7 @@ export default function NavigationEditorScreen() {
         )}
         {isHerd && (
           <ToggleRow
-            label="Show assistant on your seller pages"
+            label="Show Sprout on your seller pages"
             value={draft.assistantVisibility?.seller !== false}
             onChange={(value) =>
               update((current) => ({

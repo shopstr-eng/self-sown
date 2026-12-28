@@ -45,6 +45,7 @@ const MARKETING_PATHS = [
   "/",
   "/about",
   "/manifesto",
+  "/sprout",
   "/faq",
   "/contact",
   "/vendor-guide",
@@ -196,6 +197,7 @@ describe("proxy() marketing-page negotiation — custom domains fall through", (
   const SELLER_PATHS = [
     "/about",
     "/manifesto",
+    "/sprout",
     "/faq",
     "/contact",
     "/terms",
