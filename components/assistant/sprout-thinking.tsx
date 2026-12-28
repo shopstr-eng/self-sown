@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Spinner } from "@heroui/react";
 import {
   SPROUT_LOADING_INTERVAL_MS,
   sproutLoadingLine,
   type SproutAudience,
 } from "@self-sown/domain";
+import SproutIcon from "@/components/assistant/sprout-icon";
 
 export default function SproutThinking({
   audience,
@@ -26,7 +26,7 @@ export default function SproutThinking({
         aria-label="Sprout is replying"
         className="flex items-center gap-2 rounded-lg border-2 border-black bg-white px-3 py-2 text-sm text-zinc-500"
       >
-        <Spinner size="sm" />
+        <SproutIcon working className="h-9 w-9" />
         <span aria-hidden="true">{sproutLoadingLine(audience, step)}</span>
       </div>
     </div>

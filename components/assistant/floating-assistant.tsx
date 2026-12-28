@@ -27,6 +27,7 @@ import { SignerContext } from "@/components/utility-components/nostr-context-pro
 import { useProMembership } from "@/components/utility-components/pro-membership-context";
 import UpgradeBanner from "@/components/pro/upgrade-banner";
 import AssistantChat from "@/components/assistant/assistant-chat";
+import SproutIcon from "@/components/assistant/sprout-icon";
 import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
 import { NostrNSecSigner } from "@/utils/nostr/signers/nostr-nsec-signer";
 import {
@@ -112,24 +113,6 @@ export function resolveAssistantAudience(opts: {
 }
 
 // --- Icons ------------------------------------------------------------------
-
-function ChatBubbleIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-6 w-6"
-      aria-hidden="true"
-    >
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-    </svg>
-  );
-}
 
 function DragGripIcon() {
   return (
@@ -529,7 +512,7 @@ export default function FloatingAssistant({
         className="shadow-neo bg-primary-yellow fixed z-50 flex h-14 w-14 touch-none items-center justify-center rounded-full border-2 border-black text-black transition-transform hover:-translate-y-0.5"
         style={bubbleStyle}
       >
-        <ChatBubbleIcon />
+        <SproutIcon className="h-10 w-10" />
       </button>
     );
   }
@@ -563,7 +546,10 @@ export default function FloatingAssistant({
         >
           <DragGripIcon />
         </span>
-        <span className="flex-1 text-sm font-bold text-black">Sprout</span>
+        <span className="flex flex-1 items-center gap-2 text-sm font-bold text-black">
+          <SproutIcon className="h-7 w-7" />
+          Sprout
+        </span>
         <button
           type="button"
           aria-label="Collapse Sprout"

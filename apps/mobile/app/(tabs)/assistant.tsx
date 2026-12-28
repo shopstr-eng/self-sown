@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  SPROUT_ICON_SVG,
   SPROUT_LOADING_INTERVAL_MS,
   SPROUT_SCREEN_LOADING,
   sproutGreeting,
   sproutLoadingLine,
 } from "@self-sown/domain";
+import { SvgXml } from "react-native-svg";
 import {
   KeyboardAvoidingView,
   Linking,
@@ -26,6 +28,7 @@ import {
   StatusPill,
 } from "@/components/seller-ui";
 import LoadingScreen from "@/components/loading-screen";
+import SproutWorking from "@/components/sprout-working";
 import { useSellerBootstrap } from "@/hooks/use-seller-bootstrap";
 import {
   enableAssistantWrites,
@@ -52,9 +55,16 @@ function SproutThinking() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <Text style={styles.thinkingText} accessibilityLabel="Sprout is replying">
-      {sproutLoadingLine("seller", step)}
-    </Text>
+    <View
+      style={styles.thinking}
+      accessible
+      accessibilityLabel="Sprout is replying"
+    >
+      <SproutWorking />
+      <Text style={styles.thinkingText}>
+        {sproutLoadingLine("seller", step)}
+      </Text>
+    </View>
   );
 }
 
@@ -228,10 +238,15 @@ export default function AssistantScreen() {
           <StatusPill tone="success" label="Write actions enabled" />
         ) : null}
         {messages.length === 0 ? (
-          <EmptyState
-            title="Meet Sprout"
-            description={sproutGreeting("seller", shopProfile?.content.name)}
-          />
+          <>
+            <View style={styles.avatar}>
+              <SvgXml xml={SPROUT_ICON_SVG} width={96} height={96} />
+            </View>
+            <EmptyState
+              title="Meet Sprout"
+              description={sproutGreeting("seller", shopProfile?.content.name)}
+            />
+          </>
         ) : (
           messages.map((message, index) => (
             <View
@@ -330,6 +345,14 @@ export default function AssistantScreen() {
 }
 
 const styles = StyleSheet.create({
+  thinking: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  avatar: {
+    alignItems: "center",
+  },
   screen: {
     flex: 1,
     backgroundColor: sellerThemeTokens.background,

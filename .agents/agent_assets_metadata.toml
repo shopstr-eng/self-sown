@@ -238,3 +238,17 @@ mtime_ms = 1798416172792
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/ab322562-2058-4801-b500-849211a1c0e4/cf2bb699-b0fa-4c4f-9962-c07d4895b531"
 storage_version_token = "1798416177896468"
 content_type = "image/png"
+
+[[outputs]]
+id = "NRDL6IbGBecKb_5g6tEPI"
+uri = "file://.local/previews/sprout-frames.png"
+type = "image"
+title = "Sprout working animation frames"
+description = "Looking ahead, left, right and blinking. It also bounces while these play."
+logical_id = "0245e7b8-7cb2-4c23-b1c1-8bb7c9b69c51"
+content_hash = "sha256:3411c9d3d753266b1c2afb70ee19cee3840002fefe9e5ce6950c86e6403c87e9"
+size = 10973
+mtime_ms = 1798416504720
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:e9ba601a-36d6-4d29-ba29-e886d75befcb/0245e7b8-7cb2-4c23-b1c1-8bb7c9b69c51/659bee3e-cb5f-4d7c-9b36-2b92c484361c"
+storage_version_token = "1798416514651352"
+content_type = "image/png"

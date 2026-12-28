@@ -1,6 +1,8 @@
 import { Redirect, Tabs, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import type { ColorValue } from "react-native";
+import { SvgXml } from "react-native-svg";
+import { sproutGlyphSvg } from "@self-sown/domain";
 
 import { preventListingTabChange } from "@/lib/listing-navigation-guard";
 import { usePosOutcomeStore } from "@/lib/pos-outcome-store";
@@ -8,6 +10,12 @@ import { usePosOutcomeStore } from "@/lib/pos-outcome-store";
 import LoadingScreen from "@/components/loading-screen";
 import { useSessionStore } from "@/stores/session-store";
 import { sellerFonts, sellerThemeTokens } from "@/theme/tokens";
+
+function SproutTabIcon({ color, size }: { color: ColorValue; size: number }) {
+  return (
+    <SvgXml xml={sproutGlyphSvg(String(color))} width={size} height={size} />
+  );
+}
 
 // Filled glyph when the tab is active, outline when inactive.
 function makeTabIcon(
@@ -137,7 +145,7 @@ export default function SellerTabsLayout() {
         options={{
           title: "Sprout",
           tabBarLabel: "Sprout",
-          tabBarIcon: makeTabIcon("sparkles", "sparkles-outline"),
+          tabBarIcon: SproutTabIcon,
         }}
       />
       <Tabs.Screen

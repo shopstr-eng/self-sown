@@ -6,6 +6,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Button, Input } from "@heroui/react";
 import { sproutGreeting } from "@self-sown/domain";
 import { ProfileMapContext } from "@/utils/context/context";
+import SproutIcon from "@/components/assistant/sprout-icon";
 import SproutThinking from "@/components/assistant/sprout-thinking";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
@@ -291,6 +292,7 @@ export default function AssistantChat({
       >
         {messages.length === 0 && (
           <div className="space-y-3">
+            <SproutIcon className="h-16 w-16" />
             <p className="text-sm text-zinc-600">
               {sproutGreeting(audience, profile?.display_name || profile?.name)}
             </p>

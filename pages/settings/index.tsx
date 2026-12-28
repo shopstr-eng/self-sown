@@ -16,11 +16,11 @@ import {
   TruckIcon,
   MapPinIcon,
   ServerStackIcon,
-  ChatBubbleLeftRightIcon,
 } from "@heroicons/react/24/outline";
 import { LogOut } from "@/utils/nostr/nostr-helper-functions";
 import ProtectedRoute from "@/components/utility-components/protected-route";
 import { useProMembership } from "@/components/utility-components/pro-membership-context";
+import SproutIcon from "@/components/assistant/sprout-icon";
 
 const SettingsPage = () => {
   const router = useRouter();
@@ -47,7 +47,7 @@ const SettingsPage = () => {
       id: "assistant",
       title: "Sprout",
       description: "Chat to manage your stall, products, and orders",
-      icon: ChatBubbleLeftRightIcon,
+      icon: SproutIcon,
       iconBg: "bg-slate-600",
       route: "/settings/assistant",
     },
