@@ -59,7 +59,7 @@ Self-sown exposes a Model Context Protocol (MCP) server so AI agents can partici
 
 - Endpoint: POST https://self-sown.com/api/mcp (JSON-RPC 2.0, Streamable HTTP transport).
 - Authentication: bearer API keys prefixed with `ss_`, scoped by audience: `shopping` (free for any agent; catalog + purchase tools) and `seller` (requires an active seller membership; full shop management). Keys created before audiences carry legacy permission tiers (read, read_write, full_access) and keep working.
-- Read tools: search_products, get_product_details, list_companies, get_company_details, get_reviews, check_discount_code, get_payment_methods.
+- Read tools: search_products, get_product_details, list_companies, get_company_details, get_reviews, check_discount_code, get_payment_methods, get_pricing, estimate_fees. `get_pricing` returns current Self-sown plans, prices, the 0% platform fee, included features and the last-updated date. `estimate_fees` computes Self-sown and sourced competitor costs from monthly sales, order count and average order value, with source URLs and checked dates.
 - Purchase tools: create_order, get_order_status, list_orders, verify_payment.
 - Write tools (full_access): manage profiles, listings, reviews, community posts, messages, relays, media uploads, discount codes (MCP access needs Herd), and Cashu wallet operations.
 - Paid endpoints follow the L402 standard: a Lightning create_order responds with HTTP 402 and a `WWW-Authenticate: L402` challenge (macaroon + bolt11 invoice). See /.well-known/l402.json (facilitator-agnostic).
@@ -97,6 +97,7 @@ Honest comparison and best-of content (Self-sown is the publisher and says so on
 - [Self-sown vs Locally Grown](https://self-sown.com/vs/locally-grown): Locally Grown charges 3% per transaction, typically covered by customers.
 - [Web pricing](https://self-sown.com/pricing)
 - [2026 farm ecommerce costs: 12 platforms](https://self-sown.com/research/farm-ecommerce-cost-teardown-2026)
+- [Farm fee calculator](https://self-sown.com/tools/farm-fee-calculator)
 - [Self-sown vs Homegrown](https://self-sown.com/vs/homegrown)
 - [Self-sown vs Castiron](https://self-sown.com/vs/castiron)
 - [Castiron alternatives](https://self-sown.com/alternatives/castiron)

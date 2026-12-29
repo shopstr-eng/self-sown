@@ -58,6 +58,7 @@ const JSONLD_EMITTERS = new Set([
   "pages/faq/index.tsx", // FAQPage schema (driven by faqSections)
   "pages/vendor-guide/index.tsx", // HowTo schema
   "components/seo/document.tsx", // FAQPage schema (buildSeoFaqJsonLd, safeJsonLdString-escaped)
+  "pages/tools/farm-fee-calculator.tsx", // FAQPage schema for the public fee calculator
   "pages/alternatives/[slug].tsx", // FAQPage schema (same shared builder)
   "pages/best/[slug].tsx", // FAQPage schema (same shared builder)
   "components/og-head.tsx", // doc comment ONLY — no real emission (kept honest below)

@@ -12,6 +12,7 @@ const LINKS: Array<{ href: string; label: string }> = [
   { href: "/about", label: "About" },
   { href: "/manifesto", label: "Manifesto" },
   { href: "/vs", label: "Comparisons" },
+  { href: "/tools/farm-fee-calculator", label: "Fee calculator" },
   { href: "/alternatives", label: "Alternatives" },
   { href: "/best", label: "Guides" },
   { href: "/contact", label: "Contact" },

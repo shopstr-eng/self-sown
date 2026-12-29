@@ -218,6 +218,21 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
                 </Link>
               </li>
             ))}
+            {["vs", "alternatives", "best", "pricing", "research"].includes(
+              page.kind
+            ) &&
+              !page.related.some(
+                (r) => r.href === "/tools/farm-fee-calculator"
+              ) && (
+                <li>
+                  <Link
+                    href="/tools/farm-fee-calculator"
+                    className="text-primary-green font-bold underline"
+                  >
+                    Farm fee calculator
+                  </Link>
+                </li>
+              )}
           </ul>
         </section>
 

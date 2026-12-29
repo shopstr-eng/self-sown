@@ -163,6 +163,7 @@ const PLATFORM_HOST_EXACT = new Set(["localhost", "127.0.0.1", "0.0.0.0"]);
 const AGENT_VIEW_PATHS = new Set([
   "/pricing",
   "/research/farm-ecommerce-cost-teardown-2026",
+  "/tools/farm-fee-calculator",
   "/",
   "/about",
   "/manifesto",

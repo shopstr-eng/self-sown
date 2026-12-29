@@ -1867,6 +1867,7 @@ function App(props: AppProps) {
 const PUBLIC_CACHEABLE_ROUTES = new Set([
   "/pricing",
   "/research/farm-ecommerce-cost-teardown-2026",
+  "/tools/farm-fee-calculator",
   "/",
   "/about",
   "/alternatives",
