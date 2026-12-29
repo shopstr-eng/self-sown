@@ -383,7 +383,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     sections: [
       examples("local", "barn"),
       {
-        heading: "Local Line pricing",
+        heading: "Local Line Core price check",
         paragraphs: [
           "Core is the published entry plan. Higher Local Line tiers sit behind a sales conversation, so they are left out here. The December promotion is listed only so a farm can tell it apart from the regular rate.",
         ],

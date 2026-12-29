@@ -493,7 +493,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     sections: [
       examples("local", "barn"),
       {
-        heading: "Local Line pricing",
+        heading: "Local Line Core price check",
         paragraphs: [
           "Only the published Core plan is listed. Higher tiers are unpublished here because they were not recorded as checked figures in this repo.",
         ],

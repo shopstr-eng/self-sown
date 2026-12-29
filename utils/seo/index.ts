@@ -51,12 +51,13 @@ function defaultBestIf(page: SeoPageContent): SeoBestIf[] | undefined {
 
 function withDiscoveryFields(page: SeoPageContent): SeoPageContent {
   const dates = getPageDates(page.path);
-  return {
-    ...page,
-    bestIf: defaultBestIf(page),
-    datePublished: dates?.datePublished ?? page.datePublished,
-    dateModified: dates?.dateModified ?? page.dateModified,
-  };
+  const next: SeoPageContent = { ...page };
+  const bestIf = defaultBestIf(page);
+  if (bestIf?.length) next.bestIf = bestIf;
+  else delete next.bestIf;
+  if (dates?.datePublished) next.datePublished = dates.datePublished;
+  if (dates?.dateModified) next.dateModified = dates.dateModified;
+  return next;
 }
 
 export const SEO_PAGES: Record<string, SeoPageContent> = Object.fromEntries(
