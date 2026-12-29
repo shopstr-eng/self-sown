@@ -12,6 +12,7 @@ import {
   StatusPill,
 } from "@/components/seller-ui";
 import LoadingScreen from "@/components/loading-screen";
+import { SmsConsentCard } from "@/components/sms-consent-card";
 import {
   loadAccountPreferences,
   moveMintToFront,
@@ -481,6 +482,8 @@ export default function AccountSettingsScreen() {
 
       {loadError ? <Text style={styles.errorText}>{loadError}</Text> : null}
 
+      <SmsConsentCard source="mobile/settings/account" />
+
       <SellerCard
         title="Key backup"
         description="Your keys are your account. Store the secret key somewhere safe; anyone with it controls your account."
@@ -492,7 +495,10 @@ export default function AccountSettingsScreen() {
           </Text>
         </View>
         {session.authMethod === "bunker" ? (
-          <Text style={styles.helperText}>Your secret key remains in your remote signer. Back it up and manage recovery there.</Text>
+          <Text style={styles.helperText}>
+            Your secret key remains in your remote signer. Back it up and manage
+            recovery there.
+          </Text>
         ) : nsecVisible ? (
           <View style={styles.metaBlock}>
             <Text style={styles.metaLabel}>Secret key (nsec)</Text>
@@ -510,148 +516,153 @@ export default function AccountSettingsScreen() {
         ) : null}
       </SellerCard>
 
-      {session.authMethod !== "bunker" ? <SellerCard
-        title="Account recovery"
-        description="Set up email-based recovery so you can get back into your account if you lose this device or forget your passphrase."
-      >
-        {recoveryStatusError ? (
-          <>
-            <Text style={styles.errorText}>{recoveryStatusError}</Text>
-            <ActionButton
-              label="Retry"
-              onPress={() => {
-                setRecoveryStatusError("");
-                checkRecoveryStatus(session)
-                  .then((status) => {
-                    setHasRecovery(status.hasRecovery);
-                    setMaskedRecoveryEmail(status.maskedEmail ?? "");
-                  })
-                  .catch((caughtError) => {
-                    setRecoveryStatusError(
-                      getErrorMessage(
-                        caughtError,
-                        "Recovery status could not be loaded."
-                      )
-                    );
-                  });
-              }}
-              variant="secondary"
-            />
-          </>
-        ) : null}
+      {session.authMethod !== "bunker" ? (
+        <SellerCard
+          title="Account recovery"
+          description="Set up email-based recovery so you can get back into your account if you lose this device or forget your passphrase."
+        >
+          {recoveryStatusError ? (
+            <>
+              <Text style={styles.errorText}>{recoveryStatusError}</Text>
+              <ActionButton
+                label="Retry"
+                onPress={() => {
+                  setRecoveryStatusError("");
+                  checkRecoveryStatus(session)
+                    .then((status) => {
+                      setHasRecovery(status.hasRecovery);
+                      setMaskedRecoveryEmail(status.maskedEmail ?? "");
+                    })
+                    .catch((caughtError) => {
+                      setRecoveryStatusError(
+                        getErrorMessage(
+                          caughtError,
+                          "Recovery status could not be loaded."
+                        )
+                      );
+                    });
+                }}
+                variant="secondary"
+              />
+            </>
+          ) : null}
 
-        {!recoveryStatusError && hasRecovery && !showRecoverySetup ? (
-          <>
-            <Text style={styles.helperText}>
-              Recovery is set up for {maskedRecoveryEmail}. If you forget your
-              passphrase, you can recover your account using your recovery key
-              and email verification.
-            </Text>
+          {!recoveryStatusError && hasRecovery && !showRecoverySetup ? (
+            <>
+              <Text style={styles.helperText}>
+                Recovery is set up for {maskedRecoveryEmail}. If you forget your
+                passphrase, you can recover your account using your recovery key
+                and email verification.
+              </Text>
+              <ActionButton
+                label="Generate new recovery key"
+                onPress={() => {
+                  resetRecoveryForm();
+                  setShowRecoverySetup(true);
+                }}
+                variant="secondary"
+              />
+            </>
+          ) : null}
+
+          {!recoveryStatusError && !hasRecovery && !showRecoverySetup ? (
             <ActionButton
-              label="Generate new recovery key"
+              label="Set up recovery"
               onPress={() => {
                 resetRecoveryForm();
                 setShowRecoverySetup(true);
               }}
-              variant="secondary"
             />
-          </>
-        ) : null}
+          ) : null}
 
-        {!recoveryStatusError && !hasRecovery && !showRecoverySetup ? (
-          <ActionButton
-            label="Set up recovery"
-            onPress={() => {
-              resetRecoveryForm();
-              setShowRecoverySetup(true);
-            }}
-          />
-        ) : null}
-
-        {showRecoverySetup ? (
-          <>
-            <Text style={styles.helperText}>
-              {hasRecovery
-                ? "Enter your recovery email to verify ownership, then a new recovery key will be generated."
-                : "Enter the email address you'd like to use for recovery. We'll send a verification code to confirm you own it."}
-            </Text>
-            <SellerField
-              label="Recovery email"
-              value={recoveryEmail}
-              onChangeText={(value) => {
-                setRecoveryEmail(value);
-                setRecoveryError("");
-              }}
-              placeholder="you@example.com"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              editable={!verificationSent && !recoveryBusy}
-            />
-            {verificationSent ? (
+          {showRecoverySetup ? (
+            <>
+              <Text style={styles.helperText}>
+                {hasRecovery
+                  ? "Enter your recovery email to verify ownership, then a new recovery key will be generated."
+                  : "Enter the email address you'd like to use for recovery. We'll send a verification code to confirm you own it."}
+              </Text>
               <SellerField
-                label="Verification code"
-                value={verificationCode}
+                label="Recovery email"
+                value={recoveryEmail}
                 onChangeText={(value) => {
-                  setVerificationCode(value);
+                  setRecoveryEmail(value);
                   setRecoveryError("");
                 }}
-                placeholder="Enter 6-digit code"
-                keyboardType="number-pad"
+                placeholder="you@example.com"
+                keyboardType="email-address"
                 autoCapitalize="none"
-                editable={!recoveryBusy}
+                editable={!verificationSent && !recoveryBusy}
               />
-            ) : null}
-            {recoveryError ? (
-              <Text style={styles.errorText}>{recoveryError}</Text>
-            ) : null}
-            <ActionButton
-              label={
-                verificationSent
-                  ? hasRecovery
-                    ? "Verify & generate key"
-                    : "Verify & set up recovery"
-                  : "Send verification code"
-              }
-              onPress={() =>
-                void (verificationSent
-                  ? handleConfirmRecovery()
-                  : handleSendRecoveryCode())
-              }
-              loading={recoveryBusy}
-              disabled={recoveryBusy}
-            />
-            <ActionButton
-              label="Cancel"
-              onPress={resetRecoveryForm}
-              variant="secondary"
-              disabled={recoveryBusy}
-            />
-            {hasRecovery ? (
-              <Text style={styles.warningText}>
-                Generating a new key will invalidate your previous recovery key.
-              </Text>
-            ) : null}
-          </>
-        ) : null}
+              {verificationSent ? (
+                <SellerField
+                  label="Verification code"
+                  value={verificationCode}
+                  onChangeText={(value) => {
+                    setVerificationCode(value);
+                    setRecoveryError("");
+                  }}
+                  placeholder="Enter 6-digit code"
+                  keyboardType="number-pad"
+                  autoCapitalize="none"
+                  editable={!recoveryBusy}
+                />
+              ) : null}
+              {recoveryError ? (
+                <Text style={styles.errorText}>{recoveryError}</Text>
+              ) : null}
+              <ActionButton
+                label={
+                  verificationSent
+                    ? hasRecovery
+                      ? "Verify & generate key"
+                      : "Verify & set up recovery"
+                    : "Send verification code"
+                }
+                onPress={() =>
+                  void (verificationSent
+                    ? handleConfirmRecovery()
+                    : handleSendRecoveryCode())
+                }
+                loading={recoveryBusy}
+                disabled={recoveryBusy}
+              />
+              <ActionButton
+                label="Cancel"
+                onPress={resetRecoveryForm}
+                variant="secondary"
+                disabled={recoveryBusy}
+              />
+              {hasRecovery ? (
+                <Text style={styles.warningText}>
+                  Generating a new key will invalidate your previous recovery
+                  key.
+                </Text>
+              ) : null}
+            </>
+          ) : null}
 
-        {generatedRecoveryKey ? (
-          <View style={styles.recoveryKeyBlock}>
-            <Text style={styles.recoveryKeyTitle}>Save your recovery key</Text>
-            <Text style={styles.helperText}>
-              This key is the only way to recover your account if you forget
-              your passphrase. Save it somewhere safe — it will not be shown
-              again.
-            </Text>
-            <Text selectable style={styles.recoveryKeyValue}>
-              {generatedRecoveryKey}
-            </Text>
-            <ActionButton
-              label="I've saved my recovery key"
-              onPress={() => setGeneratedRecoveryKey("")}
-            />
-          </View>
-        ) : null}
-      </SellerCard> : null}
+          {generatedRecoveryKey ? (
+            <View style={styles.recoveryKeyBlock}>
+              <Text style={styles.recoveryKeyTitle}>
+                Save your recovery key
+              </Text>
+              <Text style={styles.helperText}>
+                This key is the only way to recover your account if you forget
+                your passphrase. Save it somewhere safe — it will not be shown
+                again.
+              </Text>
+              <Text selectable style={styles.recoveryKeyValue}>
+                {generatedRecoveryKey}
+              </Text>
+              <ActionButton
+                label="I've saved my recovery key"
+                onPress={() => setGeneratedRecoveryKey("")}
+              />
+            </View>
+          ) : null}
+        </SellerCard>
+      ) : null}
 
       <SellerCard
         title="Mint"
@@ -880,7 +891,9 @@ export default function AccountSettingsScreen() {
         title="Blossom media servers"
         description="Servers used to store listing and profile media. The first entry is the primary server."
       >
-        {blossomServers.some((server) => validateBlossomServerUrl(server) !== null) ? (
+        {blossomServers.some(
+          (server) => validateBlossomServerUrl(server) !== null
+        ) ? (
           <Text style={styles.errorText}>
             An insecure saved media server is blocked. Remove it and add its
             HTTPS address before publishing.
@@ -897,7 +910,8 @@ export default function AccountSettingsScreen() {
                   <Text style={styles.listRowHint}>Primary Server</Text>
                 ) : null}
               </View>
-              {blossomServers.length > 1 || validateBlossomServerUrl(server) !== null ? (
+              {blossomServers.length > 1 ||
+              validateBlossomServerUrl(server) !== null ? (
                 <ActionButton
                   label="Remove"
                   onPress={() => handleDeleteBlossomServer(server)}

@@ -8,6 +8,7 @@ import type { SellerShippingDefaults } from "@self-sown/api-client";
 import { isSafeShippingUrl } from "@self-sown/domain";
 
 import LoadingScreen from "@/components/loading-screen";
+import { SmsConsentCard } from "@/components/sms-consent-card";
 import {
   ActionButton,
   ScreenScrollView,
@@ -237,7 +238,6 @@ export default function SellerShippingScreen() {
           autoCapitalize="none"
           onChangeText={(v) => updateText("fromEmail", v)}
         />
-
         <Text style={styles.sectionLabel}>Preferred carriers</Text>
         <View style={styles.chips}>
           {CARRIERS.map((carrier) => {
@@ -289,6 +289,8 @@ export default function SellerShippingScreen() {
           }
         />
       </SellerCard>
+
+      <SmsConsentCard source="mobile/shipping" />
 
       <SellerCard
         title="Purchased labels"

@@ -10,6 +10,7 @@ import {
   SellerField,
 } from "@/components/seller-ui";
 import LoadingScreen from "@/components/loading-screen";
+import { SmsConsentCard } from "@/components/sms-consent-card";
 import { useSellerBootstrap } from "@/hooks/use-seller-bootstrap";
 import { getErrorMessage } from "@/lib/error-utils";
 import {
@@ -223,10 +224,7 @@ export default function MarketProfileScreen() {
 
   return (
     <ScreenScrollView>
-      <ScreenTitle
-        eyebrow="Market profile"
-        title="Edit your market profile"
-      />
+      <ScreenTitle eyebrow="Market profile" title="Edit your market profile" />
 
       <SellerCard
         title="Profile picture"
@@ -370,6 +368,7 @@ export default function MarketProfileScreen() {
           disabled={marketProfileQuery.isFetching}
         />
       </SellerCard>
+      <SmsConsentCard source="mobile/settings/market-profile" />
     </ScreenScrollView>
   );
 }

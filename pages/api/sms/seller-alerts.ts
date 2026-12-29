@@ -100,7 +100,11 @@ export default async function handler(
     } else if (action === "verify") {
       if (
         typeof code !== "string" ||
-        !(await confirmSellerVerification(auth.pubkey, code.trim()))
+        !(await confirmSellerVerification(
+          auth.pubkey,
+          code.trim(),
+          typeof source === "string" ? source.slice(0, 200) : "/settings/stall"
+        ))
       ) {
         return res
           .status(400)

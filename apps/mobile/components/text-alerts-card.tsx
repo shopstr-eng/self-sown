@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Switch, Text, View } from "react-native";
-import { SMS_CONSENT, type SellerSession } from "@self-sown/domain";
+import { Text } from "react-native";
+import { type SellerSession } from "@self-sown/domain";
 import { createNip98AuthorizationHeaderAsync } from "@self-sown/nostr";
 import { getApiBaseUrl } from "@/lib/api-base-url";
 import { useSessionStore } from "@/stores/session-store";
 import { ActionButton, SellerCard, SellerField } from "./seller-ui";
+import { SmsConsentLabel } from "./sms-consent-card";
 
 type Settings = {
   available: boolean;
@@ -13,6 +14,8 @@ type Settings = {
   enabled?: boolean;
   error?: string;
 };
+
+const SOURCE = "mobile/home";
 
 async function textAlertsRequest(
   session: SellerSession,
@@ -57,12 +60,13 @@ export function TextAlertsCard() {
     setConsent(false);
     setCodeSent(false);
     if (session) {
-      // Check availability first so no signer prompt appears while it's off.
       void textAlertsRequest(session, { action: "status" })
         .then((own) => {
           if (current) setSettings(own);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (current) setSettings({ available: true, sending: false });
+        });
     }
     return () => {
       current = false;
@@ -99,7 +103,7 @@ export function TextAlertsCard() {
             label="Turn off texts"
             variant="secondary"
             disabled={busy}
-            onPress={() => void run({ action: "disable" })}
+            onPress={() => void run({ action: "disable", source: SOURCE })}
           />
         </>
       ) : (
@@ -110,16 +114,7 @@ export function TextAlertsCard() {
             onChangeText={setPhone}
             keyboardType="phone-pad"
           />
-          <View style={{ flexDirection: "row", gap: 12 }}>
-            <Switch
-              accessibilityLabel={SMS_CONSENT}
-              value={consent}
-              onValueChange={setConsent}
-            />
-            <Text style={{ flex: 1 }}>
-              {SMS_CONSENT} Terms and Privacy Policy.
-            </Text>
-          </View>
+          <SmsConsentLabel checked={consent} onChange={setConsent} />
           <ActionButton
             label={settings.sending ? "Send code" : "Save text preference"}
             disabled={
@@ -131,12 +126,12 @@ export function TextAlertsCard() {
             onPress={() =>
               void run(
                 settings.sending
-                  ? { action: "start", phone }
+                  ? { action: "start", phone, source: SOURCE }
                   : {
                       action: "save",
                       phone,
                       consent: consent ? "true" : "false",
-                      source: "mobile/settings",
+                      source: SOURCE,
                     }
               )
             }
@@ -152,7 +147,9 @@ export function TextAlertsCard() {
               <ActionButton
                 label="Verify number"
                 disabled={busy || code.trim().length !== 6}
-                onPress={() => void run({ action: "verify", code })}
+                onPress={() =>
+                  void run({ action: "verify", code, source: SOURCE })
+                }
               />
             </>
           ) : null}

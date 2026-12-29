@@ -333,7 +333,23 @@ export function Visitor({
                 order confirmations, pickup or delivery notices, and security
                 alerts. Message frequency varies. Msg & data rates may apply.
                 Reply STOP to opt out, HELP for help. Consent is not a condition
-                of purchase. See our Terms and Privacy Policy.
+                of purchase. See our{" "}
+                <a
+                  href={`${origin || ""}/terms`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Terms
+                </a>{" "}
+                and{" "}
+                <a
+                  href={`${origin || ""}/privacy`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Privacy Policy
+                </a>
+                .
               </label>
               {booking?.contact !== contact && (
                 <div className="cal-row">

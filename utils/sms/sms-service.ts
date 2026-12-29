@@ -163,7 +163,8 @@ export async function startSellerVerification(
 
 export async function confirmSellerVerification(
   pubkey: string,
-  code: string
+  code: string,
+  source = "/settings/stall"
 ): Promise<boolean> {
   // Count the attempt first so parallel guesses can't exceed the limit.
   const attempt = await getDbPool().query(
@@ -191,7 +192,7 @@ export async function confirmSellerVerification(
   await saveUserSmsConsent(pubkey, {
     optedIn: true,
     phone: verified.phone,
-    source: "/settings/stall",
+    source,
     consentText: SELLER_SMS_CONSENT,
   });
   return true;
