@@ -100,9 +100,7 @@ export default function SectionContactForm({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(
-          data.error || "Something went wrong. Please try again."
-        );
+        throw new Error(data.error || "The form could not be submitted.");
       }
       setState("success");
       if (isSubscription) {
@@ -115,7 +113,7 @@ export default function SectionContactForm({
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
+          : "The form could not be submitted. Check your connection and try again."
       );
     }
   };

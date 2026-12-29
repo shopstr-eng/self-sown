@@ -24,6 +24,7 @@ import { PlusIcon, EllipsisVerticalIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
 import { nip19, Event } from "nostr-tools";
 import { useContext, useEffect, useState, useRef } from "react";
+import { readSearchParam, replaceSearchParams } from "@/utils/replace-query";
 import {
   ReviewsContext,
   ShopMapContext,
@@ -107,6 +108,7 @@ function MarketplacePage({
 
   const [merchantReview, setMerchantReview] = useState(0);
   const [merchantQuality, setMerchantQuality] = useState("");
+  const filtersHydrated = useRef(false);
   const [filteredProducts, setFilteredProducts] = useState<ProductData[]>([]);
   const [productReviewMap, setProductReviewMap] = useState(
     new Map<string, Map<string, string[][]>>()
@@ -136,6 +138,40 @@ function MarketplacePage({
     Boolean(loggedIn) &&
     !followsContext.isLoading &&
     followsContext.firstDegreeFollowsLength > 0;
+
+  useEffect(() => {
+    const search = readSearchParam("q");
+    const category = readSearchParam("category");
+    const location = readSearchParam("location");
+    setSelectedSearch(search);
+    setSelectedCategories(
+      new Set(category ? category.split(",").filter(Boolean) : [])
+    );
+    setSelectedLocation(location);
+    setWotFilter(readSearchParam("wot") === "1");
+    setFollowingFilter(readSearchParam("following") === "1");
+    filtersHydrated.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!filtersHydrated.current) return;
+    replaceSearchParams({
+      q: selectedSearch || null,
+      category:
+        selectedCategories.size > 0
+          ? Array.from(selectedCategories).join(",")
+          : null,
+      location: selectedLocation || null,
+      wot: wotFilter ? "1" : null,
+      following: followingFilter ? "1" : null,
+    });
+  }, [
+    selectedSearch,
+    selectedCategories,
+    selectedLocation,
+    wotFilter,
+    followingFilter,
+  ]);
 
   useEffect(() => {
     const slug = normalizeNpub(router.query.npub);

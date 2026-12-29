@@ -10,6 +10,7 @@ import {
   SellerField,
   StatusPill,
 } from "@/components/seller-ui";
+import { formatDate } from "@self-sown/domain";
 import LoadingScreen from "@/components/loading-screen";
 import {
   createEmailFlow,
@@ -293,7 +294,6 @@ export default function EmailFlowsScreen() {
       for (const step of editor.steps) {
         await saveFlowStep(session, editor.flow.id, step);
       }
-      setNotice("Flow saved.");
       await refresh();
       await openEditor(editor.flow);
     } catch (caughtError) {
@@ -482,7 +482,7 @@ export default function EmailFlowsScreen() {
                       {contact.source === "subscription"
                         ? "Subscriber"
                         : "Popup capture"}
-                      {contact.alreadyReceived ? " · already received" : ""}
+                      {contact.alreadyReceived ? "  Already received" : ""}
                     </Text>
                   </View>
                   <Text style={styles.contactToggle}>
@@ -517,7 +517,7 @@ export default function EmailFlowsScreen() {
         <ScreenTitle
           eyebrow="Email flows"
           title={editor.flow.name}
-          description={`${FLOW_TYPE_LABELS[editor.flow.flow_type as FlowType] ?? editor.flow.flow_type} · ${editor.flow.status}`}
+          description={`${FLOW_TYPE_LABELS[editor.flow.flow_type as FlowType] ?? editor.flow.flow_type}, ${editor.flow.status}`}
         />
         <SellerCard title="Sender settings">
           <SellerField
@@ -551,7 +551,7 @@ export default function EmailFlowsScreen() {
           {editor.steps.map((step, index) => (
             <View key={step.id ?? `new-${index}`} style={styles.stepCard}>
               <Text style={styles.stepTitle}>
-                Step {index + 1} · {formatDelayHours(step.delay_hours)}
+                Step {index + 1}, {formatDelayHours(step.delay_hours)}
               </Text>
               <SellerField
                 label="Subject"
@@ -720,7 +720,7 @@ export default function EmailFlowsScreen() {
                   <Text style={styles.flowMeta}>
                     Link clicks: {stats.total}
                     {stats.lastClicked
-                      ? ` · last ${new Date(stats.lastClicked).toLocaleDateString()}`
+                      ? `  Last ${formatDate(stats.lastClicked)}`
                       : ""}
                   </Text>
                 ) : null}

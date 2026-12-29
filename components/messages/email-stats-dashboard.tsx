@@ -224,8 +224,10 @@ const EmailStatsDashboard = () => {
                     ) : null}
                   </div>
                   <p className="mt-1 text-xs text-gray-500">
-                    {flow.sent} sent · {pct(flow.open_rate)} opened ·{" "}
-                    {pct(flow.click_rate)} clicked · {flow.conversions} orders
+                    <span className="mr-3">{flow.sent} sent</span>
+                    <span className="mr-3">{pct(flow.open_rate)} opened</span>
+                    <span className="mr-3">{pct(flow.click_rate)} clicked</span>
+                    <span>{flow.conversions} orders</span>
                   </p>
                 </div>
                 {isOpen ? (

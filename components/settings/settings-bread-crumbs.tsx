@@ -17,6 +17,7 @@ const pathMap: { [key: string]: string } = {
   payments: "Payments",
   addresses: "Saved Addresses",
   shipping: "Shipping",
+  calendar: "Events & Bookings",
   "self-host": "Self-Host Your Store",
 };
 

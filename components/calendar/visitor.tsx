@@ -232,7 +232,8 @@ export function Visitor({
       {booking && (
         <article>
           <h3>
-            {booking.cancelled ? "Cancelled" : "Confirmed"} · {booking.title}
+            {booking.cancelled ? "Cancelled" : "Confirmed"}
+            <span> {booking.title}</span>
           </h3>
           {when(booking, zone)}
           {link && (
@@ -464,7 +465,7 @@ export function Visitor({
                     }}
                   >
                     {s.available
-                      ? `${link ? "Move here" : "Book"} · ${s.available} open`
+                      ? `${link ? "Move here" : "Book"}, ${s.available} open`
                       : "Unavailable"}
                   </button>
                 )}

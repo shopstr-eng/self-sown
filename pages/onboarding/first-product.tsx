@@ -11,7 +11,6 @@ import {
   SelectItem,
 } from "@heroui/react";
 import {
-  ArrowLongRightIcon,
   ArrowLeftEndOnRectangleIcon,
   PhotoIcon,
 } from "@heroicons/react/24/outline";
@@ -203,7 +202,7 @@ const OnboardingFirstProduct = () => {
               </h2>
             </div>
 
-            <div className="flex flex-col space-y-5">
+            <div className="flex flex-col gap-8">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -235,37 +234,17 @@ const OnboardingFirstProduct = () => {
                 )}
               </button>
 
-              <div className="space-y-2">
-                <label className="block text-base font-bold text-black">
-                  Product name <span className="text-red-500">*</span>
-                </label>
-                <Input
-                  fullWidth
-                  size="lg"
-                  value={title}
-                  placeholder="e.g. Fresh farm eggs"
-                  onChange={(e) => setTitle(e.target.value)}
-                  classNames={{
-                    input:
-                      "text-base !text-black font-medium placeholder:text-gray-400",
-                    inputWrapper:
-                      "!bg-white border-3 border-black rounded-md shadow-none hover:!bg-white group-data-[hover=true]:!bg-white group-data-[focus=true]:!bg-white h-12 transition-none",
-                  }}
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <div className="flex-1 space-y-2">
+              <div className="flex flex-col gap-5">
+                <div className="space-y-2">
                   <label className="block text-base font-bold text-black">
-                    Price <span className="text-red-500">*</span>
+                    Product name <span className="text-red-500">*</span>
                   </label>
                   <Input
                     fullWidth
                     size="lg"
-                    inputMode="decimal"
-                    value={price}
-                    placeholder="12.50"
-                    onChange={(e) => setPrice(e.target.value)}
+                    value={title}
+                    placeholder="e.g. Fresh farm eggs"
+                    onChange={(e) => setTitle(e.target.value)}
                     classNames={{
                       input:
                         "text-base !text-black font-medium placeholder:text-gray-400",
@@ -274,45 +253,68 @@ const OnboardingFirstProduct = () => {
                     }}
                   />
                 </div>
-                <div className="w-28 space-y-2">
-                  <label className="block text-base font-bold text-black">
-                    Currency
-                  </label>
-                  <Select
-                    aria-label="Currency"
-                    selectedKeys={[currency]}
-                    onChange={(e) => setCurrency(e.target.value || "USD")}
-                    classNames={{
-                      trigger: "border-3 border-black rounded-md bg-white h-12",
-                    }}
-                  >
-                    {CURRENCY_OPTIONS.map((c) => (
-                      <SelectItem key={c}>{c}</SelectItem>
-                    ))}
-                  </Select>
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                <label className="block text-base font-bold text-black">
-                  Description{" "}
-                  <span className="text-sm font-normal text-gray-400">
-                    (Optional)
-                  </span>
-                </label>
-                <Textarea
-                  fullWidth
-                  minRows={2}
-                  value={description}
-                  placeholder="A sentence or two is plenty for now..."
-                  onChange={(e) => setDescription(e.target.value)}
-                  classNames={{
-                    input:
-                      "text-base !text-black font-medium placeholder:text-gray-400",
-                    inputWrapper:
-                      "!bg-white border-3 border-black rounded-md shadow-none hover:!bg-white group-data-[hover=true]:!bg-white group-data-[focus=true]:!bg-white transition-none",
-                  }}
-                />
+                <div className="flex gap-3">
+                  <div className="flex-1 space-y-2">
+                    <label className="block text-base font-bold text-black">
+                      Price <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      fullWidth
+                      size="lg"
+                      inputMode="decimal"
+                      value={price}
+                      placeholder="12.50"
+                      onChange={(e) => setPrice(e.target.value)}
+                      classNames={{
+                        input:
+                          "text-base !text-black font-medium placeholder:text-gray-400",
+                        inputWrapper:
+                          "!bg-white border-3 border-black rounded-md shadow-none hover:!bg-white group-data-[hover=true]:!bg-white group-data-[focus=true]:!bg-white h-12 transition-none",
+                      }}
+                    />
+                  </div>
+                  <div className="w-28 space-y-2">
+                    <label className="block text-base font-bold text-black">
+                      Currency
+                    </label>
+                    <Select
+                      aria-label="Currency"
+                      selectedKeys={[currency]}
+                      onChange={(e) => setCurrency(e.target.value || "USD")}
+                      classNames={{
+                        trigger:
+                          "border-3 border-black rounded-md bg-white h-12",
+                      }}
+                    >
+                      {CURRENCY_OPTIONS.map((c) => (
+                        <SelectItem key={c}>{c}</SelectItem>
+                      ))}
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block text-base font-bold text-black">
+                    Description{" "}
+                    <span className="text-sm font-normal text-gray-400">
+                      (Optional)
+                    </span>
+                  </label>
+                  <Textarea
+                    fullWidth
+                    minRows={2}
+                    value={description}
+                    placeholder="A sentence or two is plenty for now..."
+                    onChange={(e) => setDescription(e.target.value)}
+                    classNames={{
+                      input:
+                        "text-base !text-black font-medium placeholder:text-gray-400",
+                      inputWrapper:
+                        "!bg-white border-3 border-black rounded-md shadow-none hover:!bg-white group-data-[hover=true]:!bg-white group-data-[focus=true]:!bg-white transition-none",
+                    }}
+                  />
+                </div>
               </div>
 
               {error && (
@@ -328,8 +330,7 @@ const OnboardingFirstProduct = () => {
                   isLoading={isPublishing}
                   isDisabled={isUploadingImage}
                 >
-                  Publish Product{" "}
-                  <ArrowLongRightIcon className="ml-1 h-5 w-5" />
+                  Publish Product
                 </Button>
                 <Button className={WHITEBUTTONCLASSNAMES} onClick={handleSkip}>
                   Skip for Now{" "}

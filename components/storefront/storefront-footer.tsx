@@ -330,6 +330,7 @@ export default function StorefrontFooterComponent({
                       color: accent,
                     }}
                     title={social.label || social.platform}
+                    aria-label={social.label || social.platform}
                   >
                     {SOCIAL_IMAGE_ICONS[social.platform] ? (
                       <img

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { BlogPost, ScheduledBlogPost } from "@self-sown/domain";
+import {
+  formatDate,
+  formatDateTime,
+  type BlogPost,
+  type ScheduledBlogPost,
+} from "@self-sown/domain";
 
 import {
   ActionButton,
@@ -581,7 +586,7 @@ export default function BlogScreen() {
               </View>
               {item.scheduledAt ? (
                 <Text style={styles.postMeta}>
-                  Publishes {new Date(item.scheduledAt * 1000).toLocaleString()}
+                  Publishes {formatDateTime(item.scheduledAt * 1000)}
                 </Text>
               ) : null}
               {item.lastError ? (
@@ -632,8 +637,7 @@ export default function BlogScreen() {
             <View key={post.dTag} style={styles.postRow}>
               <Text style={styles.postTitle}>{post.title}</Text>
               <Text style={styles.postMeta}>
-                Published{" "}
-                {new Date(post.publishedAt * 1000).toLocaleDateString()}
+                Published {formatDate(post.publishedAt * 1000)}
               </Text>
               <View style={styles.postActions}>
                 <ActionButton

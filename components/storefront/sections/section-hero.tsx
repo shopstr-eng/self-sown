@@ -23,7 +23,7 @@ export default function SectionHero({
   shopName,
   shopPicture,
 }: SectionHeroProps) {
-  const overlayOpacity = section.overlayOpacity ?? 0.6;
+  const overlayOpacity = section.overlayOpacity ?? 0.35;
   const headingColor = safeColor(section.headingColor) || colors.background;
   const subheadingColor =
     safeColor(section.subheadingColor) || colors.background + "CC";
@@ -41,7 +41,7 @@ export default function SectionHero({
 
   return (
     <div
-      className="relative overflow-hidden"
+      className="relative min-h-[16rem] overflow-hidden md:min-h-[22rem]"
       style={{
         color: headingColor,
         backgroundColor: section.image

@@ -41,7 +41,7 @@ export default function ContactPage() {
         setMessage("");
       } else {
         setStatus("error");
-        setErrorMessage(data.error || "Something went wrong.");
+        setErrorMessage(data.error || "The message could not be sent.");
       }
     } catch {
       setStatus("error");

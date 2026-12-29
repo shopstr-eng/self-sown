@@ -475,7 +475,7 @@ export const ProfileWithDropdown = ({
       onPress: () => {
         handleDropdownAction(() => void handleCopyNpub());
       },
-      label: isNPubCopied ? "Copied!" : "Copy npub",
+      label: isNPubCopied ? "Copied!" : "Copy public key",
     },
     report_profile: {
       key: "report_profile",

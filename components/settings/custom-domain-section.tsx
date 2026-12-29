@@ -748,7 +748,7 @@ export default function CustomDomainSection() {
                 rel="noreferrer"
                 className="underline"
               >
-                Visit your storefront →
+                Visit your storefront
               </a>
             </div>
           )}

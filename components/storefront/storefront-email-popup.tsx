@@ -139,7 +139,7 @@ export default function StorefrontEmailPopupComponent({
 
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Something went wrong");
+        setErrorMsg(data.error || "Your contact details could not be saved.");
         setStatus("error");
         // On a duplicate-contact 409, remember the dismissal so the popup
         // stops nagging on every page load now that we've told the buyer
@@ -155,7 +155,9 @@ export default function StorefrontEmailPopupComponent({
       trackEvent("email_captured", { source: "popup" });
       localStorage.setItem(`popup_dismissed_${shopPubkey}`, "1");
     } catch {
-      setErrorMsg("Something went wrong. Please try again.");
+      setErrorMsg(
+        "Your contact details could not be saved. Check your connection and try again."
+      );
       setStatus("error");
     }
   };

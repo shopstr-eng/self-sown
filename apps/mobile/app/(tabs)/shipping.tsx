@@ -304,12 +304,15 @@ export default function SellerShippingScreen() {
             >
               <View style={styles.flex}>
                 <Text style={styles.labelTitle}>
-                  {label.isReturn ? "Return · " : "Outbound · "}
+                  {label.isReturn ? "Return" : "Outbound"}
+                  {": "}
                   {label.carrier || "Carrier pending"}
                   {label.service ? ` ${label.service}` : ""}
                 </Text>
                 <Text style={styles.helper}>
-                  Order {label.orderId ?? "not linked"} ·{" "}
+                  Order {label.orderId ?? "not linked"}
+                </Text>
+                <Text style={styles.helper}>
                   {label.trackingCode || "Tracking pending"}
                 </Text>
               </View>

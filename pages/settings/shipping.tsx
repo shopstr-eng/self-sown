@@ -162,11 +162,9 @@ const ShippingSettingsPage = () => {
     try {
       const saved = await saveShippoDefaults(signer, pubkey, defaults);
       setDefaults({ ...EMPTY_DEFAULTS, ...saved });
-      setDefaultsToast("Saved.");
-      setTimeout(() => setDefaultsToast(null), 3000);
     } catch (e) {
       setDefaultsToast(
-        e instanceof Error ? e.message : "Failed to save defaults"
+        e instanceof Error ? e.message : "Shipping defaults could not be saved."
       );
     } finally {
       setSavingDefaults(false);
@@ -369,7 +367,7 @@ const ShippingSettingsPage = () => {
       <div className="bg-earth-cream flex min-h-screen flex-col pt-24 pb-20">
         <div className="mx-auto w-full max-w-3xl px-4">
           <SettingsBreadCrumbs />
-          <h1 className="mb-2 text-4xl font-bold text-black">Shipping</h1>
+          <h1 className="mb-2 text-3xl font-bold text-black">Shipping</h1>
           <p className="mb-6 text-sm text-gray-600">
             Manage your default ship-from address, parcel templates, carrier
             preferences, and view purchased labels.

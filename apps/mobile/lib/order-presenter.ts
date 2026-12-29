@@ -1,4 +1,5 @@
 import {
+  formatPrice,
   getNextSellerOrderStatus,
   type SellerOrder,
   type SellerOrderStatus,
@@ -56,21 +57,13 @@ export function formatSellerOrderAmount(input: {
     return "Amount unavailable";
   }
 
-  const currency = input.currency?.trim().toUpperCase();
-  if (currency === "SATS" || currency === "SAT") {
-    return `${new Intl.NumberFormat("en-US", {
-      maximumFractionDigits: 0,
-    }).format(input.amount)} sats`;
-  }
+  const currency = input.currency?.trim();
   if (!currency) {
     return new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 2,
     }).format(input.amount);
   }
-  return `${currency} ${new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(input.amount)}`;
+  return formatPrice(input.amount, currency);
 }
 
 export function getSellerOrderBuyerLabel(input: {
