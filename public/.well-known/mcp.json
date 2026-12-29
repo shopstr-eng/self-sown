@@ -34,7 +34,8 @@
   },
   "capabilities": {
     "tools": true,
-    "resources": true
+    "resources": true,
+    "prompts": true
   },
   "webBotAuth": {
     "directory": "https://self-sown.com/.well-known/http-message-signatures-directory",

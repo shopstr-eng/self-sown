@@ -4,7 +4,7 @@ description: Browse and buy local food, and manage a producer stall, on Self-sow
 homepage: https://self-sown.com
 mcp_endpoint: https://self-sown.com/api/mcp
 auth: Bearer API key (prefix "ss_") with audience "shopping" (free) or "seller" (membership-gated)
-version: 2.2.0
+version: 2.3.0
 ---
 
 # Self-sown Skill
@@ -31,6 +31,24 @@ onboarding endpoint, or through the OAuth-style agent-auth flow
 (`POST /api/agent/identity` → `POST /api/oauth2/token`, see `/auth.md` and
 `/.well-known/oauth-authorization-server`).
 
+After `initialize`, read the server `instructions`, then call
+`resources/list` and `prompts/list`. You should not need to leave the MCP
+session to learn how to use Self-sown.
+
+## Docs inside MCP
+
+These resources are generated from the same files the website serves:
+
+- `selfsown://docs/skill.md` — this skill (`/skill.md`)
+- `selfsown://docs/getting-started` — `/agent/getting-started.md`
+- `selfsown://docs/buyer-find-and-order` — `/agent/buyer-find-and-order.md`
+- `selfsown://docs/seller-open-stall` — `/agent/seller-open-stall.md`
+- `selfsown://docs/developer-auth` — `/agent/developer-auth.md`
+- `selfsown://catalog/products` — live catalog JSON
+
+Prompts: `getting_started`, `find_and_order`, `open_stall`,
+`developer_auth`, `report_issue`.
+
 ## Common tasks
 
 ### Find products
@@ -51,6 +69,13 @@ and manage discounts with `create_discount_code` / `list_discount_codes`.
 
 ### Communicate
 Use `send_direct_message` for encrypted (NIP-17) messages to buyers or sellers.
+
+### Report a bug or missing feature
+Call `report_issue` with `type` (`bug`, `feature_request`, or `gave_up`),
+`attempted`, and `happened`. Include `whyNeeded`, `howUsed`, `toolName`, and
+`error` when you have them. The tool is a write marked destructive so clients
+ask the user to approve before sending. The server strips likely secrets and
+PII before storing the report.
 
 ## Universal Commerce Protocol (UCP)
 
@@ -91,6 +116,7 @@ Payments, OAuth and signing still require the appropriate approval or handoff.
 - `https://self-sown.com/.well-known/agent-card.json`: Google A2A agent card
 - `https://self-sown.com/openapi.json`: OpenAPI description
 - `https://self-sown.com/agents.txt`: access policy and rate limits
+- `https://self-sown.com/agent/getting-started.md`: in-session getting-started guide
 
 ## Etiquette
 
