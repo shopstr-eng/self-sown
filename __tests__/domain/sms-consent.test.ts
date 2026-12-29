@@ -10,6 +10,7 @@ test("SMS consent wording includes the required A2P disclosures", () => {
     expect(text).toContain("Msg & data rates may apply");
     expect(text).toContain("Reply STOP to opt out, HELP for help");
     expect(text).toContain("Consent is not a condition of purchase");
-    expect(text).toContain("See our");
+    expect(text).toContain("See our Terms and Privacy Policy.");
+    expect(text).toContain("new order alerts");
   }
 });

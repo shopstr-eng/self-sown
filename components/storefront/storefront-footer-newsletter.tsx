@@ -74,15 +74,6 @@ export default function StorefrontFooterNewsletter({
     }
     setState("submitting");
     try {
-      if (collectPhone) {
-        await saveGuestSmsConsent(
-          phone.trim(),
-          smsConsent,
-          typeof window !== "undefined"
-            ? window.location.pathname
-            : "/storefront"
-        );
-      }
       const res = await fetch("/api/storefront/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -97,6 +88,19 @@ export default function StorefrontFooterNewsletter({
         throw new Error(
           data.error || "Something went wrong. Please try again."
         );
+      }
+      if (collectPhone) {
+        try {
+          await saveGuestSmsConsent(
+            phone.trim(),
+            smsConsent,
+            typeof window !== "undefined"
+              ? window.location.pathname
+              : "/storefront"
+          );
+        } catch {
+          setError("Could not save text preference.");
+        }
       }
       setState("success");
     } catch (err) {

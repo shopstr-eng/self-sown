@@ -18,6 +18,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [loaded, setLoaded] = useState({ optedIn: false, phone: "" });
 
   useEffect(() => {
     if (!signer || !pubkey) return;
@@ -32,6 +33,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
         if (!active) return;
         setConsent(data.optedIn === true);
         setPhone(data.phone ?? "");
+        setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
       })
       .catch(() => {});
     return () => {
@@ -42,6 +44,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
   if (!signer || !pubkey) return null;
 
   const save = async () => {
+    if (consent === loaded.optedIn && phone === loaded.phone) return;
     if (consent && !normalizeUsPhone(phone)) {
       setError("Enter a US mobile number to get texts.");
       return;
@@ -73,6 +76,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
       if (!res.ok) throw new Error(data.error || "Request failed.");
       setConsent(data.optedIn === true);
       setPhone(data.phone ?? "");
+      setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
       setSaved(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Request failed.");
@@ -112,6 +116,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
         type="button"
         className="border-2 border-black bg-white font-bold text-black"
         isLoading={busy}
+        isDisabled={consent === loaded.optedIn && phone === loaded.phone}
         onPress={() => void save()}
       >
         Save text preference

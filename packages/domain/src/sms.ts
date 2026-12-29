@@ -1,8 +1,15 @@
 // SMS consent wording shared by the web app, the mobile app and the server,
 // which stores the exact text a person agreed to.
 
-export const SMS_CONSENT =
-  "Yes, text me order and account updates from Self-sown, such as order confirmations, pickup or delivery notices, and security alerts. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our";
+export const SMS_CONSENT_LEAD =
+  "Yes, text me order and account updates from Self-sown, such as new order alerts, order confirmations, pickup or delivery notices, and security alerts. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our";
+
+export const SMS_CONSENT = `${SMS_CONSENT_LEAD} Terms and Privacy Policy.`;
+
+export const CALENDAR_SMS_CONSENT_LEAD =
+  "Yes, text me booking verification codes and reminders from Self-sown. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our";
+
+export const CALENDAR_SMS_CONSENT = `${CALENDAR_SMS_CONSENT_LEAD} Terms and Privacy Policy.`;
 
 export const SELLER_SMS_CONSENT = SMS_CONSENT;
 

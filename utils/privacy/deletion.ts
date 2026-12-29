@@ -21,7 +21,7 @@ const KINDS: Record<DeletionCategory, number[]> = {
 const OWNED: Record<DeletionCategory, [string, string][]> = {
   content: [["scheduled_blog_posts", "pubkey"], ["seller_calendars", "seller"]],
   messages: [["seller_order_states", "seller_pubkey"]],
-  contacts: [["notification_emails", "pubkey"], ["popup_email_captures", "seller_pubkey"], ["email_flows", "seller_pubkey"], ["sms_order_consents", "buyer_pubkey"], ["sms_user_consents", "pubkey"]],
+  contacts: [["notification_emails", "pubkey"], ["popup_email_captures", "seller_pubkey"], ["email_flows", "seller_pubkey"], ["sms_order_consents", "buyer_pubkey"], ["sms_user_consents", "pubkey"], ["sms_consent_events", "pubkey"]],
   analytics: [["email_flow_clicks", "seller_pubkey"], ["email_flow_opens", "seller_pubkey"],
     ["email_flow_conversions", "seller_pubkey"], ["affiliate_clicks", "seller_pubkey"], ["cart_reports", "seller_pubkey"]],
   preferences: [["shop_slugs", "pubkey"], ["custom_domains", "pubkey"], ["email_sender_domains", "pubkey"],
@@ -200,6 +200,16 @@ async function removeOwned(db: PoolClient, owner: string, scope: DeletionScope, 
       WHERE buyer_pubkey=$1 AND (order_status IN ('delivered','completed','canceled','cancelled','refunded') OR payment_status='refunded')`, [owner]);
     await db.query(`UPDATE subscriptions SET buyer_email='deleted@invalid',shipping_address=NULL
       WHERE buyer_pubkey=$1 AND status IN ('canceled','incomplete_expired')`, [owner]);
+  }
+  if (scope.categories.includes("contacts") && (await exists(db, "sms_phone_consents"))) {
+    await db.query(
+      `DELETE FROM sms_phone_consents WHERE phone IN (
+         SELECT phone FROM sms_user_consents WHERE pubkey=$1 AND phone IS NOT NULL
+         UNION
+         SELECT phone FROM sms_seller_alerts WHERE pubkey=$1 AND phone IS NOT NULL
+       )`,
+      [owner]
+    );
   }
   for (const category of scope.categories) for (const [table, column] of OWNED[category])
     await db.query(`DELETE FROM ${table} WHERE ${column}=$1`, [owner]);

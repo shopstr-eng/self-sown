@@ -30,7 +30,10 @@ export default async function handler(
     const optedIn = req.body?.optedIn === true;
     const source =
       typeof req.body?.source === "string" ? req.body.source.slice(0, 200) : "";
-    const phone = optedIn ? normalizeUsPhone(req.body?.phone) : null;
+    const phone =
+      typeof req.body?.phone === "string"
+        ? normalizeUsPhone(req.body.phone)
+        : null;
     if (optedIn && !phone) {
       return res.status(400).json({ error: "Enter a US phone number." });
     }

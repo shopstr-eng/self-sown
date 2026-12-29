@@ -97,15 +97,6 @@ export default function SectionContactForm({
             message: showMessage ? message.trim() : "",
             shopName,
           };
-      if (showPhone) {
-        await saveGuestSmsConsent(
-          trimmedPhone,
-          smsConsent,
-          typeof window !== "undefined"
-            ? window.location.pathname
-            : "/storefront"
-        );
-      }
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -116,6 +107,19 @@ export default function SectionContactForm({
         throw new Error(
           data.error || "Something went wrong. Please try again."
         );
+      }
+      if (showPhone) {
+        try {
+          await saveGuestSmsConsent(
+            trimmedPhone,
+            smsConsent,
+            typeof window !== "undefined"
+              ? window.location.pathname
+              : "/storefront"
+          );
+        } catch {
+          setError("Could not save text preference.");
+        }
       }
       setState("success");
       if (isSubscription) {

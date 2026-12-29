@@ -1956,6 +1956,17 @@ async function initializeTables(): Promise<void> {
           consented_at TIMESTAMPTZ,
           updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      CREATE TABLE IF NOT EXISTS sms_consent_events (
+          id SERIAL PRIMARY KEY,
+          pubkey TEXT,
+          phone TEXT,
+          opted_in BOOLEAN NOT NULL,
+          consent_text TEXT,
+          source TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_sms_consent_events_pubkey
+        ON sms_consent_events(pubkey, created_at);
       CREATE TABLE IF NOT EXISTS sms_buyer_opt_outs (
           phone TEXT PRIMARY KEY,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()

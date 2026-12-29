@@ -26,9 +26,12 @@ export async function saveGuestSmsConsent(
   source: string
 ) {
   if (!consent || !phone.trim()) return;
-  await fetch("/api/sms/guest-consent", {
+  const res = await fetch("/api/sms/guest-consent", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ phone, consent, source }),
-  }).catch(() => {});
+  });
+  if (!res.ok) {
+    throw new Error("Could not save text preference.");
+  }
 }

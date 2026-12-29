@@ -130,13 +130,71 @@ const hashCode = (pubkey: string, code: string) =>
 
 export async function getSellerAlerts(pubkey: string) {
   const result = await getDbPool().query(
-    "SELECT phone, enabled FROM sms_seller_alerts WHERE pubkey = $1",
+    "SELECT phone, enabled, pending_phone FROM sms_seller_alerts WHERE pubkey = $1",
     [pubkey]
   );
   return {
     phone: (result.rows[0]?.phone as string | undefined) ?? null,
+    pendingPhone: (result.rows[0]?.pending_phone as string | undefined) ?? null,
     enabled: Boolean(result.rows[0]?.enabled),
   };
+}
+
+async function recordConsentEvent(input: {
+  pubkey?: string | null;
+  phone?: string | null;
+  optedIn: boolean;
+  consentText: string;
+  source: string;
+}) {
+  await getDbPool().query(
+    `INSERT INTO sms_consent_events (pubkey, phone, opted_in, consent_text, source)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [
+      input.pubkey ?? null,
+      input.phone ?? null,
+      input.optedIn,
+      input.consentText,
+      input.source,
+    ]
+  );
+}
+
+async function pruneSmsConsentRecords() {
+  await getDbPool().query(
+    `DELETE FROM sms_order_consents WHERE created_at < now() - interval '180 days'`
+  );
+  await getDbPool().query(
+    `DELETE FROM sms_phone_consents
+      WHERE opted_in = TRUE AND updated_at < now() - interval '180 days'`
+  );
+  await getDbPool().query(
+    `DELETE FROM sms_consent_events WHERE created_at < now() - interval '2 years'`
+  );
+}
+
+export async function userOrPhoneOptedOut(
+  pubkey?: string | null,
+  phone?: string | null
+): Promise<boolean> {
+  if (phone) {
+    const buyerOut = await getDbPool().query(
+      "SELECT 1 FROM sms_buyer_opt_outs WHERE phone = $1",
+      [phone]
+    );
+    if (buyerOut.rowCount) return true;
+    const phoneConsent = await getDbPool().query(
+      "SELECT opted_in FROM sms_phone_consents WHERE phone = $1",
+      [phone]
+    );
+    if (phoneConsent.rows[0] && phoneConsent.rows[0].opted_in === false)
+      return true;
+  }
+  if (pubkey) {
+    const consent = await getUserSmsConsent(pubkey);
+    if (consent.updatedAt && !consent.optedIn) return true;
+  }
+  return false;
 }
 
 /** Texts a one-time code. The number only becomes active once confirmed. */
@@ -237,6 +295,9 @@ export async function saveUserSmsConsent(
     consentText?: string;
   }
 ): Promise<void> {
+  const previous = await getUserSmsConsent(pubkey);
+  const phone = input.phone ?? previous.phone;
+  const consentText = input.consentText ?? SMS_CONSENT;
   await getDbPool().query(
     `INSERT INTO sms_user_consents
        (pubkey, opted_in, phone, consent_text, source, consented_at, updated_at)
@@ -251,14 +312,60 @@ export async function saveUserSmsConsent(
          ELSE sms_user_consents.consented_at
        END,
        updated_at = now()`,
-    [
-      pubkey,
-      input.optedIn,
-      input.phone,
-      input.consentText ?? SMS_CONSENT,
-      input.source,
-    ]
+    [pubkey, input.optedIn, phone, consentText, input.source]
   );
+  await recordConsentEvent({
+    pubkey,
+    phone,
+    optedIn: input.optedIn,
+    consentText,
+    source: input.source,
+  });
+  if (!input.optedIn) {
+    await disableSellerAlerts(pubkey);
+    if (phone) {
+      await getDbPool().query(
+        `INSERT INTO sms_buyer_opt_outs (phone)
+         VALUES ($1) ON CONFLICT (phone) DO NOTHING`,
+        [phone]
+      );
+      await getDbPool().query(
+        `INSERT INTO sms_phone_consents
+           (phone, opted_in, consent_text, source, consented_at, updated_at)
+         VALUES ($1, FALSE, $2, $3, NULL, now())
+         ON CONFLICT (phone) DO UPDATE SET
+           opted_in = FALSE,
+           consent_text = EXCLUDED.consent_text,
+           source = EXCLUDED.source,
+           updated_at = now()`,
+        [phone, consentText, input.source]
+      );
+    }
+  } else if (phone) {
+    await getDbPool().query("DELETE FROM sms_buyer_opt_outs WHERE phone = $1", [
+      phone,
+    ]);
+  }
+}
+
+/** Saves a seller's unverified opt-in without enabling texts. */
+export async function savePendingSellerConsent(
+  pubkey: string,
+  phone: string,
+  source: string
+): Promise<void> {
+  await getDbPool().query(
+    `INSERT INTO sms_seller_alerts (pubkey, pending_phone, enabled)
+     VALUES ($1, $2, FALSE)
+     ON CONFLICT (pubkey) DO UPDATE SET pending_phone = EXCLUDED.pending_phone`,
+    [pubkey, phone]
+  );
+  await saveUserSmsConsent(pubkey, {
+    optedIn: true,
+    phone,
+    source,
+    consentText: SELLER_SMS_CONSENT,
+  });
 }
 
 /** Never throws: a text must not break the order it describes. */
@@ -272,6 +379,7 @@ export async function alertSellerOfNewOrder(
   try {
     const { phone, enabled } = await getSellerAlerts(sellerPubkey);
     if (!phone || !enabled) return;
+    if (await userOrPhoneOptedOut(sellerPubkey, phone)) return;
     const name = smsSafeName(buyerName);
     const shop = smsSafeName(shopName);
     await sendSms(
@@ -285,10 +393,26 @@ export async function alertSellerOfNewOrder(
   }
 }
 
+/**
+ * Guest opt-in record only. sms_phone_consents is not a send source.
+ * An unverified call cannot flip an existing opt-out back to opted in.
+ */
 export async function savePhoneSmsConsent(
   phone: string,
-  source: string
-): Promise<void> {
+  source: string,
+  consentText = SMS_CONSENT
+): Promise<boolean> {
+  await pruneSmsConsentRecords();
+  const existing = await getDbPool().query(
+    "SELECT opted_in FROM sms_phone_consents WHERE phone = $1",
+    [phone]
+  );
+  if (existing.rows[0] && existing.rows[0].opted_in === false) return false;
+  const buyerOut = await getDbPool().query(
+    "SELECT 1 FROM sms_buyer_opt_outs WHERE phone = $1",
+    [phone]
+  );
+  if (buyerOut.rowCount) return false;
   await getDbPool().query(
     `INSERT INTO sms_phone_consents
        (phone, opted_in, consent_text, source, consented_at, updated_at)
@@ -298,9 +422,17 @@ export async function savePhoneSmsConsent(
        consent_text = EXCLUDED.consent_text,
        source = EXCLUDED.source,
        consented_at = now(),
-       updated_at = now()`,
-    [phone, SMS_CONSENT, source]
+       updated_at = now()
+     WHERE sms_phone_consents.opted_in = TRUE`,
+    [phone, consentText, source]
   );
+  await recordConsentEvent({
+    phone,
+    optedIn: true,
+    consentText,
+    source,
+  });
+  return true;
 }
 
 /** First consent for an order wins, so a later request can't redirect texts. */
@@ -311,22 +443,19 @@ export async function saveBuyerSmsConsent(
   source?: string
 ): Promise<void> {
   try {
-    await getDbPool().query(
-      `DELETE FROM sms_order_consents WHERE created_at < now() - interval '180 days'`
-    );
+    await pruneSmsConsentRecords();
     await getDbPool().query(
       `INSERT INTO sms_order_consents (order_id, buyer_pubkey, phone, consent_text, source)
        VALUES ($1, $2, $3, $4, $5) ON CONFLICT (order_id) DO NOTHING`,
       [orderId, buyerPubkey ?? null, phone, BUYER_SMS_CONSENT, source ?? null]
     );
-    if (buyerPubkey) {
-      await saveUserSmsConsent(buyerPubkey, {
-        optedIn: true,
-        phone,
-        source: source || "/cart",
-        consentText: BUYER_SMS_CONSENT,
-      });
-    }
+    await recordConsentEvent({
+      pubkey: buyerPubkey ?? null,
+      phone,
+      optedIn: true,
+      consentText: BUYER_SMS_CONSENT,
+      source: source || "/cart",
+    });
   } catch (error) {
     console.error("Saving text consent failed:", error);
   }
@@ -366,10 +495,7 @@ export async function textBuyerOrderUpdate(
     const phone = result.rows[0]?.phone as string | undefined;
     if (!phone) return;
     const buyerPubkey = result.rows[0]?.buyer_pubkey as string | undefined;
-    if (buyerPubkey) {
-      const consent = await getUserSmsConsent(buyerPubkey);
-      if (consent.consentedAt && !consent.optedIn) return;
-    }
+    if (await userOrPhoneOptedOut(buyerPubkey, phone)) return;
     const day = new Date().toISOString().slice(0, 10);
     const type = createHash("sha256").update(updateType).digest("hex");
     await sendSms(

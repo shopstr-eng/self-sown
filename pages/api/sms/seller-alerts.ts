@@ -7,6 +7,7 @@ import {
   disableSellerAlerts,
   getSellerAlerts,
   getUserSmsConsent,
+  savePendingSellerConsent,
   saveUserSmsConsent,
   smsAlertsEnabled,
   startSellerVerification,
@@ -26,6 +27,7 @@ async function sellerAlertPayload(pubkey: string) {
     sending: smsAlertsEnabled(),
     ...alerts,
     optedIn: consent.optedIn,
+    consentPhone: consent.phone,
   };
 }
 
@@ -36,7 +38,7 @@ export default async function handler(
   // GET stays unauthenticated so older clients can still ask about sending.
   if (req.method === "GET") {
     return res.status(200).json({
-      available: true,
+      available: smsAlertsEnabled(),
       sending: smsAlertsEnabled(),
     });
   }
@@ -49,30 +51,28 @@ export default async function handler(
   const auth = await verifyNip98Request(req, "POST", req.body);
   if (!auth.ok) return res.status(401).json({ error: auth.error });
   const { action, phone, code, consent, source } = req.body ?? {};
+  const recordedSource =
+    typeof source === "string" ? source.slice(0, 200) : "/settings/stall";
 
   try {
     if (action === "disable") {
       await disableSellerAlerts(auth.pubkey);
-      await saveUserSmsConsent(auth.pubkey, {
-        optedIn: false,
-        phone: null,
-        source:
-          typeof source === "string" ? source.slice(0, 200) : "/settings/stall",
-        consentText: SMS_CONSENT,
-      });
     } else if (action === "save") {
       const optedIn = consent === true || consent === "true";
       const number = optedIn ? normalizeUsPhone(phone) : null;
       if (optedIn && !number) {
         return res.status(400).json({ error: "Enter a US phone number." });
       }
-      await saveUserSmsConsent(auth.pubkey, {
-        optedIn,
-        phone: number,
-        source:
-          typeof source === "string" ? source.slice(0, 200) : "/settings/stall",
-        consentText: SMS_CONSENT,
-      });
+      if (optedIn && number) {
+        await savePendingSellerConsent(auth.pubkey, number, recordedSource);
+      } else {
+        await saveUserSmsConsent(auth.pubkey, {
+          optedIn: false,
+          phone: typeof phone === "string" ? normalizeUsPhone(phone) : null,
+          source: recordedSource,
+          consentText: SMS_CONSENT,
+        });
+      }
     } else if (action === "start") {
       if (!smsAlertsEnabled()) {
         return res.status(200).json(await sellerAlertPayload(auth.pubkey));
@@ -103,7 +103,7 @@ export default async function handler(
         !(await confirmSellerVerification(
           auth.pubkey,
           code.trim(),
-          typeof source === "string" ? source.slice(0, 200) : "/settings/stall"
+          recordedSource
         ))
       ) {
         return res

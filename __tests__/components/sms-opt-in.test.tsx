@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import SmsOptIn, { EMPTY_SMS_OPT_IN } from "@/components/sms-opt-in";
-import { SMS_CONSENT } from "@self-sown/domain";
+import { SMS_CONSENT_LEAD } from "@self-sown/domain";
 import { useState } from "react";
 
 function Harness() {
@@ -17,7 +17,9 @@ describe("SmsOptIn", () => {
 
     const checkbox = screen.getByRole("checkbox");
     expect(checkbox).not.toBeChecked();
-    expect(screen.getByText(SMS_CONSENT, { exact: false })).toBeInTheDocument();
+    expect(
+      screen.getByText(SMS_CONSENT_LEAD, { exact: false })
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute(
       "href",
       "/terms"

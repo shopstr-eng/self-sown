@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import {
-  SMS_CONSENT,
+  SMS_CONSENT_LEAD,
   normalizeUsPhone,
   type SellerSession,
 } from "@self-sown/domain";
@@ -57,7 +57,7 @@ export function SmsConsentLabel({
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
-        accessibilityLabel={SMS_CONSENT}
+        accessibilityLabel={SMS_CONSENT_LEAD}
         onPress={() => onChange(!checked)}
         style={{
           width: 22,
@@ -71,7 +71,7 @@ export function SmsConsentLabel({
         }}
       />
       <Text style={{ flex: 1, color: sellerThemeTokens.text }}>
-        {SMS_CONSENT}{" "}
+        {SMS_CONSENT_LEAD}{" "}
         <Text
           accessibilityRole="link"
           style={{ textDecorationLine: "underline" }}
@@ -101,6 +101,7 @@ export function SmsConsentCard({ source }: { source: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [loaded, setLoaded] = useState({ optedIn: false, phone: "" });
 
   useEffect(() => {
     let current = true;
@@ -114,6 +115,7 @@ export function SmsConsentCard({ source }: { source: string }) {
         if (!current) return;
         setConsent(data.optedIn === true);
         setPhone(data.phone ?? "");
+        setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
       })
       .catch(() => {});
     return () => {
@@ -124,6 +126,7 @@ export function SmsConsentCard({ source }: { source: string }) {
   if (!session) return null;
 
   const save = async () => {
+    if (consent === loaded.optedIn && phone === loaded.phone) return;
     if (consent && !normalizeUsPhone(phone)) {
       setError("Enter a US mobile number to get texts.");
       return;
@@ -139,6 +142,7 @@ export function SmsConsentCard({ source }: { source: string }) {
       });
       setConsent(data.optedIn === true);
       setPhone(data.phone ?? "");
+      setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
       setSaved(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Request failed.");
@@ -158,7 +162,9 @@ export function SmsConsentCard({ source }: { source: string }) {
       <SmsConsentLabel checked={consent} onChange={setConsent} />
       <ActionButton
         label="Save text preference"
-        disabled={busy}
+        disabled={
+          busy || (consent === loaded.optedIn && phone === loaded.phone)
+        }
         onPress={() => void save()}
       />
       {saved ? <Text>Text preference saved.</Text> : null}

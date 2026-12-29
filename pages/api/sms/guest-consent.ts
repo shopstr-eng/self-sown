@@ -27,8 +27,9 @@ export default async function handler(
       ? req.body.source.slice(0, 200)
       : "guest";
   try {
-    await savePhoneSmsConsent(phone, source);
-    return res.status(200).json({ saved: true });
+    // sms_phone_consents is an audit record, not a send source.
+    const saved = await savePhoneSmsConsent(phone, source);
+    return res.status(200).json({ saved });
   } catch (error) {
     console.error("Guest SMS consent failed:", error);
     return res.status(500).json({ error: "Could not save text preference." });

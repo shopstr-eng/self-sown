@@ -125,15 +125,6 @@ export default function StorefrontEmailPopupComponent({
     setErrorMsg("");
 
     try {
-      if (config.collectPhone) {
-        await saveGuestSmsConsent(
-          phone,
-          smsConsent,
-          typeof window !== "undefined"
-            ? window.location.pathname
-            : "/storefront"
-        );
-      }
       const res = await fetch("/api/storefront/popup-capture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -163,6 +154,19 @@ export default function StorefrontEmailPopupComponent({
         return;
       }
 
+      if (config.collectPhone) {
+        try {
+          await saveGuestSmsConsent(
+            phone,
+            smsConsent,
+            typeof window !== "undefined"
+              ? window.location.pathname
+              : "/storefront"
+          );
+        } catch {
+          setErrorMsg("Could not save text preference.");
+        }
+      }
       setDiscountCode(data.discountCode);
       setStatus("success");
       trackEvent("email_captured", { source: "popup" });

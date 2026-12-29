@@ -7,7 +7,11 @@ import {
   type Event,
   type EventTemplate,
 } from "nostr-tools";
-import { DEFAULT_SELLER_RELAYS, normalizeUsPhone } from "@self-sown/domain";
+import {
+  CALENDAR_SMS_CONSENT,
+  DEFAULT_SELLER_RELAYS,
+  normalizeUsPhone,
+} from "@self-sown/domain";
 import { savePhoneSmsConsent } from "../sms/sms-service";
 import { ensureTablesInitialized } from "../db/db-service";
 import { checkRateLimit } from "../rate-limit";
@@ -178,10 +182,10 @@ export async function act(
     requireValue(
       digest &&
         p.contact &&
-        p.consent &&
+        (!p.contact.startsWith("+") || p.consent) &&
         (p.contact.startsWith("+") ? channels().sms : channels().email) &&
         (await publicView(seller))?.slots.some((s) => s.capacity),
-      "Select an available calendar and consent to verification."
+      "Select an available calendar and, for texts, consent to verification."
     );
     return challenge(p.contact, verification);
   }
@@ -309,9 +313,9 @@ export async function act(
         const from = slot?.from ?? existing!.from;
         requireValue(
           !offsets.length ||
-            (p.consent &&
-              !!p.contact &&
-              offsets.every((n) => from - n * 60 > now)),
+            (!!p.contact &&
+              offsets.every((n) => from - n * 60 > now) &&
+              (!p.contact.startsWith("+") || p.consent)),
           "Choose future reminders and consent to delivery."
         );
         const answers = slot
@@ -351,7 +355,11 @@ export async function act(
         else s.bookings.push(b);
         if (p.consent && p.contact?.startsWith("+")) {
           const smsPhone = normalizeUsPhone(p.contact) ?? p.contact;
-          await savePhoneSmsConsent(smsPhone, "/calendar").catch(() => {});
+          await savePhoneSmsConsent(
+            smsPhone,
+            "/calendar",
+            CALENDAR_SMS_CONSENT
+          ).catch(() => {});
         }
       }
       const booking = s.bookings.find((b) => b.hash === digest);

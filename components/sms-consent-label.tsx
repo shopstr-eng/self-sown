@@ -1,10 +1,14 @@
 import Link from "next/link";
-import { SMS_CONSENT } from "@self-sown/domain";
+import { SMS_CONSENT_LEAD } from "@self-sown/domain";
 
-export default function SmsConsentLabel() {
+export default function SmsConsentLabel({
+  lead = SMS_CONSENT_LEAD,
+}: {
+  lead?: string;
+}) {
   return (
     <span>
-      {SMS_CONSENT}{" "}
+      {lead}{" "}
       <Link href="/terms" target="_blank" className="underline">
         Terms
       </Link>{" "}

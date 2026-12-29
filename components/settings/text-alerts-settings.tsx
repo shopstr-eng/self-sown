@@ -8,8 +8,10 @@ type Settings = {
   available: boolean;
   sending?: boolean;
   phone?: string | null;
+  pendingPhone?: string | null;
   enabled?: boolean;
   optedIn?: boolean;
+  consentPhone?: string | null;
 };
 
 /** Seller opt-in for new order texts. Always shown so consent can be collected. */
@@ -19,9 +21,11 @@ export default function TextAlertsSettings() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [consent, setConsent] = useState(false);
+  const [loadedConsent, setLoadedConsent] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
   async function call(body: Record<string, string>): Promise<boolean> {
     if (!signer) return false;
@@ -45,7 +49,12 @@ export default function TextAlertsSettings() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Request failed.");
-      if (body.action !== "start") setSettings(data);
+      if (body.action !== "start") {
+        setSettings(data);
+        setConsent(data.optedIn === true);
+        setPhone(data.phone || data.pendingPhone || data.consentPhone || "");
+        setLoadedConsent(true);
+      }
       return true;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Request failed.");
@@ -56,31 +65,18 @@ export default function TextAlertsSettings() {
   }
 
   useEffect(() => {
-    if (!signer || !pubkey) return;
+    if (!pubkey) return;
     let active = true;
-    void (async () => {
-      try {
-        const url = `${window.location.origin}/api/sms/seller-alerts`;
-        const payload = JSON.stringify({ action: "status" });
-        const res = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: await createNip98AuthorizationHeader(
-              signer,
-              url,
-              "POST",
-              payload
-            ),
-          },
-          body: payload,
-        });
-        const data = await res.json();
-        if (active && res.ok) setSettings(data);
-      } catch {
-        // Keep the opt-in form visible even if status cannot be loaded.
-      }
-    })();
+    void fetch("/api/sms/seller-alerts")
+      .then((res) => res.json())
+      .then((data: Settings) => {
+        if (!active) return;
+        setSettings((current) => current ?? data);
+        if (data.sending && signer) void call({ action: "status" });
+      })
+      .catch(() => {
+        if (active) setSettings({ available: false, sending: false });
+      });
     return () => {
       active = false;
     };
@@ -89,29 +85,42 @@ export default function TextAlertsSettings() {
   if (!signer || !pubkey) return null;
 
   const sending = settings?.sending === true;
+  const dirty =
+    consent !== (settings?.optedIn === true) ||
+    phone !==
+      (settings?.phone ||
+        settings?.pendingPhone ||
+        settings?.consentPhone ||
+        "");
   const inputClassNames = {
     inputWrapper: "border-3 border-black rounded-lg bg-white shadow-none",
     input: "text-base !text-black",
   };
   const buttonClass = "border-2 border-black bg-white font-bold text-black";
+  const loadPreference = () => {
+    if (!loadedConsent) void call({ action: "status" });
+  };
   const sendCode = async () => {
-    if (await call({ action: "start", phone })) setCodeSent(true);
+    if (await call({ action: "start", phone, source: "/settings/stall" }))
+      setCodeSent(true);
   };
   const confirmCode = async () => {
-    if (await call({ action: "verify", code })) {
+    if (await call({ action: "verify", code, source: "/settings/stall" })) {
       setCodeSent(false);
       setCode("");
-      setPhone("");
-      setConsent(false);
     }
   };
   const saveConsent = async () => {
-    await call({
-      action: "save",
-      phone,
-      consent: consent ? "true" : "false",
-      source: "/settings/stall",
-    });
+    if (!dirty) return;
+    if (
+      await call({
+        action: "save",
+        phone,
+        consent: consent ? "true" : "false",
+        source: "/settings/stall",
+      })
+    )
+      setSaved(true);
   };
 
   return (
@@ -126,7 +135,9 @@ export default function TextAlertsSettings() {
             type="button"
             className={buttonClass}
             isLoading={busy}
-            onPress={() => void call({ action: "disable" })}
+            onPress={() =>
+              void call({ action: "disable", source: "/settings/stall" })
+            }
           >
             Turn Off Texts
           </Button>
@@ -141,6 +152,7 @@ export default function TextAlertsSettings() {
             placeholder="US mobile number"
             classNames={inputClassNames}
             value={phone}
+            onFocus={loadPreference}
             onChange={(e) => setPhone(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
           />
@@ -149,6 +161,7 @@ export default function TextAlertsSettings() {
               type="checkbox"
               className="mt-1"
               checked={consent}
+              onFocus={loadPreference}
               onChange={(e) => setConsent(e.target.checked)}
             />
             <SmsConsentLabel />
@@ -168,11 +181,16 @@ export default function TextAlertsSettings() {
               type="button"
               className={buttonClass}
               isLoading={busy}
-              isDisabled={consent && !phone.trim()}
+              isDisabled={!dirty || (consent && !phone.trim())}
               onPress={() => void saveConsent()}
             >
               Save text preference
             </Button>
+          )}
+          {!sending && (settings?.pendingPhone || settings?.optedIn) && (
+            <p className="text-sm text-black">
+              Preference saved. Verify this number before texts start.
+            </p>
           )}
           {codeSent && (
             <div className="flex gap-3">
@@ -200,6 +218,7 @@ export default function TextAlertsSettings() {
           )}
         </>
       )}
+      {saved && <p className="text-sm text-black">Text preference saved.</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );
