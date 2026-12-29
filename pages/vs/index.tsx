@@ -13,6 +13,7 @@ export default function VsIndex() {
       h1="Honest comparisons"
       blurb="Self-sown vs the platforms farmers and makers actually use. Real prices, real tradeoffs — including where the other platform is the better choice."
       links={LINKS}
+      path="/vs"
     />
   );
 }

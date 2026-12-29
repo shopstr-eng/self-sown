@@ -98,6 +98,7 @@ export const pricing: SeoPageContent = {
     trial,
     research,
     { href: "/vs/barn2door", label: "Compare Barn2Door" },
+    { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     { href: "/vs/local-line", label: "Compare Local Line" },
     ...sources("barn", "local", "home"),
   ],
@@ -150,5 +151,6 @@ export const teardown: SeoPageContent = {
       href: "/best/free-farm-ecommerce-platform",
       label: "Compare free farm stores",
     },
+    { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
   ],
 };

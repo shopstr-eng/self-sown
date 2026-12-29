@@ -4,6 +4,7 @@ import { GUIDES } from "@/utils/seo/guides";
 import {
   buildSeoBreadcrumbJsonLd,
   buildSeoFaqJsonLd,
+  buildSeoPageJsonLd,
   makeSeoGetStaticPaths,
   makeSeoGetStaticProps,
 } from "@/utils/seo/static-props";
@@ -17,9 +18,14 @@ export const getStaticProps = makeSeoGetStaticProps(GUIDES);
 export default function BestGuidePage({ page }: { page: SeoPageContent }) {
   const faqJsonLd = buildSeoFaqJsonLd(page);
   const breadcrumbJsonLd = buildSeoBreadcrumbJsonLd(page, SITE_URL);
+  const pageJsonLd = buildSeoPageJsonLd(page, SITE_URL);
   return (
     <>
       <Head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLdString(pageJsonLd) }}
+        />
         {faqJsonLd && (
           <script
             type="application/ld+json"

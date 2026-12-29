@@ -13,6 +13,7 @@ export default function AlternativesIndex() {
       h1="Platform alternatives"
       blurb="Looking for a way off Shopify, Etsy, Barn2Door, or the rest? Each guide compares the real alternatives for farm, food, and artisan sellers — with prices, not vibes."
       links={LINKS}
+      path="/alternatives"
     />
   );
 }

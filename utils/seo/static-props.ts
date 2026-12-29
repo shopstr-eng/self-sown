@@ -3,6 +3,7 @@
 
 import type { GetStaticPaths, GetStaticProps } from "next";
 import type { SeoPageContent } from "./model";
+import { getSeoPage } from "./index";
 
 export function makeSeoGetStaticPaths(
   pages: Record<string, SeoPageContent>
@@ -20,8 +21,29 @@ export function makeSeoGetStaticProps(
     const slug = typeof params?.slug === "string" ? params.slug : "";
     const page = pages[slug];
     if (!page) return { notFound: true };
-    return { props: { page } };
+    return { props: { page: getSeoPage(page.path) ?? page } };
   };
+}
+
+/** Article or WebPage JSON-LD with publication dates for guide/comparison pages. */
+export function buildSeoPageJsonLd(
+  page: SeoPageContent,
+  siteUrl: string
+): Record<string, unknown> {
+  const type =
+    page.kind === "best" || page.kind === "research" ? "Article" : "WebPage";
+  const node: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": type,
+    headline: page.h1,
+    name: page.h1,
+    description: page.metaDescription,
+    url: `${siteUrl}${page.path}`,
+    mainEntityOfPage: `${siteUrl}${page.path}`,
+  };
+  if (page.datePublished) node.datePublished = page.datePublished;
+  if (page.dateModified) node.dateModified = page.dateModified;
+  return node;
 }
 
 /** FAQPage JSON-LD for the guide/comparison pages. */

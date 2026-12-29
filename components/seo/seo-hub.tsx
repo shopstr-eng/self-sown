@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { SEO_CTA } from "@/utils/seo/model";
+import { formatPageDate, getPageDates } from "@/utils/seo/dates";
 import type { ReactNode } from "react";
 
 export interface SeoHubLink {
@@ -20,13 +21,16 @@ export default function SeoHub({
   blurb,
   links,
   relatedContent,
+  path,
 }: {
   h1: string;
   blurb: string;
   links: SeoHubLink[];
   relatedContent?: ReactNode;
+  path?: string;
 }) {
   const router = useRouter();
+  const dates = path ? getPageDates(path) : null;
   return (
     <div className="bg-grid-pattern flex min-h-screen flex-col bg-white py-8 md:pb-20">
       <div className="container mx-auto max-w-4xl px-4">
@@ -40,6 +44,14 @@ export default function SeoHub({
           </button>
           <h1 className="text-4xl font-bold text-black md:text-5xl">{h1}</h1>
           <p className="mt-4 text-lg text-zinc-600">{blurb}</p>
+          {dates && (
+            <p className="mt-3 text-sm text-zinc-600">
+              Updated{" "}
+              <time dateTime={dates.dateModified}>
+                {formatPageDate(dates.dateModified)}
+              </time>
+            </p>
+          )}
         </div>
 
         <div className="space-y-4">

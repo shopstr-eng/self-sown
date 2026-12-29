@@ -60,6 +60,25 @@ export const freeFarmGuide: SeoPageContent = {
     "Self-sown, GrownBy and Locally Grown all let a small farm open an online store for $0 a month. For a Saturday market preorder, the difference is how much the farmer keeps and what the customer sees at checkout.",
     basis,
   ],
+  answerBlock: {
+    heading: "What is a free online store for a small farm?",
+    paragraph:
+      "Ecommerce for farmers can start with a free online store in the farm's own style. Self-sown Free is a $0/month stall with unlimited listings and no required platform fee from Self-sown. GrownBy Free and Locally Grown also open for $0 a month; GrownBy charges 2% on online card and ACH payments, and Locally Grown lists a 3% transaction fee. Card processing is separate. Plans checked December 18, 2026.",
+  },
+  bestIf: [
+    {
+      ifYou: "Best if you want $0 platform fees and your own stall",
+      pick: "Self-sown Free",
+    },
+    {
+      ifYou: "Best if you need pick lists, packing lists, or online SNAP/EBT",
+      pick: "GrownBy Free",
+    },
+    {
+      ifYou: "Best if you want nearby shoppers and delivery priced by distance",
+      pick: "Locally Grown",
+    },
+  ],
   table: table(us, gb, lg),
   sections: [
     {
@@ -93,6 +112,18 @@ export const freeFarmGuide: SeoPageContent = {
       q: "Can I sell online without a commission?",
       a: "Self-sown requires no commission from either party. GrownBy charges 2% on online card and ACH payments. Locally Grown lists a 3% transaction fee. Card processing is separate from this comparison.",
     },
+    {
+      q: "What is ecommerce for farmers?",
+      a: "It is a way for a farm to take orders and payment online, then hand off at pickup or delivery. A free stall lets regular customers preorder without a monthly platform bill.",
+    },
+    {
+      q: "Is there a free online store for a small farm?",
+      a: "Yes. Self-sown Free, GrownBy Free and Locally Grown all open for $0 a month. Self-sown requires no platform fee. GrownBy charges 2% on online card and ACH. Locally Grown lists 3%.",
+    },
+    {
+      q: "Can a small farm take pickup orders without a monthly fee?",
+      a: "Yes. Self-sown Free includes unlimited listings and direct payments. You can take pickup orders, including cash at pickup, without upgrading.",
+    },
   ],
   related: [
     grown,
@@ -113,6 +144,16 @@ export const freeFarmComparisons: Record<string, SeoPageContent> = {
       basis,
     ],
     table: table(us, lg),
+    bestIf: [
+      {
+        ifYou: "Best if you want $0 platform fees and your own stall",
+        pick: "Self-sown Free",
+      },
+      {
+        ifYou: "Best if you want delivery priced by the mile",
+        pick: "Locally Grown",
+      },
+    ],
     sections: [
       {
         heading: "Who pays the $3 on a pickup order?",
@@ -152,6 +193,16 @@ export const freeFarmComparisons: Record<string, SeoPageContent> = {
       basis,
     ],
     table: table(us, gb),
+    bestIf: [
+      {
+        ifYou: "Best if you want $0 platform fees and your own stall",
+        pick: "Self-sown Free",
+      },
+      {
+        ifYou: "Best if you need pick lists and packing lists",
+        pick: "GrownBy Free",
+      },
+    ],
     sections: [
       {
         heading: "How much of a $100 card sale reaches the farm?",

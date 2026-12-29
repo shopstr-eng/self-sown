@@ -279,6 +279,11 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     intro: [
       "For direct pickup, try Self-sown Free. Choose Square if you already run its market POS, Local Line for wholesale, GrazeCart for packed weights or Shopify for a custom app stack. Compare the recurring bill before deciding whether to leave Barn2Door.",
     ],
+    answerBlock: {
+      heading: "What is a good Barn2Door alternative for a small farm?",
+      paragraph:
+        "A good Barn2Door alternative for a small farm is a free stall in the farm's own style, with no platform fees from the store. Self-sown Free gives unlimited listings and $0 setup. Barn2Door Entrepreneur starts at $99/month billed yearly plus $399 setup, $1,587 before service, merchant and card fees. Square Online fits farms already using its market POS. Local Line fits wholesale and food hubs. GrazeCart fits packed-weight meat. Figures checked December 21, 2026.",
+    },
     table: {
       columns: ["Option", "Best for", "Plan only, before processing"],
       rows: [
@@ -455,6 +460,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         href: "/best/online-store-for-farmers-market-vendors",
         label: "Best online store for market vendors",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 
@@ -469,6 +475,11 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     intro: [
       "Choose Self-sown Free for a simple retail stall, Square for market POS or GrazeCart for catch-weight meat. If separate wholesale lists drive repeat orders, test them on the replacement store before canceling Local Line.",
     ],
+    answerBlock: {
+      heading: "Local Line pricing",
+      paragraph:
+        "Local Line Core is $87/month billed annually ($1,044/year) plus 2.9% + 30¢ card processing, with two price lists. A December 1–31, 2026 promotion lists $76/month ($916 for the year); the comparisons here use the regular annual price. Self-sown Free is $0/month with no platform fees from Self-sown. Stay on Local Line if wholesale or a food hub is the business. Figures checked December 21, 2026.",
+    },
     table: {
       columns: ["Option", "Best for", "Cost"],
       rows: [
@@ -481,6 +492,38 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     },
     sections: [
       examples("local", "barn"),
+      {
+        heading: "Local Line pricing",
+        paragraphs: [
+          "Only the published Core plan is listed. Higher tiers are unpublished here because they were not recorded as checked figures in this repo.",
+        ],
+        table: {
+          columns: ["Plan", "Regular price", "Checked"],
+          rows: [
+            [
+              "Local Line Core",
+              "$87/mo billed annually ($1,044/yr) + 2.9% + 30¢ processing; two price lists",
+              "December 21, 2026",
+            ],
+            [
+              "December 1–31, 2026 promotion",
+              "$76/mo ($916 for the year) — not used in the annual examples",
+              "December 21, 2026",
+            ],
+            [
+              "Self-sown Free",
+              "$0/mo; no platform fees from Self-sown",
+              "December 21, 2026",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Where Local Line wins",
+        paragraphs: [
+          "Local Line wins for wholesale price lists, restaurant and grocer ordering, and food hubs that aggregate many producers. If that is the business, the alternatives on this page are downgrades. Use a free Self-sown stall when you only need a retail store for household buyers.",
+        ],
+      },
       {
         heading: "First, check whether you used the B2B features",
         paragraphs: [
@@ -537,6 +580,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         href: "/best/online-marketplace-for-farmers",
         label: "Best online marketplace for farmers",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 
@@ -626,6 +670,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         href: "/best/platform-for-beef-ranches",
         label: "Best platform for beef ranches",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 
@@ -713,6 +758,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         href: "/best/platform-for-selling-eggs-produce",
         label: "Best platform for selling eggs & produce",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 
@@ -793,6 +839,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
         href: "/best/platform-for-beef-ranches",
         label: "Best platform for beef ranches",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 };

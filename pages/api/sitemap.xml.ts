@@ -16,7 +16,7 @@ import {
 import { publicCommunities } from "@/utils/server/public-communities";
 import { nip19 } from "nostr-tools";
 import { SITE_URL } from "@/utils/site-url";
-import { SEO_PAGE_PATHS } from "@/utils/seo";
+import { SEO_PAGE_PATHS, sitemapLastmod } from "@/utils/seo";
 import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
 import { isThinSellerMarketplaceSlug } from "@/utils/seo/thin-seller-pages";
 import { getMembershipView } from "@/utils/pro/membership";
@@ -64,28 +64,6 @@ function toDate(value: unknown): string | undefined {
   return undefined;
 }
 
-// Only date intentional content changes, never a render or rebuild.
-const updated: Record<string, string> = {
-  "/": "2026-12-21",
-  "/about": "2026-12-21",
-  "/best": "2026-12-21",
-  "/pricing": "2026-12-21",
-  "/research/farm-ecommerce-cost-teardown-2026": "2026-12-21",
-  "/vs/castiron": "2026-12-21",
-  "/vs/homegrown": "2026-12-21",
-  "/alternatives/castiron": "2026-12-21",
-  "/best/cottage-bakery-sourdough-preorders": "2026-12-21",
-  "/vs/barn2door": "2026-12-21",
-  "/alternatives/barn2door": "2026-12-21",
-  "/alternatives": "2026-12-21",
-  "/vs": "2026-12-21",
-  "/vs/grownby": "2026-12-18",
-  "/vs/locally-grown": "2026-12-18",
-  "/vs/local-line": "2026-12-21",
-  "/alternatives/local-line": "2026-12-21",
-  "/best/free-farm-ecommerce-platform": "2026-12-18",
-};
-
 export default async function handler(
   _req: NextApiRequest,
   res: NextApiResponse
@@ -124,7 +102,12 @@ export default async function handler(
 
   for (const p of staticPages) {
     entries.push(
-      urlEntry(`${BASE_URL}${p.url}`, updated[p.url], p.changefreq, p.priority)
+      urlEntry(
+        `${BASE_URL}${p.url}`,
+        sitemapLastmod(p.url),
+        p.changefreq,
+        p.priority
+      )
     );
   }
 
@@ -132,7 +115,7 @@ export default async function handler(
   // enumerated from the content registry so new pages appear automatically.
   for (const path of SEO_PAGE_PATHS) {
     entries.push(
-      urlEntry(`${BASE_URL}${path}`, updated[path], "monthly", "0.5")
+      urlEntry(`${BASE_URL}${path}`, sitemapLastmod(path), "monthly", "0.5")
     );
   }
 

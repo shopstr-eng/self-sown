@@ -20,6 +20,12 @@ export interface SeoSection {
   bullets?: string[];
 }
 
+/** Compact constraint match: "Best if you want $0 platform fees…" */
+export interface SeoBestIf {
+  ifYou: string;
+  pick: string;
+}
+
 export interface SeoPick {
   name: string;
   bestFor: string;
@@ -44,6 +50,11 @@ export interface SeoPageContent {
   intro: string[];
   /** Direct answer shown after the intro, before the table. */
   answerBlock?: { heading: string; paragraph: string };
+  /** Compact "Best if you..." matches for constraint-style questions. */
+  bestIf?: SeoBestIf[];
+  /** ISO dates filled from PAGE_DATES when the registry is assembled. */
+  datePublished?: string;
+  dateModified?: string;
   table?: SeoTable;
   /** Narrative sections between the table and the picks. */
   sections: SeoSection[];

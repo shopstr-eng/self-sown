@@ -54,6 +54,8 @@ jest.mock("@/utils/db/db-service", () => ({
   fetchShopPubkeyBySlug: jest.fn(),
   fetchShopProfileByPubkeyFromDb: jest.fn(),
   fetchProfileByPubkeyFromDb: jest.fn(),
+  fetchCachedEvents: jest.fn(async () => []),
+  getStripeConnectAccount: jest.fn(async () => null),
 }));
 
 // No live custom domain by DEFAULT in these tests — the platform pages must
@@ -147,6 +149,8 @@ beforeEach(() => {
     isHidden: false,
   });
   (resolveLiveSellerCustomDomainUrl as jest.Mock).mockResolvedValue(null);
+  (fetchShopProfileByPubkeyFromDb as jest.Mock).mockResolvedValue(null);
+  (fetchProfileByPubkeyFromDb as jest.Mock).mockResolvedValue(null);
 });
 
 describe("listing page getServerSideProps canonical JSON-LD url", () => {
@@ -164,6 +168,31 @@ describe("listing page getServerSideProps canonical JSON-LD url", () => {
     expect(product.url).toBe(`${SITE_URL}/listing/${FRIENDLY_SLUG}`);
     const offer = product.offers as Record<string, unknown>;
     expect(offer.url).toBe(`${SITE_URL}/listing/${FRIENDLY_SLUG}`);
+  });
+
+  test("includes the farm name and fiat offer on listing Product JSON-LD", async () => {
+    (fetchProductByIdFromDb as jest.Mock).mockResolvedValue(makeProductEvent());
+    (fetchProductsByPubkeyFromDb as jest.Mock).mockResolvedValue([
+      makeProductEvent(),
+    ]);
+    (fetchShopProfileByPubkeyFromDb as jest.Mock).mockResolvedValue({
+      content: JSON.stringify({ name: "Happy Farm" }),
+    });
+    (fetchProfileByPubkeyFromDb as jest.Mock).mockResolvedValue(null);
+
+    const result = (await listingGetServerSideProps(
+      makeContext({ productId: ["evt-raw-milk"] })
+    )) as { props: { ogMeta: unknown } };
+
+    const product = getProductJsonLd(result.props.ogMeta);
+    expect(product.brand).toEqual({ "@type": "Brand", name: "Happy Farm" });
+    const offer = product.offers as Record<string, unknown>;
+    expect(offer.seller).toEqual({
+      "@type": "Organization",
+      name: "Happy Farm",
+    });
+    expect(offer.price).toBe("12.00");
+    expect(offer.priceCurrency).toBe("USD");
   });
 
   test("emits the friendly slug on the seller's custom-domain origin", async () => {

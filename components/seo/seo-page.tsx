@@ -14,6 +14,7 @@ import {
   SEO_CTA,
   type SeoPageContent,
 } from "@/utils/seo/model";
+import { formatPageDate } from "@/utils/seo/dates";
 import ComparisonLinks from "@/components/seo/comparison-links";
 
 export default function SeoPage({ page }: { page: SeoPageContent }) {
@@ -34,6 +35,14 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
             {page.h1}
           </h1>
           <p className="mt-4 text-lg text-zinc-600 italic">{page.disclosure}</p>
+          {page.dateModified && (
+            <p className="mt-3 text-sm text-zinc-600">
+              Updated{" "}
+              <time dateTime={page.dateModified}>
+                {formatPageDate(page.dateModified)}
+              </time>
+            </p>
+          )}
         </div>
 
         <div className="space-y-4">
@@ -52,6 +61,20 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
             <p className="mt-3 text-lg leading-relaxed text-zinc-800">
               {page.answerBlock.paragraph}
             </p>
+          </section>
+        )}
+
+        {page.bestIf && page.bestIf.length > 0 && (
+          <section className="mt-8 rounded-lg border-2 border-black bg-white p-6">
+            <h2 className="text-2xl font-bold text-black">Best if you...</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-6 text-lg text-zinc-800">
+              {page.bestIf.map((item) => (
+                <li key={`${item.ifYou}-${item.pick}`}>
+                  <span className="font-bold text-black">{item.ifYou}.</span>{" "}
+                  {item.pick}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

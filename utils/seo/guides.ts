@@ -66,6 +66,28 @@ export const GUIDES: Record<string, SeoPageContent> = {
       paragraph:
         "For a small farm, the best online marketplace is usually a free stall of your own, shown in your farm's style, plus a place buyers can discover local food. Self-sown gives you that stall with unlimited listings and no platform fees from Self-sown. A marketplace helps new buyers find you; a direct stall is where you send people who already know your farm. Barn2Door fits established farms that want full-service onboarding, and it starts at $99-$299/mo billed annually plus a $399-$599 setup fee, at least $1,587 in the first year. The comparison below keeps those tradeoffs honest.",
     },
+    bestIf: [
+      {
+        ifYou: "Best if you want $0 platform fees and your own stall",
+        pick: "Self-sown Free",
+      },
+      {
+        ifYou: "Best if you want full-service farm onboarding",
+        pick: "Barn2Door",
+      },
+      {
+        ifYou: "Best if you sell wholesale to food hubs",
+        pick: "Local Line",
+      },
+      {
+        ifYou: "Best if you already run a Square market POS",
+        pick: "Square Online",
+      },
+      {
+        ifYou: "Best if you only need free local reach, not a store",
+        pick: "Facebook Marketplace",
+      },
+    ],
     table: {
       columns: ["Option", "Best for", "Cost"],
       rows: [
@@ -352,6 +374,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
       { href: "/vs/grazecart", label: "Self-sown vs GrazeCart" },
       { href: "/vs/beefmaps", label: "Self-sown vs BeefMaps" },
       { href: "/alternatives/grazecart", label: "GrazeCart alternatives" },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 
@@ -674,6 +697,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         label: "Compare three free farm stores",
       },
       { href: "/vs/barn2door", label: "Self-sown vs Barn2Door" },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
       {
         href: "/vs/facebook-marketplace",
         label: "Self-sown vs Facebook Marketplace",
@@ -887,6 +911,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
         href: "/best/online-marketplace-for-farmers",
         label: "Best online marketplace for farmers",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     ],
   },
 
