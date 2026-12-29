@@ -329,8 +329,11 @@ export function Visitor({
                     if (!e.target.checked) cadence("");
                   }}
                 />{" "}
-                Send verification and requested reminders. SMS rates may apply.
-                Reply STOP to opt out.
+                Yes, text me order and account updates from Self-sown, such as
+                order confirmations, pickup or delivery notices, and security
+                alerts. Message frequency varies. Msg & data rates may apply.
+                Reply STOP to opt out, HELP for help. Consent is not a condition
+                of purchase. See our Terms and Privacy Policy.
               </label>
               {booking?.contact !== contact && (
                 <div className="cal-row">

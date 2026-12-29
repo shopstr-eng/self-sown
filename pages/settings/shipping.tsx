@@ -20,6 +20,7 @@ import {
 } from "@heroicons/react/24/outline";
 import ProtectedRoute from "@/components/utility-components/protected-route";
 import { SettingsBreadCrumbs } from "@/components/settings/settings-bread-crumbs";
+import SmsConsentSettings from "@/components/settings/sms-consent-settings";
 import {
   NostrContext,
   SignerContext,
@@ -574,6 +575,10 @@ const ShippingSettingsPage = () => {
                       })
                     }
                   />
+                </div>
+
+                <div className="mt-4">
+                  <SmsConsentSettings source="/settings/shipping" />
                 </div>
 
                 <div className="mt-4">

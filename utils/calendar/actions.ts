@@ -7,7 +7,8 @@ import {
   type Event,
   type EventTemplate,
 } from "nostr-tools";
-import { DEFAULT_SELLER_RELAYS } from "@self-sown/domain";
+import { DEFAULT_SELLER_RELAYS, normalizeUsPhone } from "@self-sown/domain";
+import { savePhoneSmsConsent } from "../sms/sms-service";
 import { ensureTablesInitialized } from "../db/db-service";
 import { checkRateLimit } from "../rate-limit";
 import {
@@ -348,6 +349,10 @@ export async function act(
         if (existing)
           Object.assign(existing, b, { retry: undefined, attempts: 0 });
         else s.bookings.push(b);
+        if (p.consent && p.contact?.startsWith("+")) {
+          const smsPhone = normalizeUsPhone(p.contact) ?? p.contact;
+          await savePhoneSmsConsent(smsPhone, "/calendar").catch(() => {});
+        }
       }
       const booking = s.bookings.find((b) => b.hash === digest);
       requireValue(booking, "Reservation not found.");

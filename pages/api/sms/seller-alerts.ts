@@ -1,11 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { normalizeUsPhone } from "@self-sown/domain";
+import { SMS_CONSENT, normalizeUsPhone } from "@self-sown/domain";
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 import { applyRateLimit } from "@/utils/rate-limit";
 import {
   confirmSellerVerification,
   disableSellerAlerts,
   getSellerAlerts,
+  getUserSmsConsent,
+  saveUserSmsConsent,
   smsAlertsEnabled,
   startSellerVerification,
 } from "@/utils/sms/sms-service";
@@ -14,13 +16,29 @@ const RATE_LIMIT = { limit: 30, windowMs: 60 * 1000 };
 // Code texts cost money and can be abused, so they get a much tighter budget.
 const CODE_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 };
 
+async function sellerAlertPayload(pubkey: string) {
+  const [alerts, consent] = await Promise.all([
+    getSellerAlerts(pubkey),
+    getUserSmsConsent(pubkey),
+  ]);
+  return {
+    available: true,
+    sending: smsAlertsEnabled(),
+    ...alerts,
+    optedIn: consent.optedIn,
+  };
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  // GET says only whether texting is switched on, so forms can hide it.
+  // GET stays unauthenticated so older clients can still ask about sending.
   if (req.method === "GET") {
-    return res.status(200).json({ available: smsAlertsEnabled() });
+    return res.status(200).json({
+      available: true,
+      sending: smsAlertsEnabled(),
+    });
   }
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -30,14 +48,35 @@ export default async function handler(
 
   const auth = await verifyNip98Request(req, "POST", req.body);
   if (!auth.ok) return res.status(401).json({ error: auth.error });
-  const { action, phone, code } = req.body ?? {};
+  const { action, phone, code, consent, source } = req.body ?? {};
 
   try {
     if (action === "disable") {
       await disableSellerAlerts(auth.pubkey);
-    } else if (!smsAlertsEnabled()) {
-      return res.status(200).json({ available: false });
+      await saveUserSmsConsent(auth.pubkey, {
+        optedIn: false,
+        phone: null,
+        source:
+          typeof source === "string" ? source.slice(0, 200) : "/settings/stall",
+        consentText: SMS_CONSENT,
+      });
+    } else if (action === "save") {
+      const optedIn = consent === true || consent === "true";
+      const number = optedIn ? normalizeUsPhone(phone) : null;
+      if (optedIn && !number) {
+        return res.status(400).json({ error: "Enter a US phone number." });
+      }
+      await saveUserSmsConsent(auth.pubkey, {
+        optedIn,
+        phone: number,
+        source:
+          typeof source === "string" ? source.slice(0, 200) : "/settings/stall",
+        consentText: SMS_CONSENT,
+      });
     } else if (action === "start") {
+      if (!smsAlertsEnabled()) {
+        return res.status(200).json(await sellerAlertPayload(auth.pubkey));
+      }
       const number = normalizeUsPhone(phone);
       if (!number) {
         return res.status(400).json({ error: "Enter a US phone number." });
@@ -70,10 +109,7 @@ export default async function handler(
     } else if (action !== "status") {
       return res.status(400).json({ error: "Unknown action" });
     }
-    return res.status(200).json({
-      available: smsAlertsEnabled(),
-      ...(await getSellerAlerts(auth.pubkey)),
-    });
+    return res.status(200).json(await sellerAlertPayload(auth.pubkey));
   } catch (error) {
     console.error("Text alert settings failed:", error);
     return res.status(500).json({ error: "Text alert settings failed." });

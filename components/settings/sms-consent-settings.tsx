@@ -1,0 +1,123 @@
+import { useContext, useEffect, useState } from "react";
+import { Button, Input } from "@heroui/react";
+import { normalizeUsPhone } from "@self-sown/domain";
+import SmsConsentLabel from "@/components/sms-consent-label";
+import { SignerContext } from "@/components/utility-components/nostr-context-provider";
+import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
+
+type ConsentState = {
+  optedIn: boolean;
+  phone: string | null;
+};
+
+/** Lets a signed-in user opt in or out of Self-sown texts. */
+export default function SmsConsentSettings({ source }: { source: string }) {
+  const { signer, pubkey } = useContext(SignerContext);
+  const [phone, setPhone] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (!signer || !pubkey) return;
+    let active = true;
+    const url = `${window.location.origin}/api/sms/consent`;
+    void createNip98AuthorizationHeader(signer, url, "GET")
+      .then((authorization) =>
+        fetch(url, { headers: { Authorization: authorization } })
+      )
+      .then((res) => res.json())
+      .then((data: ConsentState) => {
+        if (!active) return;
+        setConsent(data.optedIn === true);
+        setPhone(data.phone ?? "");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pubkey, signer]);
+
+  if (!signer || !pubkey) return null;
+
+  const save = async () => {
+    if (consent && !normalizeUsPhone(phone)) {
+      setError("Enter a US mobile number to get texts.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setSaved(false);
+    try {
+      const url = `${window.location.origin}/api/sms/consent`;
+      const payload = JSON.stringify({
+        optedIn: consent,
+        phone: consent ? phone : phone || undefined,
+        source,
+      });
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: await createNip98AuthorizationHeader(
+            signer,
+            url,
+            "POST",
+            payload
+          ),
+        },
+        body: payload,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed.");
+      setConsent(data.optedIn === true);
+      setPhone(data.phone ?? "");
+      setSaved(true);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Request failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-base font-bold text-black">
+        Text updates
+      </label>
+      <Input
+        variant="bordered"
+        type="tel"
+        autoComplete="tel"
+        aria-label="US mobile number"
+        placeholder="US mobile number"
+        classNames={{
+          inputWrapper: "border-3 border-black rounded-lg bg-white shadow-none",
+          input: "text-base !text-black",
+        }}
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+      />
+      <label className="flex items-start gap-2 text-sm text-black">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+        />
+        <SmsConsentLabel />
+      </label>
+      <Button
+        type="button"
+        className="border-2 border-black bg-white font-bold text-black"
+        isLoading={busy}
+        onPress={() => void save()}
+      >
+        Save text preference
+      </Button>
+      {saved && <p className="text-sm text-black">Text preference saved.</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}

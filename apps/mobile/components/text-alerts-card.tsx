@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Switch, Text, View } from "react-native";
-import { SELLER_SMS_CONSENT, type SellerSession } from "@self-sown/domain";
+import { SMS_CONSENT, type SellerSession } from "@self-sown/domain";
 import { createNip98AuthorizationHeaderAsync } from "@self-sown/nostr";
 import { getApiBaseUrl } from "@/lib/api-base-url";
 import { useSessionStore } from "@/stores/session-store";
@@ -8,6 +8,7 @@ import { ActionButton, SellerCard, SellerField } from "./seller-ui";
 
 type Settings = {
   available: boolean;
+  sending?: boolean;
   phone?: string | null;
   enabled?: boolean;
   error?: string;
@@ -37,7 +38,7 @@ async function textAlertsRequest(
   return data;
 }
 
-/** New order texts. Renders nothing while texting is switched off. */
+/** New order texts. Shown even while sending is off so consent can be collected. */
 export function TextAlertsCard() {
   const session = useSessionStore((state) => state.session);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -57,11 +58,8 @@ export function TextAlertsCard() {
     setCodeSent(false);
     if (session) {
       // Check availability first so no signer prompt appears while it's off.
-      void fetch(`${getApiBaseUrl()}/api/sms/seller-alerts`)
-        .then((response) => response.json())
-        .then(async (data: Settings) => {
-          if (!data.available || !current) return;
-          const own = await textAlertsRequest(session, { action: "status" });
+      void textAlertsRequest(session, { action: "status" })
+        .then((own) => {
           if (current) setSettings(own);
         })
         .catch(() => {});
@@ -71,7 +69,7 @@ export function TextAlertsCard() {
     };
   }, [session]);
 
-  if (!session || !settings?.available) return null;
+  if (!session || !settings) return null;
 
   async function run(body: Record<string, string>) {
     if (!session) return;
@@ -114,16 +112,34 @@ export function TextAlertsCard() {
           />
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Switch
-              accessibilityLabel={SELLER_SMS_CONSENT}
+              accessibilityLabel={SMS_CONSENT}
               value={consent}
               onValueChange={setConsent}
             />
-            <Text style={{ flex: 1 }}>{SELLER_SMS_CONSENT}</Text>
+            <Text style={{ flex: 1 }}>
+              {SMS_CONSENT} Terms and Privacy Policy.
+            </Text>
           </View>
           <ActionButton
-            label="Send code"
-            disabled={busy || !consent || !phone.trim()}
-            onPress={() => void run({ action: "start", phone })}
+            label={settings.sending ? "Send code" : "Save text preference"}
+            disabled={
+              busy ||
+              (settings.sending
+                ? !consent || !phone.trim()
+                : consent && !phone.trim())
+            }
+            onPress={() =>
+              void run(
+                settings.sending
+                  ? { action: "start", phone }
+                  : {
+                      action: "save",
+                      phone,
+                      consent: consent ? "true" : "false",
+                      source: "mobile/settings",
+                    }
+              )
+            }
           />
           {codeSent ? (
             <>

@@ -33,6 +33,7 @@ import {
   migrateLegacyDonationKey,
   stripLegacyDonationKeys,
 } from "@self-sown/domain";
+import SmsConsentSettings from "@/components/settings/sms-consent-settings";
 
 const UserProfilePage = () => {
   const { nostr } = useContext(NostrContext);
@@ -602,6 +603,9 @@ const UserProfilePage = () => {
                   Save Profile
                 </Button>
               </form>
+              <div className="mb-10">
+                <SmsConsentSettings source="/settings/user-profile" />
+              </div>
             </>
           )}
         </div>

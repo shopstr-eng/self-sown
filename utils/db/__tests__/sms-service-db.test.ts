@@ -118,11 +118,20 @@ maybeIt("verification, consent, dedupe, caps and STOP", async () => {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
 
-    // Switched off: nothing is sent or recorded.
+    // Switched off: nothing is sent, but consent is still recorded.
     delete process.env.SMS_ALERTS_ENABLED;
     await sms.alertSellerOfNewOrder("seller", "o1");
     await sms.saveBuyerSmsConsent("o1", "+15035550100");
     expect(send).not.toHaveBeenCalled();
+    expect(
+      (
+        await db
+          .getDbPool()
+          .query("SELECT phone FROM sms_order_consents WHERE order_id = $1", [
+            "o1",
+          ])
+      ).rows[0]?.phone
+    ).toBe("+15035550100");
     process.env.SMS_ALERTS_ENABLED = "true";
     await sms.saveBuyerSmsConsent("sms-flag-check", "+15035550123");
     delete process.env.SMS_ALERTS_ENABLED;

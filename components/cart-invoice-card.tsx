@@ -753,6 +753,8 @@ export default function CartInvoiceCard({
           paymentIntentId: params.paymentIntentId,
           smsPhone: smsOptIn.consent ? smsOptIn.phone : undefined,
           smsConsent: smsOptIn.consent,
+          smsSource:
+            typeof window !== "undefined" ? window.location.pathname : "/cart",
         }),
       });
       if (!res.ok) {

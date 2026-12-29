@@ -21,7 +21,7 @@ const KINDS: Record<DeletionCategory, number[]> = {
 const OWNED: Record<DeletionCategory, [string, string][]> = {
   content: [["scheduled_blog_posts", "pubkey"], ["seller_calendars", "seller"]],
   messages: [["seller_order_states", "seller_pubkey"]],
-  contacts: [["notification_emails", "pubkey"], ["popup_email_captures", "seller_pubkey"], ["email_flows", "seller_pubkey"], ["sms_order_consents", "buyer_pubkey"]],
+  contacts: [["notification_emails", "pubkey"], ["popup_email_captures", "seller_pubkey"], ["email_flows", "seller_pubkey"], ["sms_order_consents", "buyer_pubkey"], ["sms_user_consents", "pubkey"]],
   analytics: [["email_flow_clicks", "seller_pubkey"], ["email_flow_opens", "seller_pubkey"],
     ["email_flow_conversions", "seller_pubkey"], ["affiliate_clicks", "seller_pubkey"], ["cart_reports", "seller_pubkey"]],
   preferences: [["shop_slugs", "pubkey"], ["custom_domains", "pubkey"], ["email_sender_domains", "pubkey"],

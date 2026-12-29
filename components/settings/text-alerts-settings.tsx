@@ -1,16 +1,18 @@
 import { useContext, useEffect, useState } from "react";
 import { Button, Input } from "@heroui/react";
-import { SELLER_SMS_CONSENT } from "@self-sown/domain";
+import SmsConsentLabel from "@/components/sms-consent-label";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
 
 type Settings = {
   available: boolean;
+  sending?: boolean;
   phone?: string | null;
   enabled?: boolean;
+  optedIn?: boolean;
 };
 
-/** Seller opt-in for new order texts. Renders nothing while texting is off. */
+/** Seller opt-in for new order texts. Always shown so consent can be collected. */
 export default function TextAlertsSettings() {
   const { signer, pubkey } = useContext(SignerContext);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -53,24 +55,40 @@ export default function TextAlertsSettings() {
     }
   }
 
-  // Ask whether texting is on first, so no signing prompt appears when it isn't.
   useEffect(() => {
     if (!signer || !pubkey) return;
     let active = true;
-    fetch("/api/sms/seller-alerts")
-      .then((res) => res.json())
-      .then((data) => {
-        if (active && data.available) void call({ action: "status" });
-      })
-      .catch(() => {});
+    void (async () => {
+      try {
+        const url = `${window.location.origin}/api/sms/seller-alerts`;
+        const payload = JSON.stringify({ action: "status" });
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: await createNip98AuthorizationHeader(
+              signer,
+              url,
+              "POST",
+              payload
+            ),
+          },
+          body: payload,
+        });
+        const data = await res.json();
+        if (active && res.ok) setSettings(data);
+      } catch {
+        // Keep the opt-in form visible even if status cannot be loaded.
+      }
+    })();
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pubkey]);
+  }, [pubkey, signer]);
 
-  if (!settings?.available) return null;
+  if (!signer || !pubkey) return null;
 
+  const sending = settings?.sending === true;
   const inputClassNames = {
     inputWrapper: "border-3 border-black rounded-lg bg-white shadow-none",
     input: "text-base !text-black",
@@ -87,13 +105,21 @@ export default function TextAlertsSettings() {
       setConsent(false);
     }
   };
+  const saveConsent = async () => {
+    await call({
+      action: "save",
+      phone,
+      consent: consent ? "true" : "false",
+      source: "/settings/stall",
+    });
+  };
 
   return (
     <div className="space-y-2">
       <label className="block text-base font-bold text-black">
         New Order Texts
       </label>
-      {settings.enabled ? (
+      {settings?.enabled ? (
         <div className="flex items-center justify-between gap-3">
           <span className="text-black">{settings.phone}</span>
           <Button
@@ -125,17 +151,29 @@ export default function TextAlertsSettings() {
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
-            <span>{SELLER_SMS_CONSENT}</span>
+            <SmsConsentLabel />
           </label>
-          <Button
-            type="button"
-            className={buttonClass}
-            isLoading={busy}
-            isDisabled={!consent || !phone.trim()}
-            onPress={() => void sendCode()}
-          >
-            Send Code
-          </Button>
+          {sending ? (
+            <Button
+              type="button"
+              className={buttonClass}
+              isLoading={busy}
+              isDisabled={!consent || !phone.trim()}
+              onPress={() => void sendCode()}
+            >
+              Send Code
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              className={buttonClass}
+              isLoading={busy}
+              isDisabled={consent && !phone.trim()}
+              onPress={() => void saveConsent()}
+            >
+              Save text preference
+            </Button>
+          )}
           {codeSent && (
             <div className="flex gap-3">
               <Input

@@ -1527,10 +1527,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
             </p>
           </div>
 
+          <TextAlertsSettings />
+
           {!isOnboarding && (
             <>
-              <TextAlertsSettings />
-
               <div>
                 <label className="mb-2 block text-base font-bold text-black">
                   Free Shipping Threshold

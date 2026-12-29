@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { StorefrontFooterNewsletter as StorefrontFooterNewsletterConfig } from "@/utils/types/types";
+import SmsGuestConsent, {
+  saveGuestSmsConsent,
+} from "@/components/sms-guest-consent";
 
 interface StorefrontFooterNewsletterProps {
   config: StorefrontFooterNewsletterConfig;
@@ -32,6 +35,7 @@ export default function StorefrontFooterNewsletter({
 }: StorefrontFooterNewsletterProps) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [smsConsent, setSmsConsent] = useState(false);
   const [state, setState] = useState<SubmitState>("idle");
   const [error, setError] = useState("");
 
@@ -70,6 +74,15 @@ export default function StorefrontFooterNewsletter({
     }
     setState("submitting");
     try {
+      if (collectPhone) {
+        await saveGuestSmsConsent(
+          phone.trim(),
+          smsConsent,
+          typeof window !== "undefined"
+            ? window.location.pathname
+            : "/storefront"
+        );
+      }
       const res = await fetch("/api/storefront/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -132,40 +145,45 @@ export default function StorefrontFooterNewsletter({
       ) : (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="mt-3 flex w-full flex-col gap-2 sm:flex-row"
+          className="mt-3 flex w-full flex-col gap-2"
           noValidate
         >
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            maxLength={254}
-            required
-            placeholder={placeholder}
-            aria-label="Email address"
-            className={inputClass}
-            style={inputStyle}
-          />
-          {collectPhone && (
+          <div className="flex w-full flex-col gap-2 sm:flex-row">
             <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              maxLength={50}
-              placeholder="Phone (optional)"
-              aria-label="Phone number"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              maxLength={254}
+              required
+              placeholder={placeholder}
+              aria-label="Email address"
               className={inputClass}
               style={inputStyle}
             />
+            {collectPhone && (
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                maxLength={50}
+                placeholder="Phone (optional)"
+                aria-label="Phone number"
+                className={inputClass}
+                style={inputStyle}
+              />
+            )}
+            <button
+              type="submit"
+              disabled={state === "submitting"}
+              className="sf-cta font-body rounded-lg px-5 py-2.5 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              style={{ backgroundColor: accentColor, color: bgColor }}
+            >
+              {state === "submitting" ? "Subscribing…" : buttonText}
+            </button>
+          </div>
+          {collectPhone && (
+            <SmsGuestConsent checked={smsConsent} onChange={setSmsConsent} />
           )}
-          <button
-            type="submit"
-            disabled={state === "submitting"}
-            className="sf-cta font-body rounded-lg px-5 py-2.5 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-            style={{ backgroundColor: accentColor, color: bgColor }}
-          >
-            {state === "submitting" ? "Subscribing…" : buttonText}
-          </button>
         </form>
       )}
 

@@ -36,6 +36,7 @@ import ProtectedRoute from "@/components/utility-components/protected-route";
 import NostrKeysSection from "@/components/settings/nostr-keys-section";
 import NWCSection from "@/components/settings/nwc-section";
 import ProMembershipSection from "@/components/settings/pro-membership-section";
+import SmsConsentSettings from "@/components/settings/sms-consent-settings";
 
 const AccountSettingsPage = () => {
   const { nostr } = useContext(NostrContext);
@@ -280,6 +281,10 @@ const AccountSettingsPage = () => {
             >
               Delete account or selected data
             </Link>
+          </div>
+
+          <div className="mb-8 rounded-lg border-2 border-black bg-white p-4">
+            <SmsConsentSettings source="/settings/account" />
           </div>
 
           {/* Pro Membership */}

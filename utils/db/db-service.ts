@@ -1935,7 +1935,26 @@ async function initializeTables(): Promise<void> {
           buyer_pubkey TEXT,
           phone TEXT NOT NULL,
           consent_text TEXT NOT NULL,
+          source TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      ALTER TABLE sms_order_consents ADD COLUMN IF NOT EXISTS source TEXT;
+      CREATE TABLE IF NOT EXISTS sms_user_consents (
+          pubkey TEXT PRIMARY KEY,
+          opted_in BOOLEAN NOT NULL DEFAULT FALSE,
+          phone TEXT,
+          consent_text TEXT,
+          source TEXT,
+          consented_at TIMESTAMPTZ,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS sms_phone_consents (
+          phone TEXT PRIMARY KEY,
+          opted_in BOOLEAN NOT NULL DEFAULT FALSE,
+          consent_text TEXT,
+          source TEXT,
+          consented_at TIMESTAMPTZ,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
       CREATE TABLE IF NOT EXISTS sms_buyer_opt_outs (
           phone TEXT PRIMARY KEY,

@@ -2,6 +2,9 @@ import { useState } from "react";
 import { trackEvent } from "@/utils/analytics";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import FormattedText from "../formatted-text";
+import SmsGuestConsent, {
+  saveGuestSmsConsent,
+} from "@/components/sms-guest-consent";
 import SectionElementFlow, {
   headingSizeClass,
   bodySizeClass,
@@ -32,6 +35,7 @@ export default function SectionContactForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [smsConsent, setSmsConsent] = useState(false);
   const [message, setMessage] = useState("");
   const [state, setState] = useState<SubmitState>("idle");
   const [error, setError] = useState("");
@@ -93,6 +97,15 @@ export default function SectionContactForm({
             message: showMessage ? message.trim() : "",
             shopName,
           };
+      if (showPhone) {
+        await saveGuestSmsConsent(
+          trimmedPhone,
+          smsConsent,
+          typeof window !== "undefined"
+            ? window.location.pathname
+            : "/storefront"
+        );
+      }
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -227,6 +240,12 @@ export default function SectionContactForm({
                         style={inputStyle}
                         placeholder="(555) 555-5555"
                       />
+                      <div className="mt-2">
+                        <SmsGuestConsent
+                          checked={smsConsent}
+                          onChange={setSmsConsent}
+                        />
+                      </div>
                     </div>
                   )}
 
