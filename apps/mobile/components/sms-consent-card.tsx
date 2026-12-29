@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import {
   SMS_CONSENT_LEAD,
@@ -102,6 +102,19 @@ export function SmsConsentCard({ source }: { source: string }) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState({ optedIn: false, phone: "" });
+  const [loadedConsent, setLoadedConsent] = useState(false);
+  const touched = useRef(false);
+
+  const loadConsent = async () => {
+    if (!session || loadedConsent) return;
+    const data = await consentRequest(session, "GET");
+    if (!touched.current) {
+      setConsent(data.optedIn === true);
+      setPhone(data.phone ?? "");
+    }
+    setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+    setLoadedConsent(true);
+  };
 
   useEffect(() => {
     let current = true;
@@ -109,13 +122,13 @@ export function SmsConsentCard({ source }: { source: string }) {
     setConsent(false);
     setSaved(false);
     setError("");
+    setLoadedConsent(false);
+    touched.current = false;
     if (!session) return;
-    void consentRequest(session, "GET")
-      .then((data) => {
-        if (!current) return;
-        setConsent(data.optedIn === true);
-        setPhone(data.phone ?? "");
-        setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+    void fetch(`${getApiBaseUrl()}/api/sms/seller-alerts`)
+      .then((response) => response.json())
+      .then((data: { sending?: boolean }) => {
+        if (current && data.sending) void loadConsent().catch(() => {});
       })
       .catch(() => {});
     return () => {
@@ -143,6 +156,8 @@ export function SmsConsentCard({ source }: { source: string }) {
       setConsent(data.optedIn === true);
       setPhone(data.phone ?? "");
       setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+      setLoadedConsent(true);
+      touched.current = false;
       setSaved(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Request failed.");
@@ -156,10 +171,21 @@ export function SmsConsentCard({ source }: { source: string }) {
       <SellerField
         label="US mobile number"
         value={phone}
-        onChangeText={setPhone}
+        onChangeText={(value) => {
+          touched.current = true;
+          setPhone(value);
+        }}
         keyboardType="phone-pad"
+        onFocus={() => void loadConsent().catch(() => {})}
       />
-      <SmsConsentLabel checked={consent} onChange={setConsent} />
+      <SmsConsentLabel
+        checked={consent}
+        onChange={(value) => {
+          void loadConsent().catch(() => {});
+          touched.current = true;
+          setConsent(value);
+        }}
+      />
       <ActionButton
         label="Save text preference"
         disabled={

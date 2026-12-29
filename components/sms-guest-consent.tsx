@@ -31,7 +31,8 @@ export async function saveGuestSmsConsent(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ phone, consent, source }),
   });
-  if (!res.ok) {
+  const data = (await res.json().catch(() => ({}))) as { saved?: boolean };
+  if (!res.ok || data.saved !== true) {
     throw new Error("Could not save text preference.");
   }
 }

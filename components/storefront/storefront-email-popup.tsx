@@ -355,6 +355,11 @@ export default function StorefrontEmailPopupComponent({
                           >
                             {successMessage}
                           </p>
+                          {errorMsg && (
+                            <p className="mb-4 text-center text-sm text-red-500">
+                              {errorMsg}
+                            </p>
+                          )}
                           <div
                             className="mb-4 rounded-lg border-2 border-dashed px-4 py-3"
                             style={{

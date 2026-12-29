@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Button, Input } from "@heroui/react";
 import SmsConsentLabel from "@/components/sms-consent-label";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
@@ -26,6 +26,7 @@ export default function TextAlertsSettings() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const touched = useRef(false);
 
   async function call(body: Record<string, string>): Promise<boolean> {
     if (!signer) return false;
@@ -51,8 +52,10 @@ export default function TextAlertsSettings() {
       if (!res.ok) throw new Error(data.error || "Request failed.");
       if (body.action !== "start") {
         setSettings(data);
-        setConsent(data.optedIn === true);
-        setPhone(data.phone || data.pendingPhone || data.consentPhone || "");
+        if (!touched.current || body.action !== "status") {
+          setConsent(data.optedIn === true);
+          setPhone(data.phone || data.pendingPhone || data.consentPhone || "");
+        }
         setLoadedConsent(true);
       }
       return true;
@@ -153,7 +156,10 @@ export default function TextAlertsSettings() {
             classNames={inputClassNames}
             value={phone}
             onFocus={loadPreference}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => {
+              touched.current = true;
+              setPhone(e.target.value);
+            }}
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
           />
           <label className="flex items-start gap-2 text-sm text-black">
@@ -162,7 +168,10 @@ export default function TextAlertsSettings() {
               className="mt-1"
               checked={consent}
               onFocus={loadPreference}
-              onChange={(e) => setConsent(e.target.checked)}
+              onChange={(e) => {
+                touched.current = true;
+                setConsent(e.target.checked);
+              }}
             />
             <SmsConsentLabel />
           </label>

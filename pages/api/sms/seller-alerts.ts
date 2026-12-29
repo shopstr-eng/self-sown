@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { SMS_CONSENT, normalizeUsPhone } from "@self-sown/domain";
+import { normalizeUsPhone } from "@self-sown/domain";
 import { verifyNip98Request } from "@/utils/nostr/nip98-auth";
 import { applyRateLimit } from "@/utils/rate-limit";
 import {
@@ -8,7 +8,6 @@ import {
   getSellerAlerts,
   getUserSmsConsent,
   savePendingSellerConsent,
-  saveUserSmsConsent,
   smsAlertsEnabled,
   startSellerVerification,
 } from "@/utils/sms/sms-service";
@@ -66,12 +65,7 @@ export default async function handler(
       if (optedIn && number) {
         await savePendingSellerConsent(auth.pubkey, number, recordedSource);
       } else {
-        await saveUserSmsConsent(auth.pubkey, {
-          optedIn: false,
-          phone: typeof phone === "string" ? normalizeUsPhone(phone) : null,
-          source: recordedSource,
-          consentText: SMS_CONSENT,
-        });
+        await disableSellerAlerts(auth.pubkey);
       }
     } else if (action === "start") {
       if (!smsAlertsEnabled()) {

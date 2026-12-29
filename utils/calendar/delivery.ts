@@ -17,6 +17,8 @@ export function channels() {
 }
 export async function deliver(to: string, text: string) {
   if (to.startsWith("+")) {
+    const { userOrPhoneOptedOut } = await import("../sms/sms-service");
+    if (await userOrPhoneOptedOut(null, to)) return false;
     const {
       TWILIO_ACCOUNT_SID: sid,
       TWILIO_AUTH_TOKEN: auth,

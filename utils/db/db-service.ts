@@ -1960,13 +1960,17 @@ async function initializeTables(): Promise<void> {
           id SERIAL PRIMARY KEY,
           pubkey TEXT,
           phone TEXT,
+          order_id TEXT,
           opted_in BOOLEAN NOT NULL,
           consent_text TEXT,
           source TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      ALTER TABLE sms_consent_events ADD COLUMN IF NOT EXISTS order_id TEXT;
       CREATE INDEX IF NOT EXISTS idx_sms_consent_events_pubkey
         ON sms_consent_events(pubkey, created_at);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_sms_consent_events_order
+        ON sms_consent_events(order_id);
       CREATE TABLE IF NOT EXISTS sms_buyer_opt_outs (
           phone TEXT PRIMARY KEY,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -2526,6 +2530,9 @@ async function initializeTables(): Promise<void> {
     // the schema rolled back, and let concurrent callers observe committed
     // state before it exists.
     tablesInitialized = true;
+    void import("../sms/sms-service")
+      .then((sms) => sms.pruneSmsConsentRecordsThrottled())
+      .catch(() => {});
   } catch (error) {
     console.error("Failed to initialize tables:", error);
     throw error;

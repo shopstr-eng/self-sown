@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Button, Input } from "@heroui/react";
 import { normalizeUsPhone } from "@self-sown/domain";
 import SmsConsentLabel from "@/components/sms-consent-label";
@@ -19,21 +19,33 @@ export default function SmsConsentSettings({ source }: { source: string }) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState({ optedIn: false, phone: "" });
+  const [loadedConsent, setLoadedConsent] = useState(false);
+  const touched = useRef(false);
+
+  async function loadConsent() {
+    if (!signer || loadedConsent) return;
+    const url = `${window.location.origin}/api/sms/consent`;
+    const res = await fetch(url, {
+      headers: {
+        Authorization: await createNip98AuthorizationHeader(signer, url, "GET"),
+      },
+    });
+    const data = (await res.json()) as ConsentState;
+    if (!touched.current) {
+      setConsent(data.optedIn === true);
+      setPhone(data.phone ?? "");
+    }
+    setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+    setLoadedConsent(true);
+  }
 
   useEffect(() => {
     if (!signer || !pubkey) return;
     let active = true;
-    const url = `${window.location.origin}/api/sms/consent`;
-    void createNip98AuthorizationHeader(signer, url, "GET")
-      .then((authorization) =>
-        fetch(url, { headers: { Authorization: authorization } })
-      )
+    void fetch("/api/sms/seller-alerts")
       .then((res) => res.json())
-      .then((data: ConsentState) => {
-        if (!active) return;
-        setConsent(data.optedIn === true);
-        setPhone(data.phone ?? "");
-        setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+      .then((data: { sending?: boolean }) => {
+        if (active && data.sending) void loadConsent().catch(() => {});
       })
       .catch(() => {});
     return () => {
@@ -56,7 +68,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
       const url = `${window.location.origin}/api/sms/consent`;
       const payload = JSON.stringify({
         optedIn: consent,
-        phone: consent ? phone : phone || undefined,
+        phone: phone || undefined,
         source,
       });
       const res = await fetch(url, {
@@ -77,6 +89,8 @@ export default function SmsConsentSettings({ source }: { source: string }) {
       setConsent(data.optedIn === true);
       setPhone(data.phone ?? "");
       setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+      setLoadedConsent(true);
+      touched.current = false;
       setSaved(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Request failed.");
@@ -101,14 +115,22 @@ export default function SmsConsentSettings({ source }: { source: string }) {
           input: "text-base !text-black",
         }}
         value={phone}
-        onChange={(e) => setPhone(e.target.value)}
+        onFocus={() => void loadConsent().catch(() => {})}
+        onChange={(e) => {
+          touched.current = true;
+          setPhone(e.target.value);
+        }}
       />
       <label className="flex items-start gap-2 text-sm text-black">
         <input
           type="checkbox"
           className="mt-1"
           checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
+          onFocus={() => void loadConsent().catch(() => {})}
+          onChange={(e) => {
+            touched.current = true;
+            setConsent(e.target.checked);
+          }}
         />
         <SmsConsentLabel />
       </label>

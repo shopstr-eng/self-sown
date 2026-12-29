@@ -179,12 +179,19 @@ export default function SectionContactForm({
               style={{ borderColor: colors.primary + "22" }}
             >
               {state === "success" ? (
-                <p
-                  className="font-body py-8 text-center text-lg"
-                  style={{ color: colors.accent }}
-                >
-                  {successMessage}
-                </p>
+                <div className="py-8 text-center">
+                  <p
+                    className="font-body text-lg"
+                    style={{ color: colors.accent }}
+                  >
+                    {successMessage}
+                  </p>
+                  {error && (
+                    <p className="font-body mt-3 text-sm text-red-600">
+                      {error}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <form
                   onSubmit={(e) => void handleSubmit(e)}

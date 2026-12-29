@@ -201,15 +201,32 @@ async function removeOwned(db: PoolClient, owner: string, scope: DeletionScope, 
     await db.query(`UPDATE subscriptions SET buyer_email='deleted@invalid',shipping_address=NULL
       WHERE buyer_pubkey=$1 AND status IN ('canceled','incomplete_expired')`, [owner]);
   }
-  if (scope.categories.includes("contacts") && (await exists(db, "sms_phone_consents"))) {
-    await db.query(
-      `DELETE FROM sms_phone_consents WHERE phone IN (
+  if (scope.categories.includes("contacts")) {
+    const phones = `(
          SELECT phone FROM sms_user_consents WHERE pubkey=$1 AND phone IS NOT NULL
          UNION
          SELECT phone FROM sms_seller_alerts WHERE pubkey=$1 AND phone IS NOT NULL
-       )`,
-      [owner]
-    );
+         UNION
+         SELECT phone FROM sms_order_consents WHERE buyer_pubkey=$1 AND phone IS NOT NULL
+       )`;
+    const unshared = `${phones} AND phone NOT IN (
+         SELECT phone FROM sms_user_consents WHERE pubkey<>$1 AND phone IS NOT NULL
+         UNION
+         SELECT phone FROM sms_seller_alerts WHERE pubkey<>$1 AND phone IS NOT NULL
+         UNION
+         SELECT phone FROM sms_order_consents WHERE buyer_pubkey<>$1 AND phone IS NOT NULL
+       )`;
+    if (await exists(db, "sms_phone_consents")) {
+      await db.query(`DELETE FROM sms_phone_consents WHERE phone IN ${unshared}`, [
+        owner,
+      ]);
+    }
+    if (await exists(db, "sms_consent_events")) {
+      await db.query(
+        `DELETE FROM sms_consent_events WHERE pubkey IS NULL AND phone IN ${unshared}`,
+        [owner]
+      );
+    }
   }
   for (const category of scope.categories) for (const [table, column] of OWNED[category])
     await db.query(`DELETE FROM ${table} WHERE ${column}=$1`, [owner]);

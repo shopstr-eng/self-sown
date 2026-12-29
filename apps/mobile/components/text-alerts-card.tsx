@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text } from "react-native";
 import { type SellerSession } from "@self-sown/domain";
 import { createNip98AuthorizationHeaderAsync } from "@self-sown/nostr";
@@ -55,6 +55,7 @@ export function TextAlertsCard() {
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const touched = useRef(false);
 
   useEffect(() => {
     let current = true;
@@ -64,6 +65,7 @@ export function TextAlertsCard() {
     setConsent(false);
     setLoadedConsent(false);
     setCodeSent(false);
+    touched.current = false;
     if (session) {
       void fetch(`${getApiBaseUrl()}/api/sms/seller-alerts`)
         .then((response) => response.json())
@@ -102,8 +104,10 @@ export function TextAlertsCard() {
       if (body.action === "start") setCodeSent(true);
       else {
         setSettings(data);
-        setConsent(data.optedIn === true);
-        setPhone(data.phone || data.pendingPhone || data.consentPhone || "");
+        if (!touched.current || body.action !== "status") {
+          setConsent(data.optedIn === true);
+          setPhone(data.phone || data.pendingPhone || data.consentPhone || "");
+        }
         setLoadedConsent(true);
         setCodeSent(false);
         setCode("");
@@ -136,7 +140,10 @@ export function TextAlertsCard() {
           <SellerField
             label="US mobile number"
             value={phone}
-            onChangeText={setPhone}
+            onChangeText={(value) => {
+              touched.current = true;
+              setPhone(value);
+            }}
             keyboardType="phone-pad"
             onFocus={loadPreference}
           />
@@ -144,6 +151,7 @@ export function TextAlertsCard() {
             checked={consent}
             onChange={(value) => {
               loadPreference();
+              touched.current = true;
               setConsent(value);
             }}
           />
