@@ -168,6 +168,7 @@
 - [UI unslop rules Part 2](ui-unslop-part2-rules.md) — user-mandated: SVG icons not emoji, verb+object buttons, one toggle for on/off, no glows or invented stats; check every UI change.
 - [Commit hook formats the whole repo](commit-hook-repo-wide-format.md) — raise the Node heap to commit; expect unrelated reformatted files afterward.
 - [UI unslop rules Part 3](ui-unslop-part3-rules.md) — no sparkle icons, one date/price format, one primary button, color only for meaning; check every UI change.
-- [UI unslop rules Parts 4 and 5](ui-unslop-part4-5-rules.md) — one-app consistency, specific errors, no grid backgrounds, filters in the URL, no separator characters; check every UI change.
+- [UI unslop rules Parts 4–5](ui-unslop-part4-5-rules.md) — rules 49–67 cover consistency, feedback, number alignment, wording, layout, URL state, and brand.
+- [Grok Build PR workflow](grok-build-pr-workflow.md) — until Calvadev says otherwise, code changes arrive as Grok Build PRs; Replit reviews and maintains memory docs only.
 - [Onboarding psychology rules](onboarding-psychology-rules.md) — user-mandated rules 42–48: first product before profile, credit progress, keep drafts, end on a next action.
 - [Sprout assistant persona](sprout-assistant-persona.md) — user-facing name is Sprout everywhere, public at /sprout; internal identifiers stay "assistant".
