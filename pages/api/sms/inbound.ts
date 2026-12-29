@@ -50,16 +50,16 @@ export default async function handler(
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!(await applyRateLimit(req, res, "sms-inbound", RATE_LIMIT))) return;
 
   const token = process.env.TWILIO_AUTH_TOKEN;
   const signature = req.headers["x-twilio-signature"];
   const params = formParams(req.body);
-  if (
-    !token ||
-    typeof signature !== "string" ||
-    !validTwilioSignature(token, signature, webhookUrl(req), params)
-  ) {
+  const signed =
+    Boolean(token) &&
+    typeof signature === "string" &&
+    validTwilioSignature(token!, signature, webhookUrl(req), params);
+  if (!signed) {
+    if (!(await applyRateLimit(req, res, "sms-inbound", RATE_LIMIT))) return;
     return res.status(403).json({ error: "Invalid Twilio signature." });
   }
 
@@ -67,9 +67,14 @@ export default async function handler(
   if (!phone) return res.status(200).send("<Response></Response>");
 
   try {
-    const action = await recordCarrierSmsKeyword(phone, params.Body ?? "");
+    const action = await recordCarrierSmsKeyword(
+      phone,
+      params.Body ?? "",
+      params.OptOutType
+    );
     res.setHeader("Content-Type", "text/xml");
-    if (action === "help") {
+    // Advanced Opt-Out already replied when OptOutType is present.
+    if (action === "help" && !params.OptOutType) {
       return res
         .status(200)
         .send(`<Response><Message>${HELP_REPLY}</Message></Response>`);

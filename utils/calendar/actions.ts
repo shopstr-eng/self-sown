@@ -353,7 +353,10 @@ export async function act(
         if (existing)
           Object.assign(existing, b, { retry: undefined, attempts: 0 });
         else s.bookings.push(b);
-        if (p.consent && p.contact?.startsWith("+")) {
+        const freshlyVerified = Boolean(
+          p.contact && existing?.contact !== p.contact && p.code
+        );
+        if (p.consent && freshlyVerified && p.contact?.startsWith("+")) {
           const smsPhone = normalizeUsPhone(p.contact) ?? p.contact;
           await saveVerifiedPhoneSmsConsent(
             smsPhone,

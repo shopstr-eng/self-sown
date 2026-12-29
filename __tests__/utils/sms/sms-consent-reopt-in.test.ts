@@ -217,6 +217,12 @@ test("STOP records suppression and START clears only that suppression", async ()
     ).rows
   ).toHaveLength(0);
   expect((await sms.getUserSmsConsent("never-opted")).optedIn).toBe(false);
+  expect(
+    await sms.recordCarrierSmsKeyword("+15035550211", "yes, see you then")
+  ).toBe("ignore");
+  expect(await sms.recordCarrierSmsKeyword("+15035550211", "REVOKE")).toBe(
+    "stop"
+  );
 });
 
 test("verified calendar opt-in restores texts after a website opt-out", async () => {
@@ -235,4 +241,34 @@ test("verified calendar opt-in restores texts after a website opt-out", async ()
   expect(await sms.userOrPhoneOptedOut(null, "+15035550222")).toBe(true);
   await sms.saveVerifiedPhoneSmsConsent("+15035550222", "/calendar");
   expect(await sms.userOrPhoneOptedOut(null, "+15035550222")).toBe(false);
+});
+
+test("verified calendar consent does not clear a carrier STOP", async () => {
+  const sms = await import("@/utils/sms/sms-service");
+  const db = await import("@/utils/db/db-service");
+  await db.getDbPool().query(
+    `INSERT INTO sms_buyer_opt_outs (phone) VALUES ($1)
+     ON CONFLICT (phone) DO NOTHING`,
+    ["+15035550233"]
+  );
+  await sms.saveVerifiedPhoneSmsConsent("+15035550233", "/calendar");
+  expect(await sms.phoneHasCarrierStop("+15035550233")).toBe(true);
+});
+
+test("account consent for one number does not block a different opted-in number", async () => {
+  process.env.SMS_ALERTS_ENABLED = "true";
+  const sms = await import("@/utils/sms/sms-service");
+  await sms.saveUserSmsConsent("buyer-multi", {
+    optedIn: true,
+    phone: "+15035550244",
+    source: "/settings/user-profile",
+  });
+  await sms.saveBuyerSmsConsent(
+    "other-number-order",
+    "+15035550255",
+    "buyer-multi"
+  );
+  send.mockClear();
+  await sms.textBuyerOrderUpdate("other-number-order", "confirmed");
+  expect(send).toHaveBeenCalledTimes(1);
 });

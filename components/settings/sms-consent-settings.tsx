@@ -68,8 +68,10 @@ export default function SmsConsentSettings({ source }: { source: string }) {
 
   if (!signer || !pubkey) return null;
 
+  const canSaveOrderOnlyOptOut = orderOnly && !consent;
+  const unchanged = consent === loaded.optedIn && phone === loaded.phone;
   const save = async () => {
-    if (consent === loaded.optedIn && phone === loaded.phone) return;
+    if (unchanged && !canSaveOrderOnlyOptOut) return;
     if (consent && !normalizeUsPhone(phone)) {
       setError("Enter a US mobile number to get texts.");
       return;
@@ -152,7 +154,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
         type="button"
         className="border-2 border-black bg-white font-bold text-black"
         isLoading={busy}
-        isDisabled={consent === loaded.optedIn && phone === loaded.phone}
+        isDisabled={unchanged && !canSaveOrderOnlyOptOut}
         onPress={() => void save()}
       >
         Save text preference

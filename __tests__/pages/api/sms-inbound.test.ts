@@ -8,10 +8,12 @@ jest.mock("@/utils/rate-limit", () => ({
 }));
 
 const record = jest.fn(
-  async (_phone: string, _body: string) => "stop" as const
+  async (_phone: string, _body: string, _optOutType?: string) =>
+    "stop" as "stop" | "help"
 );
 jest.mock("@/utils/sms/sms-service", () => ({
-  recordCarrierSmsKeyword: (phone: string, body: string) => record(phone, body),
+  recordCarrierSmsKeyword: (phone: string, body: string, optOutType?: string) =>
+    record(phone, body, optOutType),
 }));
 
 function signedRequest(body: Record<string, string>, token: string) {
@@ -88,5 +90,21 @@ test("inbound SMS webhook records a signed STOP", async () => {
   const res = mockResponse();
   await handler(req, res);
   expect(res.statusCode).toBe(200);
-  expect(record).toHaveBeenCalledWith("+15035550100", "STOP");
+  expect(record).toHaveBeenCalledWith("+15035550100", "STOP", undefined);
+});
+
+test("inbound SMS webhook does not send its own HELP reply when OptOutType is set", async () => {
+  process.env.TWILIO_AUTH_TOKEN = "test-token";
+  process.env.TWILIO_WEBHOOK_URL = "https://self-sown.com/api/sms/inbound";
+  record.mockResolvedValueOnce("help");
+  const { default: handler } = await import("@/pages/api/sms/inbound");
+  const req = signedRequest(
+    { From: "+15035550100", Body: "HELP", OptOutType: "HELP" },
+    "test-token"
+  );
+  const res = mockResponse();
+  await handler(req, res);
+  expect(res.statusCode).toBe(200);
+  expect(res.body).toBe("<Response></Response>");
+  expect(record).toHaveBeenCalledWith("+15035550100", "HELP", "HELP");
 });

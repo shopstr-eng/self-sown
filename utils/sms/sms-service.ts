@@ -250,10 +250,16 @@ export async function userOrPhoneOptedOut(
   if (pubkey) {
     const account = await getAccountSmsConsent(pubkey);
     if (account.updatedAt && !account.optedIn) return true;
-    if (account.optedIn && account.phone && phone && account.phone !== phone)
-      return true;
   }
   return false;
+}
+
+export async function phoneHasCarrierStop(phone: string): Promise<boolean> {
+  const buyerOut = await getDbPool().query(
+    "SELECT 1 FROM sms_buyer_opt_outs WHERE phone = $1",
+    [phone]
+  );
+  return Boolean(buyerOut.rowCount);
 }
 
 /** Texts a one-time code. The number only becomes active once confirmed. */
@@ -430,15 +436,18 @@ const STOP_WORDS = new Set([
   "CANCEL",
   "END",
   "QUIT",
+  "REVOKE",
+  "OPTOUT",
 ]);
 const START_WORDS = new Set(["START", "UNSTOP", "YES"]);
 
 export async function recordCarrierSmsKeyword(
   phone: string,
-  body: string
+  body: string,
+  optOutType?: string
 ): Promise<"stop" | "start" | "help" | "ignore"> {
-  const keyword = body.trim().split(/\s+/)[0]?.toUpperCase() ?? "";
-  if (STOP_WORDS.has(keyword)) {
+  const keyword = (optOutType || body).trim().toUpperCase();
+  if (STOP_WORDS.has(keyword) || keyword === "STOP") {
     await getDbPool().query(
       `INSERT INTO sms_buyer_opt_outs (phone)
        VALUES ($1) ON CONFLICT (phone) DO NOTHING`,
@@ -469,9 +478,6 @@ export async function saveVerifiedPhoneSmsConsent(
   consentText = SMS_CONSENT
 ): Promise<void> {
   await setPhoneConsent(phone, true, consentText, source);
-  await getDbPool().query("DELETE FROM sms_buyer_opt_outs WHERE phone = $1", [
-    phone,
-  ]);
   await recordConsentEvent({
     phone,
     optedIn: true,

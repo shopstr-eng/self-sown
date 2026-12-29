@@ -149,8 +149,10 @@ export function SmsConsentCard({ source }: { source: string }) {
 
   if (!session) return null;
 
+  const canSaveOrderOnlyOptOut = orderOnly && !consent;
+  const unchanged = consent === loaded.optedIn && phone === loaded.phone;
   const save = async () => {
-    if (consent === loaded.optedIn && phone === loaded.phone) return;
+    if (unchanged && !canSaveOrderOnlyOptOut) return;
     if (consent && !normalizeUsPhone(phone)) {
       setError("Enter a US mobile number to get texts.");
       return;
@@ -200,9 +202,7 @@ export function SmsConsentCard({ source }: { source: string }) {
       />
       <ActionButton
         label="Save text preference"
-        disabled={
-          busy || (consent === loaded.optedIn && phone === loaded.phone)
-        }
+        disabled={busy || (unchanged && !canSaveOrderOnlyOptOut)}
         onPress={() => void save()}
       />
       {orderOnly ? (

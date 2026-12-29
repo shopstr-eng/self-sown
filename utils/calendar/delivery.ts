@@ -15,10 +15,19 @@ export function channels() {
     ),
   };
 }
-export async function deliver(to: string, text: string) {
+export async function deliver(
+  to: string,
+  text: string,
+  opts?: { verification?: boolean }
+) {
   if (to.startsWith("+")) {
-    const { userOrPhoneOptedOut } = await import("../sms/sms-service");
-    if (await userOrPhoneOptedOut(null, to)) return false;
+    const sms = await import("../sms/sms-service");
+    if (
+      opts?.verification
+        ? await sms.phoneHasCarrierStop(to)
+        : await sms.userOrPhoneOptedOut(null, to)
+    )
+      return false;
     const {
       TWILIO_ACCOUNT_SID: sid,
       TWILIO_AUTH_TOKEN: auth,
@@ -82,7 +91,8 @@ export async function challenge(to: string, id: string) {
   requireValue(
     await deliver(
       to,
-      `Self-sown booking verification code: ${code}. Valid for 10 minutes. Do not share.`
+      `Self-sown booking verification code: ${code}. Valid for 10 minutes. Do not share.`,
+      { verification: true }
     ).catch(() => false),
     "Could not send code. Check the contact or book without reminders."
   );
