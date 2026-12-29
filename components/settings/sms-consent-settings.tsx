@@ -7,6 +7,7 @@ import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
 
 type ConsentState = {
   optedIn: boolean;
+  orderOnly?: boolean;
   phone: string | null;
 };
 
@@ -20,23 +21,35 @@ export default function SmsConsentSettings({ source }: { source: string }) {
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState({ optedIn: false, phone: "" });
   const [loadedConsent, setLoadedConsent] = useState(false);
+  const [orderOnly, setOrderOnly] = useState(false);
   const touched = useRef(false);
+  const loading = useRef(false);
 
   async function loadConsent() {
-    if (!signer || loadedConsent) return;
-    const url = `${window.location.origin}/api/sms/consent`;
-    const res = await fetch(url, {
-      headers: {
-        Authorization: await createNip98AuthorizationHeader(signer, url, "GET"),
-      },
-    });
-    const data = (await res.json()) as ConsentState;
-    if (!touched.current) {
-      setConsent(data.optedIn === true);
-      setPhone(data.phone ?? "");
+    if (!signer || loadedConsent || loading.current) return;
+    loading.current = true;
+    try {
+      const url = `${window.location.origin}/api/sms/consent`;
+      const res = await fetch(url, {
+        headers: {
+          Authorization: await createNip98AuthorizationHeader(
+            signer,
+            url,
+            "GET"
+          ),
+        },
+      });
+      const data = (await res.json()) as ConsentState;
+      if (!touched.current) {
+        setConsent(data.optedIn === true);
+        setPhone(data.phone ?? "");
+      }
+      setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+      setOrderOnly(data.orderOnly === true);
+      setLoadedConsent(true);
+    } finally {
+      loading.current = false;
     }
-    setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
-    setLoadedConsent(true);
   }
 
   useEffect(() => {
@@ -90,6 +103,7 @@ export default function SmsConsentSettings({ source }: { source: string }) {
       setPhone(data.phone ?? "");
       setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
       setLoadedConsent(true);
+      setOrderOnly(data.orderOnly === true);
       touched.current = false;
       setSaved(true);
     } catch (caught) {
@@ -143,6 +157,12 @@ export default function SmsConsentSettings({ source }: { source: string }) {
       >
         Save text preference
       </Button>
+      {orderOnly && (
+        <p className="text-sm text-black">
+          Texts are on for recent orders. Save with the box unchecked to turn
+          them off.
+        </p>
+      )}
       {saved && <p className="text-sm text-black">Text preference saved.</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>

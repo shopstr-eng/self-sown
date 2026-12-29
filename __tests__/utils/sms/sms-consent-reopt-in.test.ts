@@ -156,3 +156,83 @@ test("opt-out then opt-in restores texts, and website opt-in does not clear STOP
   await sms.textBuyerOrderUpdate("reopt-1", "completed");
   expect(send).not.toHaveBeenCalled();
 });
+
+test("opting in with a new number does not resume texts to an old opted-out number", async () => {
+  process.env.SMS_ALERTS_ENABLED = "true";
+  const sms = await import("@/utils/sms/sms-service");
+  await sms.saveBuyerSmsConsent(
+    "old-number-order",
+    "+15035550188",
+    "buyer-new"
+  );
+  await sms.saveUserSmsConsent("buyer-new", {
+    optedIn: false,
+    phone: "+15035550188",
+    source: "/settings/user-profile",
+  });
+  await sms.saveUserSmsConsent("buyer-new", {
+    optedIn: true,
+    phone: "+15035550199",
+    source: "/settings/user-profile",
+  });
+  send.mockClear();
+  await sms.textBuyerOrderUpdate("old-number-order", "confirmed");
+  expect(send).not.toHaveBeenCalled();
+});
+
+test("legacy order consent is not shown as account-wide opt-in", async () => {
+  const sms = await import("@/utils/sms/sms-service");
+  await sms.saveBuyerSmsConsent("legacy-order", "+15035550200", "buyer-legacy");
+  const consent = await sms.getUserSmsConsent("buyer-legacy");
+  expect(consent.optedIn).toBe(false);
+  expect(consent.orderOnly).toBe(true);
+  expect(consent.phone).toBe("+15035550200");
+});
+
+test("STOP records suppression and START clears only that suppression", async () => {
+  const sms = await import("@/utils/sms/sms-service");
+  const db = await import("@/utils/db/db-service");
+  expect(await sms.recordCarrierSmsKeyword("+15035550211", "STOP")).toBe(
+    "stop"
+  );
+  expect(
+    (
+      await db
+        .getDbPool()
+        .query("SELECT phone FROM sms_buyer_opt_outs WHERE phone = $1", [
+          "+15035550211",
+        ])
+    ).rows
+  ).toHaveLength(1);
+  expect(await sms.recordCarrierSmsKeyword("+15035550211", "START")).toBe(
+    "start"
+  );
+  expect(
+    (
+      await db
+        .getDbPool()
+        .query("SELECT phone FROM sms_buyer_opt_outs WHERE phone = $1", [
+          "+15035550211",
+        ])
+    ).rows
+  ).toHaveLength(0);
+  expect((await sms.getUserSmsConsent("never-opted")).optedIn).toBe(false);
+});
+
+test("verified calendar opt-in restores texts after a website opt-out", async () => {
+  process.env.SMS_ALERTS_ENABLED = "true";
+  const sms = await import("@/utils/sms/sms-service");
+  await sms.saveBuyerSmsConsent(
+    "calendar-restore",
+    "+15035550222",
+    "buyer-cal"
+  );
+  await sms.saveUserSmsConsent("buyer-cal", {
+    optedIn: false,
+    phone: "+15035550222",
+    source: "/settings/user-profile",
+  });
+  expect(await sms.userOrPhoneOptedOut(null, "+15035550222")).toBe(true);
+  await sms.saveVerifiedPhoneSmsConsent("+15035550222", "/calendar");
+  expect(await sms.userOrPhoneOptedOut(null, "+15035550222")).toBe(false);
+});

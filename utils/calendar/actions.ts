@@ -12,7 +12,7 @@ import {
   DEFAULT_SELLER_RELAYS,
   normalizeUsPhone,
 } from "@self-sown/domain";
-import { savePhoneSmsConsent } from "../sms/sms-service";
+import { saveVerifiedPhoneSmsConsent } from "../sms/sms-service";
 import { ensureTablesInitialized } from "../db/db-service";
 import { checkRateLimit } from "../rate-limit";
 import {
@@ -355,7 +355,7 @@ export async function act(
         else s.bookings.push(b);
         if (p.consent && p.contact?.startsWith("+")) {
           const smsPhone = normalizeUsPhone(p.contact) ?? p.contact;
-          await savePhoneSmsConsent(
+          await saveVerifiedPhoneSmsConsent(
             smsPhone,
             "/calendar",
             CALENDAR_SMS_CONSENT

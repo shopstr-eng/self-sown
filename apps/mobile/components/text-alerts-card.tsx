@@ -56,6 +56,7 @@ export function TextAlertsCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const touched = useRef(false);
+  const loading = useRef(false);
 
   useEffect(() => {
     let current = true;
@@ -120,7 +121,12 @@ export function TextAlertsCard() {
   }
 
   const loadPreference = () => {
-    if (!loadedConsent) void run({ action: "status" });
+    if (!loadedConsent && !loading.current) {
+      loading.current = true;
+      void run({ action: "status" }).finally(() => {
+        loading.current = false;
+      });
+    }
   };
 
   return (

@@ -25,8 +25,8 @@ async function sellerAlertPayload(pubkey: string) {
     available: true,
     sending: smsAlertsEnabled(),
     ...alerts,
-    optedIn: consent.optedIn,
-    consentPhone: consent.phone,
+    optedIn: Boolean(alerts.enabled || alerts.pendingPhone),
+    consentPhone: alerts.pendingPhone || consent.phone,
   };
 }
 

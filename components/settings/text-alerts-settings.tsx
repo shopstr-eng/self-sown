@@ -27,6 +27,7 @@ export default function TextAlertsSettings() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const touched = useRef(false);
+  const loading = useRef(false);
 
   async function call(body: Record<string, string>): Promise<boolean> {
     if (!signer) return false;
@@ -101,7 +102,12 @@ export default function TextAlertsSettings() {
   };
   const buttonClass = "border-2 border-black bg-white font-bold text-black";
   const loadPreference = () => {
-    if (!loadedConsent) void call({ action: "status" });
+    if (!loadedConsent && !loading.current) {
+      loading.current = true;
+      void call({ action: "status" }).finally(() => {
+        loading.current = false;
+      });
+    }
   };
   const sendCode = async () => {
     if (await call({ action: "start", phone, source: "/settings/stall" }))

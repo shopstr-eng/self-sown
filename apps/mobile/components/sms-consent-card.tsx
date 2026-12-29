@@ -16,6 +16,7 @@ const PRIVACY_URL = "https://self-sown.com/privacy";
 
 type ConsentState = {
   optedIn?: boolean;
+  orderOnly?: boolean;
   phone?: string | null;
   error?: string;
 };
@@ -103,17 +104,25 @@ export function SmsConsentCard({ source }: { source: string }) {
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState({ optedIn: false, phone: "" });
   const [loadedConsent, setLoadedConsent] = useState(false);
+  const [orderOnly, setOrderOnly] = useState(false);
   const touched = useRef(false);
+  const loading = useRef(false);
 
   const loadConsent = async () => {
-    if (!session || loadedConsent) return;
-    const data = await consentRequest(session, "GET");
-    if (!touched.current) {
-      setConsent(data.optedIn === true);
-      setPhone(data.phone ?? "");
+    if (!session || loadedConsent || loading.current) return;
+    loading.current = true;
+    try {
+      const data = await consentRequest(session, "GET");
+      if (!touched.current) {
+        setConsent(data.optedIn === true);
+        setPhone(data.phone ?? "");
+      }
+      setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
+      setOrderOnly(data.orderOnly === true);
+      setLoadedConsent(true);
+    } finally {
+      loading.current = false;
     }
-    setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
-    setLoadedConsent(true);
   };
 
   useEffect(() => {
@@ -123,7 +132,9 @@ export function SmsConsentCard({ source }: { source: string }) {
     setSaved(false);
     setError("");
     setLoadedConsent(false);
+    setOrderOnly(false);
     touched.current = false;
+    loading.current = false;
     if (!session) return;
     void fetch(`${getApiBaseUrl()}/api/sms/seller-alerts`)
       .then((response) => response.json())
@@ -157,6 +168,7 @@ export function SmsConsentCard({ source }: { source: string }) {
       setPhone(data.phone ?? "");
       setLoaded({ optedIn: data.optedIn === true, phone: data.phone ?? "" });
       setLoadedConsent(true);
+      setOrderOnly(data.orderOnly === true);
       touched.current = false;
       setSaved(true);
     } catch (caught) {
@@ -193,6 +205,12 @@ export function SmsConsentCard({ source }: { source: string }) {
         }
         onPress={() => void save()}
       />
+      {orderOnly ? (
+        <Text>
+          Texts are on for recent orders. Save with the box unchecked to turn
+          them off.
+        </Text>
+      ) : null}
       {saved ? <Text>Text preference saved.</Text> : null}
       {error ? <Text accessibilityLiveRegion="polite">{error}</Text> : null}
     </SellerCard>
