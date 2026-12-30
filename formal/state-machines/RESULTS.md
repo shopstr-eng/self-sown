@@ -11,18 +11,18 @@ The corrected protocol passed **all eight bounded models and both retained
 regression configurations**. Both previously failing properties now pass.
 The escrow model no longer relies on `ProtectSpentConversion`.
 
-| Model/config | Generated | Distinct | Depth | Current result |
-|---|---:|---:|---:|---|
-| UcpCheckout | 70 | 25 | 6 | Pass |
-| CashuEscrowOutbox | 476 | 159 | 12 | Pass |
-| SellerOrder | 6 | 6 | 4 | Pass |
-| CustomDomain | 5 | 4 | 3 | Pass |
-| ScheduledBlog | 70 | 38 | 10 | Pass |
-| ProMembership | 20 | 7 | 5 | Pass |
-| MobilePushDelivery | 40 | 20 | 5 | Pass |
-| OAuthHandoff | 22 | 14 | 5 | Pass |
-| UcpCheckoutRetryRace | 70 | 25 | 6 | Pass |
-| CashuEscrowExpiryRecovery | 476 | 159 | 12 | Pass |
+| Model/config              | Generated | Distinct | Depth | Current result |
+| ------------------------- | --------: | -------: | ----: | -------------- |
+| UcpCheckout               |        70 |       25 |     6 | Pass           |
+| CashuEscrowOutbox         |       476 |      159 |    12 | Pass           |
+| SellerOrder               |         6 |        6 |     4 | Pass           |
+| CustomDomain              |         5 |        4 |     3 | Pass           |
+| ScheduledBlog             |        70 |       38 |    10 | Pass           |
+| ProMembership             |        20 |        7 |     5 | Pass           |
+| MobilePushDelivery        |        40 |       20 |     5 | Pass           |
+| OAuthHandoff              |        22 |       14 |     5 | Pass           |
+| UcpCheckoutRetryRace      |        70 |       25 |     6 | Pass           |
+| CashuEscrowExpiryRecovery |       476 |      159 |    12 | Pass           |
 
 The original nine configs ran together; the newly added OAuth model ran in a
 second isolated invocation. Reproduce all ten with the current runner documented
@@ -57,17 +57,17 @@ TLA2TOOLS_JAR=/tmp/tla2tools-1.8.0.jar bash scripts/check-state-machines.sh
 Runner exited **0**: seven safety checks passed and both diagnostics produced
 their expected counterexamples. No “all cases safe” conclusion follows.
 
-| Model/config | Generated states | Distinct states | Search depth | Result |
-|---|---:|---:|---:|---|
-| UcpCheckout | 72 | 26 | 6 | All configured safety invariants held |
-| CashuEscrowOutbox | 454 | 159 | 12 | All configured safety invariants held under documented conversion assumption |
-| SellerOrder | 6 | 6 | 4 | All configured safety invariants held |
-| CustomDomain | 5 | 4 | 3 | All configured safety invariants held |
-| ScheduledBlog | 70 | 38 | 10 | All configured safety invariants held |
-| ProMembership | 20 | 7 | 5 | All configured safety invariants held |
-| MobilePushDelivery | 40 | 20 | 5 | All configured safety invariants held |
-| UcpCheckoutRetryRace (same UcpCheckout module) | 24 | 12 | 4 | **Counterexample** to ClaimRemainsSettleable; search stops at violation |
-| CashuEscrowExpiryRecovery (same CashuEscrowOutbox module) | 396 | 149 | 11 | **Counterexample** to PreparedBeforeMint without protective conversion guard; search stops at violation |
+| Model/config                                              | Generated states | Distinct states | Search depth | Result                                                                                                  |
+| --------------------------------------------------------- | ---------------: | --------------: | -----------: | ------------------------------------------------------------------------------------------------------- |
+| UcpCheckout                                               |               72 |              26 |            6 | All configured safety invariants held                                                                   |
+| CashuEscrowOutbox                                         |              454 |             159 |           12 | All configured safety invariants held under documented conversion assumption                            |
+| SellerOrder                                               |                6 |               6 |            4 | All configured safety invariants held                                                                   |
+| CustomDomain                                              |                5 |               4 |            3 | All configured safety invariants held                                                                   |
+| ScheduledBlog                                             |               70 |              38 |           10 | All configured safety invariants held                                                                   |
+| ProMembership                                             |               20 |               7 |            5 | All configured safety invariants held                                                                   |
+| MobilePushDelivery                                        |               40 |              20 |            5 | All configured safety invariants held                                                                   |
+| UcpCheckoutRetryRace (same UcpCheckout module)            |               24 |              12 |            4 | **Counterexample** to ClaimRemainsSettleable; search stops at violation                                 |
+| CashuEscrowExpiryRecovery (same CashuEscrowOutbox module) |              396 |             149 |           11 | **Counterexample** to PreparedBeforeMint without protective conversion guard; search stops at violation |
 
 Tool identified itself as `TLC2 Version 2026.11.19.180144 (rev: bc1b506)`.
 The locally named jar was fetched from the official TLA+ release source and

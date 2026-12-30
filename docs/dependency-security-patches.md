@@ -9,7 +9,7 @@ consumers, including malicious inputs and ordinary behavior.
 | proxy-addr    | GHSA-jqcg-44mw-7w3h | Override to patched 2.0.8                                                    |
 | source-map-js | GHSA-68fv-2mgg-jv7q | Override to patched 1.2.2                                                    |
 | compression   | GHSA-vc2v-76pw-4v95 | Override to patched 1.8.2                                                    |
-| node-forge    | GHSA-86w9-cpqp-85rv | Upgrade to upstream 1.4.4; regression test still rejects nested DigestInfo  |
+| node-forge    | GHSA-86w9-cpqp-85rv | Upgrade to upstream 1.4.4; regression test still rejects nested DigestInfo   |
 | braces        | GHSA-vfj7-8cjw-p6xm | Patch 3.0.3: bound parser and recursive AST walker nesting                   |
 | elliptic      | GHSA-848j-6mx2-7j84 | Patch 6.6.1: preserve generated nonce octet width during RFC 6979 truncation |
 | sprintf-js    | GHSA-hp3w-g68c-fv3c | Upgrade to latest 1.1.3 and patch numeric precision bounds                   |

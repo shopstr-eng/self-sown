@@ -39,7 +39,8 @@ export const productSatisfiesLocationFilter = (
   productData: ProductData,
   selectedLocation: string
 ) => {
-  if (!selectedLocation || productData.location === selectedLocation) return true;
+  if (!selectedLocation || productData.location === selectedLocation)
+    return true;
 
   const selectedCountry = selectedLocation.trim().toLowerCase();
   if (

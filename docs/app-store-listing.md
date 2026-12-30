@@ -34,25 +34,26 @@ It authenticates with the same ES256 key as `provision-ios-credentials.mjs` and
 
 ## What it sets
 
-| Surface | Value |
-| --- | --- |
-| App name | Self-sown |
-| Subtitle | Local food marketplace & POS |
-| Privacy policy URL | https://self-sown.com/privacy |
-| Primary category | Food & Drink (`FOOD_AND_DRINK`) |
-| Content rights | Uses third-party content (`USES_THIRD_PARTY_CONTENT`) |
-| Support URL | https://self-sown.com/contact |
-| Marketing URL | https://self-sown.com |
-| Copyright | 2026 Self-sown |
-| Keywords | `farm,food,marketplace,farmer,produce,meat,eggs,honey,pos,tap to pay,local,sell` |
-| Price | Free (base territory US) |
-| Age rating | 4+ (messaging, social media and user-generated content only) |
+| Surface            | Value                                                                            |
+| ------------------ | -------------------------------------------------------------------------------- |
+| App name           | Self-sown                                                                        |
+| Subtitle           | Local food marketplace & POS                                                     |
+| Privacy policy URL | https://self-sown.com/privacy                                                    |
+| Primary category   | Food & Drink (`FOOD_AND_DRINK`)                                                  |
+| Content rights     | Uses third-party content (`USES_THIRD_PARTY_CONTENT`)                            |
+| Support URL        | https://self-sown.com/contact                                                    |
+| Marketing URL      | https://self-sown.com                                                            |
+| Copyright          | 2026 Self-sown                                                                   |
+| Keywords           | `farm,food,marketplace,farmer,produce,meat,eggs,honey,pos,tap to pay,local,sell` |
+| Price              | Free (base territory US)                                                         |
+| Age rating         | 4+ (messaging, social media and user-generated content only)                     |
 
 ### Description
 
 > Self-sown is a marketplace and point-of-sale app for local food producers and artisan makers. Sell farm-fresh food - produce, meat, eggs, dairy, baked goods, honey, and preserves - directly to buyers, and take in-person card payments with Tap to Pay on iPhone.
 >
 > SELL
+>
 > - Create rich product listings with photos, pricing, and shipping options.
 > - Take payments your way: Tap to Pay on iPhone for contactless cards and wallets, Lightning, Cashu ecash, cards (Stripe or Square), or cash.
 > - Manage orders, inventory, and fulfillment in one place.
@@ -60,11 +61,13 @@ It authenticates with the same ES256 key as `provision-ios-credentials.mjs` and
 > - Get paid directly - payouts settle to your connected Stripe or Square account.
 >
 > SHOP
+>
 > - Browse a live marketplace of local producers.
 > - Buy with Bitcoin (Lightning, Cashu), card, or cash, with guest checkout supported.
 > - Track orders and message sellers directly, end to end encrypted.
 >
 > CONTACT & NOTIFICATIONS
+>
 > - Sellers provide shipping-origin contact details, including a name, address, phone number, and email. Buyers may provide an email and shipping address for receipts and order fulfillment.
 > - If sellers enable order alerts, the app collects a device push token and a random installation ID to deliver push notifications.
 >

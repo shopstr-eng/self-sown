@@ -47,7 +47,7 @@ jest.mock("@/utils/www-tls-probe", () => ({
 // (this environment exports a real REPLIT_DEPLOYMENT_HOST).
 const ORIGINAL_DEPLOYMENT_HOST = process.env.REPLIT_DEPLOYMENT_HOST;
 process.env.REPLIT_DEPLOYMENT_HOST = "self-sown.com";
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+
 const lifecycle = require("@/utils/custom-domain-lifecycle");
 if (ORIGINAL_DEPLOYMENT_HOST === undefined)
   delete process.env.REPLIT_DEPLOYMENT_HOST;
@@ -293,11 +293,7 @@ describe("transitionCustomDomainState", () => {
         )
       ).toEqual({ verified: true, tlsStatus: "active" });
     }
-    for (const tlsStatus of [
-      "pending_dns",
-      "active",
-      "failed",
-    ] as const) {
+    for (const tlsStatus of ["pending_dns", "active", "failed"] as const) {
       expect(
         transitionCustomDomainState(
           { verified: true, tlsStatus },

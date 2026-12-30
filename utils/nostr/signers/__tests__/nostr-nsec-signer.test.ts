@@ -122,7 +122,6 @@ describe("NostrNSecSigner", () => {
       expect(inst.passphrase).toBeUndefined();
       expect(inst.toJSON()).toEqual(signerData);
       expect(inst.toJSON()).not.toHaveProperty("passphrase");
-
     });
   });
 
@@ -212,22 +211,37 @@ describe("NostrNSecSigner", () => {
     beforeEach(() => sessionStorage.clear());
 
     it("keeps OAuth unlocks memory-only, including after serializing and reloading", async () => {
-      sessionStorage.setItem("remembered-passphrase:default", "old-public-oauth-phrase");
-      const signer = new NostrNSecSigner({
-        encryptedPrivKey: "cipher", memoryOnlyUnlock: true,
-      }, mockCH);
+      sessionStorage.setItem(
+        "remembered-passphrase:default",
+        "old-public-oauth-phrase"
+      );
+      const signer = new NostrNSecSigner(
+        {
+          encryptedPrivKey: "cipher",
+          memoryOnlyUnlock: true,
+        },
+        mockCH
+      );
       await signer._getPrivKey();
-      expect(sessionStorage.getItem("remembered-passphrase:default")).toBeNull();
+      expect(
+        sessionStorage.getItem("remembered-passphrase:default")
+      ).toBeNull();
       expect(signer.toJSON()).toMatchObject({ memoryOnlyUnlock: true });
       expect(JSON.stringify(signer.toJSON())).not.toContain("passX");
       const calls = mockCH.mock.calls.length;
       const restored = NostrNSecSigner.fromJSON(signer.toJSON(), mockCH)!;
       await restored._getPrivKey();
       expect(mockCH.mock.calls.length).toBe(calls + 1);
-      expect(sessionStorage.getItem("remembered-passphrase:default")).toBeNull();
+      expect(
+        sessionStorage.getItem("remembered-passphrase:default")
+      ).toBeNull();
       expect(mockCH).toHaveBeenLastCalledWith(
-        "passphrase", "Enter passphrase", expect.any(Function),
-        expect.anything(), undefined, { memoryOnlyRemember: true }
+        "passphrase",
+        "Enter passphrase",
+        expect.any(Function),
+        expect.anything(),
+        undefined,
+        { memoryOnlyRemember: true }
       );
     });
 

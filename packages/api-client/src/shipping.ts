@@ -118,7 +118,9 @@ export type SellerShippingAuthorization =
     }
   | {
       authorizationHeader?: never;
-      authorize: (request: SellerShippingAuthorizationRequest) => string | Promise<string>;
+      authorize: (
+        request: SellerShippingAuthorizationRequest
+      ) => string | Promise<string>;
     };
 
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;

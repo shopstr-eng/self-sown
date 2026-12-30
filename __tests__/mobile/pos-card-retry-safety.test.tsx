@@ -65,12 +65,16 @@ jest.mock("expo-router", () => ({ useRouter: () => mockRouter }), {
   virtual: true,
 });
 
-jest.mock("expo-router/react-navigation", () => ({
-  useNavigation: () => ({ setOptions: jest.fn(), dispatch: jest.fn() }),
-  usePreventRemove: jest.fn(),
-  // These scenarios never leave the card screen: always focused.
-  useIsFocused: () => true,
-}), { virtual: true });
+jest.mock(
+  "expo-router/react-navigation",
+  () => ({
+    useNavigation: () => ({ setOptions: jest.fn(), dispatch: jest.fn() }),
+    usePreventRemove: jest.fn(),
+    // These scenarios never leave the card screen: always focused.
+    useIsFocused: () => true,
+  }),
+  { virtual: true }
+);
 
 // Deterministic cart totals — the arithmetic itself is covered by the domain
 // package's own tests.

@@ -139,7 +139,9 @@ export default function PassphraseChallengeModal({
               className="ss-toggle accent-primary-yellow h-5 w-5 cursor-pointer rounded border-2 border-black"
             />
             <label className="cursor-pointer text-sm font-semibold text-black">
-              {memoryOnlyRemember ? "Keep unlocked until this page closes" : "Remember passphrase for this session"}
+              {memoryOnlyRemember
+                ? "Keep unlocked until this page closes"
+                : "Remember passphrase for this session"}
             </label>
           </div>
           {error && (

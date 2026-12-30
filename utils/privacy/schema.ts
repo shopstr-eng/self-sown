@@ -1,9 +1,16 @@
 import type { PoolClient } from "pg";
 
 export const PRIVACY_EVENT_TABLES = [
-  "product_events", "long_form_events", "review_events", "report_events",
-  "comment_events", "message_events", "profile_events", "wallet_events",
-  "community_events", "config_events",
+  "product_events",
+  "long_form_events",
+  "review_events",
+  "report_events",
+  "comment_events",
+  "message_events",
+  "profile_events",
+  "wallet_events",
+  "community_events",
+  "config_events",
 ] as const;
 
 export async function ensurePrivacySchema(db: Pick<PoolClient, "query">) {
@@ -57,17 +64,41 @@ export async function ensurePrivacySchema(db: Pick<PoolClient, "query">) {
 }
 
 /** Must run inside the cache transaction, before replacement DELETEs or stock writes. */
-export async function filterSuppressedCacheEvents<T extends {
-  id: string; pubkey: string; kind: number; created_at: number; tags: string[][];
-}>(db: Pick<PoolClient, "query">, events: T[]): Promise<T[]> {
+export async function filterSuppressedCacheEvents<
+  T extends {
+    id: string;
+    pubkey: string;
+    kind: number;
+    created_at: number;
+    tags: string[][];
+  },
+>(db: Pick<PoolClient, "query">, events: T[]): Promise<T[]> {
   if (!events.length) return [];
-  const minimal = events.map(event => ({
-    id: event.id, pubkey: event.pubkey, kind: event.kind, created_at: event.created_at,
-    tags: event.kind === 1059 ? event.tags.filter(tag => tag[0] === "p" && /^[a-f0-9]{64}$/.test(tag[1] ?? "")).map(tag => ["p", tag[1]]) : [],
+  const minimal = events.map((event) => ({
+    id: event.id,
+    pubkey: event.pubkey,
+    kind: event.kind,
+    created_at: event.created_at,
+    tags:
+      event.kind === 1059
+        ? event.tags
+            .filter(
+              (tag) => tag[0] === "p" && /^[a-f0-9]{64}$/.test(tag[1] ?? "")
+            )
+            .map((tag) => ["p", tag[1]])
+        : [],
   }));
-  const owners = [...new Set(minimal.flatMap(event => [event.pubkey, ...event.tags.map(tag => tag[1]!)]))];
+  const owners = [
+    ...new Set(
+      minimal.flatMap((event) => [
+        event.pubkey,
+        ...event.tags.map((tag) => tag[1]!),
+      ])
+    ),
+  ];
   await db.query("SELECT privacy_lock_cache_owners($1::text[])", [owners]);
-  const suppressed = await db.query(`
+  const suppressed = await db.query(
+    `
     WITH events AS (
       SELECT * FROM jsonb_to_recordset($1::jsonb)
         AS e(id text,pubkey text,kind integer,created_at bigint,tags jsonb)
@@ -81,7 +112,9 @@ export async function filterSuppressedCacheEvents<T extends {
       EXISTS(SELECT 1 FROM privacy_event_suppressions s
         WHERE s.owner_pubkey=o.owner AND s.kind=o.kind AND o.created_at<=s.through_time)
       OR EXISTS(SELECT 1 FROM privacy_deleted_events d
-        WHERE d.owner_pubkey=o.owner AND d.event_id=o.id)`, [JSON.stringify(minimal)]);
+        WHERE d.owner_pubkey=o.owner AND d.event_id=o.id)`,
+    [JSON.stringify(minimal)]
+  );
   const ids = new Set(suppressed.rows.map((row: { id: string }) => row.id));
-  return events.filter(event => !ids.has(event.id));
+  return events.filter((event) => !ids.has(event.id));
 }

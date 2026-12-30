@@ -6,16 +6,16 @@ The mobile entry point initializes Expo, installs the connection policy, then
 loads the router and app/SDK consumers. Its development exception uses Metro's
 `__DEV__ === true`, not a remotely supplied setting or app-variant string.
 
-| Path | Enforcement |
-| --- | --- |
-| Self-sown API, auth, orders, shipping, notifications, AI, price requests | Public HTTPS API configuration plus guarded global fetch |
-| Cashu mint metadata, quotes and proofs | Settings validation, mint-wallet consumption check, guarded SDK fetch, guarded SDK WebSockets |
-| Nostr reads, publication, NIP-65 and persisted session relays | Guarded global WebSocket constructor; settings/publish validation |
-| NWC imports, saved wallet connections and direct wallet operations | Every relay must pass URL validation, at import/save and before connection; a mixed secure/insecure list is rejected, not partially filtered |
-| Nostr bunker | Existing shared signer requires WSS and accepts only HTTPS auth pages; its sockets also pass the global guard |
-| Blossom probes and uploads | HTTPS settings/publish checks and guarded fetch, including shared-package upload calls |
-| Local photo reads | `file:`, `content:`, `data:` and `blob:` fetches remain local and use the original transport; this exception does not permit HTTP |
-| Native image/media loads and native SDK HTTP clients | Android network-security policy and iOS App Transport Security, in addition to applicable app checks |
+| Path                                                                     | Enforcement                                                                                                                                  |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Self-sown API, auth, orders, shipping, notifications, AI, price requests | Public HTTPS API configuration plus guarded global fetch                                                                                     |
+| Cashu mint metadata, quotes and proofs                                   | Settings validation, mint-wallet consumption check, guarded SDK fetch, guarded SDK WebSockets                                                |
+| Nostr reads, publication, NIP-65 and persisted session relays            | Guarded global WebSocket constructor; settings/publish validation                                                                            |
+| NWC imports, saved wallet connections and direct wallet operations       | Every relay must pass URL validation, at import/save and before connection; a mixed secure/insecure list is rejected, not partially filtered |
+| Nostr bunker                                                             | Existing shared signer requires WSS and accepts only HTTPS auth pages; its sockets also pass the global guard                                |
+| Blossom probes and uploads                                               | HTTPS settings/publish checks and guarded fetch, including shared-package upload calls                                                       |
+| Local photo reads                                                        | `file:`, `content:`, `data:` and `blob:` fetches remain local and use the original transport; this exception does not permit HTTP            |
+| Native image/media loads and native SDK HTTP clients                     | Android network-security policy and iOS App Transport Security, in addition to applicable app checks                                         |
 
 The guard rejects HTTP/WS, malformed or ambiguous URLs, and embedded URL
 credentials before connecting. It does not silently upgrade a mint/relay/media

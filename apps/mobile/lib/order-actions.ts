@@ -304,12 +304,13 @@ export function createSellerOrderActionCoordinator(
     if (!progress.serverPersisted) {
       try {
         const body = serializeStatusBody(transition);
-        const authorizationHeader = await dependencies.createAuthorizationHeader({
-          session: input.session,
-          url: `${dependencies.apiBaseUrl.replace(/\/+$/, "")}/api/db/update-order-status`,
-          method: "POST",
-          body,
-        });
+        const authorizationHeader =
+          await dependencies.createAuthorizationHeader({
+            session: input.session,
+            url: `${dependencies.apiBaseUrl.replace(/\/+$/, "")}/api/db/update-order-status`,
+            method: "POST",
+            body,
+          });
         const response = await dependencies.persistStatus({
           orderId: progress.orderId,
           sellerPubkey: transition.sellerPubkey,
@@ -441,12 +442,13 @@ export function retryPendingSellerOrderNotifications(
             transitionId: entry.transitionId,
           };
           const body = serializeStatusBody(transition);
-          const authorizationHeader = await dependencies.createAuthorizationHeader({
-            session,
-            url: `${dependencies.apiBaseUrl.replace(/\/+$/, "")}/api/db/update-order-status`,
-            method: "POST",
-            body,
-          });
+          const authorizationHeader =
+            await dependencies.createAuthorizationHeader({
+              session,
+              url: `${dependencies.apiBaseUrl.replace(/\/+$/, "")}/api/db/update-order-status`,
+              method: "POST",
+              body,
+            });
           const response = await dependencies.persistStatus({
             orderId: entry.orderId,
             sellerPubkey: entry.sellerPubkey,

@@ -93,7 +93,15 @@ describe("claimCheckoutSessionRetry key isolation", () => {
 describe("checkout transition fencing", () => {
   it("rejects stale status writes, terminal regressions, and writes into an active retry", async () => {
     mockQuery.mockResolvedValue({ rows: [] });
-    await expect(updateCheckoutSessionStatus("id", "complete_in_progress", [], null, "incomplete")).resolves.toBeNull();
+    await expect(
+      updateCheckoutSessionStatus(
+        "id",
+        "complete_in_progress",
+        [],
+        null,
+        "incomplete"
+      )
+    ).resolves.toBeNull();
     const [sql, params] = mockQuery.mock.calls[0];
     expect(sql).toContain("status = $5");
     expect(sql).toContain("retry_in_progress = FALSE");
@@ -104,11 +112,22 @@ describe("checkout transition fencing", () => {
   it("only the claimed retry may settle success, pre-order failure or an ambiguous outcome", async () => {
     mockQuery.mockResolvedValue({ rows: [] });
     await resolveCheckoutSessionRetry("id", {
-      status: "ready_for_complete", messages: [], payment: null, quote: null,
-      mcpOrderId: "order", amountTotal: 1, currency: "usd", paymentMethod: "stripe",
+      status: "ready_for_complete",
+      messages: [],
+      payment: null,
+      quote: null,
+      mcpOrderId: "order",
+      amountTotal: 1,
+      currency: "usd",
+      paymentMethod: "stripe",
     });
     await failCheckoutSessionRetry("id", [], "failed", "test", "stripe");
-    await rescueCheckoutSessionRetry("id", { mcpOrderId: null, messages: [], error: "unknown", code: "unknown" });
+    await rescueCheckoutSessionRetry("id", {
+      mcpOrderId: null,
+      messages: [],
+      error: "unknown",
+      code: "unknown",
+    });
     for (const [sql] of mockQuery.mock.calls) {
       expect(sql).toMatch(/WHERE[\s\S]+retry_in_progress = TRUE/);
       expect(sql).toContain("retry_in_progress = FALSE");

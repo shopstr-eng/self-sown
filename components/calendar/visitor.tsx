@@ -336,19 +336,11 @@ export function Visitor({
                     Self-sown. Message frequency varies. Msg & data rates may
                     apply. Reply STOP to opt out, HELP for help. Consent is not
                     a condition of purchase. See our{" "}
-                    <a
-                      href="/terms"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
+                    <a href="/terms" target="_blank" rel="noreferrer">
                       Terms
                     </a>{" "}
                     and{" "}
-                    <a
-                      href="/privacy"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
+                    <a href="/privacy" target="_blank" rel="noreferrer">
                       Privacy Policy
                     </a>
                     .
