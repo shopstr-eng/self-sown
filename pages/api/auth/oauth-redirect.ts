@@ -14,8 +14,11 @@ export default async function handler(
     return res.status(400).json({ error: "Invalid provider" });
   }
   const mobileChallenge = req.query.mobile_challenge;
-  if (mobileChallenge !== undefined &&
-      (typeof mobileChallenge !== "string" || !/^[a-f0-9]{64}$/.test(mobileChallenge))) {
+  if (
+    mobileChallenge !== undefined &&
+    (typeof mobileChallenge !== "string" ||
+      !/^[a-f0-9]{64}$/.test(mobileChallenge))
+  ) {
     return res.status(400).json({ error: "Invalid mobile challenge" });
   }
 

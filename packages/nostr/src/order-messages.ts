@@ -678,7 +678,9 @@ export async function unwrapSellerOrderGiftWrap(
   let sealRecord: Record<string, unknown> | null = null;
   try {
     const sealPlaintext = await sellerDecrypt(
-      input.session, input.giftWrap.pubkey, input.giftWrap.content
+      input.session,
+      input.giftWrap.pubkey,
+      input.giftWrap.content
     );
     sealRecord = parseJsonRecord(sealPlaintext);
   } catch {
@@ -701,7 +703,9 @@ export async function unwrapSellerOrderGiftWrap(
   let rumor: SellerOrderEvent | null = null;
   try {
     const rumorPlaintext = await sellerDecrypt(
-      input.session, sealRecord.pubkey, sealRecord.content
+      input.session,
+      sealRecord.pubkey,
+      sealRecord.content
     );
     rumor = parseRumor(parseJsonRecord(rumorPlaintext));
   } catch {
@@ -779,63 +783,113 @@ export async function unwrapSellerOrderGiftWraps(
   return { events, rejected };
 }
 
-export async function createSellerMessagesListProofAsync(session: SellerSession): Promise<Event> {
-  if (session.authMethod !== "bunker") return createSellerMessagesListProof(session);
+export async function createSellerMessagesListProofAsync(
+  session: SellerSession
+): Promise<Event> {
+  if (session.authMethod !== "bunker")
+    return createSellerMessagesListProof(session);
   return signSellerEvent(session, {
-    kind: 27235, created_at: Math.floor(Date.now() / 1000), content: "",
-    tags: [["action", "list_messages"], ["method", "GET"],
-      ["path", "/api/db/fetch-messages"], ["pubkey", session.pubkey]],
+    kind: 27235,
+    created_at: Math.floor(Date.now() / 1000),
+    content: "",
+    tags: [
+      ["action", "list_messages"],
+      ["method", "GET"],
+      ["path", "/api/db/fetch-messages"],
+      ["pubkey", session.pubkey],
+    ],
   });
 }
 
 export async function createNip98AuthorizationHeaderAsync(
   input: CreateNip98AuthorizationHeaderInput
 ): Promise<string> {
-  if (input.session.authMethod !== "bunker") return createNip98AuthorizationHeader(input);
+  if (input.session.authMethod !== "bunker")
+    return createNip98AuthorizationHeader(input);
   const url = new URL(input.url);
-  if (input.url.length > 2048 || !["https:", "http:"].includes(url.protocol) ||
-      url.username || url.password || url.hash ||
-      (input.body !== undefined && input.body.length > MAX_NIP98_BODY_LENGTH)) {
-    throw new SellerOrderNostrError("Cannot create authorization for an invalid request.");
+  if (
+    input.url.length > 2048 ||
+    !["https:", "http:"].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    (input.body !== undefined && input.body.length > MAX_NIP98_BODY_LENGTH)
+  ) {
+    throw new SellerOrderNostrError(
+      "Cannot create authorization for an invalid request."
+    );
   }
   const event = await signSellerEvent(input.session, {
-    kind: 27235, created_at: Math.floor(Date.now() / 1000), content: "",
-    tags: [["u", input.url], ["method", input.method.toUpperCase()],
-      ...(input.body !== undefined ? [["payload", sha256Hex(input.body)]] : [])],
+    kind: 27235,
+    created_at: Math.floor(Date.now() / 1000),
+    content: "",
+    tags: [
+      ["u", input.url],
+      ["method", input.method.toUpperCase()],
+      ...(input.body !== undefined ? [["payload", sha256Hex(input.body)]] : []),
+    ],
   });
   return `Nostr ${encodeBase64Utf8(JSON.stringify(event))}`;
 }
 
 async function remoteGiftWrap(
-  session: SellerSession, recipient: string, tags: string[][], content: string
+  session: SellerSession,
+  recipient: string,
+  tags: string[][],
+  content: string
 ): Promise<Event> {
-  const template = { pubkey: session.pubkey, kind: 14,
-    created_at: Math.floor(Date.now() / 1000), tags, content };
+  const template = {
+    pubkey: session.pubkey,
+    kind: 14,
+    created_at: Math.floor(Date.now() / 1000),
+    tags,
+    content,
+  };
   const rumor = { ...template, id: getEventHash(template as Event) };
   const seal = await signSellerEvent(session, {
-    kind: 13, created_at: getRandomizedTimestamp(), tags: [],
-    content: await sellerEncrypt(session, recipient, JSON.stringify(rumor), "nip44"),
+    kind: 13,
+    created_at: getRandomizedTimestamp(),
+    tags: [],
+    content: await sellerEncrypt(
+      session,
+      recipient,
+      JSON.stringify(rumor),
+      "nip44"
+    ),
   });
   const outerKey = generateSecretKey();
-  return finalizeEvent({
-    kind: 1059, created_at: getRandomizedTimestamp(), tags: [["p", recipient]],
-    content: nip44.encrypt(JSON.stringify(seal), nip44.getConversationKey(outerKey, recipient)),
-  }, outerKey);
+  return finalizeEvent(
+    {
+      kind: 1059,
+      created_at: getRandomizedTimestamp(),
+      tags: [["p", recipient]],
+      content: nip44.encrypt(
+        JSON.stringify(seal),
+        nip44.getConversationKey(outerKey, recipient)
+      ),
+    },
+    outerKey
+  );
 }
 
 export async function createSellerPosOrderGiftWrapAsync(
   input: CreateSellerPosOrderGiftWrapInput
 ): Promise<Event> {
-  if (input.session.authMethod !== "bunker") return createSellerPosOrderGiftWrap(input);
-  if (!ORDER_ID.test(input.orderId) ||
-      !parseSellerProductAddress(input.line.item.address, input.session.pubkey) ||
-      !Number.isFinite(input.pricing.total) || input.pricing.total < 0 ||
-      (input.buyerEmail !== undefined && input.buyerEmail.length > 254) ||
-      (input.note !== undefined && input.note.length > 512)) {
+  if (input.session.authMethod !== "bunker")
+    return createSellerPosOrderGiftWrap(input);
+  if (
+    !ORDER_ID.test(input.orderId) ||
+    !parseSellerProductAddress(input.line.item.address, input.session.pubkey) ||
+    !Number.isFinite(input.pricing.total) ||
+    input.pricing.total < 0 ||
+    (input.buyerEmail !== undefined && input.buyerEmail.length > 254) ||
+    (input.note !== undefined && input.note.length > 512)
+  ) {
     throw new SellerOrderNostrError("Cannot create the PoS sale record.");
   }
   const { tags, content } = buildPosOrderRumorParts({
-    ...input, sellerPubkey: input.session.pubkey,
+    ...input,
+    sellerPubkey: input.session.pubkey,
   });
   return remoteGiftWrap(input.session, input.session.pubkey, tags, content);
 }
@@ -843,20 +897,36 @@ export async function createSellerPosOrderGiftWrapAsync(
 export async function createSellerOrderStatusGiftWrapAsync(
   input: CreateSellerOrderStatusGiftWrapInput
 ): Promise<Event> {
-  if (input.session.authMethod !== "bunker") return createSellerOrderStatusGiftWrap(input);
+  if (input.session.authMethod !== "bunker")
+    return createSellerOrderStatusGiftWrap(input);
   const validation = validateSellerShippingUpdate(input.shipping ?? {});
   const details = STATUS_MESSAGE_DETAILS[input.status];
-  if (!details || !HEX_64.test(input.buyerPubkey) || input.buyerPubkey === input.session.pubkey ||
-      !ORDER_ID.test(input.orderId) || !parseSellerProductAddress(input.productAddress, input.session.pubkey) ||
-      Object.keys(validation.errors).length) {
-    throw new SellerOrderNostrError("Cannot create the seller order status update.");
+  if (
+    !details ||
+    !HEX_64.test(input.buyerPubkey) ||
+    input.buyerPubkey === input.session.pubkey ||
+    !ORDER_ID.test(input.orderId) ||
+    !parseSellerProductAddress(input.productAddress, input.session.pubkey) ||
+    Object.keys(validation.errors).length
+  ) {
+    throw new SellerOrderNostrError(
+      "Cannot create the seller order status update."
+    );
   }
   const shipping = validation.value;
-  return remoteGiftWrap(input.session, input.buyerPubkey, [
-    ["p", input.buyerPubkey], ["subject", details.subject], ["order", input.orderId],
-    ["item", input.productAddress, "1"], ["status", input.status],
-    ...(shipping.carrier ? [["carrier", shipping.carrier]] : []),
-    ...(shipping.tracking ? [["tracking", shipping.tracking]] : []),
-    ...(shipping.eta !== undefined ? [["eta", String(shipping.eta)]] : []),
-  ], details.content);
+  return remoteGiftWrap(
+    input.session,
+    input.buyerPubkey,
+    [
+      ["p", input.buyerPubkey],
+      ["subject", details.subject],
+      ["order", input.orderId],
+      ["item", input.productAddress, "1"],
+      ["status", input.status],
+      ...(shipping.carrier ? [["carrier", shipping.carrier]] : []),
+      ...(shipping.tracking ? [["tracking", shipping.tracking]] : []),
+      ...(shipping.eta !== undefined ? [["eta", String(shipping.eta)]] : []),
+    ],
+    details.content
+  );
 }

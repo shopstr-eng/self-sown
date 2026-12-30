@@ -2,6 +2,7 @@
 name: Public calendar vs private reservations
 description: NIP-52 recurrence and guest consent boundaries for every calendar client
 ---
+
 Treat intent to attend publicly and a private reservation as separate decisions. Require explicit consent to publish an RSVP. Never turn a private booking into an RSVP, even for a signed-in buyer.
 
 **Why:** NIP-52 does not define slot capacity or recurrence. A public relay cannot enforce private scheduling or retract copies of contact details. Sellers should not need an always-online signing key just to keep accepting guests.

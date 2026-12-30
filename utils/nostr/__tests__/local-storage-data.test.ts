@@ -202,6 +202,8 @@ describe("LogOut", () => {
     expect(localStorage.getItem("history")).toBe("wallet-history");
     expect(localStorage.getItem("relays")).toBe('["wss://relay.example"]');
     expect(sessionStorage.getItem("remembered-passphrase:owner-a")).toBeNull();
-    expect(sessionStorage.getItem("nwcString")).toBe("nostr+walletconnect://secret");
+    expect(sessionStorage.getItem("nwcString")).toBe(
+      "nostr+walletconnect://secret"
+    );
   });
 });

@@ -338,6 +338,70 @@ describe("settleProManualInvoiceAtomic — non-lifetime branch (real Postgres)",
   );
 
   maybeItTc(
+    "stamps coverage_start at a Jan 30 period end even though adding one month clamps to Feb 28",
+    async () => {
+      await withProMembershipDb(async ({ db, pro }) => {
+        await waitForTables(db, ["pro_memberships", "pro_manual_invoices"]);
+
+        const pubkey = "month-end-stack-pubkey";
+        const invoiceId = "month-end-invoice-1";
+
+        // Seed a live term that ends on a day February cannot represent.
+        // Postgres evaluates Jan 30 + 1 month as Feb 28, and Feb 28 - 1 month
+        // as Jan 28, so deriving coverage_start by subtracting one month from
+        // the new period end lands two days before the real stacking base.
+        const pool = db.getDbPool();
+        await pool.query(
+          `INSERT INTO pro_memberships
+             (pubkey, billing_method, term, status, current_period_end,
+              grace_until, readonly_until, cancel_at_period_end)
+           VALUES ($1, 'manual', 'monthly', 'active',
+                   '2027-01-30 12:00:00'::timestamp,
+                   '2027-01-30 12:00:00'::timestamp + interval '7 days',
+                   '2027-01-30 12:00:00'::timestamp + interval '37 days',
+                   FALSE)`,
+          [pubkey]
+        );
+        const seeded = await pool.query<{
+          current_period_end: Date | string;
+          expected_end: Date | string;
+        }>(
+          `SELECT current_period_end,
+                  current_period_end + interval '1 month' AS expected_end
+             FROM pro_memberships
+            WHERE pubkey = $1`,
+          [pubkey]
+        );
+        const priorPeriodEnd = ms(seeded.rows[0]!.current_period_end);
+        const expectedEnd = ms(seeded.rows[0]!.expected_end);
+
+        await pro.createProManualInvoice({
+          invoiceId,
+          pubkey,
+          term: "monthly",
+          method: "bitcoin",
+          amountUsdCents: 1500,
+          amountSats: 25000,
+          dueAt: new Date(Date.now() + 7 * DAY_MS),
+        });
+        const settled = await pro.settleProManualInvoiceAtomic({ invoiceId });
+        expect(settled.outcome).toBe("settled");
+
+        const invoice = await pro.getProManualInvoice(invoiceId);
+        expect(invoice!.coverage_start).not.toBeNull();
+        expect(invoice!.coverage_end).not.toBeNull();
+        expect(ms(invoice!.coverage_start)).toBe(priorPeriodEnd);
+
+        const membership = await pro.getProMembership(pubkey);
+        expect(ms(membership!.current_period_end)).toBe(
+          ms(invoice!.coverage_end)
+        );
+        expect(ms(invoice!.coverage_end)).toBe(expectedEnd);
+      });
+    }
+  );
+
+  maybeItTc(
     "two renewals settled CONCURRENTLY both stack — final period end is base + exactly two terms, neither dropped nor double-counted, with distinct contiguous coverage windows",
     async () => {
       await withProMembershipDb(async ({ db, pro }) => {

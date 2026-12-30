@@ -10,13 +10,13 @@ flow. A public key or email address alone is never sufficient.
 
 The user previews and signs one immutable request:
 
-| Category | Automatic hosted deletion |
-| --- | --- |
-| Content | Owned cached profiles/storefronts, listings, blog posts, comments, reviews/reports, communities; scheduled blog posts; inventory and inventory history |
-| Messages | Owned or recipient-addressed cached gift wraps and own seller order-conversation state; unnecessary buyer PII in completed/canceled MCP orders and canceled subscriptions |
-| Contacts | Own notification email, captured audience, email flows; own recipient enrollments and their execution/engagement records |
-| Analytics | Own flow clicks/opens/conversions, affiliate click analytics, seller/buyer cart reports |
-| Preferences | Relay/media configuration events, shop slug/domain/sender settings, local processor/shipping OAuth credentials, shipping defaults/parcel templates, discounts |
+| Category    | Automatic hosted deletion                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Content     | Owned cached profiles/storefronts, listings, blog posts, comments, reviews/reports, communities; scheduled blog posts; inventory and inventory history                    |
+| Messages    | Owned or recipient-addressed cached gift wraps and own seller order-conversation state; unnecessary buyer PII in completed/canceled MCP orders and canceled subscriptions |
+| Contacts    | Own notification email, captured audience, email flows; own recipient enrollments and their execution/engagement records                                                  |
+| Analytics   | Own flow clicks/opens/conversions, affiliate click analytics, seller/buyer cart reports                                                                                   |
+| Preferences | Relay/media configuration events, shop slug/domain/sender settings, local processor/shipping OAuth credentials, shipping defaults/parcel templates, discounts             |
 
 Account mode includes every supported category, removes email/OAuth and recovery
 credentials and pending OAuth handoffs, disables MCP keys and removes their stored

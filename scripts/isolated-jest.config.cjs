@@ -5,10 +5,13 @@ module.exports = async () => ({
   ...(await original()),
   rootDir: require("node:path").resolve(__dirname, ".."),
   transform: {
-    "^.+\\.(js|jsx|ts|tsx|mjs)$": ["babel-jest", {
-      excludeJestPreset: true,
-      presets: ["next/babel"],
-      plugins: [require.resolve("./isolated-jest-hoist.cjs")],
-    }],
+    "^.+\\.(js|jsx|ts|tsx|mjs)$": [
+      "babel-jest",
+      {
+        excludeJestPreset: true,
+        presets: ["next/babel"],
+        plugins: [require.resolve("./isolated-jest-hoist.cjs")],
+      },
+    ],
   },
 });

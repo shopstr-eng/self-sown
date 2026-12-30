@@ -91,7 +91,11 @@ export async function listDiscountCodes(
     `${getApiBaseUrl()}${DISCOUNT_CODES_PATH}?pubkey=${session.pubkey}`,
     {
       headers: {
-        [SIGNED_EVENT_HEADER]: await signProof(session, "list_discount_codes", "GET"),
+        [SIGNED_EVENT_HEADER]: await signProof(
+          session,
+          "list_discount_codes",
+          "GET"
+        ),
       },
     }
   );
@@ -158,7 +162,7 @@ export async function deleteDiscountCode(
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-        [SIGNED_EVENT_HEADER]: await signProof(
+      [SIGNED_EVENT_HEADER]: await signProof(
         session,
         "delete_discount_code",
         "DELETE",

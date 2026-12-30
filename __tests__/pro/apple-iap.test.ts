@@ -177,7 +177,9 @@ describe("syncAppleMembership", () => {
   });
 
   it("does not re-grant an existing lifetime row", async () => {
-    (db.getProMembership as jest.Mock).mockResolvedValueOnce({ lifetime: true });
+    (db.getProMembership as jest.Mock).mockResolvedValueOnce({
+      lifetime: true,
+    });
     mockCustomer(
       [],
       [{ product_id: REVENUECAT_PRODUCTS.lifetime.id, status: "owned" }]
