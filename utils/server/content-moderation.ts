@@ -42,15 +42,25 @@ export type ModerationDecisionOutcome = "allowed" | "rejected" | "failed";
 
 /** Durable decision store (registered by the database layer). */
 export type ModerationDecisionStore = {
-  loadDecisions(keys: string[], policyVersion: string): Promise<Map<string, StoredModerationDecision>>;
+  loadDecisions(
+    keys: string[],
+    policyVersion: string
+  ): Promise<Map<string, StoredModerationDecision>>;
   /**
    * "failed" must never overwrite a stored allowed/rejected answer; it only
    * postpones that row's next re-check.
    */
-  saveDecision(key: string, policyVersion: string, outcome: ModerationDecisionOutcome, recheckAt: number): Promise<void>;
+  saveDecision(
+    key: string,
+    policyVersion: string,
+    outcome: ModerationDecisionOutcome,
+    recheckAt: number
+  ): Promise<void>;
 };
 let store: ModerationDecisionStore | null = null;
-export function setModerationDecisionStore(next: ModerationDecisionStore | null): void {
+export function setModerationDecisionStore(
+  next: ModerationDecisionStore | null
+): void {
   store = next;
 }
 
@@ -114,7 +124,9 @@ function releaseSlot(): void {
   else active--;
 }
 
-async function loadStoredDecisions(keys: string[]): Promise<Map<string, StoredModerationDecision>> {
+async function loadStoredDecisions(
+  keys: string[]
+): Promise<Map<string, StoredModerationDecision>> {
   if (!store || !keys.length) return new Map();
   try {
     return await store.loadDecisions(keys, POLICY_VERSION);
@@ -125,10 +137,17 @@ async function loadStoredDecisions(keys: string[]): Promise<Map<string, StoredMo
   }
 }
 
-async function persistDecision(key: string, outcome: ModerationDecisionOutcome): Promise<void> {
+async function persistDecision(
+  key: string,
+  outcome: ModerationDecisionOutcome
+): Promise<void> {
   if (!store) return;
-  const delay = outcome === "allowed" ? RECHECK_ALLOWED_MS
-    : outcome === "rejected" ? RECHECK_REJECTED_MS : RECHECK_FAILED_MS;
+  const delay =
+    outcome === "allowed"
+      ? RECHECK_ALLOWED_MS
+      : outcome === "rejected"
+        ? RECHECK_REJECTED_MS
+        : RECHECK_FAILED_MS;
   try {
     await store.saveDecision(key, POLICY_VERSION, outcome, Date.now() + delay);
   } catch (error) {
@@ -171,7 +190,11 @@ function runAssessment(
   return work;
 }
 
-function useStoredDecision(key: string, stored: StoredModerationDecision, assess: () => Promise<boolean>): boolean {
+function useStoredDecision(
+  key: string,
+  stored: StoredModerationDecision,
+  assess: () => Promise<boolean>
+): boolean {
   remember(key, stored.allowed);
   if (Date.now() >= stored.recheckAt && !pending.has(key)) {
     void runAssessment(key, assess);
@@ -189,10 +212,12 @@ async function cached(
   { retryWithheld = false }: { retryWithheld?: boolean } = {}
 ): Promise<boolean> {
   const remembered = memoryDecision(key);
-  if (remembered === true || (remembered === false && !retryWithheld)) return remembered;
+  if (remembered === true || (remembered === false && !retryWithheld))
+    return remembered;
   if (pending.has(key)) return runAssessment(key, assess, { urgent: true });
   const stored = (await loadStoredDecisions([key])).get(key);
-  if (stored && (stored.allowed || !retryWithheld)) return useStoredDecision(key, stored, assess);
+  if (stored && (stored.allowed || !retryWithheld))
+    return useStoredDecision(key, stored, assess);
   return runAssessment(key, assess, { urgent: true });
 }
 
@@ -208,9 +233,11 @@ async function classify(blocks: unknown[]): Promise<boolean> {
     messages: [{ role: "user", content: blocks }],
   });
   if (result.stop_reason !== "end_turn") return false;
-  const text = result.content?.map((b: { type: string; text?: string }) =>
-    b.type === "text" ? b.text : ""
-  ).join("");
+  const text = result.content
+    ?.map((b: { type: string; text?: string }) =>
+      b.type === "text" ? b.text : ""
+    )
+    .join("");
   const parsed = JSON.parse(text);
   return parsed.decision === "allow" && Object.keys(parsed).length === 1;
 }
@@ -229,23 +256,51 @@ async function mediaBlock(
   if (mime === "application/pdf") {
     if (bytes.length > MAX_CONTENT_BYTES) throw new Error("Media size");
     const document = await PDFDocument.load(bytes);
-    if (document.getPageCount() < 1 || document.getPageCount() > 20) throw new Error("PDF page limit");
-    return { type: "document", source: { type: "base64", media_type: mime, data: bytes.toString("base64") } };
+    if (document.getPageCount() < 1 || document.getPageCount() > 20)
+      throw new Error("PDF page limit");
+    return {
+      type: "document",
+      source: {
+        type: "base64",
+        media_type: mime,
+        data: bytes.toString("base64"),
+      },
+    };
   }
   if (!imageTypes.includes(mime)) {
     throw new Error("Unsupported public media");
   }
   const image = sharp(bytes, { limitInputPixels: 20_000_000, animated: true });
   const metadata = await image.metadata();
-  if ((metadata.pages ?? 1) !== 1) throw new Error("Animated media is not supported");
-  const data = await image.rotate().resize({ width: 1568, height: 1568, fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality: 90 }).toBuffer();
-  return { type: "image", source: { type: "base64", media_type: "image/jpeg", data: data.toString("base64") } };
+  if ((metadata.pages ?? 1) !== 1)
+    throw new Error("Animated media is not supported");
+  const data = await image
+    .rotate()
+    .resize({
+      width: 1568,
+      height: 1568,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .jpeg({ quality: 90 })
+    .toBuffer();
+  return {
+    type: "image",
+    source: {
+      type: "base64",
+      media_type: "image/jpeg",
+      data: data.toString("base64"),
+    },
+  };
 }
 
-export async function assessPublicUpload(bytes: Buffer, mime: string): Promise<boolean> {
-  return cached(`upload:${mime}:${digest(bytes)}`, async () =>
-    classify([await mediaBlock(bytes, mime)]),
+export async function assessPublicUpload(
+  bytes: Buffer,
+  mime: string
+): Promise<boolean> {
+  return cached(
+    `upload:${mime}:${digest(bytes)}`,
+    async () => classify([await mediaBlock(bytes, mime)]),
     { retryWithheld: true }
   );
 }
@@ -266,7 +321,9 @@ async function remoteMedia(url: string): Promise<unknown> {
       headers: { Accept: REMOTE_IMAGE_TYPES.join(",") },
     });
     if (!response.ok || !response.body) throw new Error("Media unavailable");
-    if (Number(response.headers.get("content-length")) > MAX_REMOTE_IMAGE_BYTES) {
+    if (
+      Number(response.headers.get("content-length")) > MAX_REMOTE_IMAGE_BYTES
+    ) {
       await response.body.cancel();
       throw new Error("Media size");
     }
@@ -302,10 +359,15 @@ async function remoteMedia(url: string): Promise<unknown> {
 // (YouTube, Instagram, TikTok, Vimeo, X, ...) are assessed through their URL
 // text like any other link; they are not hosted media.
 export function publicMediaUrls(event: PublicContentEvent): string[] {
-  const serialized = JSON.stringify({ content: event.content, tags: event.tags });
+  const serialized = JSON.stringify({
+    content: event.content,
+    tags: event.tags,
+  });
   if (serialized.length > MAX_TEXT_LENGTH) throw new Error("Content size");
-  if (/<(?:video|audio|iframe|object|embed)\b/i.test(event.content) ||
-      /\.(?:mp4|webm|mov|m3u8|mp3|wav)(?:[?"'\s\\]|$)/i.test(serialized)) {
+  if (
+    /<(?:video|audio|iframe|object|embed)\b/i.test(event.content) ||
+    /\.(?:mp4|webm|mov|m3u8|mp3|wav)(?:[?"'\s\\]|$)/i.test(serialized)
+  ) {
     throw new Error("Unsupported embedded media");
   }
   const urls = new Set<string>();
@@ -316,34 +378,62 @@ export function publicMediaUrls(event: PublicContentEvent): string[] {
     urls.add(value);
   };
   const walk = (value: unknown, key = "") => {
-    if (Array.isArray(value)) { value.forEach((item) => walk(item, key)); return; }
+    if (Array.isArray(value)) {
+      value.forEach((item) => walk(item, key));
+      return;
+    }
     if (value && typeof value === "object") {
       Object.entries(value).forEach(([k, v]) => walk(v, k));
     } else if (typeof value === "string") {
-      if (/^(?:image|images|galleryImages|ogImage|picture|banner|logo|avatar|src|imageUrl|backgroundImage|thumbnail|coverImage)$/i.test(key)) add(value);
-      if (/^(?:video|videoUrl|audio|embedUrl)$/i.test(key) && value) throw new Error("Unsupported media");
-      if (/^embed$/i.test(value) && key === "type") throw new Error("Unsupported embedded content");
+      if (
+        /^(?:image|images|galleryImages|ogImage|picture|banner|logo|avatar|src|imageUrl|backgroundImage|thumbnail|coverImage)$/i.test(
+          key
+        )
+      )
+        add(value);
+      if (/^(?:video|videoUrl|audio|embedUrl)$/i.test(key) && value)
+        throw new Error("Unsupported media");
+      if (/^embed$/i.test(value) && key === "type")
+        throw new Error("Unsupported embedded content");
     }
   };
   if ([0, 30019].includes(event.kind)) walk(JSON.parse(event.content));
   for (const tag of event.tags) {
-    if (["image", "thumb", "picture", "banner", "lab_report"].includes(tag[0] ?? "")) add(tag[1] ?? "");
+    if (
+      ["image", "thumb", "picture", "banner", "lab_report"].includes(
+        tag[0] ?? ""
+      )
+    )
+      add(tag[1] ?? "");
     // Listing variants encode ["variant", optionName, imageUrl]. The URL
     // need not have a filename extension, just like the primary image URL.
     if (tag[0] === "variant" && tag[2]) add(tag[2]);
-    if (tag[0] === "imeta") tag.slice(1).forEach((v) => { if (typeof v === "string" && v.startsWith("url ")) add(v.slice(4)); });
+    if (tag[0] === "imeta")
+      tag.slice(1).forEach((v) => {
+        if (typeof v === "string" && v.startsWith("url ")) add(v.slice(4));
+      });
     if (tag[0] === "page_config" && tag[1]) walk(JSON.parse(tag[1]));
-    if (tag[0] === "content-warning") throw new Error("Author marked sensitive content");
+    if (tag[0] === "content-warning")
+      throw new Error("Author marked sensitive content");
   }
-  for (const match of event.content.matchAll(/!\[[^\]]*\]\(\s*<?([^\s)>]+)>?(?:\s+["'][^"']*["'])?\s*\)|<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)) {
+  for (const match of event.content.matchAll(
+    /!\[[^\]]*\]\(\s*<?([^\s)>]+)>?(?:\s+["'][^"']*["'])?\s*\)|<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi
+  )) {
     add(match[1] ?? match[2] ?? "");
   }
   // Reference-style Markdown and responsive HTML can load additional images
   // not represented by src. Withhold rather than approving an incomplete view.
-  if (/!\[[^\]]*\]\s*\[|!\[[^\]]*\](?!\s*\()|<picture\b|\bsrcset\s*=|<img\b(?![^>]*\bsrc\s*=\s*["'])/i.test(event.content)) {
+  if (
+    /!\[[^\]]*\]\s*\[|!\[[^\]]*\](?!\s*\()|<picture\b|\bsrcset\s*=|<img\b(?![^>]*\bsrc\s*=\s*["'])/i.test(
+      event.content
+    )
+  ) {
     throw new Error("Unsupported image markup");
   }
-  for (const match of serialized.matchAll(/https?:\/\/[^\s"'<>\\]+?\.(?:jpe?g|png|webp|gif|svg|avif)(?:\?[^\s"'<>\\]*)?/gi)) add(match[0]);
+  for (const match of serialized.matchAll(
+    /https?:\/\/[^\s"'<>\\]+?\.(?:jpe?g|png|webp|gif|svg|avif)(?:\?[^\s"'<>\\]*)?/gi
+  ))
+    add(match[0]);
   if (urls.size > MAX_MEDIA) throw new Error("Too many media items");
   return [...urls];
 }
@@ -357,12 +447,26 @@ function preparePublicEvent(event: PublicContentEvent): PreparedEvent {
   // Some older clients published numeric tag values (e.g. a shipping cost of
   // 3 instead of "3"). Those are plain data the classifier reads as JSON, so
   // only non-scalar or non-finite values are withheld unassessed.
-  if (typeof event.content !== "string" || !Array.isArray(event.tags) ||
-      event.tags.some((tag) => !Array.isArray(tag) || tag.some((v: unknown) =>
-        typeof v !== "string" && !(typeof v === "number" && Number.isFinite(v))))) {
+  if (
+    typeof event.content !== "string" ||
+    !Array.isArray(event.tags) ||
+    event.tags.some(
+      (tag) =>
+        !Array.isArray(tag) ||
+        tag.some(
+          (v: unknown) =>
+            typeof v !== "string" &&
+            !(typeof v === "number" && Number.isFinite(v))
+        )
+    )
+  ) {
     return { decided: false };
   }
-  const serialized = JSON.stringify({ kind: event.kind, content: event.content, tags: event.tags });
+  const serialized = JSON.stringify({
+    kind: event.kind,
+    content: event.content,
+    tags: event.tags,
+  });
   if (serialized.length > MAX_TEXT_LENGTH) return { decided: false };
   // Hash the entire assessed payload, never a caller-supplied event id.
   return {
@@ -385,8 +489,11 @@ export async function assessPublicEvent(
   return cached(prepared.key, prepared.assess, options);
 }
 
-export async function assertPublicEventAllowed(event: PublicContentEvent): Promise<void> {
-  if (!(await assessPublicEvent(event, { retryWithheld: true }))) throw new ContentPolicyError();
+export async function assertPublicEventAllowed(
+  event: PublicContentEvent
+): Promise<void> {
+  if (!(await assessPublicEvent(event, { retryWithheld: true })))
+    throw new ContentPolicyError();
 }
 
 export class ContentPolicyError extends Error {
@@ -401,8 +508,14 @@ function withDeadline(work: Promise<boolean>, ms: number): Promise<boolean> {
     const timer = setTimeout(() => resolve(false), ms);
     (timer as { unref?: () => void }).unref?.();
     void work.then(
-      (allowed) => { clearTimeout(timer); resolve(allowed); },
-      () => { clearTimeout(timer); resolve(false); }
+      (allowed) => {
+        clearTimeout(timer);
+        resolve(allowed);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(false);
+      }
     );
   });
 }
@@ -418,19 +531,26 @@ export async function filterAllowedPublicEvents<T extends PublicContentEvent>(
   const prepared = events.map(preparePublicEvent);
   const lookupKeys = new Set<string>();
   for (const item of prepared) {
-    if ("key" in item && memoryDecision(item.key) === undefined && !pending.has(item.key)) {
+    if (
+      "key" in item &&
+      memoryDecision(item.key) === undefined &&
+      !pending.has(item.key)
+    ) {
       lookupKeys.add(item.key);
     }
   }
   const stored = await loadStoredDecisions([...lookupKeys]);
-  const decisions = await Promise.all(prepared.map((item) => {
-    if ("decided" in item) return item.decided;
-    const remembered = memoryDecision(item.key);
-    if (remembered !== undefined) return remembered;
-    const decision = stored.get(item.key);
-    if (decision) return useStoredDecision(item.key, decision, item.assess);
-    if (deadlineMs === undefined) return runAssessment(item.key, item.assess, { urgent: true });
-    return withDeadline(runAssessment(item.key, item.assess), deadlineMs);
-  }));
+  const decisions = await Promise.all(
+    prepared.map((item) => {
+      if ("decided" in item) return item.decided;
+      const remembered = memoryDecision(item.key);
+      if (remembered !== undefined) return remembered;
+      const decision = stored.get(item.key);
+      if (decision) return useStoredDecision(item.key, decision, item.assess);
+      if (deadlineMs === undefined)
+        return runAssessment(item.key, item.assess, { urgent: true });
+      return withDeadline(runAssessment(item.key, item.assess), deadlineMs);
+    })
+  );
   return events.filter((_, index) => decisions[index]);
 }

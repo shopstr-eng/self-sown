@@ -687,11 +687,15 @@ describe("cashu-escrow-service", () => {
         orderId: "prepared-expired",
         expiresAt: Math.floor(fakeNow.getTime() / 1000) - 60,
       });
-      const { outboxId } = await enqueueEscrowAction(escrowId, "release", { proofs: [] });
+      const { outboxId } = await enqueueEscrowAction(escrowId, "release", {
+        proofs: [],
+      });
       const claim = await claimEscrowOutboxEntry(outboxId, { now: fakeNow });
       const prepared = [{ secret: "recovery-material" }];
       await saveEscrowPreparedOutputs(outboxId, claim!.claimToken, prepared);
-      await expect(convertExpiredReleaseToRefund(outboxId, claim!.claimToken, fakeNow)).resolves.toBe(false);
+      await expect(
+        convertExpiredReleaseToRefund(outboxId, claim!.claimToken, fakeNow)
+      ).resolves.toBe(false);
       expect(outbox.get(outboxId)!.prepared_outputs).toEqual(prepared);
       expect(outbox.get(outboxId)!.action).toBe("release");
     });

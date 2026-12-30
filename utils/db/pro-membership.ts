@@ -321,8 +321,9 @@ export async function grantLifetimeMembership(args: {
 // renewals extend rather than truncate. Designed to run inside a transaction
 // alongside the invoice settle so the two commit/rollback together. Returns the
 // new current_period_end so the caller can persist the exact coverage window
-// (coverage_end = new period end; coverage_start = that minus one term) on the
-// settling invoice without re-deriving it from a separate base.
+// on the settling invoice. coverage_start is the stacking base captured under
+// the membership row lock, not current_period_end minus one term: Postgres
+// month arithmetic clamps (Jan 30 + 1 month = Feb 28) and is not invertible.
 const MANUAL_EXTEND_SQL = `
   INSERT INTO pro_memberships
     (pubkey, billing_method, term, status, current_period_end,
@@ -444,12 +445,30 @@ export async function settleProManualInvoiceAtomic(args: {
 
     const termInterval = invoice.term === "yearly" ? "1 year" : "1 month";
 
-    // Extend the membership first so we learn the exact new period end this
-    // charge bought, then stamp that window onto the invoice. coverage_end is
-    // the new current_period_end; coverage_start is one term earlier (the base
-    // the stacking started from). Both are persisted in the same transaction so
-    // the billing history can read the real window instead of replaying the
-    // stacking heuristic.
+    // Ensure a membership row exists, then lock it before reading the stacking
+    // base. Concurrent first-time settles both see no row without this insert,
+    // and FOR UPDATE cannot lock a missing row. The later ON CONFLICT update
+    // still serializes the period extension itself.
+    await client.query(
+      `INSERT INTO pro_memberships (pubkey)
+       VALUES ($1)
+       ON CONFLICT (pubkey) DO NOTHING`,
+      [invoice.pubkey]
+    );
+    const baseRow = await client.query<{ coverage_start: Date | string }>(
+      `SELECT GREATEST(now(), current_period_end, trial_end) AS coverage_start
+         FROM pro_memberships
+        WHERE pubkey = $1
+        FOR UPDATE`,
+      [invoice.pubkey]
+    );
+    const coverageStart = baseRow.rows[0]?.coverage_start ?? null;
+
+    // Extend the membership so we learn the exact new period end this charge
+    // bought, then stamp that window onto the invoice. coverage_end is the new
+    // current_period_end; coverage_start is the locked stacking base. Both are
+    // persisted in the same transaction so the billing history can read the
+    // real window instead of replaying the stacking heuristic.
     const ext = await client.query(MANUAL_EXTEND_SQL, [
       invoice.pubkey,
       invoice.term,
@@ -464,11 +483,11 @@ export async function settleProManualInvoiceAtomic(args: {
          SET status = 'paid',
              paid_at = COALESCE(paid_at, now()),
              membership_applied_at = now(),
-             coverage_start = $2::timestamp - $3::interval,
-             coverage_end = $2::timestamp,
+             coverage_start = $2::timestamp,
+             coverage_end = $3::timestamp,
              updated_at = now()
        WHERE invoice_id = $1`,
-      [args.invoiceId, coverageEnd, termInterval]
+      [args.invoiceId, coverageStart, coverageEnd]
     );
 
     await client.query("COMMIT");

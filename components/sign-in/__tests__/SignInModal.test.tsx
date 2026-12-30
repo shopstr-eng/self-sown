@@ -395,7 +395,9 @@ describe("SignInModal", () => {
         screen.getByRole("button", { name: /extension sign-up/i })
       );
       await waitFor(() => {
-        expect(push).toHaveBeenCalledWith("/onboarding/shop-profile?type=seller");
+        expect(push).toHaveBeenCalledWith(
+          "/onboarding/shop-profile?type=seller"
+        );
       });
     });
 

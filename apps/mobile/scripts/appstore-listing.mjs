@@ -24,7 +24,9 @@ import { fileURLToPath } from "node:url";
 
 export const BUNDLE_ID = process.env.ASC_BUNDLE_ID ?? "com.selfsown.mobile";
 export const DEFAULT_LOCALE = "en-US";
-const API_BASE = (process.env.ASC_API_BASE_URL ?? "https://api.appstoreconnect.apple.com").replace(/\/$/, "");
+const API_BASE = (
+  process.env.ASC_API_BASE_URL ?? "https://api.appstoreconnect.apple.com"
+).replace(/\/$/, "");
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_KEY_PATH = path.resolve(SCRIPT_DIR, "..", "keys", "asc-key.p8");
 
@@ -47,7 +49,8 @@ export const LISTING = {
     copyright: "2026 Self-sown",
     supportUrl: "https://self-sown.com/contact",
     marketingUrl: "https://self-sown.com",
-    keywords: "farm,food,marketplace,farmer,produce,meat,eggs,honey,pos,tap to pay,local,sell",
+    keywords:
+      "farm,food,marketplace,farmer,produce,meat,eggs,honey,pos,tap to pay,local,sell",
     description: [
       "Self-sown is a marketplace and point-of-sale app for local food producers and artisan makers. Sell farm-fresh food - produce, meat, eggs, dairy, baked goods, honey, and preserves - directly to buyers, and take in-person card payments with Tap to Pay on iPhone.",
       "",
@@ -118,7 +121,9 @@ export const LISTING = {
 export function normalizePem(raw) {
   if (!raw) return raw;
   const text = raw.replace(/\\n/g, "\n").trim();
-  const match = text.match(/-----BEGIN ([^-]+)-----\s*([\s\S]*?)\s*-----END \1-----/);
+  const match = text.match(
+    /-----BEGIN ([^-]+)-----\s*([\s\S]*?)\s*-----END \1-----/
+  );
   if (!match) return text;
   const body = match[2].replace(/\s+/g, "");
   const lines = body.match(/.{1,64}/g) ?? [body];
@@ -156,7 +161,12 @@ export function createClient({ fetchImpl = fetch } = {}) {
     const data =
       b64({ alg: "ES256", kid: keyId, typ: "JWT" }) +
       "." +
-      b64({ iss: issuerId, iat: now, exp: now + 1100, aud: "appstoreconnect-v1" });
+      b64({
+        iss: issuerId,
+        iat: now,
+        exp: now + 1100,
+        aud: "appstoreconnect-v1",
+      });
     const sig = crypto
       .sign("sha256", Buffer.from(data), { key, dsaEncoding: "ieee-p1363" })
       .toString("base64url");
@@ -191,22 +201,34 @@ async function resolveApp(client, appIdArg) {
     const res = await client.request("GET", `/v1/apps/${appIdArg}`);
     const app = res.data;
     if (!app) throw new Error(`no App Store Connect app with id ${appIdArg}`);
-    return { id: app.id, bundleId: app.attributes?.bundleId, attributes: app.attributes };
+    return {
+      id: app.id,
+      bundleId: app.attributes?.bundleId,
+      attributes: app.attributes,
+    };
   }
   const res = await client.request(
     "GET",
     `/v1/apps?filter[bundleId]=${encodeURIComponent(BUNDLE_ID)}&limit=1`
   );
   const app = res.data?.[0];
-  if (!app) throw new Error(`no App Store Connect app with bundle id ${BUNDLE_ID}`);
-  return { id: app.id, bundleId: app.attributes.bundleId, attributes: app.attributes };
+  if (!app)
+    throw new Error(`no App Store Connect app with bundle id ${BUNDLE_ID}`);
+  return {
+    id: app.id,
+    bundleId: app.attributes.bundleId,
+    attributes: app.attributes,
+  };
 }
 
 async function resolveAppInfo(client, appId) {
   const res = await client.request("GET", `/v1/apps/${appId}/appInfos`);
-  const info = (res.data ?? []).find(
-    (i) => i.attributes?.state !== "READY_FOR_DISTRIBUTION" && i.attributes?.state !== "REMOVED_FROM_SALE"
-  ) ?? res.data?.[0];
+  const info =
+    (res.data ?? []).find(
+      (i) =>
+        i.attributes?.state !== "READY_FOR_DISTRIBUTION" &&
+        i.attributes?.state !== "REMOVED_FROM_SALE"
+    ) ?? res.data?.[0];
   if (!info) throw new Error("app has no appInfo");
   return info;
 }
@@ -218,7 +240,9 @@ async function resolveVersion(client, appId, versionString) {
   );
   const versions = res.data ?? [];
   if (versionString) {
-    const found = versions.find((v) => v.attributes.versionString === versionString);
+    const found = versions.find(
+      (v) => v.attributes.versionString === versionString
+    );
     if (!found) throw new Error(`no iOS version ${versionString} on the app`);
     return found;
   }
@@ -277,7 +301,11 @@ export function priceDrift(price, now = Date.now()) {
   }
   const paid = relevant.filter((p) => p.customerPrice !== "0.0");
   if (paid.length) {
-    out.push({ field: "pricing", from: paid.map((p) => p.customerPrice).join(","), to: "free" });
+    out.push({
+      field: "pricing",
+      from: paid.map((p) => p.customerPrice).join(","),
+      to: "free",
+    });
   }
   return out;
 }
@@ -295,7 +323,10 @@ async function fetchPrice(client, appId) {
     `/v1/appPriceSchedules/${schedule.id}/manualPrices?include=appPricePoint&limit=200`
   );
   const points = new Map(
-    (manual.included ?? []).map((p) => [p.id, p.attributes?.customerPrice ?? null])
+    (manual.included ?? []).map((p) => [
+      p.id,
+      p.attributes?.customerPrice ?? null,
+    ])
   );
   const prices = (manual.data ?? []).map((p) => {
     const pricePoint = p.relationships?.appPricePoint?.data?.id ?? null;
@@ -304,7 +335,7 @@ async function fetchPrice(client, appId) {
       startDate: p.attributes?.startDate ?? null,
       endDate: p.attributes?.endDate ?? null,
       pricePoint,
-      customerPrice: pricePoint ? points.get(pricePoint) ?? null : null,
+      customerPrice: pricePoint ? (points.get(pricePoint) ?? null) : null,
     };
   });
   return { exists: true, baseTerritory, prices, scheduleId: schedule.id };
@@ -318,9 +349,17 @@ function diffAppInfoLocalization(live) {
   const out = [];
   const { name, subtitle, privacyPolicyUrl } = LISTING.app;
   if (!live) return [{ field: "appInfoLocalization", detail: "missing" }];
-  for (const [field, want] of Object.entries({ name, subtitle, privacyPolicyUrl })) {
+  for (const [field, want] of Object.entries({
+    name,
+    subtitle,
+    privacyPolicyUrl,
+  })) {
     if ((live.attributes?.[field] ?? null) !== want) {
-      out.push({ field: `app.${field}`, from: live.attributes?.[field] ?? null, to: want });
+      out.push({
+        field: `app.${field}`,
+        from: live.attributes?.[field] ?? null,
+        to: want,
+      });
     }
   }
   return out;
@@ -337,7 +376,11 @@ function diffVersionLocalization(live) {
   };
   for (const [field, want] of Object.entries(wanted)) {
     if ((live.attributes?.[field] ?? null) !== want) {
-      out.push({ field: `version.${field}`, from: live.attributes?.[field] ?? null, to: want });
+      out.push({
+        field: `version.${field}`,
+        from: live.attributes?.[field] ?? null,
+        to: want,
+      });
     }
   }
   return out;
@@ -346,19 +389,37 @@ function diffVersionLocalization(live) {
 function diffCategory(liveCategory) {
   return liveCategory === LISTING.app.primaryCategory
     ? []
-    : [{ field: "app.primaryCategory", from: liveCategory, to: LISTING.app.primaryCategory }];
+    : [
+        {
+          field: "app.primaryCategory",
+          from: liveCategory,
+          to: LISTING.app.primaryCategory,
+        },
+      ];
 }
 
 function diffContentRights(live) {
   return live === LISTING.app.contentRightsDeclaration
     ? []
-    : [{ field: "app.contentRightsDeclaration", from: live ?? null, to: LISTING.app.contentRightsDeclaration }];
+    : [
+        {
+          field: "app.contentRightsDeclaration",
+          from: live ?? null,
+          to: LISTING.app.contentRightsDeclaration,
+        },
+      ];
 }
 
 function diffCopyright(live) {
   return live === LISTING.version.copyright
     ? []
-    : [{ field: "version.copyright", from: live ?? null, to: LISTING.version.copyright }];
+    : [
+        {
+          field: "version.copyright",
+          from: live ?? null,
+          to: LISTING.version.copyright,
+        },
+      ];
 }
 
 export function diffAgeRating(declaration) {
@@ -407,7 +468,8 @@ function formatDrift(drift) {
   return drift
     .map((d) => {
       if (d.detail) return `  - ${d.field}: ${d.detail}`;
-      const from = d.from === null || d.from === undefined ? "<unset>" : String(d.from);
+      const from =
+        d.from === null || d.from === undefined ? "<unset>" : String(d.from);
       return `  - ${d.field}: ${JSON.stringify(from)} -> ${JSON.stringify(d.to)}`;
     })
     .join("\n");
@@ -417,13 +479,24 @@ export async function cmdCheck(client, opts) {
   const app = await resolveApp(client, opts.app);
   const info = await resolveAppInfo(client, app.id);
   const version = await resolveVersion(client, app.id, opts.version);
-  const { drift } = await collectDrift(client, app.id, app, info, version, opts.locale);
-  console.log(`App ${app.id} (${app.bundleId ?? BUNDLE_ID}), version ${version.attributes.versionString}`);
+  const { drift } = await collectDrift(
+    client,
+    app.id,
+    app,
+    info,
+    version,
+    opts.locale
+  );
+  console.log(
+    `App ${app.id} (${app.bundleId ?? BUNDLE_ID}), version ${version.attributes.versionString}`
+  );
   if (!drift.length) {
     console.log("Listing is in sync with the canonical copy.");
     return 0;
   }
-  console.log("\nLive listing differs from the canonical copy in App Store Connect:");
+  console.log(
+    "\nLive listing differs from the canonical copy in App Store Connect:"
+  );
   console.log(formatDrift(drift));
   console.log("\nRun `apply` to bring the listing in sync.");
   return 1;
@@ -436,7 +509,9 @@ export async function cmdApply(client, opts) {
   const locale = opts.locale;
   const state = await collectDrift(client, app.id, app, info, version, locale);
   if (!state.drift.length) {
-    console.log("Listing already matches the canonical copy; nothing to write.");
+    console.log(
+      "Listing already matches the canonical copy; nothing to write."
+    );
     return 0;
   }
 
@@ -445,23 +520,37 @@ export async function cmdApply(client, opts) {
   const { infoLoc, versionLoc } = state;
   const { name, subtitle, privacyPolicyUrl } = LISTING.app;
   const infoAttrs = {};
-  if (!infoLoc || (infoLoc.attributes?.name ?? null) !== name) infoAttrs.name = name;
-  if (!infoLoc || (infoLoc.attributes?.subtitle ?? null) !== subtitle) infoAttrs.subtitle = subtitle;
-  if (!infoLoc || (infoLoc.attributes?.privacyPolicyUrl ?? null) !== privacyPolicyUrl) {
+  if (!infoLoc || (infoLoc.attributes?.name ?? null) !== name)
+    infoAttrs.name = name;
+  if (!infoLoc || (infoLoc.attributes?.subtitle ?? null) !== subtitle)
+    infoAttrs.subtitle = subtitle;
+  if (
+    !infoLoc ||
+    (infoLoc.attributes?.privacyPolicyUrl ?? null) !== privacyPolicyUrl
+  ) {
     infoAttrs.privacyPolicyUrl = privacyPolicyUrl;
   }
   if (Object.keys(infoAttrs).length) {
     if (infoLoc) {
       await client.request("PATCH", `/v1/appInfoLocalizations/${infoLoc.id}`, {
-        data: { type: "appInfoLocalizations", id: infoLoc.id, attributes: infoAttrs },
+        data: {
+          type: "appInfoLocalizations",
+          id: infoLoc.id,
+          attributes: infoAttrs,
+        },
       });
-      console.log("updated app info localization:", Object.keys(infoAttrs).join(", "));
+      console.log(
+        "updated app info localization:",
+        Object.keys(infoAttrs).join(", ")
+      );
     } else {
       await client.request("POST", "/v1/appInfoLocalizations", {
         data: {
           type: "appInfoLocalizations",
           attributes: { locale, ...infoAttrs },
-          relationships: { appInfo: { data: { type: "appInfos", id: info.id } } },
+          relationships: {
+            appInfo: { data: { type: "appInfos", id: info.id } },
+          },
         },
       });
       console.log(`created app info localization (${locale})`);
@@ -500,7 +589,9 @@ export async function cmdApply(client, opts) {
       data: {
         type: "apps",
         id: app.id,
-        attributes: { contentRightsDeclaration: LISTING.app.contentRightsDeclaration },
+        attributes: {
+          contentRightsDeclaration: LISTING.app.contentRightsDeclaration,
+        },
       },
     });
     console.log("set content rights:", LISTING.app.contentRightsDeclaration);
@@ -515,23 +606,39 @@ export async function cmdApply(client, opts) {
   const missingVersionFields = !versionLoc
     ? Object.keys(versionAttrs)
     : Object.entries(versionAttrs)
-        .filter(([field, want]) => (versionLoc.attributes?.[field] ?? null) !== want)
+        .filter(
+          ([field, want]) => (versionLoc.attributes?.[field] ?? null) !== want
+        )
         .map(([field]) => field);
   if (missingVersionFields.length) {
     if (versionLoc) {
       const attrs = {};
-      for (const field of missingVersionFields) attrs[field] = versionAttrs[field];
-      await client.request("PATCH", `/v1/appStoreVersionLocalizations/${versionLoc.id}`, {
-        data: { type: "appStoreVersionLocalizations", id: versionLoc.id, attributes: attrs },
-      });
-      console.log("updated version localization:", missingVersionFields.join(", "));
+      for (const field of missingVersionFields)
+        attrs[field] = versionAttrs[field];
+      await client.request(
+        "PATCH",
+        `/v1/appStoreVersionLocalizations/${versionLoc.id}`,
+        {
+          data: {
+            type: "appStoreVersionLocalizations",
+            id: versionLoc.id,
+            attributes: attrs,
+          },
+        }
+      );
+      console.log(
+        "updated version localization:",
+        missingVersionFields.join(", ")
+      );
     } else {
       await client.request("POST", "/v1/appStoreVersionLocalizations", {
         data: {
           type: "appStoreVersionLocalizations",
           attributes: { locale, ...versionAttrs },
           relationships: {
-            appStoreVersion: { data: { type: "appStoreVersions", id: version.id } },
+            appStoreVersion: {
+              data: { type: "appStoreVersions", id: version.id },
+            },
           },
         },
       });
@@ -563,7 +670,9 @@ export async function cmdApply(client, opts) {
     console.log("set price: free");
   }
 
-  console.log("\nDone. Run `check` to confirm the listing matches the canonical copy.");
+  console.log(
+    "\nDone. Run `check` to confirm the listing matches the canonical copy."
+  );
   return 0;
 }
 
@@ -574,7 +683,9 @@ async function setFreePrice(client, appId, baseTerritory) {
     "GET",
     `/v1/apps/${appId}/appPricePoints?filter[territory]=${baseTerritory}&limit=200&fields[appPricePoints]=customerPrice`
   );
-  const free = (points.data ?? []).find((p) => p.attributes?.customerPrice === "0.0");
+  const free = (points.data ?? []).find(
+    (p) => p.attributes?.customerPrice === "0.0"
+  );
   if (!free) {
     throw new Error(`no free price point found for ${baseTerritory}`);
   }
@@ -636,7 +747,10 @@ async function main() {
 }
 
 // Only run the CLI when executed directly (so tests can import the exports).
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   main().catch((error) => {
     console.error(`\n\u2717 ${error.message}\n`);
     process.exit(1);

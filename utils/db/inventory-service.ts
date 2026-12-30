@@ -1,5 +1,9 @@
 import type { PoolClient } from "pg";
-import { ensureTablesInitialized, getDbPool, withSchemaDdlLock } from "./db-service";
+import {
+  ensureTablesInitialized,
+  getDbPool,
+  withSchemaDdlLock,
+} from "./db-service";
 
 export async function ensureInventoryTable(): Promise<void> {
   const pool = getDbPool();
@@ -362,15 +366,19 @@ export async function initializeProductEventStock(
 ): Promise<void> {
   if (!quantities.size) return;
   if (!transactionClient) await ensureTablesInitialized();
-  const client = transactionClient ?? await getDbPool().connect();
+  const client = transactionClient ?? (await getDbPool().connect());
   try {
     if (!transactionClient) await client.query("BEGIN");
-    await client.query("SELECT privacy_lock_cache_owners($1::text[])", [[sellerPubkey]]);
-    const product = await client.query(`SELECT 1 FROM product_events p WHERE p.id=$1 AND p.pubkey=$2
+    await client.query("SELECT privacy_lock_cache_owners($1::text[])", [
+      [sellerPubkey],
+    ]);
+    const product = await client.query(
+      `SELECT 1 FROM product_events p WHERE p.id=$1 AND p.pubkey=$2
       AND NOT EXISTS(SELECT 1 FROM privacy_event_suppressions s WHERE s.owner_pubkey=$2
         AND s.kind=30402 AND p.created_at<=s.through_time)
       AND NOT EXISTS(SELECT 1 FROM privacy_deleted_events d WHERE d.owner_pubkey=$2 AND d.event_id=p.id)`,
-    [productId, sellerPubkey]);
+      [productId, sellerPubkey]
+    );
     if (!product.rowCount) {
       if (!transactionClient) await client.query("COMMIT");
       return;

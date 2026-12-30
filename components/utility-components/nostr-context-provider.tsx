@@ -126,7 +126,11 @@ export function SignerContextProvider({ children }: { children: ReactNode }) {
     const loadingSignerKey = lastSuccessfulSignerKeyRef.current;
     try {
       const pubkey = await signerObject.getPubKey();
-      if (!loadingSignerKey || lastSuccessfulSignerKeyRef.current !== loadingSignerKey) return;
+      if (
+        !loadingSignerKey ||
+        lastSuccessfulSignerKeyRef.current !== loadingSignerKey
+      )
+        return;
       const npub = nip19.npubEncode(pubkey);
       if (typeof window !== "undefined") {
         localStorage.setItem("userPubkey", pubkey);

@@ -20,10 +20,10 @@ Both `ios-arm64/StripeTerminal.framework/PrivacyInfo.xcprivacy` and
 `ios-arm64_x86_64-simulator/StripeTerminal.framework/PrivacyInfo.xcprivacy`
 inside `StripeTerminal.xcframework` contain these collected-data entries:
 
-| NSPrivacyCollectedDataType | Linked | Tracking | Purposes |
-| --- | --- | --- | --- |
-| NSPrivacyCollectedDataTypeCoarseLocation | false | false | NSPrivacyCollectedDataTypePurposeAppFunctionality |
-| NSPrivacyCollectedDataTypeProductInteraction | false | false | NSPrivacyCollectedDataTypePurposeAnalytics; NSPrivacyCollectedDataTypePurposeAppFunctionality |
+| NSPrivacyCollectedDataType                   | Linked | Tracking | Purposes                                                                                      |
+| -------------------------------------------- | ------ | -------- | --------------------------------------------------------------------------------------------- |
+| NSPrivacyCollectedDataTypeCoarseLocation     | false  | false    | NSPrivacyCollectedDataTypePurposeAppFunctionality                                             |
+| NSPrivacyCollectedDataTypeProductInteraction | false  | false    | NSPrivacyCollectedDataTypePurposeAnalytics; NSPrivacyCollectedDataTypePurposeAppFunctionality |
 
 There is **no precise-location entry**. These are Stripe's own declarations
 of off-device collection, not conclusions drawn from an OS permission.

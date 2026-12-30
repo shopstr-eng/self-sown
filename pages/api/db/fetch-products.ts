@@ -29,10 +29,10 @@ export default async function handler(
 
   try {
     const { pubkey } = req.query;
-    const limit = Math.max(1, Math.min(
-      parseInt((req.query.limit as string) || "500", 10) || 500,
-      1000
-    ));
+    const limit = Math.max(
+      1,
+      Math.min(parseInt((req.query.limit as string) || "500", 10) || 500, 1000)
+    );
     const offset = Math.max(
       parseInt((req.query.offset as string) || "0", 10) || 0,
       0
@@ -45,7 +45,10 @@ export default async function handler(
     }
     // Preserve the array API for existing consumers. Continuation describes
     // SQL rows, independently of how many passed assessment (possibly zero).
-    res.setHeader("X-Next-Offset", page.nextOffset === null ? "none" : String(page.nextOffset));
+    res.setHeader(
+      "X-Next-Offset",
+      page.nextOffset === null ? "none" : String(page.nextOffset)
+    );
     res.status(200).json(page.events);
   } catch (error) {
     console.error("Failed to fetch products from database:", error);

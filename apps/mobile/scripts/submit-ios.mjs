@@ -77,7 +77,8 @@ async function downloadIpa(buildId) {
     throw new Error(`build ${buildId} is ${build.status}, not FINISHED`);
   const url =
     build.artifacts?.applicationArchiveUrl ?? build.artifacts?.buildUrl;
-  if (!url) throw new Error(`build ${buildId} has no downloadable IPA artifact`);
+  if (!url)
+    throw new Error(`build ${buildId} has no downloadable IPA artifact`);
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${process.env.EXPO_TOKEN ?? ""}` },
     redirect: "follow",
@@ -115,16 +116,19 @@ async function main() {
       `Tap to Pay entitlement present (aps-environment=${parsed.apsEnvironment}) \u2014 proceeding to submit`
     );
 
-    eas([
-      "submit",
-      "--platform",
-      "ios",
-      "--profile",
-      opts.profile,
-      "--path",
-      ipaPath,
-      "--non-interactive",
-    ], { stdio: "inherit" });
+    eas(
+      [
+        "submit",
+        "--platform",
+        "ios",
+        "--profile",
+        opts.profile,
+        "--path",
+        ipaPath,
+        "--non-interactive",
+      ],
+      { stdio: "inherit" }
+    );
   } finally {
     if (cleanupDir) rmSync(cleanupDir, { recursive: true, force: true });
   }

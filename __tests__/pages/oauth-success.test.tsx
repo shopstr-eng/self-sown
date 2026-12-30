@@ -53,22 +53,29 @@ const BASE_PARAMS = {
 
 async function renderWithParams(params: Record<string, string>) {
   (global.fetch as jest.Mock).mockResolvedValue({
-    ok: true, json: async () => ({
-      ...BASE_PARAMS, ...params, isNewUser: params.isNewUser === "true",
+    ok: true,
+    json: async () => ({
+      ...BASE_PARAMS,
+      ...params,
+      isNewUser: params.isNewUser === "true",
     }),
   });
   window.history.replaceState({}, "", "/auth/oauth-success");
   const view = render(
     <StrictMode>
-    <SignerContext.Provider value={signerValue}>
-      <RelaysContext.Provider value={relaysValue}>
-        <OAuthSuccess />
-      </RelaysContext.Provider>
-    </SignerContext.Provider>
+      <SignerContext.Provider value={signerValue}>
+        <RelaysContext.Provider value={relaysValue}>
+          <OAuthSuccess />
+        </RelaysContext.Provider>
+      </SignerContext.Provider>
     </StrictMode>
   );
-  fireEvent.change(await screen.findByLabelText("Local unlock passphrase"), { target: { value: "real-local-unlock-phrase" } });
-  fireEvent.change(screen.getByLabelText("Confirm passphrase"), { target: { value: "real-local-unlock-phrase" } });
+  fireEvent.change(await screen.findByLabelText("Local unlock passphrase"), {
+    target: { value: "real-local-unlock-phrase" },
+  });
+  fireEvent.change(screen.getByLabelText("Confirm passphrase"), {
+    target: { value: "real-local-unlock-phrase" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
   return view;
 }
@@ -84,17 +91,23 @@ describe("oauth-success post-login routing", () => {
   it("seller flow starts a new user at stall setup", async () => {
     const created = jest.fn();
     window.addEventListener("ss:seller-created", created);
-    (setLocalStorageDataOnSignIn as jest.Mock).mockRejectedValueOnce(new Error("storage failed"));
+    (setLocalStorageDataOnSignIn as jest.Mock).mockRejectedValueOnce(
+      new Error("storage failed")
+    );
     await renderWithParams({ isNewUser: "true", flow: "seller" });
     await screen.findByText("storage failed");
     expect(created).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "other_ai" } });
-    fireEvent.click(screen.getByRole("button", {name: "Save and continue"}));
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "other_ai" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await waitFor(() => expect(created).toHaveBeenCalledTimes(1));
     expect(created.mock.calls[0][0].detail).toBe("other_ai");
     window.removeEventListener("ss:seller-created", created);
     await waitFor(() => {
-      expect(currentRouter.replace).toHaveBeenCalledWith("/onboarding/shop-profile?type=seller");
+      expect(currentRouter.replace).toHaveBeenCalledWith(
+        "/onboarding/shop-profile?type=seller"
+      );
     });
   });
 
@@ -123,7 +136,9 @@ describe("oauth-success post-login routing", () => {
     localStorage.setItem("buyerOnlySignup", String(Date.now()));
     await renderWithParams({ isNewUser: "true" });
     await waitFor(() => {
-      expect(currentRouter.replace).toHaveBeenCalledWith("/onboarding/user-type");
+      expect(currentRouter.replace).toHaveBeenCalledWith(
+        "/onboarding/user-type"
+      );
     });
   });
 
@@ -131,7 +146,9 @@ describe("oauth-success post-login routing", () => {
     localStorage.setItem("buyerOnlySignup", String(Date.now()));
     await renderWithParams({ isNewUser: "true", flow: "seller" });
     await waitFor(() => {
-      expect(currentRouter.replace).toHaveBeenCalledWith("/onboarding/shop-profile?type=seller");
+      expect(currentRouter.replace).toHaveBeenCalledWith(
+        "/onboarding/shop-profile?type=seller"
+      );
     });
   });
 });
@@ -140,21 +157,36 @@ it("consumes the cookie once under StrictMode, without URL credentials or a pred
   await renderWithParams({ isNewUser: "false" });
   await waitFor(() => expect(currentRouter.replace).toHaveBeenCalled());
   expect(global.fetch).toHaveBeenCalledTimes(1);
-  expect(global.fetch).toHaveBeenCalledWith("/api/auth/oauth-handoff", expect.objectContaining({
-    method: "POST", credentials: "same-origin", headers: { "X-OAuth-Handoff": "1" },
-  }));
-  expect(signerValue.newSigner).toHaveBeenCalledWith("nsec", expect.objectContaining({
-    passphrase: "real-local-unlock-phrase", memoryOnlyUnlock: true,
-  }));
-  expect(JSON.stringify(localStorage)).not.toContain("real-local-unlock-phrase");
+  expect(global.fetch).toHaveBeenCalledWith(
+    "/api/auth/oauth-handoff",
+    expect.objectContaining({
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-OAuth-Handoff": "1" },
+    })
+  );
+  expect(signerValue.newSigner).toHaveBeenCalledWith(
+    "nsec",
+    expect.objectContaining({
+      passphrase: "real-local-unlock-phrase",
+      memoryOnlyUnlock: true,
+    })
+  );
+  expect(JSON.stringify(localStorage)).not.toContain(
+    "real-local-unlock-phrase"
+  );
   expect(window.location.search).toBe("");
 });
 
 it("keeps the old saved account and does not navigate if re-encryption cannot be persisted", async () => {
   localStorage.setItem("signer", "old-encrypted-key");
-  (setLocalStorageDataOnSignIn as jest.Mock).mockRejectedValueOnce(new Error("Storage unavailable"));
+  (setLocalStorageDataOnSignIn as jest.Mock).mockRejectedValueOnce(
+    new Error("Storage unavailable")
+  );
   await renderWithParams({ isNewUser: "false" });
-  expect(await screen.findByRole("alert")).toHaveTextContent("Storage unavailable");
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Storage unavailable"
+  );
   expect(localStorage.getItem("signer")).toBe("old-encrypted-key");
   expect(currentRouter.replace).not.toHaveBeenCalled();
 });

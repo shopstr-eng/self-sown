@@ -12,6 +12,7 @@ The wedge regulation chat exists to never hallucinate food law. Its durable safe
 **Why:** a wrong food-law answer gets sellers fined; fail-closed is the wedge's core promise (docs/producer-platform-plan.md).
 
 **How to apply:** any change to the corpus schema, engine, parser, or explain seam must preserve these properties and their regression tests. Resolved 2026-11-30: no-channel answers are scoped to the evaluated channels, multi-channel questions clarify, and every number in a model body must appear in the evaluated rules.
+
 - Contradiction phrase checks must target the sale, not the bare word: statutes say agencies are "prohibited from regulating" sellers, and a bare-word match made the live eval flaky on TX cottage food.
 - Agency sources move without notice (PDA replaced its packet and dropped a sentence a row quoted). Run `pnpm run regulations:check-sources` (manual, never CI) before each review round; re-encode a row whose excerpt disappeared only from the current source text and flag it for the reviewer. Justia/leginfo/WI legislature/CDPH block automated fetches; the webFetch callback can read the WI and CDPH pages.
 - Do not assume the deployed database still matches historical Neon notes. Classify connection variables and inspect production through the supported read-only query path before choosing a target; the old Neon secret is not evidence of a current production connection.

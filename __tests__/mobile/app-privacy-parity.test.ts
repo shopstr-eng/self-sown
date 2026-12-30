@@ -30,6 +30,22 @@ const playLocationAnswers = readFileSync(
   "utf8"
 );
 
+// Prettier pads markdown table cells. Compare the cell text, not the spacing.
+function compactMarkdownTables(markdown: string): string {
+  return markdown
+    .split("\n")
+    .map((line) => {
+      if (!line.includes("|")) return line;
+      return line
+        .split("|")
+        .map((cell) => cell.trim())
+        .join(" | ")
+        .replace(/^ \| /, "| ")
+        .replace(/ \| $/, " |");
+    })
+    .join("\n");
+}
+
 const dependencyNamePattern =
   /(async-storage|secure-store|document-picker|notifications|device|camera|location|contacts|image-picker|media-library|analytics|crash|sentry|firebase|stripe|square|payment|tracking|ads)/i;
 const dependencyCollectionStatus: Record<
@@ -79,7 +95,7 @@ describe("App Privacy answers stay aligned with mobile configuration", () => {
       "ApiRequestFactory.ttpaRequestedCardPresent"
     );
     for (const type of ["Approximate location", "Precise location"]) {
-      expect(playLocationAnswers).toContain(
+      expect(compactMarkdownTables(playLocationAnswers)).toContain(
         `| Location → ${type} | Yes | Yes | No | App functionality; Fraud prevention, security, and compliance |`
       );
     }
@@ -102,13 +118,13 @@ describe("App Privacy answers stay aligned with mobile configuration", () => {
   });
 
   it("declares only the location precision supported by Stripe's native manifest", () => {
-    expect(privacyAnswers).toContain(
+    expect(compactMarkdownTables(privacyAnswers)).toContain(
       "| Location → Precise Location | No | — | — | — |"
     );
-    expect(privacyAnswers).toContain(
+    expect(compactMarkdownTables(privacyAnswers)).toContain(
       "| Location → Coarse Location | Yes | No | No | App Functionality |"
     );
-    expect(terminalEvidence).toContain(
+    expect(compactMarkdownTables(terminalEvidence)).toContain(
       "| NSPrivacyCollectedDataTypeCoarseLocation | false | false | NSPrivacyCollectedDataTypePurposeAppFunctionality |"
     );
     expect(terminalEvidence).toContain(
@@ -119,10 +135,10 @@ describe("App Privacy answers stay aligned with mobile configuration", () => {
   });
 
   it("includes the same SDK's product interaction collection, not just location", () => {
-    expect(privacyAnswers).toContain(
+    expect(compactMarkdownTables(privacyAnswers)).toContain(
       "| Usage Data → Product Interaction | Yes | No | No | App Functionality; Analytics |"
     );
-    expect(terminalEvidence).toContain(
+    expect(compactMarkdownTables(terminalEvidence)).toContain(
       "| NSPrivacyCollectedDataTypeProductInteraction | false | false | NSPrivacyCollectedDataTypePurposeAnalytics; NSPrivacyCollectedDataTypePurposeAppFunctionality |"
     );
   });
