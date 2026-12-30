@@ -106,6 +106,10 @@ const ALLOWLIST: Record<string, string> = {
     "in-storefront relative navigation",
   "components/storefront/sections/section-related-products.tsx":
     "in-storefront relative navigation",
+  "components/farm-map/farm-detail.tsx":
+    "relative Visit stall link from a public farm listing; no absolute share URL is generated",
+  "utils/farm-map/claim-verification.ts":
+    "claim check looks for the platform /stall/<slug> path on the seller website; it does not generate a share link",
   // --- MCP tools (inline resolution against the MCP dbPool) -------------
   "mcp/tools/read-tools.ts":
     "resolves the verified custom domain inline before falling back to the /stall/<slug> path",

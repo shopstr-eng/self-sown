@@ -14,7 +14,6 @@ const TODAY = "2026-12-29";
 export const PAGE_DATES: Record<string, PageDates> = {
   "/": { datePublished: "2023-10-04", dateModified: TODAY },
   "/marketplace": { datePublished: "2023-10-04", dateModified: "2026-12-24" },
-  "/map": { datePublished: "2026-12-30", dateModified: "2026-12-30" },
   "/vendor-guide": { datePublished: "2026-10-25", dateModified: "2026-12-28" },
   "/about": { datePublished: "2026-03-19", dateModified: "2026-12-26" },
   "/manifesto": { datePublished: "2026-09-10", dateModified: "2026-12-29" },

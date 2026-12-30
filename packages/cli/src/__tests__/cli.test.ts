@@ -484,48 +484,54 @@ it("reports a malformed HTTP endpoint as a usage error", async () => {
 });
 
 describe("map and fees", () => {
-  it("searches the public map API and prints a readable summary", async () => {
+  it("searches the public farm map API and prints a readable summary", async () => {
     const { io, stdout, calls } = makeHarness({
-      responder: () =>
-        makeResponse(200, {
+      responder: ({ url }) => {
+        if (url.includes("/api/map/geocode")) {
+          return makeResponse(200, {
+            result: { lat: 38.5816, lng: -121.4944 },
+          });
+        }
+        return makeResponse(200, {
           total: 1,
-          mapUrl: "https://self-sown.com/map?location=Washington",
-          producers: [
+          listings: [
             {
-              name: "Jumping Chicken Farm",
-              location: "Washington",
-              distanceMiles: 0,
-              categories: ["Milk"],
-              pickup: true,
-              stallUrl: "https://self-sown.com/stall/jumping-chicken",
+              name: "Willow Creek Dairy",
+              slug: "willow-creek-dairy",
+              city: "Sacramento",
+              region: "CA",
+              distanceMiles: 1.2,
+              products: ["dairy", "eggs"],
             },
           ],
-        }),
+        });
+      },
     });
     const exit = await main(
       [
         "map",
         "search",
         "--location",
-        "Washington",
-        "--category",
-        "Milk",
-        "--pickup",
+        "Sacramento",
+        "--product",
+        "dairy",
+        "--dist",
+        "25",
       ],
       io
     );
     expect(exit).toBe(0);
-    expect(calls[0]?.url).toContain("/api/map/search?");
-    expect(calls[0]?.url).toContain("location=Washington");
-    expect(calls[0]?.url).toContain("pickup=1");
-    expect(stdout[0]).toContain("Jumping Chicken Farm");
-    expect(stdout[0]).toContain("Washington");
+    expect(calls[0]?.url).toContain("/api/map/geocode?");
+    expect(calls[1]?.url).toContain("/api/map/listings?");
+    expect(calls[1]?.url).toContain("product=dairy");
+    expect(calls[1]?.url).toContain("dist=25");
+    expect(stdout[0]).toContain("Willow Creek Dairy");
+    expect(stdout[0]).toContain("/farms/willow-creek-dairy");
   });
 
   it("prints map JSON when --json is set", async () => {
     const { io, stdout } = makeHarness({
-      responder: () =>
-        makeResponse(200, { total: 0, producers: [], mapUrl: "/map" }),
+      responder: () => makeResponse(200, { total: 0, listings: [] }),
     });
     expect(await main(["map", "search", "--json"], io)).toBe(0);
     expect(JSON.parse(stdout[0] ?? "{}")).toMatchObject({ total: 0 });

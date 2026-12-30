@@ -73,7 +73,7 @@ describe("MCP docs, prompts, and feedback", () => {
     expect(skillText).toBe(
       readFileSync(join(process.cwd(), "public/skill.md"), "utf8")
     );
-    expect(skillText).toContain("version: 2.4.0");
+    expect(skillText).toContain("version: 2.5.0");
 
     const buyer = await client.readResource({
       uri: "selfsown://docs/buyer-find-and-order",

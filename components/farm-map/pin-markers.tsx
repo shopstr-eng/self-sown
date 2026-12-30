@@ -1,4 +1,7 @@
-import { BuildingStorefrontIcon, ShoppingBagIcon } from "@heroicons/react/24/outline";
+import {
+  BuildingStorefrontIcon,
+  ShoppingBagIcon,
+} from "@heroicons/react/24/outline";
 import type { FarmMapPin } from "@self-sown/domain";
 
 export function FarmPinMarker({
@@ -10,19 +13,19 @@ export function FarmPinMarker({
 }) {
   const selfSown = listing.selfSown;
   const size = selfSown ? 36 : 30;
+  const sellerSuffix = selfSown ? ", Self-sown seller" : "";
+  const pinTone = selfSown ? "bg-primary-yellow" : "bg-white";
   return (
     <div
-      aria-label={`${listing.name}${selfSown ? ", Self-sown seller" : ""}`}
+      aria-label={`${listing.name}${sellerSuffix}`}
       className="relative"
       style={{ width: size, height: size + 8 }}
     >
       {listing.precision !== "exact" ? (
-        <span className="absolute -inset-3 rounded-full border-2 border-dashed border-primary-green bg-earth-sand/60" />
+        <span className="border-primary-green bg-earth-sand/60 absolute -inset-3 rounded-full border-2 border-dashed" />
       ) : null}
       <span
-        className={`relative flex items-center justify-center rounded-t-full border-black ${
-          selfSown ? "bg-primary-yellow" : "bg-white"
-        }`}
+        className={`relative flex items-center justify-center rounded-t-full border-black ${pinTone}`}
         style={{
           width: size,
           height: size,
@@ -33,7 +36,7 @@ export function FarmPinMarker({
         }}
       >
         {selfSown ? (
-          <BuildingStorefrontIcon className="h-4 w-4 text-primary-green" />
+          <BuildingStorefrontIcon className="text-primary-green h-4 w-4" />
         ) : (
           <span className="h-2 w-2 rounded-full bg-black" />
         )}

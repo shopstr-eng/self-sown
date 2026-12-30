@@ -42,7 +42,7 @@ const ERROR_EXAMPLE = `{
 
 const CLI_QUICKSTART = `npx @self-sown/cli onboard --name my-agent --save
 npx @self-sown/cli search "raw milk"
-npx @self-sown/cli map search --location Washington --category Milk --pickup
+npx @self-sown/cli map search --location Sacramento --product dairy --dist 25
 npx @self-sown/cli fees --monthly-sales 2000 --orders 40 --aov 50 --platform barn2door --json
 npx @self-sown/cli checkout create --product <product-id> --quantity 1`;
 

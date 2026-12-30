@@ -93,9 +93,20 @@ describe("central table registration", () => {
         fs.readFileSync(path.join(REPO_ROOT, "utils/privacy/schema.ts"), "utf8")
       ),
       ...tablesCreatedIn(
-        fs.readFileSync(path.join(REPO_ROOT, "utils/db/regulations-schema.ts"), "utf8")
+        fs.readFileSync(
+          path.join(REPO_ROOT, "utils/db/regulations-schema.ts"),
+          "utf8"
+        )
+      ),
+      ...tablesCreatedIn(
+        fs.readFileSync(
+          path.join(REPO_ROOT, "utils/db/farm-map-schema.ts"),
+          "utf8"
+        )
       ),
     ]);
+    expect(centralSource).toContain('from "./farm-map-schema"');
+    expect(initialization).toContain("await ensureFarmMapSchema(client)");
     expect(centralTables.size).toBeGreaterThan(0);
 
     const offenders: string[] = [];

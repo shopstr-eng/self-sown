@@ -4,7 +4,7 @@ description: Browse and buy local food, and manage a producer stall, on Self-sow
 homepage: https://self-sown.com
 mcp_endpoint: https://self-sown.com/api/mcp
 auth: Bearer API key (prefix "ss_") with audience "shopping" (free) or "seller" (membership-gated)
-version: 2.4.0
+version: 2.5.0
 ---
 
 # Self-sown Skill
@@ -56,12 +56,14 @@ Call `search_products` with optional `keyword`, `category`, `location`,
 `minPrice`, `maxPrice`, `currency`, and `limit`. Then `get_product_details`
 with a `productId` for the full listing.
 
-### Search the producer map
-Call `search_map` with optional `location` (place name or `lat,lng`), `lat`,
-`lng`, `radiusMiles`, `category`, `query`, `pickup`, `delivery`, and `limit`.
-Results use the same public location labels as https://self-sown.com/map.
-Pickup street addresses are not returned. Example: `search_map` with
-`{"location":"Washington","category":"Milk","pickup":true}`.
+### Search the farm map
+Call `search_map` with the same filters as https://self-sown.com/farms:
+optional `q`, `product`, `raw`, `regen`, `selfsown`, `location` (place name
+or `lat,lng`), `lat`, `lng`, `dist` (`10`, `25`, `50`, or `100`), `limit`,
+and `cursor`. Results are the public map pins, with `farmUrl` pointing at
+`/farms/{slug}`. Hidden and removed listings stay hidden. Coordinates are
+the public map coordinates. Example: `search_map` with
+`{"location":"Sacramento","product":"dairy","dist":25}`.
 
 ### Quote seller fees
 Call `get_pricing` for current Self-sown plans, prices, the 0% platform fee,
@@ -118,7 +120,7 @@ If you have a shell but no MCP runtime, use the official CLI instead:
 key, `search`/`product` read the public UCP catalog, and
 `checkout create/list/status/complete` run the checkout session lifecycle with
 that key. Retry escalated sessions with `checkout retry ID --input -`.
-Map and fee commands: `selfsown map search --location Washington --category Milk --pickup`,
+Map and fee commands: `selfsown map search --location Sacramento --product dairy --dist 25`,
 `selfsown pricing`, and
 `selfsown fees --monthly-sales 2000 --orders 40 --aov 50 --platform barn2door`.
 Those three print a readable summary; pass `--json` for JSON.

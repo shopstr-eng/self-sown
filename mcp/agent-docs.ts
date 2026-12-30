@@ -146,37 +146,35 @@ export function registerAgentDocs(server: McpServer) {
   server.registerPrompt(
     "find_producers_near_me",
     {
-      description:
-        "Find Self-sown producers near a place using the public map search.",
+      description: "Find farms near a place using the public farm map search.",
       argsSchema: {
         location: z
           .string()
           .max(200)
           .optional()
-          .describe("Place name, City, ST, or lat,lng"),
-        category: z
+          .describe("Place name or lat,lng"),
+        product: z
           .string()
           .max(100)
           .optional()
-          .describe("Marketplace category"),
+          .describe("Farm map product, for example dairy or eggs"),
       },
     },
-    async ({ location, category }) => {
-      const place = location?.trim() || "Washington";
-      const cat = category?.trim();
+    async ({ location, product }) => {
+      const place = location?.trim() || "Sacramento";
+      const item = product?.trim();
       return promptResult(
         [
-          "Find producers on the Self-sown map (https://self-sown.com/map).",
+          "Find farms on the Self-sown farm map (https://self-sown.com/farms).",
           "Call the public tool search_map. No API key is required.",
           `Example arguments: ${JSON.stringify({
             location: place,
-            ...(cat ? { category: cat } : {}),
-            pickup: true,
+            ...(item ? { product: item } : {}),
+            dist: 25,
             limit: 20,
           })}`,
-          "Each result has name, public location, distanceMiles, categories, and stallUrl.",
-          "Locations are the same coarse labels the marketplace shows. Do not ask for pickup street addresses.",
-          "Open a stallUrl to browse that producer, then use search_products or catalog_search to order.",
+          "Each result is a public map pin with name, city, region, products, distanceMiles, and farmUrl.",
+          "Open farmUrl (/farms/{slug}). Do not ask for a more precise location than the public map shows.",
         ].join("\n")
       );
     }

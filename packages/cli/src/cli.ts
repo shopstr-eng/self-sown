@@ -40,8 +40,9 @@ Usage:
   selfsown checkout retry <session-id> [--input file|-]
   selfsown tools [name] [--public]    List tools or inspect live parameters
   selfsown call <name> [--input file|-] [--public]    Run an MCP tool
-  selfsown map search [--location place] [--lat n] [--lng n] [--radius miles]
-      [--category c] [--query q] [--pickup] [--delivery] [--limit n] [--json]
+  selfsown map search [--location place] [--lat n] [--lng n] [--dist 10|25|50|100]
+      [--q text] [--product dairy,eggs] [--raw-milk] [--regen] [--selfsown]
+      [--limit n] [--cursor value] [--json]
   selfsown pricing [--json]
   selfsown fees --monthly-sales n --orders n --aov n [--platform id] [--json]
   selfsown version
@@ -106,8 +107,9 @@ const BOOLEAN_FLAGS: ReadonlySet<string> = new Set([
   "help",
   "version",
   "json",
-  "pickup",
-  "delivery",
+  "raw-milk",
+  "regen",
+  "selfsown",
 ]);
 
 export function parseArgs(argv: string[]): ParsedArgs {
@@ -415,36 +417,29 @@ function formatMapResult(result: unknown): string {
   const body = result as {
     total?: number;
     mapUrl?: string;
-    producers?: Array<{
+    listings?: Array<{
       name?: string;
-      location?: string;
+      city?: string | null;
+      region?: string | null;
       distanceMiles?: number | null;
-      categories?: string[];
-      stallUrl?: string;
-      pickup?: boolean;
-      delivery?: boolean;
+      products?: string[];
+      farmUrl?: string;
     }>;
   };
-  const lines = [`${body.total ?? 0} producers`];
+  const lines = [`${body.total ?? 0} farms`];
   if (body.mapUrl) lines.push(body.mapUrl);
-  for (const producer of body.producers ?? []) {
+  for (const listing of body.listings ?? []) {
+    const town = [listing.city, listing.region].filter(Boolean).join(", ");
     const distance =
-      producer.distanceMiles === null || producer.distanceMiles === undefined
+      listing.distanceMiles === null || listing.distanceMiles === undefined
         ? ""
-        : ` · ${producer.distanceMiles} mi`;
+        : ` · ${listing.distanceMiles.toFixed(1)} mi`;
     lines.push(
-      `${producer.name ?? "Producer"} — ${producer.location || "location not listed"}${distance}`
+      `${listing.name ?? "Farm"} — ${town || "location not listed"}${distance}`
     );
-    const cats = (producer.categories ?? []).join(", ");
-    const fulfill = [
-      producer.pickup ? "pickup" : "",
-      producer.delivery ? "delivery" : "",
-    ]
-      .filter(Boolean)
-      .join(", ");
-    if (cats || fulfill)
-      lines.push(`  ${[cats, fulfill].filter(Boolean).join(" · ")}`);
-    if (producer.stallUrl) lines.push(`  ${producer.stallUrl}`);
+    const products = (listing.products ?? []).join(", ");
+    if (products) lines.push(`  ${products}`);
+    if (listing.farmUrl) lines.push(`  ${listing.farmUrl}`);
   }
   return lines.join("\n");
 }
@@ -501,27 +496,81 @@ async function runMapSearch(
   flags: Record<string, string | true>
 ): Promise<unknown> {
   const params = new URLSearchParams();
-  for (const [flag, key] of [
-    ["location", "location"],
-    ["lat", "lat"],
-    ["lng", "lng"],
-    ["radius", "radiusMiles"],
-    ["radius-miles", "radiusMiles"],
-    ["category", "category"],
-    ["query", "q"],
-    ["q", "q"],
-    ["limit", "limit"],
-  ] as const) {
-    const value = stringFlag(flags, flag);
-    if (value) params.set(key, value);
+  const q = stringFlag(flags, "q") ?? stringFlag(flags, "query");
+  if (q) params.set("q", q);
+  const product = stringFlag(flags, "product");
+  if (product) params.set("product", product);
+  if (hasFlag(flags, "raw-milk")) params.set("raw", "1");
+  if (hasFlag(flags, "regen")) params.set("regen", "1");
+  if (hasFlag(flags, "selfsown")) params.set("selfsown", "1");
+  const limit = stringFlag(flags, "limit");
+  if (limit) params.set("limit", limit);
+  const cursor = stringFlag(flags, "cursor");
+  if (cursor) params.set("cursor", cursor);
+
+  let lat = stringFlag(flags, "lat");
+  let lng = stringFlag(flags, "lng");
+  const location = stringFlag(flags, "location");
+  if ((!lat || !lng) && location) {
+    const pair = location.split(",").map((part) => part.trim());
+    if (
+      pair.length === 2 &&
+      pair.every((part) => part !== "" && Number.isFinite(Number(part)))
+    ) {
+      lat = pair[0];
+      lng = pair[1];
+    } else {
+      const geocoded = (await apiRequest(ctx.fetchImpl, {
+        method: "GET",
+        url: `${ctx.baseUrl}/api/map/geocode?q=${encodeURIComponent(location)}`,
+      })) as { result?: { lat?: number; lng?: number } };
+      if (
+        typeof geocoded.result?.lat !== "number" ||
+        typeof geocoded.result?.lng !== "number"
+      ) {
+        throw new CliError("We couldn't find that place.");
+      }
+      lat = String(geocoded.result.lat);
+      lng = String(geocoded.result.lng);
+    }
   }
-  if (hasFlag(flags, "pickup")) params.set("pickup", "1");
-  if (hasFlag(flags, "delivery")) params.set("delivery", "1");
+  if (lat && lng) {
+    params.set("near", `${lat},${lng}`);
+    params.set(
+      "dist",
+      stringFlag(flags, "dist") ?? stringFlag(flags, "radius") ?? "25"
+    );
+  } else if (stringFlag(flags, "dist") || stringFlag(flags, "radius")) {
+    throw new CliError("--dist needs --location or --lat and --lng", {
+      usage: true,
+    });
+  }
+
   const query = params.toString();
-  return apiRequest(ctx.fetchImpl, {
+  const result = (await apiRequest(ctx.fetchImpl, {
     method: "GET",
-    url: `${ctx.baseUrl}/api/map/search${query ? `?${query}` : ""}`,
-  });
+    url: `${ctx.baseUrl}/api/map/listings${query ? `?${query}` : ""}`,
+  })) as {
+    listings?: Array<Record<string, unknown>>;
+    total?: number;
+    nextCursor?: string | null;
+  };
+  const listings = (result.listings ?? []).map((listing) => ({
+    ...listing,
+    farmUrl:
+      typeof listing.slug === "string"
+        ? `${ctx.baseUrl}/farms/${listing.slug}`
+        : undefined,
+  }));
+  const mapParams = new URLSearchParams(params);
+  mapParams.delete("limit");
+  mapParams.delete("cursor");
+  const mapQuery = mapParams.toString();
+  return {
+    ...result,
+    listings,
+    mapUrl: `${ctx.baseUrl}/farms${mapQuery ? `?${mapQuery}` : ""}`,
+  };
 }
 
 async function runSearch(
