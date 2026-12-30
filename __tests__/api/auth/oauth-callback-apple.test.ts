@@ -171,9 +171,12 @@ describe("oauth-callback (apple)", () => {
     expect(redirectUrl).toContain("/auth/oauth-success");
     expect(redirectUrl).not.toContain("?");
     expect(redirectUrl).not.toContain("nsec=");
-    expect(createOAuthHandoff).toHaveBeenCalledWith(expect.objectContaining({
-      nsec: expect.stringMatching(/^nsec1/), provider: "apple",
-    }));
+    expect(createOAuthHandoff).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nsec: expect.stringMatching(/^nsec1/),
+        provider: "apple",
+      })
+    );
   });
 
   it("rejects an id_token whose audience is not our client", async () => {
@@ -243,6 +246,8 @@ describe("oauth-callback (apple)", () => {
       String(c[0]).includes("INSERT INTO oauth_auth")
     );
     expect(insert![1][0]).toBe("apple");
-    expect(createOAuthHandoff).toHaveBeenCalledWith(expect.objectContaining({ provider: "apple" }));
+    expect(createOAuthHandoff).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "apple" })
+    );
   });
 });

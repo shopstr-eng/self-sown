@@ -4,7 +4,7 @@ App Store Connect blocks version 1.0 on `APP_DATA_USAGES_REQUIRED`. The
 questionnaire has no public API, so it must be answered in the web UI at
 **App Store Connect → your app → App Privacy → Get Started / Edit → Publish**.
 
-This document is a *draft* of those answers, derived from the shipping mobile
+This document is a _draft_ of those answers, derived from the shipping mobile
 app (`apps/mobile`) and the backend endpoints it calls. **You are the one making
 the declaration**, so read it, correct anything that does not match your intent,
 and only then publish. Answers are grounded in app code and vendor disclosures.
@@ -15,7 +15,7 @@ Scope: data the app collects, as Apple defines it. The app talks to the platform
 backend at `self-sown.com`. Include collection by integrated third-party SDKs,
 even when Self-sown's backend never receives that data. Apple's exception for
 payment information entered outside the app is not a blanket PSP exemption.
-Buyer-facing *web* storefront flows (contact form, popup opt-in) share that
+Buyer-facing _web_ storefront flows (contact form, popup opt-in) share that
 backend but are not reachable from the iOS app, so they are out of scope and
 called out where relevant.
 
@@ -35,35 +35,35 @@ Terminal's coarse location and product-interaction collection belongs under
 interaction is used for Analytics as well as App Functionality; neither
 Terminal category is used for tracking.
 
-| Apple category | Collected | Linked to identity | Tracking | Purpose |
-| --- | --- | --- | --- | --- |
-| Contact Info → Name | Yes | Yes | No | App Functionality |
-| Contact Info → Email Address | Yes | Yes | No | App Functionality |
-| Contact Info → Phone Number | Yes | Yes | No | App Functionality |
-| Contact Info → Physical Address | Yes | Yes | No | App Functionality |
-| Contact Info → Other User Contact Info | Yes | Yes | No | App Functionality |
-| Health & Fitness | No | — | — | — |
-| Financial Info → Payment Info | Yes | Yes | No | App Functionality |
-| Financial Info → Credit Info | No | — | — | — |
-| Financial Info → Other Financial Info | Yes | Yes | No | App Functionality |
-| Location → Precise Location | No | — | — | — |
-| Location → Coarse Location | Yes | No | No | App Functionality |
-| Sensitive Info | No | — | — | — |
-| Contacts | No | — | — | — |
-| User Content → Photos or Videos | Yes | Yes | No | App Functionality |
-| User Content → Emails or Text Messages | Yes (see note) | Yes | No | App Functionality |
-| User Content → Audio / Gameplay | No | — | — | — |
-| User Content → Other User Content | Yes | Yes | No | App Functionality |
-| Browsing History | No | — | — | — |
-| Search History | No | — | — | — |
-| Identifiers → User ID | Yes | Yes | No | App Functionality |
-| Identifiers → Device ID | Yes | Yes | No | App Functionality |
-| Purchases → Purchase History | Yes | Yes | No | App Functionality |
-| Usage Data → Product Interaction | Yes | No | No | App Functionality; Analytics |
-| Usage Data → Advertising Data | No | — | — | — |
-| Usage Data → Other Usage Data | No | — | — | — |
-| Diagnostics → Crash / Performance / Other | No | — | — | — |
-| Other Data | No | — | — | — |
+| Apple category                            | Collected      | Linked to identity | Tracking | Purpose                      |
+| ----------------------------------------- | -------------- | ------------------ | -------- | ---------------------------- |
+| Contact Info → Name                       | Yes            | Yes                | No       | App Functionality            |
+| Contact Info → Email Address              | Yes            | Yes                | No       | App Functionality            |
+| Contact Info → Phone Number               | Yes            | Yes                | No       | App Functionality            |
+| Contact Info → Physical Address           | Yes            | Yes                | No       | App Functionality            |
+| Contact Info → Other User Contact Info    | Yes            | Yes                | No       | App Functionality            |
+| Health & Fitness                          | No             | —                  | —        | —                            |
+| Financial Info → Payment Info             | Yes            | Yes                | No       | App Functionality            |
+| Financial Info → Credit Info              | No             | —                  | —        | —                            |
+| Financial Info → Other Financial Info     | Yes            | Yes                | No       | App Functionality            |
+| Location → Precise Location               | No             | —                  | —        | —                            |
+| Location → Coarse Location                | Yes            | No                 | No       | App Functionality            |
+| Sensitive Info                            | No             | —                  | —        | —                            |
+| Contacts                                  | No             | —                  | —        | —                            |
+| User Content → Photos or Videos           | Yes            | Yes                | No       | App Functionality            |
+| User Content → Emails or Text Messages    | Yes (see note) | Yes                | No       | App Functionality            |
+| User Content → Audio / Gameplay           | No             | —                  | —        | —                            |
+| User Content → Other User Content         | Yes            | Yes                | No       | App Functionality            |
+| Browsing History                          | No             | —                  | —        | —                            |
+| Search History                            | No             | —                  | —        | —                            |
+| Identifiers → User ID                     | Yes            | Yes                | No       | App Functionality            |
+| Identifiers → Device ID                   | Yes            | Yes                | No       | App Functionality            |
+| Purchases → Purchase History              | Yes            | Yes                | No       | App Functionality            |
+| Usage Data → Product Interaction          | Yes            | No                 | No       | App Functionality; Analytics |
+| Usage Data → Advertising Data             | No             | —                  | —        | —                            |
+| Usage Data → Other Usage Data             | No             | —                  | —        | —                            |
+| Diagnostics → Crash / Performance / Other | No             | —                  | —        | —                            |
+| Other Data                                | No             | —                  | —        | —                            |
 
 ---
 
@@ -104,7 +104,7 @@ Lightning address a seller publishes to get paid. Evidence:
 
 **Payment Info — collected.** Card numbers never reach the app (they are
 captured by the Stripe Terminal / Square SDKs and the PSP's hosted flows), but
-the app transmits and stores payment *identifiers and references*, which Apple
+the app transmits and stores payment _identifiers and references_, which Apple
 counts as Payment Info: the Stripe PaymentIntent id, Square payment id, or
 invoice hash on every POS sale (`lib/pos-sale.ts` `paymentReference`), the
 Stripe/Square connected-account records (`lib/stripe-connect.ts`,
@@ -149,6 +149,7 @@ See [Terminal privacy evidence](./stripe-terminal-privacy-evidence.md) for
 the verified archive checksum, manifest contents, sources, and retention limits.
 
 ### Sensitive Info / Contacts — not collected. No sensitive-category data, no
+
 address-book access, no contacts permission.
 
 ### User Content
@@ -212,7 +213,7 @@ Crashlytics, Firebase Analytics, Amplitude, Mixpanel, Segment, PostHog), the app
 has no in-app search that records queries, and there is no in-app browser
 history. Network requests to the platform API are ordinary service traffic, not
 Apple's “Usage Data”. Verified by dependency audit of
-`apps/mobile/package.json`. (The backend has server-side *website* analytics for
+`apps/mobile/package.json`. (The backend has server-side _website_ analytics for
 the web app — IP, user-agent, referrer, UTM — but that is not the iOS app's
 collection.)
 

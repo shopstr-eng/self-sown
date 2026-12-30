@@ -140,7 +140,9 @@ export async function confirmRecoverySetup(
   verificationCode: string
 ): Promise<{ recoveryKey: string }> {
   if (session.authMethod === "bunker") {
-    throw new Error("Your remote signer holds your private key. Configure recovery in your signer instead.");
+    throw new Error(
+      "Your remote signer holds your private key. Configure recovery in your signer instead."
+    );
   }
   const response = await fetch(`${getApiBaseUrl()}${SETUP_RECOVERY_PATH}`, {
     method: "POST",

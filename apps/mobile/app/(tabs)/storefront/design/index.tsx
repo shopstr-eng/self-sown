@@ -16,7 +16,8 @@ const DESTINATIONS: {
   {
     href: "/storefront/design/templates",
     title: "Template gallery",
-    description: "Browse layouts, mix palettes and apply a design to your draft.",
+    description:
+      "Browse layouts, mix palettes and apply a design to your draft.",
   },
   {
     href: "/storefront/design/theme",

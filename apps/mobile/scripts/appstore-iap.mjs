@@ -74,7 +74,8 @@ async function resolveAppId(client) {
     `/v1/apps?filter[bundleId]=${encodeURIComponent(BUNDLE_ID)}&limit=1`
   );
   const app = res.data?.[0];
-  if (!app) throw new Error(`no App Store Connect app with bundle id ${BUNDLE_ID}`);
+  if (!app)
+    throw new Error(`no App Store Connect app with bundle id ${BUNDLE_ID}`);
   return app.id;
 }
 
@@ -93,7 +94,10 @@ async function findPricePoint(client, route, usd) {
 }
 
 async function ensureGroup(client, appId) {
-  const groups = await getAll(client, `/v1/apps/${appId}/subscriptionGroups?limit=50`);
+  const groups = await getAll(
+    client,
+    `/v1/apps/${appId}/subscriptionGroups?limit=50`
+  );
   let group = groups.find((g) => g.attributes.referenceName === GROUP_NAME);
   if (!group) {
     group = (
@@ -115,8 +119,14 @@ async function ensureGroup(client, appId) {
     await client.request("POST", "/v1/subscriptionGroupLocalizations", {
       data: {
         type: "subscriptionGroupLocalizations",
-        attributes: { locale: "en-US", name: "Herd membership", customAppName: "Self-sown" },
-        relationships: { subscriptionGroup: rel("subscriptionGroups", group.id) },
+        attributes: {
+          locale: "en-US",
+          name: "Herd membership",
+          customAppName: "Self-sown",
+        },
+        relationships: {
+          subscriptionGroup: rel("subscriptionGroups", group.id),
+        },
       },
     });
     console.log("+ group localization en-US");
@@ -125,7 +135,10 @@ async function ensureGroup(client, appId) {
 }
 
 async function ensureSubscription(client, groupId, spec, territories) {
-  const subs = await getAll(client, `/v1/subscriptionGroups/${groupId}/subscriptions?limit=50`);
+  const subs = await getAll(
+    client,
+    `/v1/subscriptionGroups/${groupId}/subscriptions?limit=50`
+  );
   let sub = subs.find((s) => s.attributes.productId === spec.productId);
   if (!sub) {
     sub = (
@@ -147,12 +160,19 @@ async function ensureSubscription(client, groupId, spec, territories) {
     console.log(`+ subscription ${spec.productId} (${sub.id})`);
   }
 
-  const locs = await getAll(client, `/v1/subscriptions/${sub.id}/subscriptionLocalizations?limit=50`);
+  const locs = await getAll(
+    client,
+    `/v1/subscriptions/${sub.id}/subscriptionLocalizations?limit=50`
+  );
   if (!locs.some((l) => l.attributes.locale === "en-US")) {
     await client.request("POST", "/v1/subscriptionLocalizations", {
       data: {
         type: "subscriptionLocalizations",
-        attributes: { locale: "en-US", name: spec.name, description: spec.description },
+        attributes: {
+          locale: "en-US",
+          name: spec.name,
+          description: spec.description,
+        },
         relationships: { subscription: rel("subscriptions", sub.id) },
       },
     });
@@ -160,7 +180,10 @@ async function ensureSubscription(client, groupId, spec, territories) {
   }
 
   try {
-    await client.request("GET", `/v1/subscriptions/${sub.id}/subscriptionAvailability`);
+    await client.request(
+      "GET",
+      `/v1/subscriptions/${sub.id}/subscriptionAvailability`
+    );
   } catch (error) {
     if (error.status !== 404) throw error;
     await client.request("POST", "/v1/subscriptionAvailabilities", {
@@ -183,7 +206,9 @@ async function ensureSubscription(client, groupId, spec, territories) {
     `/v1/subscriptions/${sub.id}/prices?include=territory&limit=200`
   );
   const priced = new Set(
-    existingPrices.map((p) => p.relationships?.territory?.data?.id).filter(Boolean)
+    existingPrices
+      .map((p) => p.relationships?.territory?.data?.id)
+      .filter(Boolean)
   );
   const usaPoint = await findPricePoint(
     client,
@@ -213,12 +238,18 @@ async function ensureSubscription(client, groupId, spec, territories) {
       },
     });
   }
-  if (points.length) console.log(`  + prices set in ${points.length} territories ($${spec.usd} USA)`);
+  if (points.length)
+    console.log(
+      `  + prices set in ${points.length} territories ($${spec.usd} USA)`
+    );
   return sub.id;
 }
 
 async function ensureLifetime(client, appId, territories) {
-  const iaps = await getAll(client, `/v1/apps/${appId}/inAppPurchasesV2?limit=50`);
+  const iaps = await getAll(
+    client,
+    `/v1/apps/${appId}/inAppPurchasesV2?limit=50`
+  );
   let iap = iaps.find((i) => i.attributes.productId === LIFETIME.productId);
   if (!iap) {
     iap = (
@@ -239,12 +270,19 @@ async function ensureLifetime(client, appId, territories) {
     console.log(`+ in-app purchase ${LIFETIME.productId} (${iap.id})`);
   }
 
-  const locs = await getAll(client, `/v2/inAppPurchases/${iap.id}/inAppPurchaseLocalizations?limit=50`);
+  const locs = await getAll(
+    client,
+    `/v2/inAppPurchases/${iap.id}/inAppPurchaseLocalizations?limit=50`
+  );
   if (!locs.some((l) => l.attributes.locale === "en-US")) {
     await client.request("POST", "/v1/inAppPurchaseLocalizations", {
       data: {
         type: "inAppPurchaseLocalizations",
-        attributes: { locale: "en-US", name: LIFETIME.name, description: LIFETIME.description },
+        attributes: {
+          locale: "en-US",
+          name: LIFETIME.name,
+          description: LIFETIME.description,
+        },
         relationships: { inAppPurchaseV2: rel("inAppPurchases", iap.id) },
       },
     });
@@ -252,7 +290,10 @@ async function ensureLifetime(client, appId, territories) {
   }
 
   try {
-    await client.request("GET", `/v2/inAppPurchases/${iap.id}/inAppPurchaseAvailability`);
+    await client.request(
+      "GET",
+      `/v2/inAppPurchases/${iap.id}/inAppPurchaseAvailability`
+    );
   } catch (error) {
     if (error.status !== 404) throw error;
     await client.request("POST", "/v1/inAppPurchaseAvailabilities", {
@@ -289,7 +330,9 @@ async function ensureLifetime(client, appId, territories) {
         relationships: {
           inAppPurchase: rel("inAppPurchases", iap.id),
           baseTerritory: rel("territories", "USA"),
-          manualPrices: { data: [{ type: "inAppPurchasePrices", id: "${usa}" }] },
+          manualPrices: {
+            data: [{ type: "inAppPurchasePrices", id: "${usa}" }],
+          },
         },
       },
       included: [
@@ -309,13 +352,28 @@ async function ensureLifetime(client, appId, territories) {
 }
 
 async function status(client, appId) {
-  const groups = await getAll(client, `/v1/apps/${appId}/subscriptionGroups?limit=50`);
+  const groups = await getAll(
+    client,
+    `/v1/apps/${appId}/subscriptionGroups?limit=50`
+  );
   for (const g of groups) {
-    const subs = await getAll(client, `/v1/subscriptionGroups/${g.id}/subscriptions?limit=50`);
-    for (const s of subs) console.log(`subscription ${s.attributes.productId}: ${s.attributes.state}`);
+    const subs = await getAll(
+      client,
+      `/v1/subscriptionGroups/${g.id}/subscriptions?limit=50`
+    );
+    for (const s of subs)
+      console.log(
+        `subscription ${s.attributes.productId}: ${s.attributes.state}`
+      );
   }
-  const iaps = await getAll(client, `/v1/apps/${appId}/inAppPurchasesV2?limit=50`);
-  for (const i of iaps) console.log(`in-app purchase ${i.attributes.productId}: ${i.attributes.state}`);
+  const iaps = await getAll(
+    client,
+    `/v1/apps/${appId}/inAppPurchasesV2?limit=50`
+  );
+  for (const i of iaps)
+    console.log(
+      `in-app purchase ${i.attributes.productId}: ${i.attributes.state}`
+    );
 }
 
 async function main() {

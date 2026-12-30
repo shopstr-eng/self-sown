@@ -42,16 +42,24 @@ export async function createOAuthHandoff(input: OAuthHandoff): Promise<string> {
   const token = randomBytes(32).toString("hex");
   const { nsec, ...metadata } = input;
   const pool = getDbPool();
-  await pool.query("DELETE FROM oauth_login_handoffs WHERE expires_at <= NOW()");
+  await pool.query(
+    "DELETE FROM oauth_login_handoffs WHERE expires_at <= NOW()"
+  );
   await pool.query(
     `INSERT INTO oauth_login_handoffs (token_hash, payload, expires_at)
      VALUES ($1, $2, NOW() + INTERVAL '120 seconds')`,
-    [digest(token), JSON.stringify({ ...metadata, encryptedNsec: encryptOauthNsec(nsec) })]
+    [
+      digest(token),
+      JSON.stringify({ ...metadata, encryptedNsec: encryptOauthNsec(nsec) }),
+    ]
   );
   return token;
 }
 
-export async function consumeOAuthHandoff(token: string, mobileChallenge?: string): Promise<OAuthHandoff | null> {
+export async function consumeOAuthHandoff(
+  token: string,
+  mobileChallenge?: string
+): Promise<OAuthHandoff | null> {
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   await ensureTable();
   // DELETE RETURNING makes simultaneous requests/replay single-use across servers.

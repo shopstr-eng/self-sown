@@ -17,3 +17,7 @@ worse — a failed log lookup inverts into "green" and the commit runs unverifie
 `git log --oneline -3` before committing. Verify checks first, commit second, never
 in one shell line. Never rewrite/drop these marker commits once they're on
 origin/main — the deployment already references the build-id.
+
+Recheck paused rebases after a turn boundary, even without a publish.
+**Why:** In this workspace, a paused rebase twice reverted between turns and an empty checkpoint appeared with a subject suggesting actual file changes.
+**How to apply:** Check status, reflog and tree IDs before continuing. A clean tree alone does not prove the rebase completed; verify upstream ancestry.
