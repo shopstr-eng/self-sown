@@ -50,12 +50,14 @@ export default function RecoverPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to request recovery.");
+        setError(data.error || "The recovery email could not be sent.");
         return;
       }
       setEmailSent(true);
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(
+        "The recovery email could not be sent. Check your connection and try Send Recovery Link again."
+      );
     } finally {
       setLoading(false);
     }
@@ -85,7 +87,9 @@ export default function RecoverPage() {
       setToken(activeToken);
       setStep("reset");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(
+        "The recovery token could not be checked. Check your connection and try Verify Token again."
+      );
     } finally {
       setLoading(false);
     }
@@ -130,7 +134,7 @@ export default function RecoverPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to reset password.");
+        setError(data.error || "The password could not be reset.");
         return;
       }
 
@@ -171,7 +175,9 @@ export default function RecoverPage() {
 
       setStep("success");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(
+        "The password could not be reset. Check your connection and try again."
+      );
     } finally {
       setLoading(false);
     }

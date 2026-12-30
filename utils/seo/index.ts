@@ -159,8 +159,18 @@ export function seoPageToMarkdown(page: SeoPageContent, site: string): string {
     for (const f of page.faq) parts.push(`**${f.q}**\n\n${f.a}`);
   }
   parts.push("## Related");
+  const related = [...page.related];
+  if (
+    ["vs", "alternatives", "best", "pricing", "research"].includes(page.kind) &&
+    !related.some((r) => r.href === "/tools/farm-fee-calculator")
+  ) {
+    related.push({
+      href: "/tools/farm-fee-calculator",
+      label: "Farm fee calculator",
+    });
+  }
   parts.push(
-    page.related
+    related
       .map(
         (r) =>
           `- [${r.label}](${r.href.startsWith("/") ? `${site}${r.href}` : r.href})`

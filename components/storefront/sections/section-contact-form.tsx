@@ -2,6 +2,9 @@ import { useState } from "react";
 import { trackEvent } from "@/utils/analytics";
 import { StorefrontSection, StorefrontColorScheme } from "@/utils/types/types";
 import FormattedText from "../formatted-text";
+import SmsGuestConsent, {
+  saveGuestSmsConsent,
+} from "@/components/sms-guest-consent";
 import SectionElementFlow, {
   headingSizeClass,
   bodySizeClass,
@@ -32,6 +35,7 @@ export default function SectionContactForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [smsConsent, setSmsConsent] = useState(false);
   const [message, setMessage] = useState("");
   const [state, setState] = useState<SubmitState>("idle");
   const [error, setError] = useState("");
@@ -100,9 +104,20 @@ export default function SectionContactForm({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(
-          data.error || "Something went wrong. Please try again."
-        );
+        throw new Error(data.error || "The form could not be submitted.");
+      }
+      if (showPhone) {
+        try {
+          await saveGuestSmsConsent(
+            trimmedPhone,
+            smsConsent,
+            typeof window !== "undefined"
+              ? window.location.pathname
+              : "/storefront"
+          );
+        } catch {
+          setError("Could not save text preference.");
+        }
       }
       setState("success");
       if (isSubscription) {
@@ -115,7 +130,7 @@ export default function SectionContactForm({
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
+          : "The form could not be submitted. Check your connection and try again."
       );
     }
   };
@@ -162,12 +177,19 @@ export default function SectionContactForm({
               style={{ borderColor: colors.primary + "22" }}
             >
               {state === "success" ? (
-                <p
-                  className="font-body py-8 text-center text-lg"
-                  style={{ color: colors.accent }}
-                >
-                  {successMessage}
-                </p>
+                <div className="py-8 text-center">
+                  <p
+                    className="font-body text-lg"
+                    style={{ color: colors.accent }}
+                  >
+                    {successMessage}
+                  </p>
+                  {error && (
+                    <p className="font-body mt-3 text-sm text-red-600">
+                      {error}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <form
                   onSubmit={(e) => void handleSubmit(e)}
@@ -227,6 +249,12 @@ export default function SectionContactForm({
                         style={inputStyle}
                         placeholder="(555) 555-5555"
                       />
+                      <div className="mt-2">
+                        <SmsGuestConsent
+                          checked={smsConsent}
+                          onChange={setSmsConsent}
+                        />
+                      </div>
                     </div>
                   )}
 

@@ -4,11 +4,12 @@ Model Context Protocol server lets AI agents participate as buyers and sellers �
 
 ## Architecture
 
-- **Endpoint**: `pages/api/mcp/index.ts` — Streamable HTTP transport. Server factory: `mcp/server.ts`. Read tools: `mcp/tools/read-tools.ts`. Write tools: `mcp/tools/write-tools.ts`. Resources: `mcp/resources.ts` (catalog via `selfsown://catalog/products`).
+- **Endpoint**: `pages/api/mcp/index.ts` — Streamable HTTP transport. Server factory: `mcp/server.ts`. Read tools: `mcp/tools/read-tools.ts`. Write tools: `mcp/tools/write-tools.ts`. Resources: `mcp/resources.ts` (catalog via `selfsown://catalog/products`) and `mcp/agent-docs.ts` (skill + how-tos read from `public/skill.md` and `public/agent/*.md`). Prompts cover the same workflows.
 - **Signing**: `utils/mcp/nostr-signing.ts` — `McpNostrSigner`, `McpRelayManager`, encrypted nsec storage, `signAndPublishEvent()`.
 - **Auth**: `utils/mcp/auth.ts` — PBKDF2-hashed Bearer keys (prefix `ss_`; legacy `mm_` keys keep working), two audiences: `shopping` (free for any pubkey; catalog + purchase tools) and `seller` (Pro-gated; seller tooling). Legacy seller keys keep their stored permission tier (`read`, `read_write`, `full_access`). Agents set nsec post-onboarding via `POST /api/mcp/set-nsec`.
 - **Routes**: `api-keys.ts`, `create-order.ts`, `verify-payment.ts`, `onboard.ts`, `set-nsec.ts`, `status.ts`. Manifest at `pages/api/.well-known/agent.json.ts`. Settings UI: `pages/settings/api-keys.tsx`.
-- **Tables**: `mcp_api_keys`, `mcp_orders`.
+- **Tables**: `mcp_api_keys`, `mcp_orders`, `mcp_agent_feedback`.
+- **Feedback**: public write tool `report_issue` (`mcp/tools/feedback.ts`) stores stripped reports. Admins list them at `GET/POST /api/admin/agent-feedback`; weekly digest: `pnpm exec tsx scripts/agent-feedback-digest.ts`.
 - **Server-side signing**: `full_access` keys store nsec encrypted with AES-256-GCM (`MCP_ENCRYPTION_KEY`). Events sign server-side, cache to DB, publish via `McpRelayManager`.
 
 ## Tools (categories)
@@ -22,14 +23,14 @@ Model Context Protocol server lets AI agents participate as buyers and sellers �
 
 The CLI previously offered only catalog and checkout shortcuts plus calendar actions. `selfsown tools [NAME]` and `selfsown call NAME --input -` now use the deployed tools/list and tools/call, including seller features. See `packages/cli/README.md` for commands and approval handoffs. `cli-parity.test.ts` snapshots names and inputs; review changes against the service contracts before updating it.
 
-| Workflow | Coverage and remaining app handoffs |
-| --- | --- |
-| Discovery | `catalog_search` and `catalog_lookup` expose UCP filters, cursor, variant IDs and inventory alongside existing price search. Product details include shipping destinations, handling and page configuration. |
-| Checkout | `checkout_*` delegates create/list/status/retry/complete to the original key-private routes. Direct `create_order` now includes Stripe, manual fiat and `fiatMethod`; payment confirmation stays with the provider. |
-| Listings and stall | Existing signed listing CRUD, stock, shop layout, policies and domain tools are accessible from the terminal. Use the app for visual editing and OAuth. |
-| Orders | Buyer history and verification are separate from seller-only sales, shipping and fulfillment. Reports cover agent orders, not every encrypted app conversation. |
-| Messaging | Full seller signer required for encrypted message read/send and read markers. No automatic dispatch. |
-| Calendar | `stall_calendar` includes discovery, verified reminders, private reservations and signed event sync. Direct CLI guest commands also support anonymous web bookings. |
+| Workflow           | Coverage and remaining app handoffs                                                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Discovery          | `catalog_search` and `catalog_lookup` expose UCP filters, cursor, variant IDs and inventory alongside existing price search. Product details include shipping destinations, handling and page configuration.        |
+| Checkout           | `checkout_*` delegates create/list/status/retry/complete to the original key-private routes. Direct `create_order` now includes Stripe, manual fiat and `fiatMethod`; payment confirmation stays with the provider. |
+| Listings and stall | Existing signed listing CRUD, stock, shop layout, policies and domain tools are accessible from the terminal. Use the app for visual editing and OAuth.                                                             |
+| Orders             | Buyer history and verification are separate from seller-only sales, shipping and fulfillment. Reports cover agent orders, not every encrypted app conversation.                                                     |
+| Messaging          | Full seller signer required for encrypted message read/send and read markers. No automatic dispatch.                                                                                                                |
+| Calendar           | `stall_calendar` includes discovery, verified reminders, private reservations and signed event sync. Direct CLI guest commands also support anonymous web bookings.                                                 |
 
 ## Payment methods
 

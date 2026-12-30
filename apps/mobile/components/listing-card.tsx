@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, View } from "react-native";
-import type { SellerListingSummary } from "@self-sown/domain";
+import { formatPrice, type SellerListingSummary } from "@self-sown/domain";
 import { ActionButton, StatusPill } from "./seller-ui";
 import { catalogTheme as theme } from "./catalog-appearance";
 export function ListingCard({
@@ -44,7 +44,7 @@ export function ListingCard({
         <Text style={styles.price}>
           {listing.price === null || !listing.currency
             ? "Price unavailable"
-            : `${listing.currency} ${listing.price.toLocaleString(undefined, { maximumFractionDigits: 8 })}`}
+            : formatPrice(listing.price, listing.currency)}
         </Text>
         <ActionButton
           label="Edit product"

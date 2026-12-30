@@ -114,6 +114,7 @@ export function SellerField({
   maxLength,
   editable = true,
   error,
+  onFocus,
 }: {
   label: string;
   value: string;
@@ -126,6 +127,7 @@ export function SellerField({
   maxLength?: number;
   editable?: boolean;
   error?: string;
+  onFocus?: () => void;
 }) {
   const catalog = useContext(CatalogAppearance);
   return (
@@ -149,6 +151,7 @@ export function SellerField({
         accessibilityState={{ disabled: !editable }}
         value={value}
         onChangeText={onChangeText}
+        onFocus={onFocus}
         placeholder={placeholder}
         placeholderTextColor={sellerThemeTokens.mutedText}
         multiline={multiline}

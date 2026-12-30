@@ -350,7 +350,7 @@ export default function SectionElementFlow({
   }
 
   if (hasImage && placement === "background" && section.image) {
-    const overlayOpacity = section.overlayOpacity ?? 0.6;
+    const overlayOpacity = section.overlayOpacity ?? 0.35;
     const overlayText = readableTextOn(colors.secondary);
     return (
       <div className="relative overflow-hidden rounded-xl">

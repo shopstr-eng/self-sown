@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { useState, useMemo } from "react";
+import { readSearchParam, replaceSearchParams } from "@/utils/replace-query";
 import { StorefrontColorScheme } from "@/utils/types/types";
 import { ProductData } from "@/utils/parsers/product-parser-functions";
 import ProductCard from "@/components/utility-components/product-card";
@@ -43,13 +44,37 @@ export default function StorefrontShopPage({
   const [selectedLocation, setSelectedLocation] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
+  const filtersHydrated = useRef(false);
 
   useEffect(() => {
-    setSelectedCategories(
-      new Set(typeof category === "string" && category ? [category] : [])
-    );
+    const querySearch = readSearchParam("q");
+    const queryCategory = readSearchParam("category");
+    const queryLocation = readSearchParam("location");
+    const querySort = readSearchParam("sort");
+    if (querySearch) setSearch(querySearch);
+    if (queryCategory) {
+      setSelectedCategories(new Set(queryCategory.split(",").filter(Boolean)));
+    } else if (typeof category === "string" && category) {
+      setSelectedCategories(new Set([category]));
+    }
+    if (queryLocation) setSelectedLocation(queryLocation);
+    if (querySort) setSortBy(querySort);
     setCurrentPage(1);
+    filtersHydrated.current = true;
   }, [category]);
+
+  useEffect(() => {
+    if (!filtersHydrated.current) return;
+    replaceSearchParams({
+      q: search || null,
+      category:
+        selectedCategories.size > 0
+          ? Array.from(selectedCategories).join(",")
+          : null,
+      location: selectedLocation || null,
+      sort: sortBy !== "newest" ? sortBy : null,
+    });
+  }, [search, selectedCategories, selectedLocation, sortBy]);
   const availableCategories = useMemo(() => {
     const cats = new Set<string>();
     products.forEach((p) => {

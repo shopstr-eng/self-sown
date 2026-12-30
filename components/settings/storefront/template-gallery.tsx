@@ -39,7 +39,7 @@ export default function TemplateGallery({
   return (
     <details className="mb-6 rounded-lg border-2 border-black bg-white p-4 text-black">
       <summary className="cursor-pointer text-base font-bold">
-        Template gallery · {STALL_TEMPLATES.length} designs
+        Template gallery ({STALL_TEMPLATES.length} designs)
       </summary>
       <div className="mt-4 space-y-4">
         <div className="flex flex-wrap gap-2">
@@ -134,12 +134,15 @@ export default function TemplateGallery({
           })}
         </div>
         <p className="text-sm">
-          <strong>{theme.name}</strong> · {theme.description}
-          <br />
-          {theme.fonts.join(" / ")} · {theme.layout}
+          <strong>{theme.name}</strong>
+          <span className="mt-1 block">{theme.description}</span>
+          <span className="mt-1 block">
+            {theme.fonts.join(" / ")}
+            <span className="ml-3">{theme.layout}</span>
+          </span>
         </p>
         <div>
-          <p className="mb-2 text-sm font-bold">Palette · {palette.name}</p>
+          <p className="mb-2 text-sm font-bold">Palette {palette.name}</p>
           <div className="flex flex-wrap gap-2">
             {STALL_TEMPLATES.map((t) => (
               <button

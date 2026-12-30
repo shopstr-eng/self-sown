@@ -149,7 +149,7 @@ export default function DashboardScreen() {
       setStripeActionError(
         caughtError instanceof Error
           ? caughtError.message
-          : "Failed to refresh Stripe Connect status."
+          : "Stripe Connect status could not be refreshed."
       );
       setStripeActionMessage("");
       setStripeActionLoading(false);
@@ -214,7 +214,7 @@ export default function DashboardScreen() {
       setSquareActionError(
         caughtError instanceof Error
           ? caughtError.message
-          : "Failed to refresh Square connection status."
+          : "Square connection status could not be refreshed."
       );
       setSquareActionMessage("");
       setSquareActionLoading(false);
@@ -390,7 +390,7 @@ export default function DashboardScreen() {
       setStripeActionError(
         caughtError instanceof Error
           ? caughtError.message
-          : "Failed to launch Stripe onboarding."
+          : "Stripe onboarding could not be opened."
       );
     } finally {
       setStripeActionLoading(false);
@@ -463,7 +463,7 @@ export default function DashboardScreen() {
       }
     } catch (caughtError) {
       setStripeActionError(
-        getErrorMessage(caughtError, "Failed to launch Stripe connection.")
+        getErrorMessage(caughtError, "Stripe connection could not be opened.")
       );
     } finally {
       setStripeActionLoading(false);
@@ -549,7 +549,7 @@ export default function DashboardScreen() {
       }
     } catch (caughtError) {
       setSquareActionError(
-        getErrorMessage(caughtError, "Failed to launch Square connection.")
+        getErrorMessage(caughtError, "Square connection could not be opened.")
       );
     } finally {
       setSquareActionLoading(false);

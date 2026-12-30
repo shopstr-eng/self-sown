@@ -4,6 +4,8 @@ export interface ToolContext {
   // Key audience ("shopping" | "seller") so read tools can seller-gate
   // membership/tooling surfaces without a DB round-trip.
   audience?: string;
+  // Client IP for per-session write-tool rate limits (e.g. report_issue).
+  clientIp?: string;
 }
 
 export interface AuditEntry {

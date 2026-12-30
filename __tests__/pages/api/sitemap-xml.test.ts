@@ -683,7 +683,10 @@ it("uses event dates, omits unknown dates and prefers both dairy stalls over dup
   }
   expect(xml).toMatch(/freemilk<\/loc>\s*<lastmod>2023-11-14/);
   expect(xml).not.toMatch(/thecalfatfootdairy<\/loc>\s*<lastmod>/);
-  expect(xml).toMatch(/manifesto<\/loc>\s*<lastmod>2026-12-15/);
+  expect(xml).toMatch(/manifesto<\/loc>\s*<lastmod>2026-12-29/);
+  expect(xml).toMatch(
+    /\/tools\/farm-fee-calculator<\/loc>\s*<lastmod>2026-12-29/
+  );
   for (const path of [
     "/vs/locally-grown",
     "/vs/grownby",

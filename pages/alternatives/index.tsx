@@ -14,6 +14,17 @@ export default function AlternativesIndex() {
       blurb="Looking for a way off Shopify, Etsy, Barn2Door, or the rest? Each guide compares the real alternatives for farm, food, and artisan sellers — with prices, not vibes."
       links={LINKS}
       path="/alternatives"
+      relatedContent={
+        <p className="mt-8 text-lg">
+          <a
+            href="/tools/farm-fee-calculator"
+            className="text-primary-green font-bold underline"
+          >
+            Farm fee calculator
+          </a>
+          : compare Self-sown with sourced platform fees at your sales volume.
+        </p>
+      }
     />
   );
 }

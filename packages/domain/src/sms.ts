@@ -1,11 +1,19 @@
 // SMS consent wording shared by the web app, the mobile app and the server,
 // which stores the exact text a person agreed to.
 
-export const SELLER_SMS_CONSENT =
-  "I agree to get new order texts from Self-sown at this number. Message and data rates may apply. Message frequency varies. Reply STOP to opt out or HELP for help.";
+export const SMS_CONSENT_LEAD =
+  "Yes, text me order and account updates from Self-sown, such as new order alerts, order confirmations, pickup or delivery notices, and security alerts. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our";
 
-export const BUYER_SMS_CONSENT =
-  "Text me updates about this order from Self-sown. Message and data rates may apply. Message frequency varies. Reply STOP to opt out or HELP for help.";
+export const SMS_CONSENT = `${SMS_CONSENT_LEAD} Terms and Privacy Policy.`;
+
+export const CALENDAR_SMS_CONSENT_LEAD =
+  "Yes, text me booking verification codes and reminders from Self-sown. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our";
+
+export const CALENDAR_SMS_CONSENT = `${CALENDAR_SMS_CONSENT_LEAD} Terms and Privacy Policy.`;
+
+export const SELLER_SMS_CONSENT = SMS_CONSENT;
+
+export const BUYER_SMS_CONSENT = SMS_CONSENT;
 
 // Caribbean and premium-rate codes that share the +1 prefix.
 const BLOCKED_AREA_CODES = new Set(

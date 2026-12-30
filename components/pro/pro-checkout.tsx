@@ -110,7 +110,11 @@ export default function ProCheckout({
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "The free trial could not be started. Try Start free trial again."
+      );
     } finally {
       setLoading(false);
     }
@@ -133,7 +137,11 @@ export default function ProCheckout({
         plan: isLifetime ? "lifetime" : term,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "The card payment could not be started. Try paying by card again."
+      );
     } finally {
       setLoading(false);
     }
@@ -153,7 +161,11 @@ export default function ProCheckout({
         plan: isLifetime ? "lifetime" : term,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "The invoice could not be created. Try that payment method again."
+      );
     } finally {
       setLoading(false);
     }
@@ -367,7 +379,7 @@ export default function ProCheckout({
             plan === "herd" ? "bg-black text-white" : "text-black"
           )}
         >
-          Herd · subscription
+          Herd subscription
         </button>
         <button
           type="button"
@@ -377,7 +389,7 @@ export default function ProCheckout({
             plan === "wrangler" ? "bg-black text-white" : "text-black"
           )}
         >
-          Wrangler · lifetime
+          Wrangler lifetime
         </button>
       </div>
 
@@ -392,7 +404,7 @@ export default function ProCheckout({
               term === "monthly" ? "bg-black text-white" : "text-black"
             )}
           >
-            Monthly · ${monthly}/mo
+            Monthly ${monthly}/mo
           </button>
           <button
             type="button"
@@ -402,7 +414,7 @@ export default function ProCheckout({
               term === "yearly" ? "bg-black text-white" : "text-black"
             )}
           >
-            Yearly · ${yearly}/yr
+            Yearly ${yearly}/yr
             <span className="ml-1 text-xs font-bold text-green-600">
               Save {ANNUAL_SAVINGS_PERCENT}%
             </span>

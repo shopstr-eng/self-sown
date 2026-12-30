@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import { Input } from "@heroui/react";
-import { BUYER_SMS_CONSENT, normalizeUsPhone } from "@self-sown/domain";
+import { normalizeUsPhone } from "@self-sown/domain";
+import SmsConsentLabel from "@/components/sms-consent-label";
 
 export type SmsOptInValue = { phone: string; consent: boolean };
 export const EMPTY_SMS_OPT_IN: SmsOptInValue = { phone: "", consent: false };
 
-/** Optional order-update texts at checkout. Renders nothing while texting is off. */
+/** Optional order-update texts at checkout. Unchecked and never required. */
 export default function SmsOptIn({
   value,
   onChange,
@@ -14,19 +14,7 @@ export default function SmsOptIn({
   value: SmsOptInValue;
   onChange: (value: SmsOptInValue) => void;
 }) {
-  const [available, setAvailable] = useState(false);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/sms/seller-alerts")
-      .then((res) => res.json())
-      .then((data) => active && setAvailable(data.available === true))
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-  if (!available) return null;
-
+  const [touched, setTouched] = useState(false);
   const invalid = value.consent && !normalizeUsPhone(value.phone);
   return (
     <div className="mt-4 space-y-2">
@@ -45,20 +33,14 @@ export default function SmsOptIn({
           type="checkbox"
           className="mt-1"
           checked={value.consent}
-          onChange={(e) => onChange({ ...value, consent: e.target.checked })}
+          onChange={(e) => {
+            setTouched(true);
+            onChange({ ...value, consent: e.target.checked });
+          }}
         />
-        <span>
-          {BUYER_SMS_CONSENT}{" "}
-          <Link href="/terms" target="_blank" className="underline">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" target="_blank" className="underline">
-            Privacy Policy
-          </Link>
-        </span>
+        <SmsConsentLabel />
       </label>
-      {invalid && (
+      {touched && invalid && (
         <p className="text-xs font-medium text-red-500">
           Enter a US mobile number to get texts.
         </p>

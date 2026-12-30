@@ -467,6 +467,10 @@ export default function ProductInvoiceCard({
           paymentIntentId: params.paymentIntentId,
           smsPhone: smsOptIn.consent ? smsOptIn.phone : undefined,
           smsConsent: smsOptIn.consent,
+          smsSource:
+            typeof window !== "undefined"
+              ? window.location.pathname
+              : undefined,
         }),
       });
       if (!res.ok) {

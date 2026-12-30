@@ -18,6 +18,7 @@ import {
   type SellerDiscountCode,
   type ShippingDiscountType,
 } from "@/lib/discount-codes";
+import { formatDate } from "@self-sown/domain";
 import { useIsHerd } from "@/lib/use-herd";
 import { getErrorMessage } from "@/lib/error-utils";
 import { useSessionStore } from "@/stores/session-store";
@@ -363,7 +364,7 @@ export default function DiscountCodesScreen() {
                 {entry.expiration ? (
                   <Text style={styles.codeMeta}>
                     {expired ? "Expired on: " : "Expires: "}
-                    {new Date(entry.expiration * 1000).toLocaleDateString()}
+                    {formatDate(entry.expiration * 1000)}
                   </Text>
                 ) : null}
                 <ActionButton

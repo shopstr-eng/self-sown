@@ -12,10 +12,6 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      backgroundImage: {
-        // Add a background grid pattern for the hero section
-        "grid-pattern": "url('/grid.svg')",
-      },
       // Define the new neo-brutalist color palette
       colors: {
         "primary-yellow": "#FFD23F",

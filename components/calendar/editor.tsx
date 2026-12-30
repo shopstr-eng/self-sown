@@ -154,7 +154,7 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
   return (
     <div className="ss-cal">
       <CalendarStyle />
-      <h2>Events & bookings</h2>
+      <h2>Events & Bookings</h2>
       <p>Share public dates on your stall. Guest details stay private.</p>
       <details>
         <summary>Stall layout & visibility</summary>
@@ -474,7 +474,11 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
       {series.map((s) => (
         <article key={s.id}>
           <h3>{s.title}</h3>
-          {s.start} · {s.zone} · {s.repeat}
+          <div className="cal-row">
+            <span>{s.start}</span>
+            <span>{s.zone}</span>
+            <span>{s.repeat}</span>
+          </div>
           <div className="cal-row">
             <button onClick={() => start(s)}>Edit event / series</button>
           </div>
@@ -484,7 +488,8 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
               .filter((v) => v.key.startsWith(s.id + "."))
               .map((v) => (
                 <div key={v.key} className="cal-row">
-                  {when(v, v.zone)} · {v.available} open{" "}
+                  {when(v, v.zone)}
+                  <span>{v.available} open</span>{" "}
                   <button onClick={() => occurrence(v)}>Edit date</button>
                 </div>
               ))}
@@ -520,8 +525,10 @@ export function Editor({ seller, call }: { seller: string; call: Call }) {
       {bookings.map((b) => (
         <article key={b.id}>
           <strong>
-            {b.title} ·{" "}
-            {when(b, Intl.DateTimeFormat().resolvedOptions().timeZone)}
+            {b.title}
+            <span>
+              {when(b, Intl.DateTimeFormat().resolvedOptions().timeZone)}
+            </span>
           </strong>
           <p>{b.contact}</p>
           {b.answers.map((a, i) => (

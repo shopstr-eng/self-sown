@@ -74,7 +74,7 @@ describe("seller order presentation", () => {
 
   it("formats bounded order amounts without inventing a currency", () => {
     expect(formatSellerOrderAmount({ amount: 24.5, currency: "USD" })).toBe(
-      "USD 24.50"
+      "$24.50"
     );
     expect(formatSellerOrderAmount({ amount: 1500, currency: "SATS" })).toBe(
       "1,500 sats"

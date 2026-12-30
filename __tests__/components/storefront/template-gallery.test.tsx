@@ -37,7 +37,7 @@ const press = (text: string) => fireEvent.click(screen.getByText(text));
 test("browsing, canceling, applying and undoing a new homepage", () => {
   const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
   render(<Harness />);
-  press("Template gallery · 12 designs");
+  press("Template gallery (12 designs)");
   press("Studio");
   press("Kiln");
   press("New homepage");
@@ -53,7 +53,7 @@ test("browsing, canceling, applying and undoing a new homepage", () => {
 });
 test("default application keeps existing sections and product landing", () => {
   render(<Harness />);
-  press("Template gallery · 12 designs");
+  press("Template gallery (12 designs)");
   press("Apply to draft");
   expect(draft()).toMatchObject(initial);
   expect(draft().fontHeading).toBe("Merriweather");

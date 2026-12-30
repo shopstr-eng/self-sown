@@ -17,6 +17,7 @@ const STATIC_SITEMAP_PATHS = [
   "/faq",
   "/sprout",
   "/developers",
+  "/tools/farm-fee-calculator",
   "/tap-to-pay",
   "/terms",
   "/privacy",

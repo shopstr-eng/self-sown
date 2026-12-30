@@ -8,6 +8,7 @@ import type { SellerShippingDefaults } from "@self-sown/api-client";
 import { isSafeShippingUrl } from "@self-sown/domain";
 
 import LoadingScreen from "@/components/loading-screen";
+import { SmsConsentCard } from "@/components/sms-consent-card";
 import {
   ActionButton,
   ScreenScrollView,
@@ -237,7 +238,6 @@ export default function SellerShippingScreen() {
           autoCapitalize="none"
           onChangeText={(v) => updateText("fromEmail", v)}
         />
-
         <Text style={styles.sectionLabel}>Preferred carriers</Text>
         <View style={styles.chips}>
           {CARRIERS.map((carrier) => {
@@ -290,6 +290,8 @@ export default function SellerShippingScreen() {
         />
       </SellerCard>
 
+      <SmsConsentCard source="mobile/shipping" />
+
       <SellerCard
         title="Purchased labels"
         description="Outbound and return labels remain available here after app restarts."
@@ -304,12 +306,15 @@ export default function SellerShippingScreen() {
             >
               <View style={styles.flex}>
                 <Text style={styles.labelTitle}>
-                  {label.isReturn ? "Return · " : "Outbound · "}
+                  {label.isReturn ? "Return" : "Outbound"}
+                  {": "}
                   {label.carrier || "Carrier pending"}
                   {label.service ? ` ${label.service}` : ""}
                 </Text>
                 <Text style={styles.helper}>
-                  Order {label.orderId ?? "not linked"} ·{" "}
+                  Order {label.orderId ?? "not linked"}
+                </Text>
+                <Text style={styles.helper}>
                   {label.trackingCode || "Tracking pending"}
                 </Text>
               </View>

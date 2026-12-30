@@ -66,6 +66,12 @@ const MACHINE_READABLE: { href: string; label: string; blurb: string }[] = [
     blurb: "Agent skill: how an agent should drive Self-sown.",
   },
   {
+    href: "/agent/getting-started.md",
+    label: "agent/getting-started.md",
+    blurb:
+      "MCP getting-started guide. Same file as resource selfsown://docs/getting-started.",
+  },
+  {
     href: "/llms.txt",
     label: "llms.txt",
     blurb: "Concise site index for language models.",
@@ -134,7 +140,7 @@ export default function Developers() {
           content="Build on Self-sown: MCP server, CLI, and UCP REST catalog and checkout for AI agents, with OpenAPI docs, error model, rate limits, and deprecation policy."
         />
       </Head>
-      <div className="bg-grid-pattern flex min-h-screen flex-col bg-white py-8 md:pb-20">
+      <div className="flex min-h-screen flex-col bg-white py-8 md:pb-20">
         <div className="container mx-auto max-w-4xl px-4">
           <div className="mb-12">
             <button
@@ -163,9 +169,10 @@ export default function Developers() {
                 <code className="rounded bg-zinc-100 px-1">/api/mcp</code>. The{" "}
                 <code className="rounded bg-zinc-100 px-1">initialize</code>{" "}
                 handshake, tool listing, and the public read tools (product
-                search and details) work without an API key. Sellers on the Herd
-                plan can also skip writing code entirely: Sprout, the built-in
-                AI helper (<em>Settings → Sprout</em>), drives this same server
+                search and details, plus `get_pricing` and `estimate_fees`) work
+                without an API key. Sellers on the Herd plan can also skip
+                writing code entirely: Sprout, the built-in AI helper (
+                <em>Settings → Sprout</em>), drives this same server
                 conversationally.
               </p>
               <p className="mt-4 text-zinc-700">
@@ -193,6 +200,37 @@ export default function Developers() {
                 . Keys come in three scopes: <strong>read</strong>,{" "}
                 <strong>read_write</strong> (adds purchasing), and{" "}
                 <strong>full_access</strong> (adds stall/account management).
+              </p>
+              <p className="mt-4 text-zinc-700">
+                After{" "}
+                <code className="rounded bg-zinc-100 px-1">initialize</code>,
+                stay in the MCP session: call{" "}
+                <code className="rounded bg-zinc-100 px-1">resources/list</code>{" "}
+                for the skill and how-to guides (the same files as{" "}
+                <a href="/skill.md" className="underline">
+                  /skill.md
+                </a>{" "}
+                and{" "}
+                <code className="rounded bg-zinc-100 px-1">
+                  /agent/getting-started.md
+                </code>
+                ), and{" "}
+                <code className="rounded bg-zinc-100 px-1">prompts/list</code>{" "}
+                for{" "}
+                <code className="rounded bg-zinc-100 px-1">
+                  getting_started
+                </code>
+                ,{" "}
+                <code className="rounded bg-zinc-100 px-1">find_and_order</code>
+                , <code className="rounded bg-zinc-100 px-1">open_stall</code>,{" "}
+                <code className="rounded bg-zinc-100 px-1">developer_auth</code>
+                , and{" "}
+                <code className="rounded bg-zinc-100 px-1">report_issue</code>.
+                When a tool fails or a capability is missing, call{" "}
+                <code className="rounded bg-zinc-100 px-1">report_issue</code>{" "}
+                (`bug`, `feature_request`, or `gave_up`). That write is marked
+                destructive so clients ask the user to approve before sending;
+                the server strips likely secrets before storing the report.
               </p>
             </div>
           </div>

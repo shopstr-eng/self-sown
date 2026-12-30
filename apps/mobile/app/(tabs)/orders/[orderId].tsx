@@ -11,6 +11,8 @@ import {
 } from "react-native";
 
 import {
+  formatDate,
+  formatDateTime,
   getNextSellerOrderStatus,
   validateSellerShippingUpdate,
   type SellerOrderStatus,
@@ -312,85 +314,9 @@ export default function SellerOrderDetailScreen() {
           <DetailRow label="Amount" value={formatSellerOrderAmount(order)} />
           <DetailRow
             label="Placed"
-            value={new Date(order.createdAt * 1000).toLocaleString()}
+            value={formatDateTime(order.createdAt * 1000)}
           />
         </SellerCard>
-
-        <SellerCard title="Payment">
-          <DetailRow
-            label="Method"
-            value={order.paymentMethod ?? "Not specified"}
-          />
-          <Text style={styles.privacyNote}>
-            Payment proofs and tokens are not displayed in the mobile order
-            view.
-          </Text>
-        </SellerCard>
-
-        <SellerCard
-          title="Buyer and fulfillment"
-          description={order.isGuest ? "Guest order" : "Signed-in buyer"}
-        >
-          <DetailRow label="Contact" value={buyerContact} />
-          {order.buyerPubkey && !order.isGuest ? (
-            <DetailRow
-              label="Buyer key"
-              value={`${order.buyerPubkey.slice(0, 16)}…`}
-            />
-          ) : null}
-          <DetailRow label="Fulfillment" value={fulfillment} />
-          {order.carrier ? (
-            <DetailRow label="Carrier" value={order.carrier} />
-          ) : null}
-          {order.tracking ? (
-            <DetailRow label="Tracking" value={order.tracking} />
-          ) : null}
-        </SellerCard>
-
-        <SellerCard title="Validated order messages">
-          {!safety.data ? (
-            <Text>Messages hidden until your block list can be loaded. Retry in Settings → Safety if it cannot be read.</Text>
-          ) : order.buyerPubkey && safety.data.includes(order.buyerPubkey) ? (
-            <Text>This account is blocked. Incoming message history is hidden; order and fulfillment records remain available.</Text>
-          ) : null}
-          {order.history.map((entry) => (
-            <View key={entry.sourceEventId} style={styles.historyRow}>
-              <View style={styles.historyText}>
-                <Text style={styles.historyTitle}>{entry.subject}</Text>
-                <Text style={styles.historyMeta}>Message received</Text>
-              </View>
-              <Text style={styles.historyMeta}>
-                {new Date(entry.createdAt * 1000).toLocaleDateString()}
-              </Text>
-            </View>
-          ))}
-        </SellerCard>
-
-        {order.buyerPubkey && !order.isGuest && order.buyerPubkey !== session.pubkey ? (
-          <ContentSafetyActions key={`${session.pubkey}:${order.buyerPubkey}`}
-            session={session} pubkey={order.buyerPubkey} title="Buyer account safety" />
-        ) : (
-          <SellerCard title="Account safety" description="This order has no authenticated buyer Nostr identity to report or block. Guest email addresses and temporary order keys are not published in reports." />
-        )}
-
-        <OrderShippingCard
-          session={session}
-          order={order}
-          listingEvents={listingEventsQuery.data}
-          onTrackingDetails={({
-            carrier: nextCarrier,
-            tracking: nextTracking,
-            purchased,
-          }) => {
-            setCarrier(nextCarrier);
-            setTracking(nextTracking);
-            if (purchased) {
-              setActionMessage(
-                "Label purchased. Review the tracking details, then mark the order shipped."
-              );
-            }
-          }}
-        />
 
         <SellerCard
           title="Next seller action"
@@ -451,6 +377,97 @@ export default function SellerOrderDetailScreen() {
             </Text>
           )}
         </SellerCard>
+
+        <SellerCard title="Payment">
+          <DetailRow
+            label="Method"
+            value={order.paymentMethod ?? "Not specified"}
+          />
+          <Text style={styles.privacyNote}>
+            Payment proofs and tokens are not displayed in the mobile order
+            view.
+          </Text>
+        </SellerCard>
+
+        <SellerCard
+          title="Buyer and fulfillment"
+          description={order.isGuest ? "Guest order" : "Signed-in buyer"}
+        >
+          <DetailRow label="Contact" value={buyerContact} />
+          {order.buyerPubkey && !order.isGuest ? (
+            <DetailRow
+              label="Buyer key"
+              value={`${order.buyerPubkey.slice(0, 16)}…`}
+            />
+          ) : null}
+          <DetailRow label="Fulfillment" value={fulfillment} />
+          {order.carrier ? (
+            <DetailRow label="Carrier" value={order.carrier} />
+          ) : null}
+          {order.tracking ? (
+            <DetailRow label="Tracking" value={order.tracking} />
+          ) : null}
+        </SellerCard>
+
+        <SellerCard title="Validated order messages">
+          {!safety.data ? (
+            <Text>
+              Messages hidden until your block list can be loaded. Retry in
+              Settings → Safety if it cannot be read.
+            </Text>
+          ) : order.buyerPubkey && safety.data.includes(order.buyerPubkey) ? (
+            <Text>
+              This account is blocked. Incoming message history is hidden; order
+              and fulfillment records remain available.
+            </Text>
+          ) : null}
+          {order.history.map((entry) => (
+            <View key={entry.sourceEventId} style={styles.historyRow}>
+              <View style={styles.historyText}>
+                <Text style={styles.historyTitle}>{entry.subject}</Text>
+                <Text style={styles.historyMeta}>Message received</Text>
+              </View>
+              <Text style={styles.historyMeta}>
+                {formatDate(entry.createdAt * 1000)}
+              </Text>
+            </View>
+          ))}
+        </SellerCard>
+
+        {order.buyerPubkey &&
+        !order.isGuest &&
+        order.buyerPubkey !== session.pubkey ? (
+          <ContentSafetyActions
+            key={`${session.pubkey}:${order.buyerPubkey}`}
+            session={session}
+            pubkey={order.buyerPubkey}
+            title="Buyer account safety"
+          />
+        ) : (
+          <SellerCard
+            title="Account safety"
+            description="This order has no authenticated buyer Nostr identity to report or block. Guest email addresses and temporary order keys are not published in reports."
+          />
+        )}
+
+        <OrderShippingCard
+          session={session}
+          order={order}
+          listingEvents={listingEventsQuery.data}
+          onTrackingDetails={({
+            carrier: nextCarrier,
+            tracking: nextTracking,
+            purchased,
+          }) => {
+            setCarrier(nextCarrier);
+            setTracking(nextTracking);
+            if (purchased) {
+              setActionMessage(
+                "Label purchased. Review the tracking details, then mark the order shipped."
+              );
+            }
+          }}
+        />
       </ScreenScrollView>
     </KeyboardAvoidingView>
   );

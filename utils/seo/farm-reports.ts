@@ -100,6 +100,7 @@ export const pricing: SeoPageContent = {
     { href: "/vs/barn2door", label: "Compare Barn2Door" },
     { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
     { href: "/vs/local-line", label: "Compare Local Line" },
+    { href: "/tools/farm-fee-calculator", label: "Farm fee calculator" },
     ...sources("barn", "local", "home"),
   ],
 };

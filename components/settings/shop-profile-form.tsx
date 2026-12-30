@@ -866,11 +866,13 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
         setShopSlug(data.slug);
         setSlugStatus("saved");
       } else {
-        setSlugError(data.error || "Failed to save");
+        setSlugError(data.error || "The stall address could not be saved.");
         setSlugStatus("error");
       }
     } catch {
-      setSlugError("Failed to save");
+      setSlugError(
+        "The stall address could not be saved. Check your connection and try again."
+      );
       setSlugStatus("error");
     }
   };
@@ -1527,10 +1529,10 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
             </p>
           </div>
 
+          <TextAlertsSettings />
+
           {!isOnboarding && (
             <>
-              <TextAlertsSettings />
-
               <div>
                 <label className="mb-2 block text-base font-bold text-black">
                   Free Shipping Threshold
@@ -2300,7 +2302,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                         <label className="mb-2 block text-base font-bold text-black">
                           Landing Page Style
                         </label>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           {[
                             {
                               value: "hero" as const,
@@ -2337,7 +2339,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               <span className="block text-sm font-bold text-black">
                                 {style.label}
                               </span>
-                              <span className="block text-xs leading-tight text-gray-500">
+                              <span className="mt-1 block text-xs leading-snug text-gray-500">
                                 {style.desc}
                               </span>
                             </button>
@@ -2423,7 +2425,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                         <label className="mb-2 block text-base font-bold text-black">
                           Product Layout
                         </label>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           {[
                             {
                               value: "grid" as const,
@@ -2462,7 +2464,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                               <span className="block text-sm font-bold text-black">
                                 {layout.label}
                               </span>
-                              <span className="block text-xs leading-tight text-gray-500">
+                              <span className="mt-1 block text-xs leading-snug text-gray-500">
                                 {layout.desc}
                               </span>
                             </button>
@@ -2973,7 +2975,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
                             href="/orders?tab=contacts"
                             className="font-semibold text-blue-600 hover:underline"
                           >
-                            View captured contacts →
+                            View captured contacts
                           </a>
                         </p>
 
@@ -5291,12 +5293,12 @@ function PopupFlowEditor({
                   }
                   className="rounded border border-gray-300 bg-white px-2 py-1 text-xs"
                 >
-                  <option value="__capture__">→ Email capture</option>
+                  <option value="__capture__">Email capture</option>
                   {steps
                     .filter((s) => s.id !== step.id)
                     .map((s) => (
                       <option key={s.id} value={s.id}>
-                        → Step {steps.findIndex((x) => x.id === s.id) + 1}
+                        Step {steps.findIndex((x) => x.id === s.id) + 1}
                         {s.question ? `: ${s.question.slice(0, 20)}` : ""}
                       </option>
                     ))}

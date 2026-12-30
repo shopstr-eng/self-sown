@@ -42,6 +42,8 @@ const NOT_PURE_DISCOVERY_SURFACES = new Set([
   "utils/geo/fee-claims.ts",
   // Country data table (names/codes), no prose.
   "utils/geo/countries.ts",
+  // Admin-only listing of MCP agent feedback; not a public discovery surface.
+  "pages/api/admin/agent-feedback.ts",
 ]);
 
 // Recursively enumerate *.ts route files under pages/api (skipping tests).

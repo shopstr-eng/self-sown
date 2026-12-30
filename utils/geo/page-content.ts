@@ -243,6 +243,16 @@ Before confirmation, the page previews eligible records, blockers, and retention
 
 Do not share a private key in a text field. If you cannot sign in, use [account recovery](${SITE}/auth/recover).`,
   },
+  "/tools/farm-fee-calculator": {
+    title: "Farm Fee Calculator: Self-sown vs Other Farm Stores",
+    description:
+      "See what a small farm would pay on Self-sown Free, Herd and Wrangler next to Barn2Door, Local Line, GrazeCart, Shopify and other stores with sourced fees.",
+    markdown: `# What would this farm pay in store fees?
+
+Self-sown Free is a $0 stall with no platform fee. Enter monthly sales, order count and average order value at ${SITE}/tools/farm-fee-calculator to compare Self-sown Free, Herd and Wrangler with Barn2Door, Local Line, GrazeCart, Shopify and other stores whose public prices are already sourced. Card processing is listed apart from platform fees. Prices checked December 21, 2026.
+
+Agents can call the public MCP tools \`get_pricing\` and \`estimate_fees\` at ${SITE}/api/mcp.`,
+  },
   ...SEO_GENERATED,
 };
 

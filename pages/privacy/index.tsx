@@ -94,7 +94,7 @@ export default function PrivacyPolicy() {
     {
       title: "Text Messages (Twilio)",
       content:
-        "Text messages are optional. If you opt in, we store your mobile number, the consent wording you agreed to and a record of messages sent, and use Twilio to deliver order alerts to sellers and order updates to buyers. An order alert may include the buyer's name, and an order update may include the shop's name. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text messaging opt-in data and consent are not shared with any third party except the providers that deliver the messages. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.",
+        "Text messages are optional. If you opt in, we store your mobile number, the consent wording you agreed to and a record of messages sent, and use Twilio to deliver order alerts to sellers and order updates to buyers. An order alert may include the buyer's name, and an order update may include the shop's name. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text messaging opt-in data and consent are not shared with any third party except the providers that deliver the messages. Mobile numbers and SMS opt-in data are not shared or sold to third parties for marketing purposes. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Configure the Twilio Messaging Service inbound webhook as https://self-sown.com/api/sms/inbound.",
     },
     {
       title: "AI Features (Anthropic)",
@@ -161,7 +161,7 @@ export default function PrivacyPolicy() {
   return (
     <>
       {/* Main container with new background pattern */}
-      <div className="bg-grid-pattern flex min-h-screen flex-col bg-white py-8 md:pb-20">
+      <div className="flex min-h-screen flex-col bg-white py-8 md:pb-20">
         {/* Centered content with a max-width for readability */}
         <div className="container mx-auto max-w-4xl px-4">
           <div className="mb-12">
@@ -180,7 +180,7 @@ export default function PrivacyPolicy() {
               How Self-sown protects your privacy
             </p>
             <p className="mt-2 text-center text-sm text-zinc-500">
-              Last updated: 2026-12-26
+              Last updated: 2026-12-29
             </p>
             <p className="mt-5 text-center">
               <Link href="/delete-account" className="font-semibold underline">

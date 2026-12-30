@@ -1341,6 +1341,23 @@ async function initializeTables(): Promise<void> {
 
       CREATE INDEX IF NOT EXISTS idx_mcp_request_proofs_created_at ON mcp_request_proofs(created_at);
 
+      -- Agent feedback from the MCP report_issue tool. Secrets/PII are
+      -- stripped before insert.
+      CREATE TABLE IF NOT EXISTS mcp_agent_feedback (
+          id SERIAL PRIMARY KEY,
+          report_type TEXT NOT NULL CHECK (report_type IN ('bug', 'feature_request', 'gave_up')),
+          attempted TEXT NOT NULL,
+          happened TEXT NOT NULL,
+          why_needed TEXT,
+          how_used TEXT,
+          tool_name TEXT,
+          error_text TEXT,
+          api_key_id INTEGER,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS idx_mcp_agent_feedback_created_at ON mcp_agent_feedback(created_at);
+      CREATE INDEX IF NOT EXISTS idx_mcp_agent_feedback_type ON mcp_agent_feedback(report_type);
+
       -- Pending Lightning quotes (one per order awaiting settlement).
       -- Persisted so verify-payment survives restarts / multi-instance polls;
       -- expires_at is TIMESTAMPTZ so the stored deadline is zone-independent.
@@ -1935,8 +1952,42 @@ async function initializeTables(): Promise<void> {
           buyer_pubkey TEXT,
           phone TEXT NOT NULL,
           consent_text TEXT NOT NULL,
+          source TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      ALTER TABLE sms_order_consents ADD COLUMN IF NOT EXISTS source TEXT;
+      CREATE TABLE IF NOT EXISTS sms_user_consents (
+          pubkey TEXT PRIMARY KEY,
+          opted_in BOOLEAN NOT NULL DEFAULT FALSE,
+          phone TEXT,
+          consent_text TEXT,
+          source TEXT,
+          consented_at TIMESTAMPTZ,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS sms_phone_consents (
+          phone TEXT PRIMARY KEY,
+          opted_in BOOLEAN NOT NULL DEFAULT FALSE,
+          consent_text TEXT,
+          source TEXT,
+          consented_at TIMESTAMPTZ,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS sms_consent_events (
+          id SERIAL PRIMARY KEY,
+          pubkey TEXT,
+          phone TEXT,
+          order_id TEXT,
+          opted_in BOOLEAN NOT NULL,
+          consent_text TEXT,
+          source TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      ALTER TABLE sms_consent_events ADD COLUMN IF NOT EXISTS order_id TEXT;
+      CREATE INDEX IF NOT EXISTS idx_sms_consent_events_pubkey
+        ON sms_consent_events(pubkey, created_at);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_sms_consent_events_order
+        ON sms_consent_events(order_id);
       CREATE TABLE IF NOT EXISTS sms_buyer_opt_outs (
           phone TEXT PRIMARY KEY,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -2496,6 +2547,9 @@ async function initializeTables(): Promise<void> {
     // the schema rolled back, and let concurrent callers observe committed
     // state before it exists.
     tablesInitialized = true;
+    void import("../sms/sms-service")
+      .then((sms) => sms.pruneSmsConsentRecordsThrottled())
+      .catch(() => {});
   } catch (error) {
     console.error("Failed to initialize tables:", error);
     throw error;

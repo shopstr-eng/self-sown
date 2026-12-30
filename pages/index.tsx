@@ -205,7 +205,7 @@ const SHOWCASE_STALLS: ShowcaseStall[] = [
 
 function YourStallSlide() {
   return (
-    <div className="bg-grid-pattern relative flex aspect-video w-full flex-col items-center justify-center gap-3 bg-white px-6 text-center md:gap-4">
+    <div className="relative flex aspect-video w-full flex-col items-center justify-center gap-3 bg-white px-6 text-center md:gap-4">
       {/* Slide content, not a document heading: the showcase carousel renders
           before the hero H1, so this must not be an h3 (heading-level skip). */}
       <p className="text-xl font-black md:text-4xl">Your farm. Your stall.</p>
@@ -427,7 +427,7 @@ export default function StandaloneLanding() {
       } else {
         setSubmitMessage({
           type: "error",
-          text: data.error || "Something went wrong! Please try again.",
+          text: data.error || "The message could not be sent. Try again.",
         });
       }
     } catch (error) {
@@ -451,30 +451,6 @@ export default function StandaloneLanding() {
 
   const isValidContact =
     contactType === "email" ? isValidEmail(contact) : isValidNostrPub(contact);
-
-  const PlusPattern = () => (
-    <div className="pointer-events-none absolute inset-0 opacity-[0.03]">
-      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern
-            id="plus-pattern"
-            x="0"
-            y="0"
-            width="40"
-            height="40"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M 20 0 L 20 40 M 0 20 L 40 20"
-              stroke="#000000"
-              strokeWidth="2"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#plus-pattern)" />
-      </svg>
-    </div>
-  );
 
   return (
     <div className="w-full overflow-x-hidden bg-white font-sans text-black">
@@ -601,11 +577,13 @@ export default function StandaloneLanding() {
         </div>
       </nav>
 
-      <section className="relative isolate overflow-hidden border-b-2 border-black bg-[#f7f4ee] px-5 pt-28 pb-12 sm:px-8 md:pt-40 md:pb-24 lg:py-44">
+      <section className="relative isolate min-h-[28rem] overflow-hidden border-b-2 border-black bg-[#f7f4ee] px-5 pt-28 pb-12 sm:px-8 md:min-h-[36rem] md:pt-40 md:pb-24 lg:py-44">
         <img
           src="/landing/hero-harvest.jpg"
           alt="Hands lifting a seedling from the soil"
           fetchPriority="high"
+          width={1600}
+          height={900}
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[68%_center]"
         />
         <div className="absolute inset-0 -z-10 bg-[#f7f4ee]/85 md:bg-transparent md:bg-linear-to-r md:from-[#f7f4ee] md:via-[#f7f4ee]/85 md:to-transparent" />
@@ -642,9 +620,7 @@ export default function StandaloneLanding() {
       </section>
 
       {/* Product Showcase - real storefront screenshot */}
-      <section className="bg-grid-pattern relative z-10 overflow-hidden border-b-2 border-black py-16">
-        <PlusPattern />
-
+      <section className="relative z-10 overflow-hidden border-b-2 border-black py-16">
         <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold md:text-4xl">Featured stalls</h2>
@@ -727,10 +703,8 @@ export default function StandaloneLanding() {
       {/* How it works - Simplified */}
       <section
         id="how-it-works"
-        className="bg-grid-pattern relative z-10 scroll-mt-24 overflow-hidden border-b-2 border-black py-16"
+        className="relative z-10 scroll-mt-24 overflow-hidden border-b-2 border-black py-16"
       >
-        <PlusPattern />
-
         {/* Decorative background marks (CSS, not <img>) */}
         <div
           aria-hidden="true"
@@ -1177,11 +1151,7 @@ export default function StandaloneLanding() {
               href="/vs"
               className="font-semibold text-zinc-700 underline underline-offset-2 hover:text-black"
             >
-              See all head-to-head comparisons{" "}
-              <ArrowRightIcon
-                aria-hidden="true"
-                className="inline h-[1em] w-[1em] align-[-0.125em]"
-              />
+              See all head-to-head comparisons
             </Link>
           </p>
 
@@ -1385,10 +1355,8 @@ export default function StandaloneLanding() {
       <HomesteadBanner />
       <section
         id="videos"
-        className="bg-grid-pattern relative z-10 scroll-mt-24 overflow-hidden border-b-2 border-black py-16"
+        className="relative z-10 scroll-mt-24 overflow-hidden border-b-2 border-black py-16"
       >
-        <PlusPattern />
-
         {/* Decorative background marks (CSS, not <img>) */}
         <div
           aria-hidden="true"
@@ -1622,6 +1590,7 @@ export default function StandaloneLanding() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-opacity hover:opacity-70"
+                aria-label="Self-sown open source code on GitHub"
               >
                 <Image
                   src="/github-mark-white.png"
@@ -1635,6 +1604,7 @@ export default function StandaloneLanding() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-opacity hover:opacity-70"
+                aria-label="Self-sown on Nostr decentralized network"
               >
                 <Image
                   src="/nostr-icon-white-transparent-256x256.png"
@@ -1648,6 +1618,7 @@ export default function StandaloneLanding() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-opacity hover:opacity-70"
+                aria-label="Self-sown YouTube channel"
               >
                 <Image
                   src="/youtube-icon.png"

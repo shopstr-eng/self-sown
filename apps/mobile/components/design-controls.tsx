@@ -315,11 +315,11 @@ export function ListItemChrome({
     <View style={styles.listItem}>
       <View style={styles.listItemHeader}>
         <View style={styles.listItemTitleWrap}>
-          <Text style={styles.listItemTitle} numberOfLines={1}>
+          <Text style={styles.listItemTitle} numberOfLines={2}>
             {title}
           </Text>
           {subtitle ? (
-            <Text style={styles.listItemSubtitle} numberOfLines={1}>
+            <Text style={styles.listItemSubtitle} numberOfLines={3}>
               {subtitle}
             </Text>
           ) : null}

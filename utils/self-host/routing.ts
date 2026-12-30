@@ -29,6 +29,7 @@ const SELF_HOST_BLOCKED_PAGE_PREFIXES = [
   // has no business serving the platform's /vs, /alternatives, /best content.
   "/pricing",
   "/research",
+  "/tools",
   "/vs",
   "/alternatives",
   "/best",

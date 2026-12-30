@@ -14,6 +14,17 @@ export default function VsIndex() {
       blurb="Self-sown vs the platforms farmers and makers actually use. Real prices, real tradeoffs — including where the other platform is the better choice."
       links={LINKS}
       path="/vs"
+      relatedContent={
+        <p className="mt-8 text-lg">
+          <a
+            href="/tools/farm-fee-calculator"
+            className="text-primary-green font-bold underline"
+          >
+            Farm fee calculator
+          </a>
+          : compare Self-sown with sourced platform fees at your sales volume.
+        </p>
+      }
     />
   );
 }

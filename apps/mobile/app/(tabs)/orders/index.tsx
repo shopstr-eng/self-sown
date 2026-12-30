@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { useRouter, type Href } from "expo-router";
+import { useMemo } from "react";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
+import { formatDate } from "@self-sown/domain";
 import {
   FlatList,
   Pressable,
@@ -45,7 +46,15 @@ export default function OrdersIndexScreen() {
   const router = useRouter();
   const session = useSessionStore((state) => state.session);
   const ordersQuery = useSellerOrders(session);
-  const [filter, setFilter] = useState<SellerOrderFilter>("all");
+  const params = useLocalSearchParams<{ filter?: string | string[] }>();
+  const rawFilter = Array.isArray(params.filter)
+    ? params.filter[0]
+    : params.filter;
+  const filter: SellerOrderFilter = FILTERS.includes(
+    rawFilter as SellerOrderFilter
+  )
+    ? (rawFilter as SellerOrderFilter)
+    : "all";
   const orders = useMemo(
     () => filterSellerOrders(ordersQuery.data?.orders ?? [], filter),
     [filter, ordersQuery.data?.orders]
@@ -107,7 +116,11 @@ export default function OrdersIndexScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   accessibilityLabel={`Filter orders by ${getFilterLabel(item)}`}
-                  onPress={() => setFilter(item)}
+                  onPress={() =>
+                    router.setParams({
+                      filter: item === "all" ? undefined : item,
+                    })
+                  }
                   style={({ pressed }) => [
                     styles.filter,
                     selected ? styles.filterSelected : null,
@@ -265,7 +278,7 @@ export default function OrdersIndexScreen() {
               Buyer: {getSellerOrderBuyerLabel(item)}
             </Text>
             <Text style={styles.metaText}>
-              {new Date(item.updatedAt * 1000).toLocaleDateString()}
+              {formatDate(item.updatedAt * 1000)}
             </Text>
           </View>
           <Text numberOfLines={1} style={styles.metaText}>
@@ -383,6 +396,8 @@ const styles = StyleSheet.create({
     color: sellerThemeTokens.text,
     fontSize: 15,
     fontWeight: "700",
+    textAlign: "right",
+    fontVariant: ["tabular-nums"],
   },
   separator: {
     height: 12,

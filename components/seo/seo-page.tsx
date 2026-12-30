@@ -21,7 +21,7 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
   const router = useRouter();
 
   return (
-    <div className="bg-grid-pattern flex min-h-screen flex-col bg-white py-8 md:pb-20">
+    <div className="flex min-h-screen flex-col bg-white py-8 md:pb-20">
       <div className="container mx-auto max-w-4xl px-4">
         <div className="mb-10">
           <button
@@ -241,6 +241,21 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
                 </Link>
               </li>
             ))}
+            {["vs", "alternatives", "best", "pricing", "research"].includes(
+              page.kind
+            ) &&
+              !page.related.some(
+                (r) => r.href === "/tools/farm-fee-calculator"
+              ) && (
+                <li>
+                  <Link
+                    href="/tools/farm-fee-calculator"
+                    className="text-primary-green font-bold underline"
+                  >
+                    Farm fee calculator
+                  </Link>
+                </li>
+              )}
           </ul>
         </section>
 

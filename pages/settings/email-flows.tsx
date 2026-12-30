@@ -307,11 +307,6 @@ const EmailFlowsPage = () => {
       });
       const data = await res.json();
       if (data.flow) {
-        setSuccessMessage(
-          `"${flow.name}" is now ${
-            data.flow.status === "active" ? "active" : "paused"
-          }.`
-        );
         await fetchFlows();
       } else {
         setError(data.error || "Failed to toggle flow.");
@@ -525,7 +520,6 @@ const EmailFlowsPage = () => {
       );
       const data = await res.json();
       if (data.success) {
-        setSuccessMessage(`"${flow.name}" deleted.`);
         if (editingFlow?.id === flow.id) {
           setEditingFlow(null);
           setEditingSteps([]);
@@ -594,7 +588,6 @@ const EmailFlowsPage = () => {
           });
         }
       }
-      setSuccessMessage("Flow saved!");
       await fetchFlows();
       const refreshedFlowRes = await authedFetch(
         `/api/email/flows/${editingFlow.id}?seller_pubkey=${pubkey}`
@@ -618,7 +611,6 @@ const EmailFlowsPage = () => {
           `/api/email/flows/${editingFlow.id}/steps/${step.id}?seller_pubkey=${pubkey}`,
           { method: "DELETE" }
         );
-        setSuccessMessage("Step removed.");
         await handleEditFlow(editingFlow);
       } catch {
         setError("Failed to delete step.");

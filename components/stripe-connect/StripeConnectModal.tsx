@@ -74,7 +74,9 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
 
       if (!createRes.ok) {
         const errData = await createRes.json();
-        throw new Error(errData.error || "Failed to create Stripe account");
+        throw new Error(
+          errData.error || "Stripe could not create an account for this stall."
+        );
       }
 
       const { accountId } = await createRes.json();
@@ -100,7 +102,7 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
       });
 
       if (!linkRes.ok) {
-        throw new Error("Failed to create onboarding link");
+        throw new Error("Stripe could not open the account setup page.");
       }
 
       const { url } = await linkRes.json();
@@ -111,7 +113,7 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
+          : "Stripe setup could not start. Check your connection and try again."
       );
     } finally {
       setIsLoading(false);
@@ -143,7 +145,9 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Failed to start Stripe connection");
+        throw new Error(
+          data.error || "Stripe could not start the account connection."
+        );
       }
 
       window.open(data.url, "_blank");
@@ -153,7 +157,7 @@ const StripeConnectModal: React.FC<StripeConnectModalProps> = ({
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
+          : "Stripe connection could not start. Check your connection and try again."
       );
     } finally {
       setIsLoading(false);
