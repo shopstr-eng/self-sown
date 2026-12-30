@@ -3,6 +3,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerReadTools } from "./tools/read-tools";
 import { registerResources } from "./resources";
 import { ToolContext } from "./audit-log";
+import { registerAgentDocs, SERVER_INSTRUCTIONS } from "./agent-docs";
+import { registerFeedbackTool } from "./tools/feedback";
 
 export function createMcpServer(context?: ToolContext): McpServer {
   const server = new McpServer(
@@ -14,13 +16,17 @@ export function createMcpServer(context?: ToolContext): McpServer {
       capabilities: {
         tools: {},
         resources: {},
+        prompts: {},
       },
+      instructions: SERVER_INSTRUCTIONS,
     }
   );
 
   registerReadTools(server, context);
   registerCatalog(server, context);
   registerResources(server);
+  registerAgentDocs(server);
+  registerFeedbackTool(server, context);
 
   return server;
 }

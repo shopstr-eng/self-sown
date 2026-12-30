@@ -1222,17 +1222,19 @@ export default async function handler(
         },
       });
 
-      // Unauthenticated sessions (no Bearer key) get the public read tools
-      // and resources only; purchase/write tools require a valid key.
-      const server = createMcpServer(
-        apiKey
+      // Unauthenticated sessions (no Bearer key) get the public read tools,
+      // docs resources/prompts, and report_issue; purchase/write tools
+      // require a valid key.
+      const server = createMcpServer({
+        ...(apiKey
           ? {
               apiKeyId: apiKey.id,
               pubkey: apiKey.pubkey,
               audience: apiKey.audience,
             }
-          : undefined
-      );
+          : {}),
+        clientIp: getRequestIp(req),
+      });
       registerCalendar(server, apiKey ?? undefined);
       if (apiKey && token) {
         registerPurchaseTools(server, apiKey, token);

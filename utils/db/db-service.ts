@@ -1341,6 +1341,23 @@ async function initializeTables(): Promise<void> {
 
       CREATE INDEX IF NOT EXISTS idx_mcp_request_proofs_created_at ON mcp_request_proofs(created_at);
 
+      -- Agent feedback from the MCP report_issue tool. Secrets/PII are
+      -- stripped before insert.
+      CREATE TABLE IF NOT EXISTS mcp_agent_feedback (
+          id SERIAL PRIMARY KEY,
+          report_type TEXT NOT NULL CHECK (report_type IN ('bug', 'feature_request', 'gave_up')),
+          attempted TEXT NOT NULL,
+          happened TEXT NOT NULL,
+          why_needed TEXT,
+          how_used TEXT,
+          tool_name TEXT,
+          error_text TEXT,
+          api_key_id INTEGER,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS idx_mcp_agent_feedback_created_at ON mcp_agent_feedback(created_at);
+      CREATE INDEX IF NOT EXISTS idx_mcp_agent_feedback_type ON mcp_agent_feedback(report_type);
+
       -- Pending Lightning quotes (one per order awaiting settlement).
       -- Persisted so verify-payment survives restarts / multi-instance polls;
       -- expires_at is TIMESTAMPTZ so the stored deadline is zone-independent.
