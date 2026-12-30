@@ -6,7 +6,10 @@ const yaml = require("yaml");
 
 const config = JSON.parse(fs.readFileSync("apps/mobile/eas.json", "utf8"));
 const workflow = yaml.parse(
-  fs.readFileSync("apps/mobile/.eas/workflows/submit-android-internal.yml", "utf8")
+  fs.readFileSync(
+    "apps/mobile/.eas/workflows/submit-android-internal.yml",
+    "utf8"
+  )
 );
 const job = workflow.jobs.submit_android;
 
@@ -21,7 +24,11 @@ test("submission is manual, pins the verified build, and only targets internal t
 
 test("submission supplies the production configuration instead of assuming build-profile inheritance", () => {
   assert.equal(job.environment, "production");
-  for (const key of ["MOBILE_APP_VARIANT", "EAS_PROJECT_ID", "EXPO_PUBLIC_API_BASE_URL"]) {
+  for (const key of [
+    "MOBILE_APP_VARIANT",
+    "EAS_PROJECT_ID",
+    "EXPO_PUBLIC_API_BASE_URL",
+  ]) {
     assert.equal(job.env[key], config.build.production.env[key], key);
   }
 });

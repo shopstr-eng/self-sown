@@ -660,9 +660,7 @@ export function buildProSyncProof(pubkey: string): SignedHttpRequestProof {
   };
 }
 
-export function buildProAppleSyncProof(
-  pubkey: string
-): SignedHttpRequestProof {
+export function buildProAppleSyncProof(pubkey: string): SignedHttpRequestProof {
   return {
     action: "sync_apple_membership",
     method: "POST",

@@ -17,7 +17,14 @@
 // Exported helpers are reused by scripts/submit-ios.mjs so this check cannot be
 // skipped by going around the CLI.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -108,9 +115,10 @@ export function parseMobileProvision(plistXml) {
     return block;
   };
 
-  const appIdMatch = /<key>application-identifier<\/key>\s*<string>([^<]*)<\/string>/.exec(
-    entitlementsBlock
-  );
+  const appIdMatch =
+    /<key>application-identifier<\/key>\s*<string>([^<]*)<\/string>/.exec(
+      entitlementsBlock
+    );
   return {
     proximityReader: scalar(PROXIMITY_READER_ENTITLEMENT),
     apsEnvironment: scalar("aps-environment"),
@@ -164,7 +172,10 @@ function findProvisionBytes(target) {
     }
     if (!bytes || bytes.length === 0)
       throw new Error(`no embedded.mobileprovision inside ${target}`);
-    return { bytes, source: `${target}!Payload/*.app/embedded.mobileprovision` };
+    return {
+      bytes,
+      source: `${target}!Payload/*.app/embedded.mobileprovision`,
+    };
   }
   if (existsSync(path.join(target, "embedded.mobileprovision"))) {
     const file = path.join(target, "embedded.mobileprovision");
@@ -185,7 +196,9 @@ export function verifyIosEntitlements(target) {
 function resolveTargets(argv) {
   const explicit = argv.filter((arg) => !arg.startsWith("-"));
   if (explicit.length > 0) return explicit;
-  const ipas = readdirSync(process.cwd()).filter((name) => name.endsWith(".ipa"));
+  const ipas = readdirSync(process.cwd()).filter((name) =>
+    name.endsWith(".ipa")
+  );
   if (ipas.length === 1) return [path.resolve(process.cwd(), ipas[0])];
   throw new Error(
     "no IPA path given and no single .ipa in the current directory; " +

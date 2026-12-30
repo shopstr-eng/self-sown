@@ -40,7 +40,11 @@ function makeRes() {
 async function request(headers: Record<string, string>) {
   const { result, res } = makeRes();
   await handler(
-    { method: "POST", body: { email: "person@example.invalid" }, headers } as unknown as NextApiRequest,
+    {
+      method: "POST",
+      body: { email: "person@example.invalid" },
+      headers,
+    } as unknown as NextApiRequest,
     res as unknown as NextApiResponse
   );
   return result;
@@ -111,9 +115,7 @@ describe("recovery email origin", () => {
     expect(response.statusCode).toBe(200);
     const sentLink = jest.mocked(sendRecoveryEmail).mock.calls[0]?.[1];
     expect(sentLink).toBeDefined();
-    expect(new URL(sentLink!).origin).toBe(
-      "https://accounts.example"
-    );
+    expect(new URL(sentLink!).origin).toBe("https://accounts.example");
     expect(sentLink).toContain("/auth/recover?token=");
   });
 

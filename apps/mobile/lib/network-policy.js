@@ -36,10 +36,16 @@ function assertSecureServiceUrl(
     url.username ||
     url.password ||
     (url.protocol !== secure &&
-      !(development && url.protocol === localProtocol && isLocalHost(url.hostname)))
+      !(
+        development &&
+        url.protocol === localProtocol &&
+        isLocalHost(url.hostname)
+      ))
   ) {
     // Never include the URL: it may contain wallet credentials or auth tokens.
-    throw new Error(`An encrypted ${secure}// connection is required. ${SETTINGS_HELP}`);
+    throw new Error(
+      `An encrypted ${secure}// connection is required. ${SETTINGS_HELP}`
+    );
   }
 }
 
@@ -51,9 +57,14 @@ function assertSecureServiceUrl(
  * @param {boolean} development
  * @param {any} [secureFetch]
  */
-function installNetworkSecurity(target, development, secureFetch = target.fetch) {
+function installNetworkSecurity(
+  target,
+  development,
+  secureFetch = target.fetch
+) {
   const checkRequest = (input) => {
-    const value = typeof input === "string" ? input : input?.url ?? String(input);
+    const value =
+      typeof input === "string" ? input : (input?.url ?? String(input));
     // Local photo reads are used before uploading; these do not make requests.
     if (/^(file:|content:|data:|blob:)/i.test(value)) return;
     assertSecureServiceUrl(value, "http", development);
@@ -62,7 +73,8 @@ function installNetworkSecurity(target, development, secureFetch = target.fetch)
   if (originalFetch) {
     target.fetch = async (input, init) => {
       checkRequest(input);
-      const value = typeof input === "string" ? input : input?.url ?? String(input);
+      const value =
+        typeof input === "string" ? input : (input?.url ?? String(input));
       const local = /^(file:|content:|data:|blob:)/i.test(value);
       const transport = local ? originalFetch : secureFetch;
       const response = await transport.call(target, input, {

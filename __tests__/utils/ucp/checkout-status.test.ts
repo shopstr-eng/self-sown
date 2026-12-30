@@ -46,17 +46,9 @@ describe("checkout status constants", () => {
         "requires_escalation",
         "canceled",
       ],
-      complete_in_progress: [
-        "completed",
-        "requires_escalation",
-        "canceled",
-      ],
+      complete_in_progress: ["completed", "requires_escalation", "canceled"],
       completed: [],
-      requires_escalation: [
-        "complete_in_progress",
-        "completed",
-        "canceled",
-      ],
+      requires_escalation: ["complete_in_progress", "completed", "canceled"],
       canceled: [],
     });
   });
@@ -74,9 +66,9 @@ describe("checkout status constants", () => {
     );
     expect(canTransitionCheckoutStatus("canceled", "incomplete")).toBe(false);
     // Retry is a separate, key-scoped atomic claim, not a generic status write.
-    expect(canTransitionCheckoutStatus("requires_escalation", "incomplete")).toBe(
-      false
-    );
+    expect(
+      canTransitionCheckoutStatus("requires_escalation", "incomplete")
+    ).toBe(false);
   });
 });
 

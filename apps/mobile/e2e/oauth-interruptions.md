@@ -22,14 +22,14 @@ or a successful navigation.
 
 For **each provider on each platform**, it checks:
 
-| Interruption | Required result |
-| --- | --- |
-| Native browser Cancel/Done or Android Back | All sign-in buttons become usable without relaunch; retry signs into A |
-| Home → foreground, then cancellation | Sheet can be dismissed; controls recover; retry signs into A |
-| Home → foreground, then completion | Original session signs into A, or OS dismissal allows a fresh successful attempt |
-| Terminate while authorization is open | Completing an old browser callback cannot sign in after losing the verifier; relaunch is signed out; fresh attempt succeeds |
-| Four rapid taps | No stacked sign-in sheets or stuck lock after cancellation; fresh attempt succeeds |
-| A → sign out → cancel old provider sheet → B | Full identity is B, still B after termination/relaunch, signed out after logout/relaunch |
+| Interruption                                 | Required result                                                                                                             |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Native browser Cancel/Done or Android Back   | All sign-in buttons become usable without relaunch; retry signs into A                                                      |
+| Home → foreground, then cancellation         | Sheet can be dismissed; controls recover; retry signs into A                                                                |
+| Home → foreground, then completion           | Original session signs into A, or OS dismissal allows a fresh successful attempt                                            |
+| Terminate while authorization is open        | Completing an old browser callback cannot sign in after losing the verifier; relaunch is signed out; fresh attempt succeeds |
+| Four rapid taps                              | No stacked sign-in sheets or stuck lock after cancellation; fresh attempt succeeds                                          |
+| A → sign out → cancel old provider sheet → B | Full identity is B, still B after termination/relaunch, signed out after logout/relaunch                                    |
 
 The process-interruption case intentionally accepts failure of the old attempt:
 the verifier is memory-only. Do not persist it or relax state binding to make

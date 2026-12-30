@@ -143,7 +143,9 @@ describe("seller nostr helpers", () => {
         content: "{}",
       })
     ).rejects.toThrow(
-      new SellerNostrError("Could not verify and save the content. Nothing was published; please try again.")
+      new SellerNostrError(
+        "Could not verify and save the content. Nothing was published; please try again."
+      )
     );
 
     expect(fetchSpy).toHaveBeenCalledWith(
@@ -661,7 +663,10 @@ describe("seller nostr helpers", () => {
     );
     const fetchSpy = jest
       .fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ allowed: true }) })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ allowed: true }),
+      })
       .mockResolvedValueOnce({
         ok: true,
         text: async () => "",
@@ -695,7 +700,9 @@ describe("seller nostr helpers", () => {
       mimeType: "image/jpeg",
     });
     expect(fetchSpy).toHaveBeenCalledTimes(3);
-    expect(fetchSpy.mock.calls[0]?.[0]).toBe("http://127.0.0.1:5000/api/content/upload");
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+      "http://127.0.0.1:5000/api/content/upload"
+    );
     expect(fetchSpy).toHaveBeenLastCalledWith(
       "https://cdn.nostrcheck.me/upload",
       expect.objectContaining({
@@ -709,31 +716,58 @@ describe("seller nostr helpers", () => {
     );
   });
 
-  test.each([false, undefined])("never sends denied or unassessable upload bytes to Blossom: %s", async (allowed) => {
-    const session = createSellerSessionFromNsec(generateSellerNsecCredentials().nsec);
-    const fetchSpy = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ allowed }) });
-    global.fetch = fetchSpy as typeof fetch;
-    await expect(uploadSellerListingMedia({
-      baseUrl: "https://self-sown.example", session, fileName: "image.jpg",
-      mimeType: "image/jpeg", bytes: new Uint8Array([1, 2, 3]),
-    })).rejects.toThrow("withheld");
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(fetchSpy.mock.calls[0]?.[0]).toBe("https://self-sown.example/api/content/upload");
-  });
+  test.each([false, undefined])(
+    "never sends denied or unassessable upload bytes to Blossom: %s",
+    async (allowed) => {
+      const session = createSellerSessionFromNsec(
+        generateSellerNsecCredentials().nsec
+      );
+      const fetchSpy = jest
+        .fn()
+        .mockResolvedValue({ ok: true, json: async () => ({ allowed }) });
+      global.fetch = fetchSpy as typeof fetch;
+      await expect(
+        uploadSellerListingMedia({
+          baseUrl: "https://self-sown.example",
+          session,
+          fileName: "image.jpg",
+          mimeType: "image/jpeg",
+          bytes: new Uint8Array([1, 2, 3]),
+        })
+      ).rejects.toThrow("withheld");
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+        "https://self-sown.example/api/content/upload"
+      );
+    }
+  );
 
   test("does not broadcast a listing rejected by server content checks", async () => {
-    const session = createSellerSessionFromNsec(generateSellerNsecCredentials().nsec);
+    const session = createSellerSessionFromNsec(
+      generateSellerNsecCredentials().nsec
+    );
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 422 });
     const publishSpy = jest.spyOn(SimplePool.prototype, "publish");
-    await expect(publishSellerListing({
-      baseUrl: "https://self-sown.example", session,
-      draft: {
-        title: "Rejected product", description: "Rejected content", images: [],
-        price: "6", currency: "USD", categories: ["Other"], location: "",
-        shippingType: "Free", shippingCost: "", pickupLocations: [],
-        quantity: "1", status: "active",
-      },
-    })).rejects.toThrow("withheld");
+    await expect(
+      publishSellerListing({
+        baseUrl: "https://self-sown.example",
+        session,
+        draft: {
+          title: "Rejected product",
+          description: "Rejected content",
+          images: [],
+          price: "6",
+          currency: "USD",
+          categories: ["Other"],
+          location: "",
+          shippingType: "Free",
+          shippingCost: "",
+          pickupLocations: [],
+          quantity: "1",
+          status: "active",
+        },
+      })
+    ).rejects.toThrow("withheld");
     expect(publishSpy).not.toHaveBeenCalled();
   });
 });

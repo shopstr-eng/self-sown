@@ -9,10 +9,10 @@ Do not replace the full app disclosure with this table.
 
 ## Answers to enter
 
-| Play data type | Collected | Shared | Ephemeral | Purposes of collection and sharing |
-| --- | --- | --- | --- | --- |
-| Location → Approximate location | Yes | Yes | No | App functionality; Fraud prevention, security, and compliance |
-| Location → Precise location | Yes | Yes | No | App functionality; Fraud prevention, security, and compliance |
+| Play data type                  | Collected | Shared | Ephemeral | Purposes of collection and sharing                            |
+| ------------------------------- | --------- | ------ | --------- | ------------------------------------------------------------- |
+| Location → Approximate location | Yes       | Yes    | No        | App functionality; Fraud prevention, security, and compliance |
+| Location → Precise location     | Yes       | Yes    | No        | App functionality; Fraud prevention, security, and compliance |
 
 - **Approximate location: Required** as the conservative app-wide answer:
   network requests expose IP addresses and Stripe documents deriving location

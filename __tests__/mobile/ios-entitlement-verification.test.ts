@@ -183,7 +183,10 @@ describe("verify-ios-entitlements", () => {
     const profile = signProfile(VALID, dir, "ipa-valid");
     const appDir = path.join(dir, "Payload", "SelfsownVendor.app");
     mkdirSync(appDir, { recursive: true });
-    execFileSync("cp", [profile, path.join(appDir, "embedded.mobileprovision")]);
+    execFileSync("cp", [
+      profile,
+      path.join(appDir, "embedded.mobileprovision"),
+    ]);
     const ipa = path.join(dir, "valid.ipa");
     execFileSync("zip", ["-q", "-r", ipa, "Payload"], { cwd: dir });
     const result = runVerify(ipa);
@@ -199,7 +202,10 @@ describe("verify-ios-entitlements", () => {
       "ipa-missing"
     );
     const appDir = path.join(dir, "Payload", "SelfsownVendor.app");
-    execFileSync("cp", [profile, path.join(appDir, "embedded.mobileprovision")]);
+    execFileSync("cp", [
+      profile,
+      path.join(appDir, "embedded.mobileprovision"),
+    ]);
     const ipa = path.join(dir, "missing.ipa");
     rmSync(ipa, { force: true });
     execFileSync("zip", ["-q", "-r", ipa, "Payload"], { cwd: dir });
@@ -222,18 +228,20 @@ const submitScript = path.join(
 async function runSubmit(args: string[], env: Record<string, string>) {
   // Async spawn (not execFileSync) so the event loop stays free to serve the
   // artifact HTTP server in the tests below; a synchronous call would deadlock.
-  return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-    const child = spawn("node", [submitScript, ...args], {
-      env: { ...process.env, ...env },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (chunk) => (stdout += chunk.toString()));
-    child.stderr.on("data", (chunk) => (stderr += chunk.toString()));
-    child.on("error", () => resolve({ code: 1, stdout, stderr }));
-    child.on("close", (code) => resolve({ code: code ?? 1, stdout, stderr }));
-  });
+  return new Promise<{ code: number; stdout: string; stderr: string }>(
+    (resolve) => {
+      const child = spawn("node", [submitScript, ...args], {
+        env: { ...process.env, ...env },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", (chunk) => (stdout += chunk.toString()));
+      child.stderr.on("data", (chunk) => (stderr += chunk.toString()));
+      child.on("error", () => resolve({ code: 1, stdout, stderr }));
+      child.on("close", (code) => resolve({ code: code ?? 1, stdout, stderr }));
+    }
+  );
 }
 
 // A stub EAS executable: logs its args, and answers the two commands the
@@ -242,7 +250,10 @@ function makeEasStub(dir: string, ipaUrl: string) {
   // A unique log per stub: a shared log would let one test's `submit` call
   // leak into another test's assertions.
   const log = path.join(mkdtempSync(path.join(dir, "stub-")), "eas-calls.log");
-  const stub = path.join(dir, `eas-stub-${Date.now()}-${Math.random().toString(36).slice(2)}.sh`);
+  const stub = path.join(
+    dir,
+    `eas-stub-${Date.now()}-${Math.random().toString(36).slice(2)}.sh`
+  );
   const listJson = JSON.stringify([{ id: "build-abc" }]);
   const viewJson = JSON.stringify({
     status: "FINISHED",
@@ -329,7 +340,10 @@ describe("submit-ios gate", () => {
     );
     const port = (server.address() as AddressInfo).port;
     try {
-      const { stub, log } = makeEasStub(dir, `http://127.0.0.1:${port}/app.ipa`);
+      const { stub, log } = makeEasStub(
+        dir,
+        `http://127.0.0.1:${port}/app.ipa`
+      );
       const result = await runSubmit(["--latest"], {
         EAS_CLI_BIN: stub,
         EXPO_TOKEN: "test-token",
@@ -360,7 +374,10 @@ describe("submit-ios gate", () => {
     );
     const port = (server.address() as AddressInfo).port;
     try {
-      const { stub, log } = makeEasStub(dir, `http://127.0.0.1:${port}/app.ipa`);
+      const { stub, log } = makeEasStub(
+        dir,
+        `http://127.0.0.1:${port}/app.ipa`
+      );
       const result = await runSubmit(["--build", "build-xyz"], {
         EAS_CLI_BIN: stub,
         EXPO_TOKEN: "test-token",

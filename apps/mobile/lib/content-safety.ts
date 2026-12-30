@@ -53,7 +53,10 @@ export function buildReport(input: {
     // Reports are public. Never accept private order text or identifiers here.
     content: "",
     tags: input.eventId
-      ? [["p", pubkey], ["e", input.eventId.toLowerCase(), input.reason]]
+      ? [
+          ["p", pubkey],
+          ["e", input.eventId.toLowerCase(), input.reason],
+        ]
       : [["p", pubkey, input.reason]],
   };
 }
@@ -71,8 +74,9 @@ export function maskBlockedOrderHistory(
   orders: SellerOrder[],
   blockedAccounts: string[] | undefined
 ): SellerOrder[] {
-  return orders.map(order =>
-    !blockedAccounts || (order.buyerPubkey && blockedAccounts.includes(order.buyerPubkey))
+  return orders.map((order) =>
+    !blockedAccounts ||
+    (order.buyerPubkey && blockedAccounts.includes(order.buyerPubkey))
       ? { ...order, history: [], unread: false }
       : order
   );
@@ -86,9 +90,7 @@ export function setMuteListAccount(
 ) {
   const pubkey = requirePubkey(target);
   const withoutTarget = (tags: string[][]) =>
-    tags.filter(
-      (tag) => !(tag[0] === "p" && tag[1]?.toLowerCase() === pubkey)
-    );
+    tags.filter((tag) => !(tag[0] === "p" && tag[1]?.toLowerCase() === pubkey));
   return {
     publicTags: withoutTarget(publicTags),
     privateTags: [
