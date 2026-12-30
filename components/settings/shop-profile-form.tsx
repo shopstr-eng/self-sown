@@ -1325,7 +1325,7 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
       if (planParam) params.set("plan", planParam);
       if (migrateParam) params.set("migrate", migrateParam);
       const qs = params.toString();
-      router.push(`/onboarding/first-product${qs ? `?${qs}` : ""}`);
+      router.push(`/onboarding/farm-map${qs ? `?${qs}` : ""}`);
     }
   };
 

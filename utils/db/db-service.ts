@@ -16,6 +16,7 @@ import {
   ensureRegulationsSchema,
   ensureRegulationsVectorSupport,
 } from "./regulations-schema";
+import { ensureFarmMapSchema } from "./farm-map-schema";
 import { NostrEvent } from "../types/types";
 import { findListingBySlug } from "../url-slugs";
 import { CHECKOUT_STATUSES } from "../ucp/checkout-status";
@@ -2528,6 +2529,7 @@ async function initializeTables(): Promise<void> {
       // Regulation corpus tables (rule engine + chat) share the same locked
       // transaction.
       await ensureRegulationsSchema(client);
+      await ensureFarmMapSchema(client);
     });
 
     // Optional pgvector support runs AFTER the schema transaction commits,
