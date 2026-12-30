@@ -106,6 +106,7 @@ function stubTables({
         rows: [...listings].sort((a, b) => b.created_at - a.created_at),
       };
     if (sql.includes("FROM community_events")) return { rows: communities };
+    if (sql.includes("FROM profile_events")) return { rows: [] };
     throw new Error(`unexpected SQL: ${sql}`);
   });
   mockFetchBlogRows.mockResolvedValue(blogRows);
@@ -666,6 +667,73 @@ describe("sitemap.xml custom-domain entries", () => {
     expect(xml).toContain("/listing/Fresh-Eggs");
     expect(xml).toContain("/listing/Goat-Milk-Soap");
     expect(xml).not.toContain("Bug-Fix-Session");
+  });
+
+  it("omits listings whose seller profile is a deletion tombstone", async () => {
+    stubTables({
+      stalls: [],
+      domains: [],
+      listings: [
+        {
+          id: "7".repeat(64),
+          pubkey: PLATFORM_PK,
+          title: "Live Eggs",
+          created_at: 1700000004,
+          tags: [["t", "Food"]],
+        },
+        {
+          id: "8".repeat(64),
+          pubkey: HIDDEN_PK,
+          title: "Ghost Ghee",
+          created_at: 1700000003,
+          tags: [["t", "Food"]],
+        },
+      ],
+    });
+    mockQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes("FROM shop_slugs")) return { rows: [] };
+      if (sql.includes("FROM custom_domains")) return { rows: [] };
+      if (sql.includes("FROM product_events")) {
+        return {
+          rows: [
+            {
+              id: "7".repeat(64),
+              pubkey: PLATFORM_PK,
+              title: "Live Eggs",
+              created_at: 1700000004,
+              tags: [["t", "Food"]],
+            },
+            {
+              id: "8".repeat(64),
+              pubkey: HIDDEN_PK,
+              title: "Ghost Ghee",
+              created_at: 1700000003,
+              tags: [["t", "Food"]],
+            },
+          ],
+        };
+      }
+      if (sql.includes("FROM community_events")) return { rows: [] };
+      if (sql.includes("FROM profile_events")) {
+        return {
+          rows: [
+            {
+              pubkey: HIDDEN_PK,
+              content: JSON.stringify({
+                name: "Deleted Account",
+                about: "Deleted Account",
+                deleted: true,
+              }),
+            },
+          ],
+        };
+      }
+      throw new Error(`unexpected SQL: ${sql}`);
+    });
+
+    const xml = await renderSitemap();
+    expect(xml).toContain("/listing/Live-Eggs");
+    expect(xml).not.toContain("Ghost-Ghee");
   });
 });
 it("uses event dates, omits unknown dates and prefers both dairy stalls over duplicate vendor URLs", async () => {

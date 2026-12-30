@@ -39,7 +39,8 @@ export function eventToProductOgMeta(
   event: NostrEvent,
   urlPath: string,
   canonicalUrl?: string,
-  sellerName?: string
+  sellerName?: string,
+  options?: { sellerUnavailable?: boolean }
 ): OgMetaProps {
   const productData = parseTags(event);
   if (productData) {
@@ -50,12 +51,15 @@ export function eventToProductOgMeta(
     let jsonLd: Record<string, unknown>[] | undefined;
     try {
       const resolvedName = sellerName?.trim();
+      const product = eventToUcpProduct(event, {
+        ...(canonicalUrl ? { canonicalUrl } : {}),
+        ...(resolvedName ? { sellerName: resolvedName } : {}),
+      });
       jsonLd = [
         buildProductJsonLd(
-          eventToUcpProduct(event, {
-            ...(canonicalUrl ? { canonicalUrl } : {}),
-            ...(resolvedName ? { sellerName: resolvedName } : {}),
-          })
+          options?.sellerUnavailable
+            ? { ...product, availability: "out_of_stock" }
+            : product
         ),
       ];
     } catch {

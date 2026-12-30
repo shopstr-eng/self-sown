@@ -14,6 +14,7 @@ import {
 } from "@/utils/url-slugs";
 import { SITE_URL } from "@/utils/site-url";
 import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
+import { loadDeletedSellerPubkeys } from "@/utils/seo/deleted-seller-listings";
 import {
   filterAllowedPublicEvents,
   MARKETPLACE_LIST_DEADLINE_MS,
@@ -99,8 +100,15 @@ export default async function handler(
         console.error("RSS slug lookup failed; using direct listing IDs", err);
       }
     }
+    const deletedSellerPubkeys = keys.length
+      ? await loadDeletedSellerPubkeys(
+          (sql, params) => getDbPool().query(sql, params),
+          keys
+        )
+      : new Set<string>();
 
     items = parsed
+      .filter(({ event }) => !deletedSellerPubkeys.has(event.pubkey))
       .map(({ event, data }) => {
         const current = catalog.find((row) => row.id === event.id);
         const slug = current

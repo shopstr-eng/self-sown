@@ -38,8 +38,10 @@ import BeefInitiativeBadge from "./beef-initiative-badge";
 import {
   ReviewsContext,
   ProductContext,
+  ProfileMapContext,
   ShopMapContext,
 } from "@/utils/context/context";
+import { isDeletedNostrProfile } from "@/utils/profile-display";
 import FreeShippingNotification from "../free-shipping-notification";
 import FailureModal from "../utility-components/failure-modal";
 import {
@@ -83,6 +85,7 @@ export default function CheckoutCard({
   setCashuPaymentSent,
   setCashuPaymentFailed,
   rawEvent,
+  sellerAccountDeleted: sellerAccountDeletedProp = false,
 }: {
   productData: ProductData;
   setFiatOrderIsPlaced: (fiatOrderIsPlaced: boolean) => void;
@@ -92,10 +95,17 @@ export default function CheckoutCard({
   setCashuPaymentSent: (cashuPaymentSent: boolean) => void;
   setCashuPaymentFailed: (cashuPaymentFailed: boolean) => void;
   rawEvent?: Event;
+  sellerAccountDeleted?: boolean;
 }) {
   const { pubkey: userPubkey, isLoggedIn } = useContext(SignerContext);
   const productEventContext = useContext(ProductContext);
+  const profileContext = useContext(ProfileMapContext);
   const shopMapContext = useContext(ShopMapContext);
+  const sellerAccountDeleted =
+    sellerAccountDeletedProp ||
+    isDeletedNostrProfile(
+      profileContext.profileData.get(productData.pubkey)?.content
+    );
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { openReportFlow, reportFlowUi } = useReportEventFlow({
     targetLabel: "Listing",
@@ -404,7 +414,9 @@ export default function CheckoutCard({
   }, [productData.sizes, productData.sizeQuantities]);
 
   useEffect(() => {
-    if (!reviewsContext.merchantReviewsData.has(productData.pubkey)) {
+    if (sellerAccountDeleted) {
+      setMerchantQuality("");
+    } else if (!reviewsContext.merchantReviewsData.has(productData.pubkey)) {
       setMerchantQuality("");
     } else if (merchantReview >= 0.75) {
       setMerchantQuality("Trustworthy");
@@ -415,7 +427,12 @@ export default function CheckoutCard({
     } else {
       setMerchantQuality("Don't trust, don't bother verifying");
     }
-  }, [reviewsContext, merchantReview, productData.pubkey]);
+  }, [
+    reviewsContext,
+    merchantReview,
+    productData.pubkey,
+    sellerAccountDeleted,
+  ]);
 
   const toggleBuyNow = () => {
     setIsBeingPaid(!isBeingPaid);
@@ -1327,7 +1344,15 @@ export default function CheckoutCard({
 
                     {/* Action Buttons */}
                     <div className="flex flex-wrap gap-3">
-                      {productData.status !== "sold" ? (
+                      {sellerAccountDeleted ? (
+                        <Button
+                          className="shadow-neo cursor-not-allowed rounded-md border-2 border-black bg-gray-300 px-6 py-2 font-bold text-gray-600 opacity-50"
+                          disabled
+                          size="lg"
+                        >
+                          Seller unavailable
+                        </Button>
+                      ) : productData.status !== "sold" ? (
                         <>
                           {/* Buy Now - Solid Yellow. Hidden on small screens
                               because the sticky bar carries the same action. */}
@@ -1383,7 +1408,7 @@ export default function CheckoutCard({
                 )}
 
                 {/* Contact Vendor */}
-                {productData.pubkey !== userPubkey && (
+                {productData.pubkey !== userPubkey && !sellerAccountDeleted && (
                   <p className="text-sm text-black">
                     or{" "}
                     <span

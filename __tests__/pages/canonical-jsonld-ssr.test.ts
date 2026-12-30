@@ -195,6 +195,42 @@ describe("listing page getServerSideProps canonical JSON-LD url", () => {
     expect(offer.priceCurrency).toBe("USD");
   });
 
+  test("marks a deleted seller listing out of stock and noindexes it", async () => {
+    (fetchProductByIdFromDb as jest.Mock).mockResolvedValue(makeProductEvent());
+    (fetchProductsByPubkeyFromDb as jest.Mock).mockResolvedValue([
+      makeProductEvent(),
+    ]);
+    (fetchShopProfileByPubkeyFromDb as jest.Mock).mockResolvedValue({
+      content: JSON.stringify({ name: "GreatGhee" }),
+    });
+    (fetchProfileByPubkeyFromDb as jest.Mock).mockResolvedValue({
+      content: JSON.stringify({
+        name: "Deleted Account",
+        display_name: "Deleted Account",
+        about: "Deleted Account",
+        deleted: true,
+      }),
+    });
+
+    const setHeader = jest.fn();
+    const result = (await listingGetServerSideProps({
+      ...makeContext({ productId: ["evt-raw-milk"] }),
+      res: { setHeader },
+    } as unknown as GetServerSidePropsContext)) as {
+      props: { ogMeta: unknown; sellerAccountDeleted?: boolean };
+    };
+
+    expect(result.props.sellerAccountDeleted).toBe(true);
+    expect(setHeader).toHaveBeenCalledWith("X-Robots-Tag", "noindex, follow");
+    const product = getProductJsonLd(result.props.ogMeta);
+    const offer = product.offers as Record<string, unknown>;
+    expect(offer.seller).toEqual({
+      "@type": "Organization",
+      name: "Deleted Account",
+    });
+    expect(offer.availability).toBe("https://schema.org/OutOfStock");
+  });
+
   test("emits the friendly slug on the seller's custom-domain origin", async () => {
     (fetchProductByIdFromDb as jest.Mock).mockResolvedValue(makeProductEvent());
     (fetchProductsByPubkeyFromDb as jest.Mock).mockResolvedValue([

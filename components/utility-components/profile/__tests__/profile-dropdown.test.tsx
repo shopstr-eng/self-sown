@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { ProfileWithDropdown } from "../profile-dropdown";
 import { StorefrontBrandingProvider } from "@/utils/storefront/storefront-branding-context";
+import { ProfileMapContext, ShopMapContext } from "@/utils/context/context";
 
 // The dropdown's sign-in modal only renders when HeroUI's useDisclosure reports
 // the modal as open. Force it open so the embedded SignInModal mounts and we can
@@ -96,5 +97,137 @@ describe("ProfileWithDropdown sign-in modal branding", () => {
       "src",
       "/self-sown-black.png"
     );
+  });
+});
+
+describe("ProfileWithDropdown seller label", () => {
+  const pubkey = "test-pubkey";
+
+  beforeEach(() => {
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        text: async () => "",
+        json: async () => null,
+      })
+    ) as unknown as typeof fetch;
+  });
+
+  it("shows the shop name instead of a verified nip05 address", () => {
+    render(
+      <ProfileMapContext.Provider
+        value={{
+          profileData: new Map([
+            [
+              pubkey,
+              {
+                pubkey,
+                created_at: 1,
+                nip05Verified: true,
+                content: {
+                  name: "self-sown",
+                  display_name: "Self-sown",
+                  nip05: "self-sown@self-sown.com",
+                },
+              },
+            ],
+          ]),
+          isLoading: false,
+          updateProfileData: jest.fn(),
+        }}
+      >
+        <ShopMapContext.Provider
+          value={{
+            shopData: new Map([
+              [
+                pubkey,
+                {
+                  pubkey,
+                  created_at: 1,
+                  content: {
+                    name: "Self-sown",
+                    about: "",
+                    ui: {
+                      picture: "",
+                      banner: "",
+                      theme: "",
+                      darkMode: false,
+                    },
+                    merchants: [pubkey],
+                  },
+                },
+              ],
+            ]),
+            isLoading: false,
+            updateShopData: jest.fn(),
+          }}
+        >
+          <ProfileWithDropdown pubkey={pubkey} dropDownKeys={["copy_npub"]} />
+        </ShopMapContext.Provider>
+      </ProfileMapContext.Provider>
+    );
+
+    expect(screen.getAllByText("Self-sown").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/self-sown@self/)).not.toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+  });
+
+  it("shows Deleted Account when the profile is a deletion tombstone", () => {
+    render(
+      <ProfileMapContext.Provider
+        value={{
+          profileData: new Map([
+            [
+              pubkey,
+              {
+                pubkey,
+                created_at: 1,
+                nip05Verified: false,
+                content: {
+                  name: "Deleted Account",
+                  display_name: "Deleted Account",
+                  about: "Deleted Account",
+                  deleted: true,
+                },
+              },
+            ],
+          ]),
+          isLoading: false,
+          updateProfileData: jest.fn(),
+        }}
+      >
+        <ShopMapContext.Provider
+          value={{
+            shopData: new Map([
+              [
+                pubkey,
+                {
+                  pubkey,
+                  created_at: 1,
+                  content: {
+                    name: "GreatGhee",
+                    about: "",
+                    ui: {
+                      picture: "",
+                      banner: "",
+                      theme: "",
+                      darkMode: false,
+                    },
+                    merchants: [pubkey],
+                  },
+                },
+              ],
+            ]),
+            isLoading: false,
+            updateShopData: jest.fn(),
+          }}
+        >
+          <ProfileWithDropdown pubkey={pubkey} dropDownKeys={["copy_npub"]} />
+        </ShopMapContext.Provider>
+      </ProfileMapContext.Provider>
+    );
+
+    expect(screen.getByText("Deleted Account")).toBeInTheDocument();
+    expect(screen.queryByText("GreatGhee")).not.toBeInTheDocument();
   });
 });

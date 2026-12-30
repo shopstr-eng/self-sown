@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { useRouter } from "next/router";
 import {
   Modal,
@@ -25,12 +25,15 @@ import FormattedText from "@/components/storefront/formatted-text";
 import SelfSownSpinner from "@/components/utility-components/ss-spinner";
 import { NostrEvent } from "@/utils/types/types";
 import SellerFollowButton from "@/components/utility-components/seller-follow-button";
+import { ProfileMapContext } from "@/utils/context/context";
+import { isDeletedNostrProfile } from "@/utils/profile-display";
 
 interface ProductListingViewProps {
   productData: ProductData | undefined;
   rawEvent: NostrEvent | undefined;
   isZapsnag: boolean;
   isListingNotFound?: boolean;
+  sellerAccountDeleted?: boolean;
   // Top padding to clear the fixed nav. The standalone listing page uses the
   // global navbar (pt-20); embedded in a storefront chrome it should match that
   // chrome's nav height (e.g. pt-14).
@@ -46,6 +49,7 @@ export default function ProductListingView({
   rawEvent,
   isZapsnag,
   isListingNotFound = false,
+  sellerAccountDeleted: sellerAccountDeletedProp = false,
   topPaddingClass = "pt-20",
 }: ProductListingViewProps) {
   const router = useRouter();
@@ -97,6 +101,12 @@ export default function ProductListingView({
   }, [fiatOrderIsPlaced, invoiceIsPaid, cashuPaymentSent]);
 
   const sellerPubkey = productData?.pubkey || "";
+  const profileContext = useContext(ProfileMapContext);
+  const sellerAccountDeleted =
+    sellerAccountDeletedProp ||
+    isDeletedNostrProfile(
+      profileContext.profileData.get(sellerPubkey)?.content
+    );
 
   return (
     <>
@@ -106,11 +116,18 @@ export default function ProductListingView({
         {productData ? (
           <>
             <div className="mx-auto flex w-full max-w-6xl justify-end px-6 pt-4">
-              <SellerFollowButton
-                sellerPubkey={sellerPubkey}
-                tone="secondary"
-              />
+              {sellerAccountDeleted ? null : (
+                <SellerFollowButton
+                  sellerPubkey={sellerPubkey}
+                  tone="secondary"
+                />
+              )}
             </div>
+            {sellerAccountDeleted ? (
+              <p className="mx-auto w-full max-w-6xl px-6 pb-2 text-sm text-black">
+                This seller&apos;s account is no longer available.
+              </p>
+            ) : null}
             {isZapsnag ? (
               <div className="mx-auto w-full max-w-2xl p-6">
                 <div className="overflow-hidden rounded-xl bg-white shadow-lg">
@@ -152,7 +169,9 @@ export default function ProductListingView({
                       text={productData.summary || ""}
                       className="mb-6 whitespace-pre-wrap text-gray-600"
                     />
-                    <ZapsnagButton product={productData} />
+                    {sellerAccountDeleted ? null : (
+                      <ZapsnagButton product={productData} />
+                    )}
                   </div>
                 </div>
 
@@ -182,6 +201,7 @@ export default function ProductListingView({
                   setCashuPaymentSent={setCashuPaymentSent}
                   setCashuPaymentFailed={setCashuPaymentFailed}
                   rawEvent={rawEvent}
+                  sellerAccountDeleted={sellerAccountDeleted}
                 />
                 <ProductPageRenderer
                   product={productData}

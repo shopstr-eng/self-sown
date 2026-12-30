@@ -39,12 +39,17 @@ import {
   loadListingStorefrontChrome,
   type ListingStorefrontChrome,
 } from "@/utils/listing-storefront-chrome";
+import {
+  DELETED_ACCOUNT_LABEL,
+  isDeletedNostrProfile,
+} from "@/utils/profile-display";
 
 type ListingPageProps = {
   ogMeta: OgMetaProps;
   initialProductEvent: NostrEvent | null;
   ssrListingStorefrontChrome?: ListingStorefrontChrome | null;
   ssrListingHidesPlatformNav?: boolean;
+  sellerAccountDeleted?: boolean;
 };
 
 type ResolvedListingState = {
@@ -82,6 +87,15 @@ async function listingSellerName(pubkey: string): Promise<string | undefined> {
     // JSON-LD falls back to the generic seller label.
   }
   return undefined;
+}
+
+async function listingSellerAccountDeleted(pubkey: string): Promise<boolean> {
+  try {
+    const profileEvent = await fetchProfileByPubkeyFromDb(pubkey);
+    return isDeletedNostrProfile(profileEvent?.content);
+  } catch {
+    return false;
+  }
 }
 
 function resolveListingStateFromEvent(
@@ -268,7 +282,10 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
       // Off-topic listings (software, services, printables, pet gifts) stay
       // live in the marketplace but are kept out of search indexes, matching
       // their exclusion from the sitemap and RSS feed.
-      if (isOffTopicListingForSitemap(event.tags)) {
+      const sellerAccountDeleted = await listingSellerAccountDeleted(
+        event.pubkey
+      );
+      if (isOffTopicListingForSitemap(event.tags) || sellerAccountDeleted) {
         context.res.setHeader("X-Robots-Tag", "noindex, follow");
       }
       setPublicCatalogCacheHeaders(context.req, context.res);
@@ -281,11 +298,15 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
             event,
             urlPath,
             await resolveListingCanonicalUrl(event, context.req.headers),
-            await listingSellerName(event.pubkey)
+            sellerAccountDeleted
+              ? DELETED_ACCOUNT_LABEL
+              : await listingSellerName(event.pubkey),
+            { sellerUnavailable: sellerAccountDeleted }
           ),
           initialProductEvent: event,
           ssrListingStorefrontChrome,
           ssrListingHidesPlatformNav: !!ssrListingStorefrontChrome,
+          sellerAccountDeleted,
         },
       };
     };
@@ -330,6 +351,7 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
       initialProductEvent: null,
       ssrListingStorefrontChrome: null,
       ssrListingHidesPlatformNav: false,
+      sellerAccountDeleted: false,
     },
   };
 };
@@ -337,6 +359,7 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
 const Listing = ({
   initialProductEvent,
   ssrListingStorefrontChrome = null,
+  sellerAccountDeleted = false,
 }: ListingPageProps) => {
   const router = useRouter();
   const seededListing = useMemo(
@@ -559,6 +582,7 @@ const Listing = ({
       rawEvent={rawEvent}
       isZapsnag={isZapsnag}
       isListingNotFound={isListingNotFound}
+      sellerAccountDeleted={sellerAccountDeleted}
     />
   );
 
