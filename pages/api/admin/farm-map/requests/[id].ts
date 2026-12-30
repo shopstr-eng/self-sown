@@ -7,7 +7,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "admin-farm-map-request", { limit: 30, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "admin-farm-map-request", {
+      limit: 30,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "POST") {
@@ -22,10 +27,18 @@ export default async function handler(
   });
   if (!admin) return;
   try {
-    await decideRequest(id, admin.pubkey, action === "approve", req.body?.reason);
+    await decideRequest(
+      id,
+      admin.pubkey,
+      action === "approve",
+      req.body?.reason
+    );
     return res.status(200).json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "The request could not be updated.";
+    const message =
+      error instanceof Error
+        ? error.message
+        : "The request could not be updated.";
     return res.status(400).json({ error: message });
   }
 }

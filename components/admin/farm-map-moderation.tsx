@@ -3,11 +3,20 @@ import { SignerContext } from "@/components/utility-components/nostr-context-pro
 import { createSellerActionAuthEventTemplate } from "@self-sown/nostr";
 
 type Queue = {
-  requests: Array<{ id: string; contact_email: string; payload: { name?: string } }>;
+  requests: Array<{
+    id: string;
+    contact_email: string;
+    payload: { name?: string };
+  }>;
   claims: Array<{ id: string; listing_id: string; method: string }>;
   disputes: Array<{ id: string; listing_id: string }>;
   removals: Array<{ id: string; listing_id: string; requester_email: string }>;
-  batches: Array<{ id: string; source: string; record_count: number; status: string }>;
+  batches: Array<{
+    id: string;
+    source: string;
+    record_count: number;
+    status: string;
+  }>;
 };
 
 export default function FarmMapModeration() {
@@ -15,7 +24,11 @@ export default function FarmMapModeration() {
   const [queue, setQueue] = useState<Queue | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const signAdmin = async (action: string, path: string, fields?: Record<string, string>) => {
+  const signAdmin = async (
+    action: string,
+    path: string,
+    fields?: Record<string, string>
+  ) => {
     if (!signer || !pubkey) throw new Error("Sign in as an admin first.");
     return signer.sign(
       createSellerActionAuthEventTemplate(pubkey, action as never, {
@@ -45,7 +58,11 @@ export default function FarmMapModeration() {
       }
       setQueue(body);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The farm map queue could not be loaded.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "The farm map queue could not be loaded."
+      );
     }
   };
 
@@ -75,13 +92,18 @@ export default function FarmMapModeration() {
           Load queue
         </button>
       </div>
-      {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
+      {error ? (
+        <p className="text-sm font-semibold text-red-700">{error}</p>
+      ) : null}
       {queue ? (
         <div className="space-y-6 text-sm">
           <div>
             <h3 className="font-bold">Listing requests</h3>
             {queue.requests.map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 py-2">
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 py-2"
+              >
                 <span>
                   {item.payload?.name || "Listing"} {item.contact_email}
                 </span>
@@ -119,7 +141,10 @@ export default function FarmMapModeration() {
           <div>
             <h3 className="font-bold">Claims needing review</h3>
             {queue.claims.map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 py-2">
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 py-2"
+              >
                 <span>
                   {item.method} {item.listing_id}
                 </span>
@@ -157,7 +182,10 @@ export default function FarmMapModeration() {
           <div>
             <h3 className="font-bold">Removal requests</h3>
             {queue.removals.map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 py-2">
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 py-2"
+              >
                 <span>{item.requester_email}</span>
                 <span className="flex gap-2">
                   <button
@@ -193,7 +221,10 @@ export default function FarmMapModeration() {
           <div>
             <h3 className="font-bold">Import batches</h3>
             {queue.batches.map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 py-2">
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 py-2"
+              >
                 <span>
                   {item.source} {item.record_count} {item.status}
                 </span>

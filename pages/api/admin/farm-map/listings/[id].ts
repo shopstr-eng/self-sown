@@ -10,7 +10,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "admin-farm-map-listing", { limit: 30, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "admin-farm-map-listing", {
+      limit: 30,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "POST") {

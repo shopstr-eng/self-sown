@@ -1,10 +1,6 @@
 const BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
 
-export function encodeGeohash(
-  lat: number,
-  lng: number,
-  precision = 9
-): string {
+export function encodeGeohash(lat: number, lng: number, precision = 9): string {
   let minLat = -90;
   let maxLat = 90;
   let minLng = -180;
@@ -45,7 +41,10 @@ export function encodeGeohash(
   return hash;
 }
 
-export function decodeGeohashCenter(hash: string): { lat: number; lng: number } {
+export function decodeGeohashCenter(hash: string): {
+  lat: number;
+  lng: number;
+} {
   let minLat = -90;
   let maxLat = 90;
   let minLng = -180;
@@ -108,7 +107,8 @@ export function boundingBoxAround(
   miles: number
 ): { west: number; south: number; east: number; north: number } {
   const latDelta = miles / 69;
-  const lngDelta = miles / (69 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+  const lngDelta =
+    miles / (69 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
   return {
     west: lng - lngDelta,
     south: lat - latDelta,

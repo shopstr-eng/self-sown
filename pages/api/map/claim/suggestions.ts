@@ -7,7 +7,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-suggestions", { limit: 40, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-suggestions", {
+      limit: 40,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "GET") {
@@ -25,6 +30,8 @@ export default async function handler(
     return res.status(200).json({ suggestions });
   } catch (error) {
     console.error("Farm map suggestions error:", error);
-    return res.status(500).json({ error: "Matching pins could not be loaded." });
+    return res
+      .status(500)
+      .json({ error: "Matching pins could not be loaded." });
   }
 }

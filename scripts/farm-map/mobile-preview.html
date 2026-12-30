@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -19,7 +19,9 @@
         --sand: #eee6d6;
         --yellow: #ffd23f;
       }
-      * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         font-family: Poppins, sans-serif;
@@ -39,17 +41,43 @@
         padding: 16px;
         font-weight: 800;
       }
-      main { padding: 16px; display: grid; gap: 16px; }
-      h1 { margin: 0; font-size: 28px; }
-      h2 { margin: 0 0 8px; font-size: 18px; }
-      .card, .field, button, .map {
+      main {
+        padding: 16px;
+        display: grid;
+        gap: 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 28px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .card,
+      .field,
+      button,
+      .map {
         border: 2px solid #000;
         background: var(--surface);
       }
-      .card { padding: 12px; display: grid; gap: 8px; }
-      .muted { color: var(--muted); font-size: 14px; }
-      label { font-weight: 600; font-size: 14px; display: grid; gap: 6px; }
-      input, textarea {
+      .card {
+        padding: 12px;
+        display: grid;
+        gap: 8px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      label {
+        font-weight: 600;
+        font-size: 14px;
+        display: grid;
+        gap: 6px;
+      }
+      input,
+      textarea {
         border: 2px solid #000;
         padding: 10px;
         font: inherit;
@@ -61,7 +89,10 @@
         background: var(--primary);
         color: #fff;
       }
-      button.secondary { background: #fff; color: #000; }
+      button.secondary {
+        background: #fff;
+        color: #000;
+      }
       .map {
         height: 220px;
         background: var(--sand);
@@ -89,7 +120,9 @@
   </head>
   <body>
     <div class="phone" id="edit">
-      <div class="banner">MOCK-UP of the Vendor app Map pin screen. Not a live Expo build.</div>
+      <div class="banner">
+        MOCK-UP of the Vendor app Map pin screen. Not a live Expo build.
+      </div>
       <header>Map pin</header>
       <main>
         <h1>Map pin</h1>
@@ -100,11 +133,14 @@
           <div class="muted">Same name Same town</div>
           <button type="button">Claim this pin</button>
         </div>
-        <label>Farm address or town
+        <label
+          >Farm address or town
           <input value="1200 River Road" />
         </label>
         <button class="secondary" type="button">Find on map</button>
-        <div class="map"><div class="pin" title="Willow Creek Dairy pin"></div></div>
+        <div class="map">
+          <div class="pin" title="Willow Creek Dairy pin"></div>
+        </div>
         <h2>Off-farm locations</h2>
         <div>
           <strong>Sacramento Saturday Market</strong>
@@ -113,8 +149,10 @@
         <button type="button">Save pin</button>
       </main>
     </div>
-    <div class="phone" id="claim" style="margin-top: 24px;">
-      <div class="banner">MOCK-UP of the Vendor app Claim pin screen. Not a live Expo build.</div>
+    <div class="phone" id="claim" style="margin-top: 24px">
+      <div class="banner">
+        MOCK-UP of the Vendor app Claim pin screen. Not a live Expo build.
+      </div>
       <header>Claim pin</header>
       <main>
         <h1>Claim pin</h1>

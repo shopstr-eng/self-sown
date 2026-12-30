@@ -1,7 +1,10 @@
 import { useContext, useState } from "react";
 import Head from "next/head";
 import type { GetServerSideProps } from "next";
-import type { FarmMapClaimMethod, FarmMapListingDetail } from "@self-sown/domain";
+import type {
+  FarmMapClaimMethod,
+  FarmMapListingDetail,
+} from "@self-sown/domain";
 import ClaimVerification from "@/components/farm-map/claim-verification";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { getListingBySlug } from "@/utils/farm-map/queries";
@@ -30,13 +33,18 @@ export default function ClaimListingPage({
   const { signer, pubkey, isLoggedIn } = useContext(SignerContext);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [claimId, setClaimId] = useState<string | null>(preview ? "preview" : null);
+  const [claimId, setClaimId] = useState<string | null>(
+    preview ? "preview" : null
+  );
   const [token, setToken] = useState<string | null>(
     preview ? "preview-token" : null
   );
   const [done, setDone] = useState<string | null>(null);
 
-  const start = async (method: FarmMapClaimMethod, extra?: { note?: string }) => {
+  const start = async (
+    method: FarmMapClaimMethod,
+    extra?: { note?: string }
+  ) => {
     if (preview && !isLoggedIn) {
       setClaimId("preview");
       setToken("preview-token");

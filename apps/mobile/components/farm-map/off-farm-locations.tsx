@@ -14,7 +14,9 @@ export function OffFarmLocations({
       </Text>
       {locations.map((location) => (
         <View key={location.id} style={{ gap: 2 }}>
-          <Text style={{ fontFamily: sellerFonts.semibold }}>{location.name}</Text>
+          <Text style={{ fontFamily: sellerFonts.semibold }}>
+            {location.name}
+          </Text>
           <Text style={{ color: sellerThemeTokens.mutedText }}>
             {[location.address, location.city].filter(Boolean).join(", ")}
           </Text>

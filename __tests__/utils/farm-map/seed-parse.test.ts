@@ -21,7 +21,9 @@ describe("farm map seed parsers", () => {
     expect(parsed.listings[0]?.name).toBe("Atkins Raw Milk Dairy");
     expect(parsed.listings[0]?.email).toBe("Jnbarb@netins.net");
     expect(parsed.listings[0]?.region).toBe("IA");
-    expect(parsed.dropped.some((item) => item.includes("British Columbia"))).toBe(true);
+    expect(
+      parsed.dropped.some((item) => item.includes("British Columbia"))
+    ).toBe(true);
   });
 
   it("keeps US getrawmilk farms and hides unmatched retail rows", () => {
@@ -29,19 +31,34 @@ describe("farm map seed parsers", () => {
       {
         name: "North Country Creamery",
         slug: "north-country-creamery-keeseville",
-        location: { coordinates: [-73.45, 44.51], city: "Keeseville", state: "NY", country: "US" },
+        location: {
+          coordinates: [-73.45, 44.51],
+          city: "Keeseville",
+          state: "NY",
+          country: "US",
+        },
         products: { cow: { milk: true } },
       },
       {
         name: "Happy Tails Farm - Pickup Location",
         slug: "happy-tails-farm-tampa",
         isRetail: true,
-        location: { coordinates: [-82.54, 28.08], city: "Tampa", state: "FL", country: "US" },
+        location: {
+          coordinates: [-82.54, 28.08],
+          city: "Tampa",
+          state: "FL",
+          country: "US",
+        },
       },
       {
         name: "Polish Dairy",
         slug: "polish-dairy",
-        location: { coordinates: [19.1, 52.1], city: "Warsaw", state: "", country: "Poland" },
+        location: {
+          coordinates: [19.1, 52.1],
+          city: "Warsaw",
+          state: "",
+          country: "Poland",
+        },
       },
     ]);
     expect(parsed.farms).toHaveLength(1);

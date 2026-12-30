@@ -2,7 +2,9 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { FarmMapMyPin } from "@self-sown/domain";
 
-const FarmMapCanvas = dynamic(() => import("./farm-map-canvas"), { ssr: false });
+const FarmMapCanvas = dynamic(() => import("./farm-map-canvas"), {
+  ssr: false,
+});
 
 export default function PinEditor({
   pin,
@@ -16,7 +18,9 @@ export default function PinEditor({
 
   const findOnMap = async () => {
     setError(null);
-    const response = await fetch(`/api/map/geocode?q=${encodeURIComponent(query)}`);
+    const response = await fetch(
+      `/api/map/geocode?q=${encodeURIComponent(query)}`
+    );
     const body = await response.json();
     if (!response.ok) {
       setError(
@@ -35,7 +39,9 @@ export default function PinEditor({
   return (
     <div className="space-y-3">
       <label className="block">
-        <span className="mb-1 block text-sm font-semibold">Farm address or town</span>
+        <span className="mb-1 block text-sm font-semibold">
+          Farm address or town
+        </span>
         <div className="flex flex-wrap gap-2">
           <input
             value={query}
@@ -51,7 +57,9 @@ export default function PinEditor({
           </button>
         </div>
       </label>
-      {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
+      {error ? (
+        <p className="text-sm font-semibold text-red-700">{error}</p>
+      ) : null}
       <div className="h-64 overflow-hidden rounded-md border-2 border-black">
         {pin.lat != null && pin.lng != null ? (
           <FarmMapCanvas
@@ -80,7 +88,7 @@ export default function PinEditor({
             onSelect={() => undefined}
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-earth-sand text-sm">
+          <div className="bg-earth-sand flex h-full items-center justify-center text-sm">
             Find an address to place the pin
           </div>
         )}

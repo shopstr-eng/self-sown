@@ -4,14 +4,27 @@ import { fetchCached, robotsAllows } from "./http";
 import { parseGetRawMilkDetail } from "./parse";
 import type { SeedListing } from "./types";
 
-const STATE = path.join(process.cwd(), "scripts/farm-map/.cache/getrawmilk-enrich.json");
+const STATE = path.join(
+  process.cwd(),
+  "scripts/farm-map/.cache/getrawmilk-enrich.json"
+);
 
 export async function enrichGetRawMilk(
   listings: SeedListing[],
   limit: number
-): Promise<{ attempted: number; enriched: number; remaining: number; stopped: string | null }> {
+): Promise<{
+  attempted: number;
+  enriched: number;
+  remaining: number;
+  stopped: string | null;
+}> {
   if (!(await robotsAllows("https://getrawmilk.com", "/map/"))) {
-    return { attempted: 0, enriched: 0, remaining: listings.length, stopped: "robots.txt disallows detail pages" };
+    return {
+      attempted: 0,
+      enriched: 0,
+      remaining: listings.length,
+      stopped: "robots.txt disallows detail pages",
+    };
   }
   await mkdir(path.dirname(STATE), { recursive: true });
   let done: Record<string, boolean> = {};
@@ -33,7 +46,10 @@ export async function enrichGetRawMilk(
       continue;
     }
     if (limit <= 0 || attempted >= limit) break;
-    const page = await fetchCached(`https://getrawmilk.com/map/${listing.sourceRecordId}`, 2000);
+    const page = await fetchCached(
+      `https://getrawmilk.com/map/${listing.sourceRecordId}`,
+      2000
+    );
     attempted += 1;
     if (page.status === 403 || page.status === 429) {
       stopped = `HTTP ${page.status}`;
@@ -45,18 +61,28 @@ export async function enrichGetRawMilk(
     done[listing.sourceRecordId] = true;
     enriched += 1;
     await writeFile(
-      path.join(process.cwd(), "scripts/farm-map/.cache", `getrawmilk-${listing.sourceRecordId}.json`),
+      path.join(
+        process.cwd(),
+        "scripts/farm-map/.cache",
+        `getrawmilk-${listing.sourceRecordId}.json`
+      ),
       JSON.stringify(detail)
     );
     await writeFile(STATE, JSON.stringify(done));
   }
-  const remaining = listings.filter((listing) => !done[listing.sourceRecordId]).length;
+  const remaining = listings.filter(
+    (listing) => !done[listing.sourceRecordId]
+  ).length;
   return { attempted, enriched, remaining, stopped };
 }
 
 function applyDetail(
   listing: SeedListing,
-  detail: { address: string | null; phone: string | null; website: string | null }
+  detail: {
+    address: string | null;
+    phone: string | null;
+    website: string | null;
+  }
 ) {
   listing.address ||= detail.address;
   listing.phone ||= detail.phone;

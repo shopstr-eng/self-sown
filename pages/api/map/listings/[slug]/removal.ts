@@ -7,15 +7,22 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-removal", { limit: 5, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-removal", {
+      limit: 5,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
   const slug = typeof req.query.slug === "string" ? req.query.slug : "";
-  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
-  const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+  const email =
+    typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  const reason =
+    typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
   if (!email.includes("@")) {
     return res.status(400).json({ error: "A contact email is required." });
   }
@@ -34,6 +41,8 @@ export default async function handler(
     });
   } catch (error) {
     console.error("Farm map removal error:", error);
-    return res.status(500).json({ error: "The removal request could not be saved." });
+    return res
+      .status(500)
+      .json({ error: "The removal request could not be saved." });
   }
 }

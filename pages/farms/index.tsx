@@ -62,7 +62,9 @@ export default function FarmMapPage({
   mapStyleUrl: string;
 }) {
   const [filters, setFilters] = useState(initialFilters);
-  const [listings, setListings] = useState<FarmMapPin[]>(initialResult.listings);
+  const [listings, setListings] = useState<FarmMapPin[]>(
+    initialResult.listings
+  );
   const [pins, setPins] = useState<FarmMapPin[]>(initialPins);
   const [nextCursor, setNextCursor] = useState<string | null>(
     initialResult.nextCursor
@@ -73,9 +75,8 @@ export default function FarmMapPage({
   );
   const [loading, setLoading] = useState(false);
   const [moved, setMoved] = useState(false);
-  const [pendingBbox, setPendingBbox] = useState<FarmMapUrlFilters["bbox"]>(
-    null
-  );
+  const [pendingBbox, setPendingBbox] =
+    useState<FarmMapUrlFilters["bbox"]>(null);
   const [mobileView, setMobileView] = useState<"map" | "list">(
     initialFilters.view
   );
@@ -97,7 +98,9 @@ export default function FarmMapPage({
       setTotal(body.total ?? 0);
       const pinParams = new URLSearchParams(params);
       pinParams.set("pins", "1");
-      const pinResponse = await fetch(`/api/map/listings?${pinParams.toString()}`);
+      const pinResponse = await fetch(
+        `/api/map/listings?${pinParams.toString()}`
+      );
       const pinBody = (await pinResponse.json()) as FarmMapListResponse;
       setPins(pinBody.listings ?? []);
     } finally {
@@ -120,7 +123,6 @@ export default function FarmMapPage({
       void selectPin(filters.pin);
     }
     // Initial pin is loaded from SSR.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const clearFilters = () => {
@@ -146,9 +148,14 @@ export default function FarmMapPage({
                     if (value) params.set(key, value);
                   }
                   params.set("cursor", nextCursor);
-                  const response = await fetch(`/api/map/listings?${params.toString()}`);
+                  const response = await fetch(
+                    `/api/map/listings?${params.toString()}`
+                  );
                   const body = (await response.json()) as FarmMapListResponse;
-                  setListings((current) => [...current, ...(body.listings ?? [])]);
+                  setListings((current) => [
+                    ...current,
+                    ...(body.listings ?? []),
+                  ]);
                   setNextCursor(body.nextCursor ?? null);
                 })();
               }
@@ -159,7 +166,11 @@ export default function FarmMapPage({
             ? () =>
                 void applyFilters({
                   ...filters,
-                  dist: filters.dist === 100 ? 100 : ((filters.dist ?? 10) * 2) as FarmMapUrlFilters["dist"],
+                  dist:
+                    filters.dist === 100
+                      ? 100
+                      : (((filters.dist ?? 10) *
+                          2) as FarmMapUrlFilters["dist"]),
                 })
             : undefined
         }
@@ -181,11 +192,13 @@ export default function FarmMapPage({
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h1 className="text-3xl font-bold text-black">Farm map</h1>
-            <p className="text-sm tabular-nums text-black">{total} results</p>
+            <p className="text-sm text-black tabular-nums">{total} results</p>
           </div>
           <FarmFilters
             filters={filters}
-            onChange={(partial) => void applyFilters({ ...filters, ...partial })}
+            onChange={(partial) =>
+              void applyFilters({ ...filters, ...partial })
+            }
           />
           <MapLegend />
           <div className="flex gap-2 md:hidden">
@@ -217,7 +230,11 @@ export default function FarmMapPage({
             </button>
           </div>
           <div className="grid min-h-[640px] gap-4 lg:grid-cols-[420px_1fr]">
-            <div className={joinClassNames(mobileView === "map" && "hidden md:block")}>
+            <div
+              className={joinClassNames(
+                mobileView === "map" && "hidden md:block"
+              )}
+            >
               {selected ? (
                 <FarmDetail
                   listing={selected}
@@ -291,8 +308,8 @@ export default function FarmMapPage({
             </div>
           </div>
           <p className="text-sm text-gray-700">
-            Sources include Raw Milk Institute, getrawmilk.com, Real Milk finder,
-            and USDA Local Food Directories.{" "}
+            Sources include Raw Milk Institute, getrawmilk.com, Real Milk
+            finder, and USDA Local Food Directories.{" "}
             <a href="/farms/request" className="underline">
               Request a listing
             </a>

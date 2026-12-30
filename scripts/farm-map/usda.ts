@@ -18,7 +18,11 @@ export const USDA_MANUAL_DOWNLOAD =
 function asRows(body: string): Record<string, unknown>[] {
   const json = JSON.parse(body) as unknown;
   if (Array.isArray(json)) return json as Record<string, unknown>[];
-  if (json && typeof json === "object" && Array.isArray((json as { data?: unknown[] }).data)) {
+  if (
+    json &&
+    typeof json === "object" &&
+    Array.isArray((json as { data?: unknown[] }).data)
+  ) {
     return (json as { data: Record<string, unknown>[] }).data;
   }
   return [];
@@ -46,7 +50,12 @@ export function normalizeUsdaRows(
   rows: Record<string, unknown>[]
 ): SeedListing[] {
   return rows.flatMap((row, index) => {
-    const name = text(row, ["listing_name", "name", "Listing_Name", "marketname"]);
+    const name = text(row, [
+      "listing_name",
+      "name",
+      "Listing_Name",
+      "marketname",
+    ]);
     if (!name) return [];
     const products = mapProductTaxonomy(
       String(text(row, ["products", "Products", "product"]) ?? "")
@@ -56,13 +65,20 @@ export function normalizeUsdaRows(
     );
     const listing: SeedListing = {
       source,
-      sourceRecordId: text(row, ["listing_id", "id", "Listing_ID"]) ?? `${source}-${index}`,
+      sourceRecordId:
+        text(row, ["listing_id", "id", "Listing_ID"]) ?? `${source}-${index}`,
       sourceUrl: USDA_MANUAL_DOWNLOAD,
       name,
       kind: source === "usda-farmersmarkets" ? "market" : "farm",
-      products: products.length ? products : source === "usda-csa" ? ["produce"] : ["other"],
+      products: products.length
+        ? products
+        : source === "usda-csa"
+          ? ["produce"]
+          : ["other"],
       rawMilk: false,
-      regenerative: /organic|regenerative/i.test(String(row.production_methods ?? "")),
+      regenerative: /organic|regenerative/i.test(
+        String(row.production_methods ?? "")
+      ),
       rawmiListed: false,
       phone: text(row, ["phone", "Phone"]),
       email: text(row, ["email", "Email"]),
@@ -102,7 +118,10 @@ export async function loadUsdaSource(
   }
   if (!page.ok) return { listings: [], note: `HTTP ${page.status}` };
   try {
-    return { listings: normalizeUsdaRows(source, asRows(page.body)), note: "bulk JSON" };
+    return {
+      listings: normalizeUsdaRows(source, asRows(page.body)),
+      note: "bulk JSON",
+    };
   } catch {
     return { listings: [], note: "USDA response was not JSON" };
   }

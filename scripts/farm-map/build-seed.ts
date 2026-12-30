@@ -23,7 +23,8 @@ function arg(name: string): string | undefined {
 function junk(listing: SeedListing): string | null {
   if (!listing.name.trim()) return "missing name";
   if (listing.country !== "US") return "outside the US";
-  if (/test farm|example farm|lorem/i.test(listing.name)) return "placeholder name";
+  if (/test farm|example farm|lorem/i.test(listing.name))
+    return "placeholder name";
   return null;
 }
 
@@ -35,18 +36,30 @@ async function main() {
   const dropped: string[] = [];
   const sourceCounts: Record<string, number> = {};
 
-  if (!(await robotsAllows("https://rawmilkinstitute.org", "/listed-farmers"))) {
+  if (
+    !(await robotsAllows("https://rawmilkinstitute.org", "/listed-farmers"))
+  ) {
     throw new Error("RAWMI robots.txt disallows listed farmers");
   }
-  const rawmiPage = await fetchCached("https://rawmilkinstitute.org/listed-farmers", 2000);
+  const rawmiPage = await fetchCached(
+    "https://rawmilkinstitute.org/listed-farmers",
+    2000
+  );
   const rawmi = parseRawmi(rawmiPage.body);
   dropped.push(...rawmi.dropped);
   sourceCounts.rawmi = rawmi.listings.length;
 
-  const rawmilkPage = await fetchCached("https://getrawmilk.com/map/listings.json", 2000);
+  const rawmilkPage = await fetchCached(
+    "https://getrawmilk.com/map/listings.json",
+    2000
+  );
   const rawmilkRows = JSON.parse(rawmilkPage.body) as unknown[];
   const rawmilk = parseGetRawMilk(rawmilkRows as never);
-  dropped.push(...rawmilk.dropped.filter((item) => item.endsWith("outside the US")).slice(0, 0));
+  dropped.push(
+    ...rawmilk.dropped
+      .filter((item) => item.endsWith("outside the US"))
+      .slice(0, 0)
+  );
   const nonUs = rawmilk.dropped.length;
   sourceCounts.getrawmilkFarms = rawmilk.farms.length;
   sourceCounts.getrawmilkRetail = rawmilk.retail.length;
@@ -55,7 +68,10 @@ async function main() {
   const enrich = await enrichGetRawMilk(rawmilk.farms, enrichLimit);
   const attached = attachRetailLocations(rawmilk.farms, rawmilk.retail);
 
-  const realmilkPage = await fetchCached("https://realmilk.com/real-milk-finder/", 10000);
+  const realmilkPage = await fetchCached(
+    "https://realmilk.com/real-milk-finder/",
+    10000
+  );
   const realmilk = parseRealMilk(realmilkPage.body);
   dropped.push(...realmilk.dropped);
   sourceCounts.realmilk = realmilk.listings.length;
@@ -67,7 +83,11 @@ async function main() {
   } as const;
   const usdaNotes: Record<string, string> = {};
   const usdaListings: SeedListing[] = [];
-  for (const source of ["usda-onfarm", "usda-csa", "usda-farmersmarkets"] as const) {
+  for (const source of [
+    "usda-onfarm",
+    "usda-csa",
+    "usda-farmersmarkets",
+  ] as const) {
     const loaded = await loadUsdaSource(source, usdaFiles[source]);
     usdaNotes[source] = loaded.note;
     sourceCounts[source] = loaded.listings.length;
@@ -93,7 +113,9 @@ async function main() {
   }
 
   const geocode = await geocodeMissing(kept);
-  const withCoords = kept.filter((listing) => listing.lat != null && listing.lng != null);
+  const withCoords = kept.filter(
+    (listing) => listing.lat != null && listing.lng != null
+  );
   for (const listing of kept) {
     if (listing.lat == null || listing.lng == null) {
       dropped.push(`${listing.name}: no coordinates after geocoding`);
@@ -121,15 +143,21 @@ async function main() {
       droppedCount: dropped.length,
       droppedSample: dropped.slice(0, 40),
       contact: {
-        phoneOrEmail: deduped.listings.filter((item) => item.phone || item.email).length,
+        phoneOrEmail: deduped.listings.filter(
+          (item) => item.phone || item.email
+        ).length,
         website: deduped.listings.filter((item) => item.website).length,
-        products: deduped.listings.filter((item) => item.products.length > 0).length,
+        products: deduped.listings.filter((item) => item.products.length > 0)
+          .length,
       },
     },
   };
   const seedPath = path.join(outDir, "seed.json");
   await writeFile(seedPath, JSON.stringify(dataset));
-  await writeFile(path.join(outDir, "report.json"), JSON.stringify(dataset.report, null, 2));
+  await writeFile(
+    path.join(outDir, "report.json"),
+    JSON.stringify(dataset.report, null, 2)
+  );
   console.log(JSON.stringify({ seedPath, report: dataset.report }, null, 2));
 }
 

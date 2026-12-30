@@ -44,7 +44,9 @@ export function requireFarmMapSeller(
       fields: binding.fields,
     });
     if (!proof.ok) {
-      res.status(proof.status || 401).json({ error: proof.error || "Invalid auth" });
+      res
+        .status(proof.status || 401)
+        .json({ error: proof.error || "Invalid auth" });
       return null;
     }
     return { pubkey: headerEvent.pubkey };

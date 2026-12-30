@@ -18,7 +18,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-claim-verify", { limit: 15, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-claim-verify", {
+      limit: 15,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "POST") {
@@ -50,29 +55,41 @@ export default async function handler(
 
     let verified = false;
     if (claim.method === "email_code") {
-      const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
-      verified = Boolean(claim.code_hash && hashSecret(code) === claim.code_hash);
+      const code =
+        typeof req.body?.code === "string" ? req.body.code.trim() : "";
+      verified = Boolean(
+        claim.code_hash && hashSecret(code) === claim.code_hash
+      );
       if (!verified) {
         await pool.query(
           `UPDATE map_claims SET attempts = attempts + 1, updated_at = now() WHERE id = $1`,
           [id]
         );
         return res.status(400).json({
-          error: "That code doesn't match. Check the email we sent or send a new code.",
+          error:
+            "That code doesn't match. Check the email we sent or send a new code.",
         });
       }
     } else if (claim.method === "website_meta") {
       const token = claim.evidence?.token;
-      verified = Boolean(token && claim.website && (await websiteHasMetaToken(claim.website, token)));
+      verified = Boolean(
+        token &&
+        claim.website &&
+        (await websiteHasMetaToken(claim.website, token))
+      );
     } else if (claim.method === "dns_txt") {
       const token = claim.evidence?.token;
-      verified = Boolean(token && claim.website && (await dnsHasVerifyToken(claim.website, token)));
+      verified = Boolean(
+        token &&
+        claim.website &&
+        (await dnsHasVerifyToken(claim.website, token))
+      );
     } else if (claim.method === "stall_link") {
       const context = await getSellerContext(seller.pubkey);
       verified = Boolean(
         claim.website &&
-          context.shopSlug &&
-          (await websiteLinksToStall(claim.website, context.shopSlug))
+        context.shopSlug &&
+        (await websiteLinksToStall(claim.website, context.shopSlug))
       );
     }
 

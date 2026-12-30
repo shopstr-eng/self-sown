@@ -1,4 +1,8 @@
-import type { FarmMapKind, FarmMapLocationType, FarmMapProduct } from "@self-sown/domain";
+import type {
+  FarmMapKind,
+  FarmMapLocationType,
+  FarmMapProduct,
+} from "@self-sown/domain";
 
 export type SeedLocation = {
   name: string;

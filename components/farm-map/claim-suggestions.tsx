@@ -21,12 +21,16 @@ export default function ClaimSuggestions({
             <div>
               <p className="font-semibold text-black">{suggestion.name}</p>
               <p className="text-sm text-gray-700">
-                {[suggestion.city, suggestion.region].filter(Boolean).join(", ")}
+                {[suggestion.city, suggestion.region]
+                  .filter(Boolean)
+                  .join(", ")}
               </p>
               {suggestion.source ? (
                 <p className="text-sm text-gray-700">{suggestion.source}</p>
               ) : null}
-              <p className="text-sm text-gray-700">{suggestion.reasons.join(" ")}</p>
+              <p className="text-sm text-gray-700">
+                {suggestion.reasons.join(" ")}
+              </p>
             </div>
             <Link
               href={`/farms/${suggestion.slug}/claim`}

@@ -26,7 +26,12 @@ export function PinPickerMap({
           justifyContent: "center",
         }}
       >
-        <Text style={{ fontFamily: sellerFonts.semibold, color: sellerThemeTokens.text }}>
+        <Text
+          style={{
+            fontFamily: sellerFonts.semibold,
+            color: sellerThemeTokens.text,
+          }}
+        >
           Find an address to place the pin
         </Text>
       </View>
@@ -53,7 +58,12 @@ export function PinPickerMap({
           justifyContent: "center",
         }}
       >
-        <Text style={{ fontFamily: sellerFonts.semibold, color: sellerThemeTokens.text }}>
+        <Text
+          style={{
+            fontFamily: sellerFonts.semibold,
+            color: sellerThemeTokens.text,
+          }}
+        >
           Pin preview
         </Text>
         <Text style={{ marginTop: 8, color: sellerThemeTokens.mutedText }}>
@@ -88,9 +98,8 @@ export function PinPickerMap({
           lngLat={[lng, lat]}
           draggable
           onDragEnd={(event) => {
-            const coords = (
-              event.nativeEvent as { lngLat?: [number, number] }
-            ).lngLat;
+            const coords = (event.nativeEvent as { lngLat?: [number, number] })
+              .lngLat;
             if (coords) onChange({ lng: coords[0], lat: coords[1] });
           }}
         >

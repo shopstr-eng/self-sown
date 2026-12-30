@@ -70,7 +70,10 @@ function encodeGeohash(lat: number, lng: number, precision: number): string {
   return hash;
 }
 
-function roundCoord(value: number, precision: "exact" | "area" | "town"): number {
+function roundCoord(
+  value: number,
+  precision: "exact" | "area" | "town"
+): number {
   if (precision === "exact") return Number(value.toFixed(5));
   return Number(value.toFixed(2));
 }

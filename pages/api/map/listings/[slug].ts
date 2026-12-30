@@ -6,7 +6,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-listing", { limit: 120, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-listing", {
+      limit: 120,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "GET") {
@@ -17,7 +22,10 @@ export default async function handler(
   try {
     const listing = await getListingBySlug(slug);
     if (!listing) return res.status(404).json({ error: "Listing not found" });
-    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
+    res.setHeader(
+      "Cache-Control",
+      "public, s-maxage=60, stale-while-revalidate=120"
+    );
     return res.status(200).json({ listing });
   } catch (error) {
     console.error("Farm map listing error:", error);

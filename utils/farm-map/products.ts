@@ -57,7 +57,10 @@ export function mapProductTaxonomy(values: string[]): FarmMapProduct[] {
   return FARM_MAP_PRODUCTS.filter((product) => mapped.has(product));
 }
 
-export function listingHasRawMilk(values: string[], flagged?: boolean): boolean {
+export function listingHasRawMilk(
+  values: string[],
+  flagged?: boolean
+): boolean {
   if (flagged) return true;
   return values.some((value) => /raw[\s-]?milk/i.test(value));
 }

@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { FarmMapClaimMethod, FarmMapListingDetail } from "@self-sown/domain";
+import type {
+  FarmMapClaimMethod,
+  FarmMapListingDetail,
+} from "@self-sown/domain";
 
 export default function ClaimVerification({
   listing,
@@ -11,7 +14,10 @@ export default function ClaimVerification({
   claimId,
 }: {
   listing: FarmMapListingDetail;
-  onStart: (method: FarmMapClaimMethod, extra?: { note?: string }) => Promise<void>;
+  onStart: (
+    method: FarmMapClaimMethod,
+    extra?: { note?: string }
+  ) => Promise<void>;
   onVerify: (code?: string) => Promise<void>;
   busy: boolean;
   error: string | null;
@@ -76,7 +82,8 @@ export default function ClaimVerification({
                 <code>{`<meta name="self-sown-verify" content="${token}">`}</code>
               </p>
               <p>
-                Or add a DNS TXT record: <code>{`self-sown-verify=${token}`}</code>
+                Or add a DNS TXT record:{" "}
+                <code>{`self-sown-verify=${token}`}</code>
               </p>
               <div className="flex flex-wrap gap-3">
                 <button
@@ -128,7 +135,9 @@ export default function ClaimVerification({
           Send for review
         </button>
       </section>
-      {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
+      {error ? (
+        <p className="text-sm font-semibold text-red-700">{error}</p>
+      ) : null}
     </div>
   );
 }

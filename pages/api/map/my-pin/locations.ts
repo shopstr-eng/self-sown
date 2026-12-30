@@ -1,5 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { FARM_MAP_LOCATION_TYPES, type FarmMapLocationType } from "@self-sown/domain";
+import {
+  FARM_MAP_LOCATION_TYPES,
+  type FarmMapLocationType,
+} from "@self-sown/domain";
 import { applyRateLimit } from "@/utils/rate-limit";
 import { requireFarmMapSeller } from "@/utils/farm-map/auth";
 import { upsertMyLocation } from "@/utils/farm-map/queries";
@@ -8,7 +11,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-locations", { limit: 40, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-locations", {
+      limit: 40,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "POST" && req.method !== "PUT") {
@@ -22,7 +30,9 @@ export default async function handler(
   const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
   const locationType = req.body?.locationType as FarmMapLocationType;
   if (!name || !FARM_MAP_LOCATION_TYPES.includes(locationType)) {
-    return res.status(400).json({ error: "Location name and type are required." });
+    return res
+      .status(400)
+      .json({ error: "Location name and type are required." });
   }
   try {
     const location = await upsertMyLocation(seller.pubkey, {
@@ -39,7 +49,9 @@ export default async function handler(
     return res.status(200).json({ location });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "The location could not be saved.";
+      error instanceof Error
+        ? error.message
+        : "The location could not be saved.";
     return res.status(400).json({ error: message });
   }
 }

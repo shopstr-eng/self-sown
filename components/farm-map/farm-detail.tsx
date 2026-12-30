@@ -1,8 +1,5 @@
 import Link from "next/link";
-import {
-  BuildingStorefrontIcon,
-  PhotoIcon,
-} from "@heroicons/react/24/outline";
+import { BuildingStorefrontIcon, PhotoIcon } from "@heroicons/react/24/outline";
 import {
   FARM_MAP_PRODUCT_LABELS,
   type FarmMapListingDetail,
@@ -24,7 +21,7 @@ export default function FarmDetail({
   const Heading = heading;
   const town = [listing.city, listing.region].filter(Boolean).join(", ");
   return (
-    <article className="rounded-md border-2 border-black bg-white p-4 shadow-neo">
+    <article className="shadow-neo rounded-md border-2 border-black bg-white p-4">
       {onBack ? (
         <button
           type="button"
@@ -34,10 +31,10 @@ export default function FarmDetail({
           Back to results
         </button>
       ) : null}
-      <div className="mb-4 aspect-video overflow-hidden rounded-md border-2 border-black bg-earth-sand">
+      <div className="bg-earth-sand mb-4 aspect-video overflow-hidden rounded-md border-2 border-black">
         {listing.imageUrl ? (
           // Directory and stall images are not on the next/image allow-list.
-          // eslint-disable-next-line @next/next/no-img-element
+
           <img
             src={listing.imageUrl}
             alt=""
@@ -49,10 +46,12 @@ export default function FarmDetail({
           </div>
         )}
       </div>
-      <Heading className="text-2xl font-bold text-black">{listing.name}</Heading>
+      <Heading className="text-2xl font-bold text-black">
+        {listing.name}
+      </Heading>
       {town ? <p className="mt-1 text-sm text-gray-700">{town}</p> : null}
       {listing.selfSown ? (
-        <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-primary-yellow px-2 py-0.5 text-sm font-semibold text-black">
+        <p className="bg-primary-yellow mt-2 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-sm font-semibold text-black">
           <BuildingStorefrontIcon className="h-4 w-4" />
           Self-sown seller
         </p>
@@ -88,7 +87,9 @@ export default function FarmDetail({
             Visit stall
           </Link>
         ) : listing.claimStatus === "claimed" ? (
-          <p className="text-sm text-black">This listing is managed by its owner</p>
+          <p className="text-sm text-black">
+            This listing is managed by its owner
+          </p>
         ) : (
           <>
             <Link
@@ -108,7 +109,10 @@ export default function FarmDetail({
       </div>
       {listing.claimStatus === "claimed" && !listing.selfSown ? (
         <p className="mt-3">
-          <Link href={`/farms/${listing.slug}/claim`} className="text-sm underline">
+          <Link
+            href={`/farms/${listing.slug}/claim`}
+            className="text-sm underline"
+          >
             Report a problem with this listing
           </Link>
         </p>

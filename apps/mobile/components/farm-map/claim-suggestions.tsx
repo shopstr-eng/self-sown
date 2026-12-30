@@ -32,7 +32,12 @@ export function ClaimSuggestions({
             gap: 8,
           }}
         >
-          <Text style={{ fontFamily: sellerFonts.bold, color: sellerThemeTokens.text }}>
+          <Text
+            style={{
+              fontFamily: sellerFonts.bold,
+              color: sellerThemeTokens.text,
+            }}
+          >
             {suggestion.name}
           </Text>
           <Text style={{ color: sellerThemeTokens.mutedText }}>

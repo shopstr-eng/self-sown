@@ -41,7 +41,9 @@ export async function geocodeMissing(listings: SeedListing[]): Promise<{
         .map((listing, index) =>
           [
             String(index),
-            listing.address && /\d/.test(listing.address) ? listing.address : "",
+            listing.address && /\d/.test(listing.address)
+              ? listing.address
+              : "",
             listing.city ?? "",
             listing.region ?? "",
             listing.postalCode ?? "",
@@ -56,7 +58,11 @@ export async function geocodeMissing(listings: SeedListing[]): Promise<{
       const csvPath = path.join(path.dirname(CACHE), "census-batch.csv");
       await writeFile(csvPath, csv);
       const { openAsBlob } = await import("fs");
-      form.set("addressFile", await openAsBlob(csvPath, { type: "text/csv" }), "addresses.csv");
+      form.set(
+        "addressFile",
+        await openAsBlob(csvPath, { type: "text/csv" }),
+        "addresses.csv"
+      );
       await sleep(1500);
       let response: Response;
       try {
@@ -77,7 +83,9 @@ export async function geocodeMissing(listings: SeedListing[]): Promise<{
       }
       const lines = body.split(/\r?\n/).filter(Boolean);
       for (const line of lines) {
-        const cols = [...line.matchAll(/"([^"]*)"/g)].map((match) => match[1] ?? "");
+        const cols = [...line.matchAll(/"([^"]*)"/g)].map(
+          (match) => match[1] ?? ""
+        );
         const index = Number(cols[0]);
         const listing = uncached[index];
         if (!listing) continue;

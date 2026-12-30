@@ -10,8 +10,12 @@ export default function ClaimPinScreen() {
   const router = useRouter();
   const session = useSessionStore((state) => state.session);
   const { slug } = useLocalSearchParams<{ slug?: string }>();
-  const [token, setToken] = useState<string | null>(session ? null : "preview-token");
-  const [claimId, setClaimId] = useState<string | null>(session ? null : "preview");
+  const [token, setToken] = useState<string | null>(
+    session ? null : "preview-token"
+  );
+  const [claimId, setClaimId] = useState<string | null>(
+    session ? null : "preview"
+  );
   const [error, setError] = useState<string | null>(null);
 
   return (

@@ -1,8 +1,7 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 
-export const FARM_MAP_IMPORT_UA =
-  "Self-sown farm map (https://self-sown.com)";
+export const FARM_MAP_IMPORT_UA = "Self-sown farm map (https://self-sown.com)";
 
 const CACHE_DIR = path.join(process.cwd(), "scripts/farm-map/.cache");
 
@@ -35,7 +34,10 @@ export async function fetchCached(
   return { ok: response.ok, status: response.status, body };
 }
 
-export async function robotsAllows(origin: string, pathname: string): Promise<boolean> {
+export async function robotsAllows(
+  origin: string,
+  pathname: string
+): Promise<boolean> {
   const robots = await fetchCached(`${origin}/robots.txt`, 500);
   if (!robots.ok) return true;
   const lines = robots.body.split(/\r?\n/);
