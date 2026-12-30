@@ -1,8 +1,7 @@
 import { ensureTablesInitialized, getDbPool } from "@/utils/db/db-service";
 import { normalizeGeocodeQuery } from "./normalize";
 
-export const FARM_MAP_USER_AGENT =
-  "Self-sown farm map (https://self-sown.com)";
+export const FARM_MAP_USER_AGENT = "Self-sown farm map (https://self-sown.com)";
 
 export interface GeocodeResult {
   lat: number;
@@ -103,19 +102,23 @@ async function geocodeNominatim(query: string): Promise<GeocodeResult | null> {
   return {
     lat,
     lng,
-    precision: match?.type === "city" || match?.type === "town" ? "town" : "exact",
+    precision:
+      match?.type === "city" || match?.type === "town" ? "town" : "exact",
     provider: "nominatim",
     label: match?.display_name || query,
   };
 }
 
-export async function geocodeAddress(query: string): Promise<GeocodeResult | null> {
+export async function geocodeAddress(
+  query: string
+): Promise<GeocodeResult | null> {
   const normalized = normalizeGeocodeQuery(query);
   if (!normalized) return null;
   const cached = await readCache(normalized);
   if (cached) return cached;
   const census = await geocodeCensus(normalized).catch(() => null);
-  const result = census ?? (await geocodeNominatim(normalized).catch(() => null));
+  const result =
+    census ?? (await geocodeNominatim(normalized).catch(() => null));
   if (result) await writeCache(normalized, result);
   return result;
 }

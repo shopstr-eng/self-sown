@@ -1,5 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { FARM_MAP_CLAIM_METHODS, type FarmMapClaimMethod } from "@self-sown/domain";
+import {
+  FARM_MAP_CLAIM_METHODS,
+  type FarmMapClaimMethod,
+} from "@self-sown/domain";
 import { applyRateLimit } from "@/utils/rate-limit";
 import { requireFarmMapSeller } from "@/utils/farm-map/auth";
 import { ensureTablesInitialized, getDbPool } from "@/utils/db/db-service";
@@ -19,7 +22,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-claims", { limit: 10, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-claims", {
+      limit: 10,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "POST") {
@@ -35,20 +43,30 @@ export default async function handler(
   });
   if (!seller) return;
 
-  const listingId = typeof req.body?.listingId === "string" ? req.body.listingId : "";
+  const listingId =
+    typeof req.body?.listingId === "string" ? req.body.listingId : "";
   const method = req.body?.method as FarmMapClaimMethod;
   if (!listingId || !FARM_MAP_CLAIM_METHODS.includes(method)) {
-    return res.status(400).json({ error: "listingId and method are required." });
+    return res
+      .status(400)
+      .json({ error: "listingId and method are required." });
   }
 
   try {
     await ensureTablesInitialized();
     const pool = getDbPool();
-    const listing = await pool.query(`SELECT * FROM map_listings WHERE id = $1`, [listingId]);
+    const listing = await pool.query(
+      `SELECT * FROM map_listings WHERE id = $1`,
+      [listingId]
+    );
     const row = listing.rows[0];
     if (!row) return res.status(404).json({ error: "Listing not found" });
 
-    if (row.claim_status === "claimed" && row.owner_pubkey && row.owner_pubkey !== seller.pubkey) {
+    if (
+      row.claim_status === "claimed" &&
+      row.owner_pubkey &&
+      row.owner_pubkey !== seller.pubkey
+    ) {
       return res.status(409).json({
         error: "This listing is managed by its owner.",
         claimed: true,
@@ -68,20 +86,32 @@ export default async function handler(
 
     if (!forceManual && method === "email_code") {
       if (!row.email) {
-        return res.status(400).json({ error: "This listing has no published email." });
+        return res
+          .status(400)
+          .json({ error: "This listing has no published email." });
       }
-      if (context.email && context.email.toLowerCase() === String(row.email).toLowerCase()) {
+      if (
+        context.email &&
+        context.email.toLowerCase() === String(row.email).toLowerCase()
+      ) {
         const inserted = await pool.query(
           `INSERT INTO map_claims (listing_id, claimant_pubkey, method, status, evidence)
            VALUES ($1,$2,$3,'verified',$4) RETURNING id`,
-          [listingId, seller.pubkey, method, JSON.stringify({ auto: "email-match" })]
+          [
+            listingId,
+            seller.pubkey,
+            method,
+            JSON.stringify({ auto: "email-match" }),
+          ]
         );
         await mergeClaimIntoSeller({
           listingId,
           claimantPubkey: seller.pubkey,
           claimId: inserted.rows[0].id,
         });
-        return res.status(200).json({ claimId: inserted.rows[0].id, status: "approved" });
+        return res
+          .status(200)
+          .json({ claimId: inserted.rows[0].id, status: "approved" });
       }
       code = createEmailCode();
       try {
@@ -95,14 +125,22 @@ export default async function handler(
       } catch (error) {
         console.error("Farm map claim email failed:", error);
         return res.status(502).json({
-          error: "The verification email could not be sent. Try website check or manual review.",
+          error:
+            "The verification email could not be sent. Try website check or manual review.",
         });
       }
     }
 
-    if (!forceManual && (method === "website_meta" || method === "dns_txt" || method === "stall_link")) {
+    if (
+      !forceManual &&
+      (method === "website_meta" ||
+        method === "dns_txt" ||
+        method === "stall_link")
+    ) {
       if (!row.website) {
-        return res.status(400).json({ error: "This listing has no website to check." });
+        return res
+          .status(400)
+          .json({ error: "This listing has no website to check." });
       }
       token = createWebsiteToken();
     }

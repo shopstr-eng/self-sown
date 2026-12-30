@@ -13,7 +13,9 @@ export async function decideClaim(
 ): Promise<void> {
   await ensureTablesInitialized();
   const pool = getDbPool();
-  const claim = await pool.query(`SELECT * FROM map_claims WHERE id = $1`, [claimId]);
+  const claim = await pool.query(`SELECT * FROM map_claims WHERE id = $1`, [
+    claimId,
+  ]);
   const row = claim.rows[0];
   if (!row) throw new Error("Claim not found");
   if (approve) {
@@ -55,7 +57,10 @@ export async function decideRequest(
 ): Promise<void> {
   await ensureTablesInitialized();
   const pool = getDbPool();
-  const request = await pool.query(`SELECT * FROM map_listing_requests WHERE id = $1`, [requestId]);
+  const request = await pool.query(
+    `SELECT * FROM map_listing_requests WHERE id = $1`,
+    [requestId]
+  );
   const row = request.rows[0];
   if (!row) throw new Error("Request not found");
   if (approve) {
@@ -74,7 +79,10 @@ export async function decideRemoval(
 ): Promise<void> {
   await ensureTablesInitialized();
   const pool = getDbPool();
-  const removal = await pool.query(`SELECT * FROM map_removal_requests WHERE id = $1`, [removalId]);
+  const removal = await pool.query(
+    `SELECT * FROM map_removal_requests WHERE id = $1`,
+    [removalId]
+  );
   const row = removal.rows[0];
   if (!row) throw new Error("Removal request not found");
   if (approve) {
@@ -90,17 +98,20 @@ export async function decideRemoval(
   void adminPubkey;
 }
 
-export async function mergeListings(fromId: string, intoId: string): Promise<void> {
+export async function mergeListings(
+  fromId: string,
+  intoId: string
+): Promise<void> {
   await ensureTablesInitialized();
   const pool = getDbPool();
   await pool.query(
     `UPDATE map_listings SET merged_into = $2, visibility = 'hidden', updated_at = now() WHERE id = $1`,
     [fromId, intoId]
   );
-  await pool.query(`UPDATE map_listing_sources SET listing_id = $2 WHERE listing_id = $1`, [
-    fromId,
-    intoId,
-  ]);
+  await pool.query(
+    `UPDATE map_listing_sources SET listing_id = $2 WHERE listing_id = $1`,
+    [fromId, intoId]
+  );
 }
 
 export async function setListingVisibility(

@@ -67,7 +67,10 @@ function productsOf(row: ListingRow): FarmMapProduct[] {
   return (row.products ?? []).filter(isFarmMapProduct);
 }
 
-function toPin(row: ListingRow, origin?: { lat: number; lng: number } | null): FarmMapPin | null {
+function toPin(
+  row: ListingRow,
+  origin?: { lat: number; lng: number } | null
+): FarmMapPin | null {
   if (row.public_lat == null || row.public_lng == null) return null;
   const selfSown = isSelfSownPin({
     ownerPubkey: row.owner_pubkey,
@@ -93,7 +96,12 @@ function toPin(row: ListingRow, origin?: { lat: number; lng: number } | null): F
     stallSlug: row.stall_slug,
     distanceMiles:
       origin != null
-        ? milesBetween(origin.lat, origin.lng, Number(row.public_lat), Number(row.public_lng))
+        ? milesBetween(
+            origin.lat,
+            origin.lng,
+            Number(row.public_lat),
+            Number(row.public_lng)
+          )
         : null,
   };
 }
@@ -103,12 +111,18 @@ async function db() {
   return getDbPool();
 }
 
-export async function uniqueSlug(name: string, city?: string | null): Promise<string> {
+export async function uniqueSlug(
+  name: string,
+  city?: string | null
+): Promise<string> {
   const pool = await db();
   const base = slugifyFarmName(name, city);
   for (let i = 0; i < 20; i++) {
     const slug = i === 0 ? base : `${base}-${i + 1}`;
-    const existing = await pool.query(`SELECT 1 FROM map_listings WHERE slug = $1`, [slug]);
+    const existing = await pool.query(
+      `SELECT 1 FROM map_listings WHERE slug = $1`,
+      [slug]
+    );
     if (existing.rowCount === 0) return slug;
   }
   return `${base}-${Date.now().toString(36)}`;
@@ -374,7 +388,7 @@ export async function getClaimSuggestions(
       city: item.listing.city,
       region: item.listing.region,
       source: item.listing.source
-        ? SOURCE_NAMES[item.listing.source] ?? item.listing.source
+        ? (SOURCE_NAMES[item.listing.source] ?? item.listing.source)
         : null,
       reasons: item.reasons,
     };
@@ -595,10 +609,15 @@ export async function upsertMyLocation(
   };
 }
 
-export async function deleteMyLocation(pubkey: string, id: string): Promise<void> {
+export async function deleteMyLocation(
+  pubkey: string,
+  id: string
+): Promise<void> {
   const pin = await getMyPin(pubkey);
   if (!pin.id) return;
-  await (await db()).query(
+  await (
+    await db()
+  ).query(
     `DELETE FROM map_listing_locations WHERE id = $1 AND listing_id = $2`,
     [id, pin.id]
   );
@@ -611,7 +630,9 @@ export async function writeClaimEvent(input: {
   action: string;
   detail?: Record<string, unknown>;
 }): Promise<void> {
-  await (await db()).query(
+  await (
+    await db()
+  ).query(
     `INSERT INTO map_claim_events (claim_id, listing_id, actor_pubkey, action, detail)
      VALUES ($1,$2,$3,$4,$5)`,
     [
@@ -681,7 +702,9 @@ export async function mergeClaimIntoSeller(input: {
   });
 }
 
-export async function createListingFromRequest(payload: Record<string, unknown>): Promise<string> {
+export async function createListingFromRequest(
+  payload: Record<string, unknown>
+): Promise<string> {
   const pool = await db();
   const name = String(payload.name ?? "Farm");
   const city = payload.city ? String(payload.city) : null;

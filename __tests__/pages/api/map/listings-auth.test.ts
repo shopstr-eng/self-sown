@@ -9,7 +9,10 @@ jest.mock("@/utils/rate-limit", () => ({
 const handler = require("@/pages/api/map/my-pin").default;
 
 function mockRes() {
-  const res: Partial<NextApiResponse> & { body?: unknown; statusCode?: number } = {};
+  const res: Partial<NextApiResponse> & {
+    body?: unknown;
+    statusCode?: number;
+  } = {};
   res.status = jest.fn((code: number) => {
     res.statusCode = code;
     return res as NextApiResponse;
@@ -23,7 +26,12 @@ function mockRes() {
 
 describe("/api/map/my-pin", () => {
   it("rejects unsigned reads", async () => {
-    const req = { method: "GET", query: {}, headers: {}, body: {} } as NextApiRequest;
+    const req = {
+      method: "GET",
+      query: {},
+      headers: {},
+      body: {},
+    } as NextApiRequest;
     const res = mockRes();
     await handler(req, res);
     expect(res.statusCode).toBe(401);

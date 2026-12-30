@@ -63,7 +63,9 @@ export default function FarmFilters({
           onClick={() => onChange({ regen: !filters.regen })}
           className={joinClassNames(
             "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
-            filters.regen ? "bg-primary-yellow text-black" : "bg-white text-black"
+            filters.regen
+              ? "bg-primary-yellow text-black"
+              : "bg-white text-black"
           )}
         >
           Regenerative
@@ -73,7 +75,9 @@ export default function FarmFilters({
           onClick={() => onChange({ selfsown: !filters.selfsown })}
           className={joinClassNames(
             "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
-            filters.selfsown ? "bg-primary-yellow text-black" : "bg-white text-black"
+            filters.selfsown
+              ? "bg-primary-yellow text-black"
+              : "bg-white text-black"
           )}
         >
           Self-sown sellers

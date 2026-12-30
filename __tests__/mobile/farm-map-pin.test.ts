@@ -7,7 +7,10 @@ test("vendor app map pin screen exists and does not add a buyer farm map tab", (
     "utf8"
   );
   const claims = readFileSync(
-    resolve(__dirname, "../../apps/mobile/components/farm-map/claim-suggestions.tsx"),
+    resolve(
+      __dirname,
+      "../../apps/mobile/components/farm-map/claim-suggestions.tsx"
+    ),
     "utf8"
   );
   const tabs = readFileSync(

@@ -1,9 +1,14 @@
-import { rankClaimSuggestions, listingsAreDuplicates } from "@/utils/farm-map/matching";
+import {
+  rankClaimSuggestions,
+  listingsAreDuplicates,
+} from "@/utils/farm-map/matching";
 import { normalizeFarmName } from "@/utils/farm-map/normalize";
 
 describe("farm map matching", () => {
   it("drops common farm words when normalizing", () => {
-    expect(normalizeFarmName("The Willow Creek Dairy LLC")).toBe("willow creek");
+    expect(normalizeFarmName("The Willow Creek Dairy LLC")).toBe(
+      "willow creek"
+    );
   });
 
   it("suggests a listing with the same name and town", () => {
@@ -23,7 +28,9 @@ describe("farm map matching", () => {
       ],
       { stallName: "Red Barn Eggs", city: "Sacramento", region: "CA" }
     );
-    expect(ranked[0]?.reasons).toEqual(expect.arrayContaining(["Same name", "Same town"]));
+    expect(ranked[0]?.reasons).toEqual(
+      expect.arrayContaining(["Same name", "Same town"])
+    );
   });
 
   it("treats the same website domain as a duplicate", () => {

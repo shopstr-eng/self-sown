@@ -8,7 +8,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-dispute", { limit: 8, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-dispute", {
+      limit: 8,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "POST") {
@@ -22,13 +27,19 @@ export default async function handler(
   if (!seller) return;
   const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
   if (!note) {
-    return res.status(400).json({ error: "Describe the problem with this listing." });
+    return res
+      .status(400)
+      .json({ error: "Describe the problem with this listing." });
   }
   try {
     await ensureTablesInitialized();
     const pool = getDbPool();
-    const listing = await pool.query(`SELECT id, claim_status FROM map_listings WHERE id = $1`, [id]);
-    if (!listing.rows[0]) return res.status(404).json({ error: "Listing not found" });
+    const listing = await pool.query(
+      `SELECT id, claim_status FROM map_listings WHERE id = $1`,
+      [id]
+    );
+    if (!listing.rows[0])
+      return res.status(404).json({ error: "Listing not found" });
     await pool.query(
       `UPDATE map_listings SET claim_status = 'disputed', updated_at = now() WHERE id = $1`,
       [id]

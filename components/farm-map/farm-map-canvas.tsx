@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import MapView, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
+import MapView, {
+  Marker,
+  NavigationControl,
+  type MapRef,
+} from "react-map-gl/maplibre";
 import { setWorkerUrl } from "maplibre-gl";
 import type { FarmMapListingDetail, FarmMapPin } from "@self-sown/domain";
 import { FarmPinMarker, OffFarmPinMarker } from "./pin-markers";
@@ -65,7 +69,8 @@ export default function FarmMapCanvas({
   const [zoom, setZoom] = useState(listings.length ? 4 : 3);
   const center = useMemo(() => {
     if (selected) return { latitude: selected.lat, longitude: selected.lng };
-    if (listings[0]) return { latitude: listings[0].lat, longitude: listings[0].lng };
+    if (listings[0])
+      return { latitude: listings[0].lat, longitude: listings[0].lng };
     return { latitude: 39.8283, longitude: -98.5795 };
   }, [listings, selected]);
 
@@ -80,7 +85,9 @@ export default function FarmMapCanvas({
           [selected.lng, selected.lat],
           ...selected.locations
             .filter((location) => location.lat != null && location.lng != null)
-            .map((location) => [location.lng!, location.lat!] as [number, number]),
+            .map(
+              (location) => [location.lng!, location.lat!] as [number, number]
+            ),
         ]
       : listings.map((listing) => [listing.lng, listing.lat]);
     if (points.length === 0) return;
@@ -108,7 +115,7 @@ export default function FarmMapCanvas({
   }
 
   return (
-    <div className="relative h-full min-h-[320px] bg-earth-sand">
+    <div className="bg-earth-sand relative h-full min-h-[320px]">
       {!ready ? (
         <p className="absolute inset-0 z-10 flex items-center justify-center text-sm font-semibold text-black">
           Loading map

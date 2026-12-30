@@ -11,17 +11,21 @@ export default function OffFarmLocations({
   if (locations.length === 0) return null;
   return (
     <section>
-      <h3 className="mb-2 text-base font-bold text-black">Where to find them</h3>
+      <h3 className="mb-2 text-base font-bold text-black">
+        Where to find them
+      </h3>
       <ul className="divide-y divide-gray-200">
         {locations.map((location) => (
           <li key={location.id}>
             <button
               type="button"
-              className="flex w-full items-start justify-between gap-3 py-3 text-left hover:bg-earth-sand"
+              className="hover:bg-earth-sand flex w-full items-start justify-between gap-3 py-3 text-left"
               onClick={() => onSelect?.(location)}
             >
               <span>
-                <span className="block font-semibold text-black">{location.name}</span>
+                <span className="block font-semibold text-black">
+                  {location.name}
+                </span>
                 <span className="block text-sm text-gray-700">
                   {FARM_MAP_LOCATION_TYPE_LABELS[location.locationType]}
                 </span>
@@ -33,7 +37,9 @@ export default function OffFarmLocations({
                   </span>
                 ) : null}
                 {location.schedule ? (
-                  <span className="block text-sm text-gray-700">{location.schedule}</span>
+                  <span className="block text-sm text-gray-700">
+                    {location.schedule}
+                  </span>
                 ) : null}
               </span>
             </button>

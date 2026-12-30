@@ -78,14 +78,16 @@ export const FARM_MAP_KIND_LABELS: Record<FarmMapKind, string> = {
   other: "Other",
 };
 
-export const FARM_MAP_LOCATION_TYPE_LABELS: Record<FarmMapLocationType, string> =
-  {
-    farmers_market: "Farmers market",
-    pickup: "Pickup spot",
-    store: "Store",
-    drop_point: "Drop point",
-    other: "Other",
-  };
+export const FARM_MAP_LOCATION_TYPE_LABELS: Record<
+  FarmMapLocationType,
+  string
+> = {
+  farmers_market: "Farmers market",
+  pickup: "Pickup spot",
+  store: "Store",
+  drop_point: "Drop point",
+  other: "Other",
+};
 
 export const FARM_MAP_PIN_KIND_LABELS: Record<FarmMapPinKind, string> = {
   self_sown: "Self-sown seller",

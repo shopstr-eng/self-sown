@@ -45,7 +45,7 @@ export function FarmMapEmpty({
 
 export function FarmMapLoadError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="flex h-full min-h-[280px] items-center justify-center bg-earth-sand p-6">
+    <div className="bg-earth-sand flex h-full min-h-[280px] items-center justify-center p-6">
       <div className="max-w-sm text-center">
         <p className="font-semibold text-black">
           The map couldn&apos;t load. The list below still works.

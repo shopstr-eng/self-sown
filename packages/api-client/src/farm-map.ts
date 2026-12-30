@@ -36,7 +36,10 @@ export function createFarmMapApiClient(options: FarmMapApiClientOptions = {}) {
         { method: "GET", signedEvent }
       );
     },
-    saveMyPin(signedEvent: string, pin: Partial<FarmMapMyPin> & { lat: number; lng: number }) {
+    saveMyPin(
+      signedEvent: string,
+      pin: Partial<FarmMapMyPin> & { lat: number; lng: number }
+    ) {
       return request<{ pin: FarmMapMyPin }>("/api/map/my-pin", {
         method: "PUT",
         signedEvent,
@@ -74,7 +77,13 @@ export function createFarmMapApiClient(options: FarmMapApiClientOptions = {}) {
         body: JSON.stringify({ code }),
       });
     },
-    saveLocation(signedEvent: string, location: Partial<FarmMapOffFarmLocation> & { name: string; locationType: string }) {
+    saveLocation(
+      signedEvent: string,
+      location: Partial<FarmMapOffFarmLocation> & {
+        name: string;
+        locationType: string;
+      }
+    ) {
       return request<{ location: FarmMapOffFarmLocation }>(
         "/api/map/my-pin/locations",
         {

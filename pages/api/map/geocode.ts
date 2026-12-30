@@ -6,7 +6,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-geocode", { limit: 20, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-geocode", {
+      limit: 20,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "GET") {

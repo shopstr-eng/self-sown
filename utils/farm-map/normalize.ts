@@ -46,7 +46,9 @@ export function websiteDomain(url: string | null | undefined): string | null {
   }
 }
 
-export function normalizeEmail(email: string | null | undefined): string | null {
+export function normalizeEmail(
+  email: string | null | undefined
+): string | null {
   if (!email) return null;
   const trimmed = email.trim().toLowerCase();
   return trimmed.includes("@") ? trimmed : null;

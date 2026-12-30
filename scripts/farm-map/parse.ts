@@ -1,13 +1,116 @@
-import { mapProductTaxonomy, listingHasRawMilk } from "../../utils/farm-map/products";
+import {
+  mapProductTaxonomy,
+  listingHasRawMilk,
+} from "../../utils/farm-map/products";
 import { normalizeFarmName } from "../../utils/farm-map/normalize";
 import type { SeedListing, SeedLocation } from "./types";
 
 const US_STATES = new Set([
-  "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","DC",
+  "AL",
+  "AK",
+  "AZ",
+  "AR",
+  "CA",
+  "CO",
+  "CT",
+  "DE",
+  "FL",
+  "GA",
+  "HI",
+  "ID",
+  "IL",
+  "IN",
+  "IA",
+  "KS",
+  "KY",
+  "LA",
+  "ME",
+  "MD",
+  "MA",
+  "MI",
+  "MN",
+  "MS",
+  "MO",
+  "MT",
+  "NE",
+  "NV",
+  "NH",
+  "NJ",
+  "NM",
+  "NY",
+  "NC",
+  "ND",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+  "RI",
+  "SC",
+  "SD",
+  "TN",
+  "TX",
+  "UT",
+  "VT",
+  "VA",
+  "WA",
+  "WV",
+  "WI",
+  "WY",
+  "DC",
 ]);
 
 const STATE_NAMES: Record<string, string> = {
-  alabama:"AL", alaska:"AK", arizona:"AZ", arkansas:"AR", california:"CA", colorado:"CO", connecticut:"CT", delaware:"DE", florida:"FL", georgia:"GA", hawaii:"HI", idaho:"ID", illinois:"IL", indiana:"IN", iowa:"IA", kansas:"KS", kentucky:"KY", louisiana:"LA", maine:"ME", maryland:"MD", massachusetts:"MA", michigan:"MI", minnesota:"MN", mississippi:"MS", missouri:"MO", montana:"MT", nebraska:"NE", nevada:"NV", "new hampshire":"NH", "new jersey":"NJ", "new mexico":"NM", "new york":"NY", "north carolina":"NC", "north dakota":"ND", ohio:"OH", oklahoma:"OK", oregon:"OR", pennsylvania:"PA", "rhode island":"RI", "south carolina":"SC", "south dakota":"SD", tennessee:"TN", texas:"TX", utah:"UT", vermont:"VT", virginia:"VA", washington:"WA", "west virginia":"WV", wisconsin:"WI", wyoming:"WY", "district of columbia":"DC",
+  alabama: "AL",
+  alaska: "AK",
+  arizona: "AZ",
+  arkansas: "AR",
+  california: "CA",
+  colorado: "CO",
+  connecticut: "CT",
+  delaware: "DE",
+  florida: "FL",
+  georgia: "GA",
+  hawaii: "HI",
+  idaho: "ID",
+  illinois: "IL",
+  indiana: "IN",
+  iowa: "IA",
+  kansas: "KS",
+  kentucky: "KY",
+  louisiana: "LA",
+  maine: "ME",
+  maryland: "MD",
+  massachusetts: "MA",
+  michigan: "MI",
+  minnesota: "MN",
+  mississippi: "MS",
+  missouri: "MO",
+  montana: "MT",
+  nebraska: "NE",
+  nevada: "NV",
+  "new hampshire": "NH",
+  "new jersey": "NJ",
+  "new mexico": "NM",
+  "new york": "NY",
+  "north carolina": "NC",
+  "north dakota": "ND",
+  ohio: "OH",
+  oklahoma: "OK",
+  oregon: "OR",
+  pennsylvania: "PA",
+  "rhode island": "RI",
+  "south carolina": "SC",
+  "south dakota": "SD",
+  tennessee: "TN",
+  texas: "TX",
+  utah: "UT",
+  vermont: "VT",
+  virginia: "VA",
+  washington: "WA",
+  "west virginia": "WV",
+  wisconsin: "WI",
+  wyoming: "WY",
+  "district of columbia": "DC",
 };
 
 export function decode(text: string): string {
@@ -31,7 +134,10 @@ export function stateCode(value: string | null | undefined): string | null {
   return STATE_NAMES[trimmed.toLowerCase()] ?? null;
 }
 
-export function parseCityRegion(text: string | null): { city: string | null; region: string | null } {
+export function parseCityRegion(text: string | null): {
+  city: string | null;
+  region: string | null;
+} {
   if (!text) return { city: null, region: null };
   const cleaned = text.replace(/\s+/g, " ").trim();
   const match = cleaned.match(/^(.*?),\s*([A-Za-z .]+)$/);
@@ -42,7 +148,10 @@ export function parseCityRegion(text: string | null): { city: string | null; reg
   return { city: match[1]!.trim() || null, region: stateCode(match[2]!) };
 }
 
-function emptyListing(partial: Partial<SeedListing> & Pick<SeedListing, "source" | "sourceRecordId" | "name">): SeedListing {
+function emptyListing(
+  partial: Partial<SeedListing> &
+    Pick<SeedListing, "source" | "sourceRecordId" | "name">
+): SeedListing {
   return {
     sourceUrl: null,
     kind: "farm",
@@ -66,32 +175,55 @@ function emptyListing(partial: Partial<SeedListing> & Pick<SeedListing, "source"
   };
 }
 
-export function parseRawmi(html: string): { listings: SeedListing[]; dropped: string[] } {
+export function parseRawmi(html: string): {
+  listings: SeedListing[];
+  dropped: string[];
+} {
   const listings: SeedListing[] = [];
   const dropped: string[] = [];
   const parts = html.split(/<h3[^>]*>/i).slice(1);
   for (const part of parts) {
     const name = decode(part.split(/<\/h3>/i)[0] ?? "");
-    if (!name || /dairy\s*\d+$/i.test(name) && /british columbia|ontario/i.test(name)) {
+    if (
+      !name ||
+      (/dairy\s*\d+$/i.test(name) && /british columbia|ontario/i.test(name))
+    ) {
       dropped.push(`${name || "unnamed"}: non-US or placeholder heading`);
       continue;
     }
     const text = decode(part.slice(0, 12000));
-    if (!/Listing Status:\s*Active/i.test(text) || /Listing Status:\s*Inactive/i.test(text)) {
+    if (
+      !/Listing Status:\s*Active/i.test(text) ||
+      /Listing Status:\s*Inactive/i.test(text)
+    ) {
       dropped.push(`${name}: not an active listed dairy`);
       continue;
     }
-    const location = text.match(/Location:\s*(.+?)(?:Contact:|How to Buy:|Profile:|$)/i)?.[1]?.trim() ?? "";
-    const contact = text.match(/Contact:\s*(.+?)(?:How to Buy:|Profile:|$)/i)?.[1] ?? "";
-    const email = contact.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] ?? null;
-    const phone = contact.match(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/)?.[0] ?? null;
-    const website = part.match(/href="(https?:\/\/(?!rawmilkinstitute\.org)[^"]+)"/i)?.[1] ?? null;
+    const location =
+      text
+        .match(/Location:\s*(.+?)(?:Contact:|How to Buy:|Profile:|$)/i)?.[1]
+        ?.trim() ?? "";
+    const contact =
+      text.match(/Contact:\s*(.+?)(?:How to Buy:|Profile:|$)/i)?.[1] ?? "";
+    const email =
+      contact.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] ?? null;
+    const phone =
+      contact.match(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/)?.[0] ??
+      null;
+    const website =
+      part.match(/href="(https?:\/\/(?!rawmilkinstitute\.org)[^"]+)"/i)?.[1] ??
+      null;
     const parsed = parseCityRegion(location);
-    const street = location.match(/^(\d+\s+.+?)\s+([A-Za-z .'-]+),\s*([A-Za-z .]+)$/);
+    const street = location.match(
+      /^(\d+\s+.+?)\s+([A-Za-z .'-]+),\s*([A-Za-z .]+)$/
+    );
     if (street) {
       parsed.city = street[2]!.trim();
     }
-    const looksCanadian = /british columbia|ontario|quebec|alberta|canada/i.test(`${name} ${location}`);
+    const looksCanadian =
+      /british columbia|ontario|quebec|alberta|canada/i.test(
+        `${name} ${location}`
+      );
     if (looksCanadian || (parsed.region == null && /canada/i.test(location))) {
       dropped.push(`${name}: outside the US`);
       continue;
@@ -162,7 +294,9 @@ export function parseGetRawMilk(rows: GetRawMilkRow[]): {
       continue;
     }
     const coords = row.location?.coordinates;
-    const isRetail = Boolean(row.isRetail) || /\b(pickup|pick up|drop point|drop site)\b/i.test(name);
+    const isRetail =
+      Boolean(row.isRetail) ||
+      /\b(pickup|pick up|drop point|drop site)\b/i.test(name);
     const listing = emptyListing({
       source: "getrawmilk",
       sourceRecordId: row.slug,
@@ -206,7 +340,10 @@ export function parseGetRawMilkDetail(html: string): {
   return { address, phone, website };
 }
 
-export function parseRealMilk(html: string): { listings: SeedListing[]; dropped: string[] } {
+export function parseRealMilk(html: string): {
+  listings: SeedListing[];
+  dropped: string[];
+} {
   const listings: SeedListing[] = [];
   const dropped: string[] = [];
   const pattern =
@@ -255,7 +392,10 @@ export function parseRealMilk(html: string): { listings: SeedListing[]; dropped:
   return { listings, dropped };
 }
 
-export function attachRetailLocations(farms: SeedListing[], retail: SeedListing[]): {
+export function attachRetailLocations(
+  farms: SeedListing[],
+  retail: SeedListing[]
+): {
   farms: SeedListing[];
   hiddenRetail: SeedListing[];
 } {

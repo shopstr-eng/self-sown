@@ -1,7 +1,10 @@
 import { readFile } from "fs/promises";
 import { Pool } from "pg";
 import { ensureFarmMapSchema } from "../../utils/db/farm-map-schema";
-import { normalizeFarmName, slugifyFarmName } from "../../utils/farm-map/normalize";
+import {
+  normalizeFarmName,
+  slugifyFarmName,
+} from "../../utils/farm-map/normalize";
 import { publicCoordinates } from "../../utils/farm-map/privacy";
 import type { SeedDataset, SeedListing } from "./types";
 
@@ -14,11 +17,18 @@ function isLocalDatabase(url: string): boolean {
   return /localhost|127\.0\.0\.1/.test(url);
 }
 
-async function uniqueSlug(pool: Pool, name: string, city: string | null): Promise<string> {
+async function uniqueSlug(
+  pool: Pool,
+  name: string,
+  city: string | null
+): Promise<string> {
   const base = slugifyFarmName(name, city);
   for (let i = 0; i < 30; i++) {
     const slug = i === 0 ? base : `${base}-${i + 1}`;
-    const existing = await pool.query(`SELECT 1 FROM map_listings WHERE slug = $1`, [slug]);
+    const existing = await pool.query(
+      `SELECT 1 FROM map_listings WHERE slug = $1`,
+      [slug]
+    );
     if (existing.rowCount === 0) return slug;
   }
   return `${base}-${Date.now().toString(36)}`;
@@ -29,16 +39,21 @@ async function upsertListing(
   listing: SeedListing,
   visibility: "hidden" | "visible"
 ): Promise<string> {
-  const sources =
-    (listing as SeedListing & {
-      sources?: Array<{ source: string; sourceRecordId: string; sourceUrl: string | null }>;
-    }).sources ?? [
-      {
-        source: listing.source,
-        sourceRecordId: listing.sourceRecordId,
-        sourceUrl: listing.sourceUrl,
-      },
-    ];
+  const sources = (
+    listing as SeedListing & {
+      sources?: Array<{
+        source: string;
+        sourceRecordId: string;
+        sourceUrl: string | null;
+      }>;
+    }
+  ).sources ?? [
+    {
+      source: listing.source,
+      sourceRecordId: listing.sourceRecordId,
+      sourceUrl: listing.sourceUrl,
+    },
+  ];
   let listingId: string | null = null;
   for (const source of sources) {
     const found = await pool.query(
@@ -134,9 +149,10 @@ async function upsertListing(
       [listingId, source.source, source.sourceRecordId, source.sourceUrl]
     );
   }
-  await pool.query(`DELETE FROM map_listing_locations WHERE listing_id = $1 AND source = 'getrawmilk'`, [
-    listingId,
-  ]);
+  await pool.query(
+    `DELETE FROM map_listing_locations WHERE listing_id = $1 AND source = 'getrawmilk'`,
+    [listingId]
+  );
   for (const location of listing.locations) {
     await pool.query(
       `INSERT INTO map_listing_locations
@@ -163,16 +179,25 @@ async function main() {
   const file = arg("--file");
   const databaseUrl = process.env.DATABASE_URL;
   if (!file || !databaseUrl) {
-    console.error("Usage: DATABASE_URL=... pnpm exec tsx scripts/farm-map/load-seed.ts --file scripts/farm-map/out/seed.json [--publish-local]");
+    console.error(
+      "Usage: DATABASE_URL=... pnpm exec tsx scripts/farm-map/load-seed.ts --file scripts/farm-map/out/seed.json [--publish-local]"
+    );
     process.exit(1);
   }
   const publishLocal = process.argv.includes("--publish-local");
   if (publishLocal && !isLocalDatabase(databaseUrl)) {
-    console.error("Refusing --publish-local because DATABASE_URL is not a local database.");
+    console.error(
+      "Refusing --publish-local because DATABASE_URL is not a local database."
+    );
     process.exit(1);
   }
-  if (!isLocalDatabase(databaseUrl) && process.env.FARM_MAP_ALLOW_PRODUCTION_LOAD !== "1") {
-    console.error("Refusing to write a non-local database. Stage through the admin import approval after deploy.");
+  if (
+    !isLocalDatabase(databaseUrl) &&
+    process.env.FARM_MAP_ALLOW_PRODUCTION_LOAD !== "1"
+  ) {
+    console.error(
+      "Refusing to write a non-local database. Stage through the admin import approval after deploy."
+    );
     process.exit(1);
   }
   const dataset = JSON.parse(await readFile(file, "utf8")) as SeedDataset;

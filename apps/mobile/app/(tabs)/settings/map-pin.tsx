@@ -125,7 +125,9 @@ export default function MapPinScreen() {
       });
       setPin(body.pin);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Your map pin could not be saved.");
+      setError(
+        err instanceof Error ? err.message : "Your map pin could not be saved."
+      );
     }
   };
 
@@ -144,11 +146,17 @@ export default function MapPinScreen() {
           value={address}
           onChangeText={setAddress}
         />
-        <ActionButton label="Find on map" variant="secondary" onPress={() => void findOnMap()} />
+        <ActionButton
+          label="Find on map"
+          variant="secondary"
+          onPress={() => void findOnMap()}
+        />
         <PinPickerMap
           lat={pin.lat}
           lng={pin.lng}
-          onChange={({ lat, lng }) => setPin((current) => ({ ...current, lat, lng }))}
+          onChange={({ lat, lng }) =>
+            setPin((current) => ({ ...current, lat, lng }))
+          }
         />
         <OffFarmLocations locations={pin.locations} />
         {offline ? (
@@ -156,7 +164,9 @@ export default function MapPinScreen() {
             You're offline. Reconnect to save your pin.
           </Text>
         ) : null}
-        {error ? <Text style={{ color: sellerThemeTokens.danger }}>{error}</Text> : null}
+        {error ? (
+          <Text style={{ color: sellerThemeTokens.danger }}>{error}</Text>
+        ) : null}
         <ActionButton
           label="Save pin"
           onPress={() => void save()}

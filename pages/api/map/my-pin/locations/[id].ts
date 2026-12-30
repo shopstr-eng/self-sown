@@ -7,7 +7,12 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (!(await applyRateLimit(req, res, "farm-map-location-delete", { limit: 40, windowMs: 60_000 }))) {
+  if (
+    !(await applyRateLimit(req, res, "farm-map-location-delete", {
+      limit: 40,
+      windowMs: 60_000,
+    }))
+  ) {
     return;
   }
   if (req.method !== "DELETE") {
@@ -24,6 +29,8 @@ export default async function handler(
     return res.status(200).json({ ok: true });
   } catch (error) {
     console.error("Farm map location delete error:", error);
-    return res.status(500).json({ error: "The location could not be removed." });
+    return res
+      .status(500)
+      .json({ error: "The location could not be removed." });
   }
 }

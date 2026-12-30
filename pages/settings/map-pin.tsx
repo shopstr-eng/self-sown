@@ -109,7 +109,10 @@ function MapPinSettingsInner({ preview }: { preview: boolean }) {
           className="ss-toggle"
           checked={pin.precision === "area"}
           onChange={(event) =>
-            setPin({ ...pin, precision: event.target.checked ? "area" : "exact" })
+            setPin({
+              ...pin,
+              precision: event.target.checked ? "area" : "exact",
+            })
           }
         />
         Show only the approximate area
@@ -119,7 +122,9 @@ function MapPinSettingsInner({ preview }: { preview: boolean }) {
           type="checkbox"
           className="ss-toggle"
           checked={pin.visible}
-          onChange={(event) => setPin({ ...pin, visible: event.target.checked })}
+          onChange={(event) =>
+            setPin({ ...pin, visible: event.target.checked })
+          }
         />
         Show my pin on the farm map
       </label>
@@ -146,7 +151,9 @@ function MapPinSettingsInner({ preview }: { preview: boolean }) {
       >
         Save pin
       </button>
-      {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
+      {error ? (
+        <p className="text-sm font-semibold text-red-700">{error}</p>
+      ) : null}
     </div>
   );
 }

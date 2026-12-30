@@ -76,7 +76,12 @@ export async function verifyClaim(
   code?: string
 ) {
   return client.verifyClaim(
-    await sign(session, "farm-map-claim", "POST", `/api/map/claims/${claimId}/verify`),
+    await sign(
+      session,
+      "farm-map-claim",
+      "POST",
+      `/api/map/claims/${claimId}/verify`
+    ),
     claimId,
     code
   );

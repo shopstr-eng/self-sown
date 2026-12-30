@@ -12,7 +12,10 @@ type EatwildPin = {
   profileUrl?: string;
 };
 
-export async function loadEatwild(): Promise<{ listings: SeedListing[]; note: string }> {
+export async function loadEatwild(): Promise<{
+  listings: SeedListing[];
+  note: string;
+}> {
   const origin = "https://eatwild.com";
   if (!(await robotsAllows(origin, "/find-farms.php"))) {
     return { listings: [], note: "robots.txt disallows find-farms.php" };
@@ -30,7 +33,9 @@ export async function loadEatwild(): Promise<{ listings: SeedListing[]; note: st
     const listing: SeedListing = {
       source: "eatwild",
       sourceRecordId: String(pin.id),
-      sourceUrl: pin.profileUrl ? `${origin}/${pin.profileUrl}` : `${origin}/find-farms.php`,
+      sourceUrl: pin.profileUrl
+        ? `${origin}/${pin.profileUrl}`
+        : `${origin}/find-farms.php`,
       name: pin.name,
       kind: "farm",
       products: [],

@@ -1,5 +1,11 @@
-import { listingsAreDuplicates, type MatchListing } from "../../utils/farm-map/matching";
-import { normalizeFarmName, websiteDomain } from "../../utils/farm-map/normalize";
+import {
+  listingsAreDuplicates,
+  type MatchListing,
+} from "../../utils/farm-map/matching";
+import {
+  normalizeFarmName,
+  websiteDomain,
+} from "../../utils/farm-map/normalize";
 import type { SeedListing } from "./types";
 
 function asMatch(listing: SeedListing, index: number): MatchListing {
