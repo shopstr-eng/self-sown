@@ -27,7 +27,10 @@ export async function loadDeletedSellerPubkeys(
     const { rows } = await query(DELETED_SELLER_PROFILES_SQL, [unique]);
     const deleted = new Set<string>();
     for (const row of rows) {
-      if (typeof row.pubkey === "string" && isDeletedNostrProfile(row.content)) {
+      if (
+        typeof row.pubkey === "string" &&
+        isDeletedNostrProfile(row.content)
+      ) {
         deleted.add(row.pubkey);
       }
     }

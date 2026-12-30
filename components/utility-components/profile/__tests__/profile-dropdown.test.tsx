@@ -1,10 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { ProfileWithDropdown } from "../profile-dropdown";
 import { StorefrontBrandingProvider } from "@/utils/storefront/storefront-branding-context";
-import {
-  ProfileMapContext,
-  ShopMapContext,
-} from "@/utils/context/context";
+import { ProfileMapContext, ShopMapContext } from "@/utils/context/context";
 
 // The dropdown's sign-in modal only renders when HeroUI's useDisclosure reports
 // the modal as open. Force it open so the embedded SignInModal mounts and we can

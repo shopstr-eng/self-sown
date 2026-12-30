@@ -306,7 +306,7 @@ export const ProfileWithDropdown = ({
     .filter((badge: Nip58ProfileBadge) => badge.thumbnail || badge.image)
     .slice(0, MAX_VISIBLE_PROFILE_BADGES);
   const displayNameWithBadges = (
-    <span className="inline-flex min-w-0 max-w-[14rem] items-center gap-1 sm:max-w-[18rem]">
+    <span className="inline-flex max-w-[14rem] min-w-0 items-center gap-1 sm:max-w-[18rem]">
       <span className="overflow-hidden text-ellipsis whitespace-nowrap">
         {displayName}
       </span>

@@ -28,9 +28,7 @@ export function isAddressLikeIdentifier(value: string): boolean {
   return /^(npub1|nprofile1)[0-9a-z]+$/i.test(trimmed);
 }
 
-export function parseProfileContent(
-  raw: unknown
-): ProfileContentLike | null {
+export function parseProfileContent(raw: unknown): ProfileContentLike | null {
   if (!raw) return null;
   if (typeof raw === "object" && !Array.isArray(raw)) {
     return raw as ProfileContentLike;
