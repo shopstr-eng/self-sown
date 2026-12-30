@@ -241,6 +241,7 @@ export default function CheckoutCard({
   };
 
   const handleBuyNowClick = () => {
+    if (sellerAccountDeleted) return;
     if (needsOption) {
       focusOptionPicker();
       return;
@@ -435,10 +436,12 @@ export default function CheckoutCard({
   ]);
 
   const toggleBuyNow = () => {
+    if (sellerAccountDeleted) return;
     setIsBeingPaid(!isBeingPaid);
   };
 
   const handleAddToCart = () => {
+    if (sellerAccountDeleted) return;
     if (
       !currencySelection.hasOwnProperty(productData.currency.toUpperCase()) ||
       productData.totalCost < 1
@@ -939,7 +942,7 @@ export default function CheckoutCard({
   return (
     <div className="flex w-full items-center justify-center bg-white p-4">
       <div className="flex w-full max-w-7xl flex-col">
-        {!isBeingPaid ? (
+        {!isBeingPaid || sellerAccountDeleted ? (
           <>
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
               {/* LEFT COLUMN - Image Gallery */}
@@ -1247,7 +1250,9 @@ export default function CheckoutCard({
 
                 {isZapsnag ? (
                   <div className="mt-4">
-                    <ZapsnagButton product={productData} />
+                    {sellerAccountDeleted ? null : (
+                      <ZapsnagButton product={productData} />
+                    )}
                   </div>
                 ) : (
                   <>
@@ -1436,13 +1441,21 @@ export default function CheckoutCard({
                     <p className="text-lg font-bold whitespace-nowrap text-black">
                       {formatWithCommas(effectivePrice, productData.currency)}
                     </p>
-                    {optionPrompt && (
+                    {optionPrompt && !sellerAccountDeleted && (
                       <p className="text-sm whitespace-nowrap text-black">
                         {optionPrompt} to buy
                       </p>
                     )}
                   </div>
-                  {productData.status !== "sold" ? (
+                  {sellerAccountDeleted ? (
+                    <Button
+                      className="shadow-neo shrink-0 cursor-not-allowed rounded-md border-2 border-black bg-gray-300 px-6 py-2 font-bold text-gray-600 opacity-50"
+                      disabled
+                      size="lg"
+                    >
+                      Seller unavailable
+                    </Button>
+                  ) : productData.status !== "sold" ? (
                     <Button
                       className="bg-primary-yellow shadow-neo shrink-0 rounded-md border-2 border-black px-6 py-2 font-bold text-black"
                       onClick={handleBuyNowClick}
