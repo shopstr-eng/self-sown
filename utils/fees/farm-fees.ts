@@ -14,8 +14,34 @@ import {
   PRO_MONTHLY_PRICE_CENTS,
   WRANGLER_LIFETIME_PRICE_CENTS,
 } from "@/utils/pro/constants";
+import { getSiteUrl } from "@/utils/site-url";
 
 export const CALCULATOR_PATH = "/tools/farm-fee-calculator";
+
+export function calculatorQuery(inputs: {
+  monthlySales?: number | string;
+  orderCount?: number | string;
+  averageOrderValue?: number | string;
+  currentPlatform?: string | null;
+}): string {
+  const params = new URLSearchParams();
+  if (inputs.monthlySales !== undefined && inputs.monthlySales !== "")
+    params.set("monthlySales", String(inputs.monthlySales));
+  if (inputs.orderCount !== undefined && inputs.orderCount !== "")
+    params.set("orderCount", String(inputs.orderCount));
+  if (inputs.averageOrderValue !== undefined && inputs.averageOrderValue !== "")
+    params.set("averageOrderValue", String(inputs.averageOrderValue));
+  if (inputs.currentPlatform)
+    params.set("currentPlatform", String(inputs.currentPlatform));
+  const qs = params.toString();
+  return qs ? `${CALCULATOR_PATH}?${qs}` : CALCULATOR_PATH;
+}
+
+export function calculatorUrl(
+  inputs: Parameters<typeof calculatorQuery>[0] = {}
+): string {
+  return `${getSiteUrl()}${calculatorQuery(inputs)}`;
+}
 export const SELF_SOWN_CHECKED = "2026-12-21";
 export const COMPETITOR_CHECKED = "2026-12-21";
 export const RANGE_CHECKED = "2026-10";
@@ -374,6 +400,7 @@ export type EstimateResult = {
   competitors: PlanEstimate[];
   currentPlatform: PlanEstimate | null;
   checked: { selfSown: string; competitors: string; ranges: string };
+  calculatorUrl: string;
 };
 
 const MAX_SALES = 10_000_000;
@@ -671,6 +698,12 @@ export function estimateFees(
       competitors: COMPETITOR_CHECKED,
       ranges: RANGE_CHECKED,
     },
+    calculatorUrl: calculatorUrl({
+      monthlySales: inputs.monthlySales,
+      orderCount: inputs.orderCount,
+      averageOrderValue: inputs.averageOrderValue,
+      currentPlatform: currentId,
+    }),
   };
 }
 
@@ -721,6 +754,7 @@ export function getPricing() {
         checked: SELF_SOWN_CHECKED,
       },
     ],
+    calculatorUrl: calculatorUrl(),
   };
 }
 

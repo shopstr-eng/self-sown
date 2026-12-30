@@ -482,3 +482,149 @@ it("reports a malformed HTTP endpoint as a usage error", async () => {
   expect(await main(["tools", "--base-url", "https://bad host"], h.io)).toBe(2);
   expect(h.calls).toHaveLength(0);
 });
+
+describe("map and fees", () => {
+  it("searches the public farm map API and prints a readable summary", async () => {
+    const { io, stdout, calls } = makeHarness({
+      responder: ({ url }) => {
+        if (url.includes("/api/map/geocode")) {
+          return makeResponse(200, {
+            result: { lat: 38.5816, lng: -121.4944 },
+          });
+        }
+        return makeResponse(200, {
+          total: 1,
+          listings: [
+            {
+              name: "Willow Creek Dairy",
+              slug: "willow-creek-dairy",
+              city: "Sacramento",
+              region: "CA",
+              distanceMiles: 1.2,
+              products: ["dairy", "eggs"],
+            },
+          ],
+        });
+      },
+    });
+    const exit = await main(
+      [
+        "map",
+        "search",
+        "--location",
+        "Sacramento",
+        "--product",
+        "dairy",
+        "--dist",
+        "25",
+      ],
+      io
+    );
+    expect(exit).toBe(0);
+    expect(calls[0]?.url).toContain("/api/map/geocode?");
+    expect(calls[1]?.url).toContain("/api/map/listings?");
+    expect(calls[1]?.url).toContain("product=dairy");
+    expect(calls[1]?.url).toContain("dist=25");
+    expect(stdout[0]).toContain("Willow Creek Dairy");
+    expect(stdout[0]).toContain("/farms/willow-creek-dairy");
+  });
+
+  it("prints map JSON when --json is set", async () => {
+    const { io, stdout } = makeHarness({
+      responder: () => makeResponse(200, { total: 0, listings: [] }),
+    });
+    expect(await main(["map", "search", "--json"], io)).toBe(0);
+    expect(JSON.parse(stdout[0] ?? "{}")).toMatchObject({ total: 0 });
+  });
+
+  it("calls public MCP fee tools", async () => {
+    const { io, stdout, calls } = makeHarness({
+      responder: ({ init }) => {
+        if (init.method === "DELETE") return makeResponse(204, "");
+        const { id, method, params } = JSON.parse(init.body!);
+        if (method === "initialize")
+          return makeResponse(
+            200,
+            { id, result: { protocolVersion: "2025-06-18" } },
+            { "mcp-session-id": "s1" }
+          );
+        if (method === "notifications/initialized")
+          return makeResponse(202, "");
+        if (method === "tools/list")
+          return makeResponse(200, {
+            id,
+            result: {
+              tools: [
+                {
+                  name: "estimate_fees",
+                  inputSchema: {
+                    properties: {
+                      monthlySales: {},
+                      orderCount: {},
+                      averageOrderValue: {},
+                      currentPlatform: {},
+                    },
+                  },
+                },
+                { name: "get_pricing", inputSchema: { properties: {} } },
+              ],
+            },
+          });
+        return makeResponse(200, {
+          id,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  params.name === "get_pricing"
+                    ? {
+                        lastUpdated: "2026-12-21",
+                        calculatorUrl:
+                          "https://self-sown.com/tools/farm-fee-calculator",
+                        plans: [
+                          { name: "Free", priceCents: 0, billing: "none" },
+                        ],
+                      }
+                    : {
+                        calculatorUrl:
+                          "https://self-sown.com/tools/farm-fee-calculator?monthlySales=2000",
+                        selfSown: [
+                          {
+                            name: "Self-sown Free",
+                            monthly: { sellerTotalCents: 4200 },
+                          },
+                        ],
+                      }
+                ),
+              },
+            ],
+          },
+        });
+      },
+    });
+    expect(await main(["pricing"], io)).toBe(0);
+    expect(stdout[0]).toContain("Self-sown pricing");
+    expect(
+      await main(
+        [
+          "fees",
+          "--monthly-sales",
+          "2000",
+          "--orders",
+          "40",
+          "--aov",
+          "50",
+          "--platform",
+          "barn2door",
+          "--json",
+        ],
+        io
+      )
+    ).toBe(0);
+    expect(JSON.parse(stdout[1] ?? "{}").selfSown[0].name).toBe(
+      "Self-sown Free"
+    );
+    expect(calls.some((call) => call.url.endsWith("/api/mcp"))).toBe(true);
+  });
+});

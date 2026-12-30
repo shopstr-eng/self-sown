@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import InfoPageFooter from "@/components/info-page-footer";
@@ -55,6 +55,22 @@ export default function FarmFeeCalculatorPage() {
   const [currentPlatform, setCurrentPlatform] = useState(
     DEFAULTS.currentPlatform
   );
+
+  useEffect(() => {
+    if (!router.isReady) return;
+    const read = (key: string) => {
+      const value = router.query[key];
+      return typeof value === "string" ? value : "";
+    };
+    const sales = read("monthlySales");
+    const orders = read("orderCount");
+    const aov = read("averageOrderValue");
+    const platform = read("currentPlatform");
+    if (sales) setMonthlySales(sales);
+    if (orders) setOrderCount(orders);
+    if (aov) setAverageOrderValue(aov);
+    if (platform) setCurrentPlatform(platform);
+  }, [router.isReady, router.query]);
 
   const parsed = useMemo(() => {
     try {

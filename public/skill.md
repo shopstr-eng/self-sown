@@ -4,7 +4,7 @@ description: Browse and buy local food, and manage a producer stall, on Self-sow
 homepage: https://self-sown.com
 mcp_endpoint: https://self-sown.com/api/mcp
 auth: Bearer API key (prefix "ss_") with audience "shopping" (free) or "seller" (membership-gated)
-version: 2.3.0
+version: 2.5.0
 ---
 
 # Self-sown Skill
@@ -46,8 +46,8 @@ These resources are generated from the same files the website serves:
 - `selfsown://docs/developer-auth` — `/agent/developer-auth.md`
 - `selfsown://catalog/products` — live catalog JSON
 
-Prompts: `getting_started`, `find_and_order`, `open_stall`,
-`developer_auth`, `report_issue`.
+Prompts: `getting_started`, `find_and_order`, `find_producers_near_me`,
+`open_stall`, `compare_platform_fees`, `developer_auth`, `report_issue`.
 
 ## Common tasks
 
@@ -56,12 +56,24 @@ Call `search_products` with optional `keyword`, `category`, `location`,
 `minPrice`, `maxPrice`, `currency`, and `limit`. Then `get_product_details`
 with a `productId` for the full listing.
 
+### Search the farm map
+Call `search_map` with the same filters as https://self-sown.com/farms:
+optional `q`, `product`, `raw`, `regen`, `selfsown`, `location` (place name
+or `lat,lng`), `lat`, `lng`, `dist` (`10`, `25`, `50`, or `100`), `limit`,
+and `cursor`. Results are the public map pins, with `farmUrl` pointing at
+`/farms/{slug}`. Hidden and removed listings stay hidden. Coordinates are
+the public map coordinates. Example: `search_map` with
+`{"location":"Sacramento","product":"dairy","dist":25}`.
+
 ### Quote seller fees
 Call `get_pricing` for current Self-sown plans, prices, the 0% platform fee,
-what each plan includes, and the last-updated date. Call `estimate_fees` with
-`monthlySales`, `orderCount` and `averageOrderValue` (optional
-`currentPlatform`) for a deterministic comparison against sourced competitor
-figures. Both tools are public and need no API key. Do not invent prices.
+what each plan includes, the last-updated date, and the calculator URL. Call
+`estimate_fees` with `monthlySales`, `orderCount` and `averageOrderValue`
+(optional `currentPlatform`) for a deterministic comparison against sourced
+competitor figures. The result includes `calculatorUrl` with those inputs
+prefilled. Both tools are public and need no API key. Do not invent prices.
+Example: `estimate_fees` with
+`{"monthlySales":2000,"orderCount":40,"averageOrderValue":50,"currentPlatform":"barn2door"}`.
 
 ### Place an order
 Call `create_order` with `productId`, optional `quantity`, `buyerEmail`,
@@ -108,6 +120,10 @@ If you have a shell but no MCP runtime, use the official CLI instead:
 key, `search`/`product` read the public UCP catalog, and
 `checkout create/list/status/complete` run the checkout session lifecycle with
 that key. Retry escalated sessions with `checkout retry ID --input -`.
+Map and fee commands: `selfsown map search --location Sacramento --product dairy --dist 25`,
+`selfsown pricing`, and
+`selfsown fees --monthly-sales 2000 --orders 40 --aov 50 --platform barn2door`.
+Those three print a readable summary; pass `--json` for JSON.
 Use `selfsown tools` for live discovery, `selfsown tools NAME` for parameters and
 `selfsown call NAME --input -` to pass JSON on stdin. `--public` omits the key.
 MCP exposes `catalog_search`, `catalog_lookup`, `checkout_create`, `checkout_list`,

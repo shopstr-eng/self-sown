@@ -42,6 +42,8 @@ const ERROR_EXAMPLE = `{
 
 const CLI_QUICKSTART = `npx @self-sown/cli onboard --name my-agent --save
 npx @self-sown/cli search "raw milk"
+npx @self-sown/cli map search --location Sacramento --product dairy --dist 25
+npx @self-sown/cli fees --monthly-sales 2000 --orders 40 --aov 50 --platform barn2door --json
 npx @self-sown/cli checkout create --product <product-id> --quantity 1`;
 
 const MACHINE_READABLE: { href: string; label: string; blurb: string }[] = [
@@ -169,10 +171,10 @@ export default function Developers() {
                 <code className="rounded bg-zinc-100 px-1">/api/mcp</code>. The{" "}
                 <code className="rounded bg-zinc-100 px-1">initialize</code>{" "}
                 handshake, tool listing, and the public read tools (product
-                search and details, plus `get_pricing` and `estimate_fees`) work
-                without an API key. Sellers on the Herd plan can also skip
-                writing code entirely: Sprout, the built-in AI helper (
-                <em>Settings → Sprout</em>), drives this same server
+                search and details, plus `search_map`, `get_pricing` and
+                `estimate_fees`) work without an API key. Sellers on the Herd
+                plan can also skip writing code entirely: Sprout, the built-in
+                AI helper (<em>Settings → Sprout</em>), drives this same server
                 conversationally.
               </p>
               <p className="mt-4 text-zinc-700">
@@ -222,7 +224,15 @@ export default function Developers() {
                 </code>
                 ,{" "}
                 <code className="rounded bg-zinc-100 px-1">find_and_order</code>
+                ,{" "}
+                <code className="rounded bg-zinc-100 px-1">
+                  find_producers_near_me
+                </code>
                 , <code className="rounded bg-zinc-100 px-1">open_stall</code>,{" "}
+                <code className="rounded bg-zinc-100 px-1">
+                  compare_platform_fees
+                </code>
+                ,{" "}
                 <code className="rounded bg-zinc-100 px-1">developer_auth</code>
                 , and{" "}
                 <code className="rounded bg-zinc-100 px-1">report_issue</code>.
