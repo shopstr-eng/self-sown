@@ -244,7 +244,11 @@ export async function saveScheduledBlogPost(
   scheduledAt: number | null,
   sendAsEmail: boolean
 ): Promise<void> {
-  const blogEvent = await signBlogPostEvent(session, draft, scheduledAt ?? undefined);
+  const blogEvent = await signBlogPostEvent(
+    session,
+    draft,
+    scheduledAt ?? undefined
+  );
   const eventId = blogEvent.id;
   const signedEvent = await signSellerEvent(
     session,

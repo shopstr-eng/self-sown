@@ -12,5 +12,6 @@ The owner described the mobile audience as “anyone who can sell products,” s
 Google Play target-audience declarations are not an implemented age gate and do not themselves change the app's terms or account-creation behavior.
 
 Provider sources checked on 2026-12-01:
+
 - https://squareup.com/us/en/legal/general/ua
 - https://support.stripe.com/questions/age-requirement-to-create-a-stripe-account

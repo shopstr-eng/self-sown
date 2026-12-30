@@ -39,9 +39,9 @@ Payout worker rules (fund-moving outbox + external mint calls):
 
 **Why:** a bounded state-machine counterexample and a controlled mint/real-Postgres crash replay showed the old expiry conversion could delete the only secrets needed to reconstruct an already-spent payout.
 
-**How to apply:** require absence of prepared outputs in *both* worker and SQL conversion fences; keep recovery validation distinct from authorization for a fresh swap after expiry. Do not use claim fencing as a substitute for mint outcome reconciliation.
-    **Why:** enqueue used to lock registration → outbox (AB-BA vs finalize); a refund enqueue racing a release finalize was deadlock-aborted by Postgres — fail-closed, but it sporadically killed a legitimate payout until the retry sweep.
-    **How to apply:** any new transaction touching both tables takes the outbox lock first; the finalize-enqueue racing test asserts no deadlock-tolerant branch remains.
+**How to apply:** require absence of prepared outputs in _both_ worker and SQL conversion fences; keep recovery validation distinct from authorization for a fresh swap after expiry. Do not use claim fencing as a substitute for mint outcome reconciliation.
+**Why:** enqueue used to lock registration → outbox (AB-BA vs finalize); a refund enqueue racing a release finalize was deadlock-aborted by Postgres — fail-closed, but it sporadically killed a legitimate payout until the retry sweep.
+**How to apply:** any new transaction touching both tables takes the outbox lock first; the finalize-enqueue racing test asserts no deadlock-tolerant branch remains.
 
 In Cashu escrow, the P2PK-locked proofs (primary key = seller, refund key = buyer after locktime) are NEVER sent to the seller at checkout: the seller's key can redeem an ACTIVE lock immediately, so delivering the token is a pre-expiry handover, not escrow. The buyer keeps custody client-side — the record write is fail-closed at checkout and records are never truncated, since each is the only custody material for a possibly-unresolved escrow (prune only after resolution). Payment messages/receipts reference the escrow by id under a non-token payment type; the orders/chat UI only treats the plain ecash type as spendable. Funds move only through the signed payout flow: the entitled party (seller pre-expiry, buyer post-expiry) witnesses the proofs and attaches them to the one-row outbox, which a keyless worker pays out.
 

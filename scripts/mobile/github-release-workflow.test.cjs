@@ -31,7 +31,8 @@ for (const scenario of ["new", "resume", "bad-digest", "already-published"]) {
           name,
           size: bytes.length,
           state: "uploaded",
-          digest: "sha256:" + crypto.createHash("sha256").update(bytes).digest("hex"),
+          digest:
+            "sha256:" + crypto.createHash("sha256").update(bytes).digest("hex"),
         };
       });
       if (scenario === "bad-digest") assets[0].digest = "sha256:wrong";
@@ -71,19 +72,23 @@ p.write_text(json.dumps(s))
 `
       );
       fs.chmodSync(path.join(dir, "gh"), 0o755);
-      const result = spawnSync("bash", ["-e", "-o", "pipefail", "-c", publish], {
-        cwd: dir,
-        env: {
-          ...process.env,
-          PATH: dir + path.delimiter + process.env.PATH,
-          GH_REPO: "example/repo",
-          VERSION: "0.4.2",
-          VERSION_CODE: "55",
-          BUILD_SHA: "expected-sha",
-          GITHUB_STEP_SUMMARY: path.join(dir, "summary"),
-        },
-        encoding: "utf8",
-      });
+      const result = spawnSync(
+        "bash",
+        ["-e", "-o", "pipefail", "-c", publish],
+        {
+          cwd: dir,
+          env: {
+            ...process.env,
+            PATH: dir + path.delimiter + process.env.PATH,
+            GH_REPO: "example/repo",
+            VERSION: "0.4.2",
+            VERSION_CODE: "55",
+            BUILD_SHA: "expected-sha",
+            GITHUB_STEP_SUMMARY: path.join(dir, "summary"),
+          },
+          encoding: "utf8",
+        }
+      );
       const final = JSON.parse(fs.readFileSync(path.join(dir, "state.json")));
       const success = scenario === "new" || scenario === "resume";
       assert.equal(result.status === 0, success, result.stderr);

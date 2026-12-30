@@ -1,4 +1,7 @@
-import { requirePublicContent, requirePublicUpload } from "@/utils/content-policy";
+import {
+  requirePublicContent,
+  requirePublicUpload,
+} from "@/utils/content-policy";
 import {
   EventTemplate,
   finalizeEvent,
@@ -1575,7 +1578,10 @@ export async function blossomUpload(
   }
 
   const arrayBuffer = await fileUpload.arrayBuffer();
-  if (visibility === "public" && (isImage || fileUpload.type === "application/pdf")) {
+  if (
+    visibility === "public" &&
+    (isImage || fileUpload.type === "application/pdf")
+  ) {
     await requirePublicUpload(fileUpload);
   }
   const uint8Array = new Uint8Array(arrayBuffer);
@@ -1813,7 +1819,8 @@ export const setLocalStorageDataOnSignIn = async ({
     | undefined;
   if (signer) {
     signerData = (
-      typeof (signer as NostrSigner & { toJSON?: unknown }).toJSON === "function"
+      typeof (signer as NostrSigner & { toJSON?: unknown }).toJSON ===
+      "function"
         ? signer.toJSON()
         : signer
     ) as NIP46SignerCredentials | LocalStorageInterface["signer"] | undefined;
@@ -1917,7 +1924,7 @@ export const setLocalStorageDataOnSignIn = async ({
 
   const inMemoryNsecSigner =
     signerData?.type === "nsec" &&
-    typeof (signer as NostrSigner & { passphrase?: unknown } | undefined)
+    typeof (signer as (NostrSigner & { passphrase?: unknown }) | undefined)
       ?.passphrase === "string" &&
     typeof signer?.getPubKey === "function";
 
@@ -2027,7 +2034,8 @@ function isStoredSignerData(
   if (candidate.type === "nsec") {
     return (
       typeof candidate.encryptedPrivKey === "string" &&
-      (candidate.pubkey === undefined || typeof candidate.pubkey === "string") &&
+      (candidate.pubkey === undefined ||
+        typeof candidate.pubkey === "string") &&
       (candidate.oauthProvider === undefined ||
         candidate.oauthProvider === "apple" ||
         candidate.oauthProvider === "google") &&
@@ -2199,14 +2207,10 @@ export const getLocalStorageData = (): LocalStorageInterface => {
 
     const storedSigner = getLocalStorageJson<
       LocalStorageInterface["signer"] | undefined
-    >(
-      LOCALSTORAGECONSTANTS.signer,
-      undefined,
-      {
-        removeOnError: true,
-        validate: isStoredSignerData,
-      }
-    );
+    >(LOCALSTORAGECONSTANTS.signer, undefined, {
+      removeOnError: true,
+      validate: isStoredSignerData,
+    });
     signer = storedSigner;
     if (
       storedSigner?.type === "nsec" &&
@@ -2225,7 +2229,7 @@ export const getLocalStorageData = (): LocalStorageInterface => {
       const isLegacyOAuthSigner = Boolean(
         oauthProvider &&
         typeof oauthIdentity === "string" &&
-          legacy.passphrase === `oauth-${oauthProvider}-${oauthIdentity}`
+        legacy.passphrase === `oauth-${oauthProvider}-${oauthIdentity}`
       );
       const migratedSigner = {
         type: "nsec" as const,
@@ -2385,7 +2389,10 @@ export const LogOut = () => {
 // LogOut sweep (which also clears wallet and account preferences). The stored
 // pubkey guard prevents a stale tab from removing a different identity's key.
 export function clearIdentitySignInSession(pubkey: string): boolean {
-  if (typeof window === "undefined" || localStorage.getItem("userPubkey") !== pubkey) {
+  if (
+    typeof window === "undefined" ||
+    localStorage.getItem("userPubkey") !== pubkey
+  ) {
     return false;
   }
   for (const key of [

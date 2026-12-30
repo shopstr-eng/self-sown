@@ -17,6 +17,6 @@ The full wording lives in replit.md under "Design math (from @jaimintf)", alongs
 10. Spinning objects: rotate around the center of the base.
 
 **Why:** the user asked for these to be applied to all future work, not only the one polish pass.
-**How to apply:** react-native-qrcode-svg draws quietZone inside `size` and in size units, so size it as 4 * size / moduleCount or more; the web `qrcode` library's margin is already in modules (default 4).
+**How to apply:** react-native-qrcode-svg draws quietZone inside `size` and in size units, so size it as 4 \* size / moduleCount or more; the web `qrcode` library's margin is already in modules (default 4).
 
 Storefront gotcha: an unlayered `.sf-layout` rule sets `min-height: 0` on flex and grid children and beats Tailwind min-h utilities, so a reserved height there needs the important suffix.

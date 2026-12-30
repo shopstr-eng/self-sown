@@ -160,38 +160,63 @@ describe("fetchAllPosts - NIP-99 and relay merge behavior", () => {
   });
 
   it.each([
-    ["standard", 0], ["standard", 499], ["abortable", 0], ["abortable", 499],
-  ])("continues to later database-only listings after a %s first page allows %s rows", async (variant, firstCount) => {
-    jest.doMock("@/utils/db/db-client", () => ({ cacheEventsToDatabase: jest.fn() }));
-    const first = Array.from({ length: Number(firstCount) }, (_, index) =>
-      makeProductEvent({ id: `first-${index}`, tags: [["d", `first-${index}`]] })
-    );
-    const later = makeProductEvent({ id: "later-db-only", tags: [["d", "later"]] });
-    const fetchMock = jest.fn()
-      .mockResolvedValueOnce({ ok: true, headers: { get: () => "500" }, json: async () => first })
-      .mockResolvedValueOnce({ ok: true, headers: { get: () => "none" }, json: async () => [later] });
-    global.fetch = fetchMock;
-    const nostr = {
-      fetch: jest.fn(async () => []),
-      subscribe: jest.fn(async (_filters, params) => {
-        params.oneose();
-        return { close: jest.fn(async () => {}) };
-      }),
-    };
-    const loader = variant === "standard"
-      ? (await import("../fetch-service")).fetchAllPosts
-      : (await import("../fetch-all-posts-abortable")).fetchAllPostsAbortable;
-    const log = jest.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      const result = await loader(nostr as any, [], jest.fn());
-      expect(result.productEvents).toContainEqual(later);
-      expect(result.productEvents).toHaveLength(Number(firstCount) + 1);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(fetchMock.mock.calls[1]?.[0]).toContain("offset=500");
-    } finally {
-      log.mockRestore();
+    ["standard", 0],
+    ["standard", 499],
+    ["abortable", 0],
+    ["abortable", 499],
+  ])(
+    "continues to later database-only listings after a %s first page allows %s rows",
+    async (variant, firstCount) => {
+      jest.doMock("@/utils/db/db-client", () => ({
+        cacheEventsToDatabase: jest.fn(),
+      }));
+      const first = Array.from({ length: Number(firstCount) }, (_, index) =>
+        makeProductEvent({
+          id: `first-${index}`,
+          tags: [["d", `first-${index}`]],
+        })
+      );
+      const later = makeProductEvent({
+        id: "later-db-only",
+        tags: [["d", "later"]],
+      });
+      const fetchMock = jest
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          headers: { get: () => "500" },
+          json: async () => first,
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          headers: { get: () => "none" },
+          json: async () => [later],
+        });
+      global.fetch = fetchMock;
+      const nostr = {
+        fetch: jest.fn(async () => []),
+        subscribe: jest.fn(async (_filters, params) => {
+          params.oneose();
+          return { close: jest.fn(async () => {}) };
+        }),
+      };
+      const loader =
+        variant === "standard"
+          ? (await import("../fetch-service")).fetchAllPosts
+          : (await import("../fetch-all-posts-abortable"))
+              .fetchAllPostsAbortable;
+      const log = jest.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        const result = await loader(nostr as any, [], jest.fn());
+        expect(result.productEvents).toContainEqual(later);
+        expect(result.productEvents).toHaveLength(Number(firstCount) + 1);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock.mock.calls[1]?.[0]).toContain("offset=500");
+      } finally {
+        log.mockRestore();
+      }
     }
-  });
+  );
 
   it("getEventKey uses d tag for kind 30402 merging", async () => {
     const cacheEventsToDatabase = jest.fn().mockResolvedValue(undefined);

@@ -10,6 +10,7 @@ Do not move an older Expo app to an Xcode 27 EAS image without migrating to the 
 **How to apply:** Recheck the current Expo documentation before choosing the migration path. Plan dependency/native compatibility verification as part of the toolchain upgrade, then pin a named EAS image rather than `latest`. Keep the existing signing and pre-submission entitlement checks intact. Do not equate a config edit with a validated build or successful App Store Connect upload.
 
 Sources:
+
 - https://docs.expo.dev/build-reference/infrastructure/
 - https://docs.expo.dev/versions/v57.0.0/sdk/build-properties/
 

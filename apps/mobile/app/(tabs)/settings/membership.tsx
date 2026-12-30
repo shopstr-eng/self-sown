@@ -172,8 +172,8 @@ export default function MembershipScreen() {
   // On iPhone only the subscriptions are sold (see APPLE_LIFETIME_ENABLED).
   const showUpgrade = Boolean(
     offers &&
-      (offers.subscriptionPlans ||
-        (offers.lifetime && (!useApple || APPLE_LIFETIME_ENABLED)))
+    (offers.subscriptionPlans ||
+      (offers.lifetime && (!useApple || APPLE_LIFETIME_ENABLED)))
   );
 
   const settleAfterCheckout = async () => {
@@ -248,7 +248,9 @@ export default function MembershipScreen() {
         setActionMessage("Purchase cancelled — no changes were made.");
         return;
       }
-      await confirmAppleMembership("Welcome to Herd! Your membership is active.");
+      await confirmAppleMembership(
+        "Welcome to Herd! Your membership is active."
+      );
       await refreshHistory();
     } catch (caughtError) {
       setActionError(
@@ -282,7 +284,10 @@ export default function MembershipScreen() {
       await refresh();
     } catch (caughtError) {
       setActionError(
-        getErrorMessage(caughtError, "Subscription settings could not be opened.")
+        getErrorMessage(
+          caughtError,
+          "Subscription settings could not be opened."
+        )
       );
     }
   };
@@ -394,8 +399,8 @@ export default function MembershipScreen() {
           <Text style={styles.legal}>
             Payment is charged to your Apple ID. Herd Monthly and Herd Yearly
             renew automatically at the same price unless cancelled at least 24
-            hours before the end of the current period. Manage or cancel in
-            your App Store account settings.
+            hours before the end of the current period. Manage or cancel in your
+            App Store account settings.
             {APPLE_LIFETIME_ENABLED
               ? " Wrangler Lifetime is a one-time purchase."
               : ""}

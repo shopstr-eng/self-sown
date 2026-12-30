@@ -72,7 +72,7 @@ iOS JavaScript bundle as a TestFlight upload.
    needed to satisfy the requested DeepSec gate. Do not send this repository
    to an untrusted unsandboxed agent or imply the review is complete.
 2. The dependency scanner still reports Zod 3 (high): the demonstrated
-   *Expo dev-tools* oversized-plugin path is bounded before Zod, but this
+   _Expo dev-tools_ oversized-plugin path is bounded before Zod, but this
    does not prove that every Zod callsite in the application has a bounded
    collection. Glob 10/13, minimatch 9/10 and previously patched elliptic
    remain reported by version. The moderate Hono static-prefix advisory

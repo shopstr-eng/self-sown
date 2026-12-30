@@ -15,7 +15,9 @@ export interface NotificationAuthorizationRequest {
   body?: string;
 }
 export interface NotificationAuthorization {
-  authorize: (request: NotificationAuthorizationRequest) => string | Promise<string>;
+  authorize: (
+    request: NotificationAuthorizationRequest
+  ) => string | Promise<string>;
 }
 export class SellerNotificationApiError extends Error {
   constructor(

@@ -125,7 +125,7 @@ export default async function handler(
             id,
             next as CheckoutSessionStatus,
             messages,
-            next === "requires_escalation" ? STATUS_NOTE[next] ?? null : null,
+            next === "requires_escalation" ? (STATUS_NOTE[next] ?? null) : null,
             row.status
           );
           current = updated || (await getCheckoutSession(id)) || row;

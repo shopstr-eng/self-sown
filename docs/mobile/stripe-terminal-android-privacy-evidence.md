@@ -20,9 +20,9 @@ The published [core POM](https://repo.maven.apache.org/maven2/com/stripe/stripet
 depends on `stripeterminal-internal-common:6.0.0`. Downloaded official Maven
 Central Android archives had these SHA-256 values:
 
-| Artifact | SHA-256 |
-| --- | --- |
-| [stripeterminal-core-6.0.0.aar](https://repo.maven.apache.org/maven2/com/stripe/stripeterminal-core/6.0.0/stripeterminal-core-6.0.0.aar) | `e0066d9165c93680fa9d0cf2598b93f9e81cc408a4485e9cb72f2c8c594cfc42` |
+| Artifact                                                                                                                                                                  | SHA-256                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [stripeterminal-core-6.0.0.aar](https://repo.maven.apache.org/maven2/com/stripe/stripeterminal-core/6.0.0/stripeterminal-core-6.0.0.aar)                                  | `e0066d9165c93680fa9d0cf2598b93f9e81cc408a4485e9cb72f2c8c594cfc42` |
 | [stripeterminal-internal-common-6.0.0.aar](https://repo.maven.apache.org/maven2/com/stripe/stripeterminal-internal-common/6.0.0/stripeterminal-internal-common-6.0.0.aar) | `4a86db10fed7b2cfe9787ae1cf2a200b08562f33e43f7627397bbfb553b0bd27` |
 
 ## Collection and precision

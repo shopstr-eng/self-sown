@@ -23,7 +23,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BUNDLE_ID = process.env.ASC_BUNDLE_ID ?? "com.selfsown.mobile";
-const API_BASE = (process.env.ASC_API_BASE_URL ?? "https://api.appstoreconnect.apple.com").replace(/\/$/, "");
+const API_BASE = (
+  process.env.ASC_API_BASE_URL ?? "https://api.appstoreconnect.apple.com"
+).replace(/\/$/, "");
 // Resolve the key relative to THIS script (apps/mobile/keys/asc-key.p8), not the
 // working directory: pnpm --filter runs the command with cwd=apps/mobile, so a
 // cwd-relative path would resolve to apps/mobile/apps/mobile/keys/...
@@ -67,7 +69,10 @@ function readJpegSize(buf) {
   if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
   let offset = 2;
   // SOF markers that carry frame dimensions (exclude DHT/DAC/etc.).
-  const sof = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+  const sof = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce,
+    0xcf,
+  ]);
   while (offset + 9 < buf.length) {
     if (buf[offset] !== 0xff) {
       offset += 1;
@@ -75,13 +80,20 @@ function readJpegSize(buf) {
     }
     const marker = buf[offset + 1];
     // Standalone markers have no length payload.
-    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+    if (
+      marker === 0xd8 ||
+      marker === 0x01 ||
+      (marker >= 0xd0 && marker <= 0xd7)
+    ) {
       offset += 2;
       continue;
     }
     const len = buf.readUInt16BE(offset + 2);
     if (sof.has(marker)) {
-      return { height: buf.readUInt16BE(offset + 5), width: buf.readUInt16BE(offset + 7) };
+      return {
+        height: buf.readUInt16BE(offset + 5),
+        width: buf.readUInt16BE(offset + 7),
+      };
     }
     offset += 2 + len;
   }
@@ -111,7 +123,8 @@ export function classifyScreenshot(buf, fileName) {
     if (spec.sizes.some((s) => matchesSize(size, s))) return displayType;
   }
   const accepted = REQUIRED_DISPLAY_TYPES.map(
-    (t) => `${t} (${SCREENSHOT_SPECS[t].sizes.map((s) => s.join("x")).join(" or ")})`
+    (t) =>
+      `${t} (${SCREENSHOT_SPECS[t].sizes.map((s) => s.join("x")).join(" or ")})`
   ).join("; ");
   throw new Error(
     `${fileName}: ${size.width}x${size.height} is not an accepted App Store size. Accepted: ${accepted}`
@@ -126,7 +139,9 @@ export function classifyScreenshot(buf, fileName) {
 export function normalizePem(raw) {
   if (!raw) return raw;
   const text = raw.replace(/\\n/g, "\n").trim();
-  const match = text.match(/-----BEGIN ([^-]+)-----\s*([\s\S]*?)\s*-----END \1-----/);
+  const match = text.match(
+    /-----BEGIN ([^-]+)-----\s*([\s\S]*?)\s*-----END \1-----/
+  );
   if (!match) return text;
   const body = match[2].replace(/\s+/g, "");
   const lines = body.match(/.{1,64}/g) ?? [body];
@@ -198,7 +213,13 @@ export function createClient({ fetchImpl = fetch } = {}) {
 
   // Upload an asset (screenshot/attachment) using Apple's two-phase contract:
   // create the resource, PUT each uploadOperation byte range, mark uploaded.
-  const uploadAsset = async ({ createPath, resourceType, createBody, buffer, patchPath }) => {
+  const uploadAsset = async ({
+    createPath,
+    resourceType,
+    createBody,
+    buffer,
+    patchPath,
+  }) => {
     const created = await request("POST", createPath, createBody);
     const id = created.data.id;
     const ops = created.data.attributes?.uploadOperations ?? [];
@@ -207,9 +228,15 @@ export function createClient({ fetchImpl = fetch } = {}) {
       for (const h of op.requestHeaders ?? []) headers[h.name] = h.value;
       const start = op.offset ?? 0;
       const chunk = buffer.subarray(start, start + op.length);
-      const put = await fetchImpl(op.url, { method: op.method, headers, body: chunk });
+      const put = await fetchImpl(op.url, {
+        method: op.method,
+        headers,
+        body: chunk,
+      });
       if (!put.ok) {
-        throw new Error(`asset PUT failed: ${put.status} ${op.url.slice(0, 80)}`);
+        throw new Error(
+          `asset PUT failed: ${put.status} ${op.url.slice(0, 80)}`
+        );
       }
     }
     await request("PATCH", patchPath ?? `${createPath}/${id}`, {
@@ -219,7 +246,10 @@ export function createClient({ fetchImpl = fetch } = {}) {
         // Apple verifies the committed bytes against this MD5 checksum.
         attributes: {
           uploaded: true,
-          sourceFileChecksum: crypto.createHash("md5").update(buffer).digest("hex"),
+          sourceFileChecksum: crypto
+            .createHash("md5")
+            .update(buffer)
+            .digest("hex"),
         },
       },
     });
@@ -239,7 +269,8 @@ async function resolveApp(client, appIdArg) {
     `/v1/apps?filter[bundleId]=${encodeURIComponent(BUNDLE_ID)}&limit=1`
   );
   const app = res.data?.[0];
-  if (!app) throw new Error(`no App Store Connect app with bundle id ${BUNDLE_ID}`);
+  if (!app)
+    throw new Error(`no App Store Connect app with bundle id ${BUNDLE_ID}`);
   return { id: app.id, bundleId: app.attributes.bundleId };
 }
 
@@ -316,7 +347,8 @@ async function submissionItems(client, submissionId) {
         "GET",
         "/v1/reviewSubmissionItems/" + item.id + "?include=appStoreVersion"
       );
-      versionId = instance.data?.relationships?.appStoreVersion?.data?.id ?? null;
+      versionId =
+        instance.data?.relationships?.appStoreVersion?.data?.id ?? null;
     }
     out.push({ id: item.id, versionId });
   }
@@ -346,7 +378,9 @@ async function addVersionItem(client, submissionId, versionId) {
     data: {
       type: "reviewSubmissionItems",
       relationships: {
-        reviewSubmission: { data: { type: "reviewSubmissions", id: submissionId } },
+        reviewSubmission: {
+          data: { type: "reviewSubmissions", id: submissionId },
+        },
         appStoreVersion: { data: { type: "appStoreVersions", id: versionId } },
       },
     },
@@ -407,9 +441,13 @@ async function cmdStatus(client, opts) {
       "GET",
       `/v1/appScreenshotSets/${s.id}/appScreenshots?limit=50`
     );
-    console.log(`  ${s.attributes.screenshotDisplayType}: ${(shots.data ?? []).length}`);
+    console.log(
+      `  ${s.attributes.screenshotDisplayType}: ${(shots.data ?? []).length}`
+    );
   }
-  const present = new Set((sets.data ?? []).map((s) => s.attributes.screenshotDisplayType));
+  const present = new Set(
+    (sets.data ?? []).map((s) => s.attributes.screenshotDisplayType)
+  );
   for (const t of REQUIRED_DISPLAY_TYPES) {
     if (!present.has(t)) console.log(`  ${t}: MISSING`);
   }
@@ -418,15 +456,21 @@ async function cmdStatus(client, opts) {
     "GET",
     `/v1/appStoreVersions/${version.id}/appStoreReviewDetail`
   );
-  const attachments = await client.request(
-    "GET",
-    `/v1/appStoreReviewDetails/${detail.data?.id}/appStoreReviewAttachments?limit=50`
-  ).catch(() => ({ data: [] }));
+  const attachments = await client
+    .request(
+      "GET",
+      `/v1/appStoreReviewDetails/${detail.data?.id}/appStoreReviewAttachments?limit=50`
+    )
+    .catch(() => ({ data: [] }));
   console.log(
     `\nReview detail: ${detail.data ? "present" : "MISSING"}; attachments: ${(attachments.data ?? []).length}`
   );
 
-  const { blockers, conflict } = await enumerateBlockers(client, app.id, version.id);
+  const { blockers, conflict } = await enumerateBlockers(
+    client,
+    app.id,
+    version.id
+  );
   if (conflict) {
     console.log(`\n${conflict}`);
     return 1;
@@ -436,13 +480,15 @@ async function cmdStatus(client, opts) {
     return 0;
   }
   console.log("\nBlockers reported by App Store Connect:");
-  for (const b of blockers) console.log(`  - [${b.code}] ${b.title}\n      ${b.detail}`);
+  for (const b of blockers)
+    console.log(`  - [${b.code}] ${b.title}\n      ${b.detail}`);
   return 0;
 }
 
 function listImages(dir) {
   const entries = fs.readdirSync(dir).filter((f) => /\.(png|jpe?g)$/i.test(f));
-  if (!entries.length) throw new Error(`no PNG/JPEG screenshots found in ${dir}`);
+  if (!entries.length)
+    throw new Error(`no PNG/JPEG screenshots found in ${dir}`);
   return entries.map((f) => ({ file: path.join(dir, f), name: f }));
 }
 
@@ -537,7 +583,9 @@ async function cmdScreenshots(client, opts) {
       console.log(`uploaded ${img.name} -> ${displayType}`);
     }
   }
-  console.log("\nScreenshots uploaded. Run `status` to confirm the sets are recognized.");
+  console.log(
+    "\nScreenshots uploaded. Run `status` to confirm the sets are recognized."
+  );
   return 0;
 }
 
@@ -550,7 +598,8 @@ async function cmdAttachment(client, opts) {
     `/v1/appStoreVersions/${version.id}/appStoreReviewDetail`
   );
   const detailId = detail.data?.id;
-  if (!detailId) throw new Error("version has no App Review detail to attach to");
+  if (!detailId)
+    throw new Error("version has no App Review detail to attach to");
   const buf = fs.readFileSync(opts.file);
   const id = await client.uploadAsset({
     createPath: "/v1/appStoreReviewAttachments",
@@ -558,7 +607,10 @@ async function cmdAttachment(client, opts) {
     createBody: {
       data: {
         type: "appStoreReviewAttachments",
-        attributes: { fileName: path.basename(opts.file), fileSize: buf.length },
+        attributes: {
+          fileName: path.basename(opts.file),
+          fileSize: buf.length,
+        },
         relationships: {
           appStoreReviewDetail: {
             data: { type: "appStoreReviewDetails", id: detailId },
@@ -568,7 +620,9 @@ async function cmdAttachment(client, opts) {
     },
     buffer: buf,
   });
-  console.log(`attached ${path.basename(opts.file)} (${id}) to the review detail`);
+  console.log(
+    `attached ${path.basename(opts.file)} (${id}) to the review detail`
+  );
   return 0;
 }
 
@@ -638,7 +692,10 @@ async function main() {
 
 // Only run the CLI when executed directly, so other scripts (appstore-iap.mjs)
 // can import createClient without triggering a command.
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   main().catch((error) => {
     console.error(`\n\u2717 ${error.message}\n`);
     process.exit(1);

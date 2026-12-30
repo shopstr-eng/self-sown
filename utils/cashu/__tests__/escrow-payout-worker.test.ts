@@ -119,14 +119,23 @@ describe("processEscrowOutboxEntry", () => {
       const expiresAt = new Date(Date.now() - 1000);
       mockedGetRegistration.mockResolvedValue({ ...REGISTRATION, expiresAt });
       mockedClaim.mockResolvedValue(claimed({ preparedOutputs: prepared }));
-      const executePayout = outcome === "SPENT"
-        ? jest.fn().mockResolvedValue({ outputs: [{ secret: "recovered" }] })
-        : jest.fn().mockRejectedValue(new Error("Cannot safely resolve the prior swap"));
-      const result = await processEscrowOutboxEntry("buyer:order-1", { executePayout });
+      const executePayout =
+        outcome === "SPENT"
+          ? jest.fn().mockResolvedValue({ outputs: [{ secret: "recovered" }] })
+          : jest
+              .fn()
+              .mockRejectedValue(
+                new Error("Cannot safely resolve the prior swap")
+              );
+      const result = await processEscrowOutboxEntry("buyer:order-1", {
+        executePayout,
+      });
       expect(mockedConvert).not.toHaveBeenCalled();
       expect(mockedSave).not.toHaveBeenCalled();
       expect(executePayout).toHaveBeenCalledWith(
-        expect.anything(), "release", expect.anything(),
+        expect.anything(),
+        "release",
+        expect.anything(),
         expect.objectContaining({ preparedOutputs: prepared })
       );
       expect(result.status).toBe(outcome === "SPENT" ? "processed" : "failed");
@@ -400,107 +409,115 @@ describe("processEscrowOutboxEntry", () => {
     consoleSpy.mockRestore();
   });
 
-  it.each([false, true])("records a NUT-09-recovered payout, including after expiry=%s", async (expired) => {
-    // Composition test across the delivery chain: an earlier attempt crashed
-    // after the mint swapped the inputs but before finalizing. The retry
-    // finds every input SPENT, reconstructs the payee-locked proofs from the
-    // persisted prepared outputs via the mint's /restore endpoint, and the
-    // worker finalizes with them — so the payee's delivery path (the
-    // payout_outputs recorded here, served by the status endpoint) is
-    // identical to a first-attempt payout. Uses the REAL executor with real
-    // signed proofs; only the mint network calls are faked.
-    const sellerSecret = generateSecretKey();
-    const buyerSecret = generateSecretKey();
-    const sellerPub = getPublicKey(sellerSecret);
-    const buyerPub = getPublicKey(buyerSecret);
-    const sellerPriv = Buffer.from(sellerSecret).toString("hex");
-    const expiresAt = new Date(Date.now() + (expired ? -86_400_000 : 86_400_000));
-    const locktime = Math.floor(expiresAt.getTime() / 1000);
-    const keysetId = "009a1f293253e41e";
+  it.each([false, true])(
+    "records a NUT-09-recovered payout, including after expiry=%s",
+    async (expired) => {
+      // Composition test across the delivery chain: an earlier attempt crashed
+      // after the mint swapped the inputs but before finalizing. The retry
+      // finds every input SPENT, reconstructs the payee-locked proofs from the
+      // persisted prepared outputs via the mint's /restore endpoint, and the
+      // worker finalizes with them — so the payee's delivery path (the
+      // payout_outputs recorded here, served by the status endpoint) is
+      // identical to a first-attempt payout. Uses the REAL executor with real
+      // signed proofs; only the mint network calls are faked.
+      const sellerSecret = generateSecretKey();
+      const buyerSecret = generateSecretKey();
+      const sellerPub = getPublicKey(sellerSecret);
+      const buyerPub = getPublicKey(buyerSecret);
+      const sellerPriv = Buffer.from(sellerSecret).toString("hex");
+      const expiresAt = new Date(
+        Date.now() + (expired ? -86_400_000 : 86_400_000)
+      );
+      const locktime = Math.floor(expiresAt.getTime() / 1000);
+      const keysetId = "009a1f293253e41e";
 
-    mockedGetRegistration.mockResolvedValue({
-      ...REGISTRATION,
-      buyerPubkey: buyerPub,
-      sellerPubkey: sellerPub,
-      expiresAt,
-    });
+      mockedGetRegistration.mockResolvedValue({
+        ...REGISTRATION,
+        buyerPubkey: buyerPub,
+        sellerPubkey: sellerPub,
+        expiresAt,
+      });
 
-    const proof = {
-      amount: 5_000,
-      id: keysetId,
-      secret: createP2PKsecret(sellerPub, [
-        ["locktime", String(locktime)],
-        ["refund", buyerPub],
-      ]),
-      C: `02${getPublicKey(generateSecretKey())}`,
-    } as unknown as Proof;
-    const signedProof = signP2PKProof(proof, sellerPriv);
+      const proof = {
+        amount: 5_000,
+        id: keysetId,
+        secret: createP2PKsecret(sellerPub, [
+          ["locktime", String(locktime)],
+          ["refund", buyerPub],
+        ]),
+        C: `02${getPublicKey(generateSecretKey())}`,
+      } as unknown as Proof;
+      const signedProof = signP2PKProof(proof, sellerPriv);
 
-    // Prepared payee-locked outputs persisted by the crashed attempt.
-    const preparedOutput = OutputData.createSingleP2PKData(
-      { pubkey: sellerPub },
-      4,
-      keysetId
-    );
-    const prepared: SerializedOutputData[] = [
-      OutputData.serialize(preparedOutput),
-    ];
+      // Prepared payee-locked outputs persisted by the crashed attempt.
+      const preparedOutput = OutputData.createSingleP2PKData(
+        { pubkey: sellerPub },
+        4,
+        keysetId
+      );
+      const prepared: SerializedOutputData[] = [
+        OutputData.serialize(preparedOutput),
+      ];
 
-    mockedClaim.mockResolvedValue(
-      claimed({
-        payoutPayload: { proofs: [signedProof] },
-        preparedOutputs: prepared,
-      })
-    );
+      mockedClaim.mockResolvedValue(
+        claimed({
+          payoutPayload: { proofs: [signedProof] },
+          preparedOutputs: prepared,
+        })
+      );
 
-    const validPoint = () => `02${getPublicKey(generateSecretKey())}`;
-    const wallet: EscrowPayoutMintWallet = {
-      checkProofsStates: jest.fn(async () => [{ state: "SPENT" }]) as any,
-      prepareSwapToReceive: jest.fn() as any,
-      completeSwap: jest.fn() as any,
-      loadMint: jest.fn(async () => {}) as any,
-    };
-    const mintApi: EscrowPayoutMintApi = {
-      getKeys: jest.fn(async () => ({
-        keysets: [{ id: keysetId, unit: "sat", keys: { "4": validPoint() } }],
-      })) as any,
-      restore: jest.fn(async ({ outputs }: any) => ({
-        outputs,
-        signatures: outputs.map((o: any) => ({
-          id: o.id,
-          amount: o.amount,
-          C_: validPoint(),
-        })),
-      })) as any,
-    };
+      const validPoint = () => `02${getPublicKey(generateSecretKey())}`;
+      const wallet: EscrowPayoutMintWallet = {
+        checkProofsStates: jest.fn(async () => [{ state: "SPENT" }]) as any,
+        prepareSwapToReceive: jest.fn() as any,
+        completeSwap: jest.fn() as any,
+        loadMint: jest.fn(async () => {}) as any,
+      };
+      const mintApi: EscrowPayoutMintApi = {
+        getKeys: jest.fn(async () => ({
+          keysets: [{ id: keysetId, unit: "sat", keys: { "4": validPoint() } }],
+        })) as any,
+        restore: jest.fn(async ({ outputs }: any) => ({
+          outputs,
+          signatures: outputs.map((o: any) => ({
+            id: o.id,
+            amount: o.amount,
+            C_: validPoint(),
+          })),
+        })) as any,
+      };
 
-    const result = await processEscrowOutboxEntry("buyer:order-1", {
-      executePayout: (registration, action, payload, options) =>
-        executeEscrowPayout(registration, action, payload, {
-          ...options,
-          walletFactory: () => wallet,
-          mintApiFactory: () => mintApi,
-        }),
-    });
+      const result = await processEscrowOutboxEntry("buyer:order-1", {
+        executePayout: (registration, action, payload, options) =>
+          executeEscrowPayout(registration, action, payload, {
+            ...options,
+            walletFactory: () => wallet,
+            mintApiFactory: () => mintApi,
+          }),
+      });
 
-    expect(result).toEqual({ outboxId: "buyer:order-1", status: "processed" });
-    // Recovery never re-pays: no second swap at the mint.
-    expect(wallet.prepareSwapToReceive).not.toHaveBeenCalled();
-    expect(wallet.completeSwap).not.toHaveBeenCalled();
-    expect(mintApi.restore).toHaveBeenCalledTimes(1);
-    // The recovered payee-locked proofs are exactly what finalize records —
-    // byte-identical delivery to a first-attempt payout.
-    expect(mockedFinalize).toHaveBeenCalledTimes(1);
-    const [finalizeId, finalizeToken, recordedOutputs] =
-      mockedFinalize.mock.calls[0]!;
-    expect(finalizeId).toBe("buyer:order-1");
-    expect(finalizeToken).toBe("token-1");
-    expect(recordedOutputs).toHaveLength(1);
-    expect(recordedOutputs[0].secret).toBe(
-      Buffer.from(preparedOutput.secret).toString("utf-8")
-    );
-    expect(mockedRelease).not.toHaveBeenCalled();
-  });
+      expect(result).toEqual({
+        outboxId: "buyer:order-1",
+        status: "processed",
+      });
+      // Recovery never re-pays: no second swap at the mint.
+      expect(wallet.prepareSwapToReceive).not.toHaveBeenCalled();
+      expect(wallet.completeSwap).not.toHaveBeenCalled();
+      expect(mintApi.restore).toHaveBeenCalledTimes(1);
+      // The recovered payee-locked proofs are exactly what finalize records —
+      // byte-identical delivery to a first-attempt payout.
+      expect(mockedFinalize).toHaveBeenCalledTimes(1);
+      const [finalizeId, finalizeToken, recordedOutputs] =
+        mockedFinalize.mock.calls[0]!;
+      expect(finalizeId).toBe("buyer:order-1");
+      expect(finalizeToken).toBe("token-1");
+      expect(recordedOutputs).toHaveLength(1);
+      expect(recordedOutputs[0].secret).toBe(
+        Buffer.from(preparedOutput.secret).toString("utf-8")
+      );
+      expect(mockedRelease).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe("runEscrowPayoutSweep", () => {
