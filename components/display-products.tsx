@@ -1,7 +1,12 @@
 import { useState, useEffect, useContext } from "react";
 import { deleteEvent } from "@/utils/nostr/nostr-helper-functions";
 import { NostrEvent } from "../utils/types/types";
-import { ProductContext, FollowsContext } from "../utils/context/context";
+import {
+  ProductContext,
+  FollowsContext,
+  ProfileMapContext,
+} from "../utils/context/context";
+import { isDeletedNostrProfile } from "@/utils/profile-display";
 import ProductCard from "./utility-components/product-card";
 import DisplayProductModal from "./display-product-modal";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
@@ -49,6 +54,7 @@ const DisplayProducts = ({
   const [isProductsLoading, setIsProductLoading] = useState(true);
   const productEventContext = useContext(ProductContext);
   const followsContext = useContext(FollowsContext);
+  const profileContext = useContext(ProfileMapContext);
   const [focusedProduct, setFocusedProduct] = useState<ProductData>();
   const [showModal, setShowModal] = useState(false);
 
@@ -176,6 +182,12 @@ const DisplayProducts = ({
     const filtered = productEvents.filter((product) => {
       if (focusedPubkey && product.pubkey !== focusedPubkey) return false;
       if (
+        isDeletedNostrProfile(
+          profileContext.profileData.get(product.pubkey)?.content
+        )
+      )
+        return false;
+      if (
         !productSatisfiesAllFilters(product, {
           selectedCategories,
           selectedLocation,
@@ -227,6 +239,7 @@ const DisplayProducts = ({
     isProductsLoading,
     authedSellers,
     userPubkey,
+    profileContext.profileData,
   ]);
 
   // Scroll effect only on page change

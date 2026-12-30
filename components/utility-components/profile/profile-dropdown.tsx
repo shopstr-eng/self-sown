@@ -31,6 +31,11 @@ import useReportEventFlow from "../use-report-event-flow";
 import { copyToClipboard } from "@/utils/clipboard";
 import { Nip58ProfileBadge, ProfileData } from "@/utils/types/types";
 import { joinClassNames } from "@/utils/class-names";
+import {
+  isDeletedNostrProfile,
+  resolvePublicDisplayName,
+  shortPubkeyLabel,
+} from "@/utils/profile-display";
 
 import { GlobeAltIcon } from "@heroicons/react/24/outline";
 
@@ -137,6 +142,7 @@ export const ProfileWithDropdown = ({
   const [fetchedProfileContent, setFetchedProfileContent] = useState<
     ProfileData["content"] | null
   >(null);
+  const [profileLookupDone, setProfileLookupDone] = useState(false);
   const [isNPubCopied, setIsNPubCopied] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [customDomain, setCustomDomain] = useState<string | null>(null);
@@ -188,16 +194,20 @@ export const ProfileWithDropdown = ({
     if (!pubkey) return;
     if (typeof fetch !== "function") return;
 
+    setProfileLookupDone(false);
+
     const contextProfileContent =
       profileContext.profileData.get(pubkey)?.content;
     if (contextProfileContent) {
       setFetchedProfileContent(contextProfileContent);
+      setProfileLookupDone(true);
       return;
     }
 
     const cachedProfileContent = fetchedProfileContentCache.get(pubkey);
     if (cachedProfileContent) {
       setFetchedProfileContent(cachedProfileContent);
+      setProfileLookupDone(true);
       return;
     }
 
@@ -220,10 +230,13 @@ export const ProfileWithDropdown = ({
 
     request
       .then((content) => {
-        if (!content || isCancelled) return;
-        setFetchedProfileContent(content);
+        if (isCancelled) return;
+        if (content) setFetchedProfileContent(content);
+        setProfileLookupDone(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!isCancelled) setProfileLookupDone(true);
+      });
 
     return () => {
       isCancelled = true;
@@ -270,26 +283,39 @@ export const ProfileWithDropdown = ({
 
   const profile = profileContext.profileData.get(pubkey);
   const profileContent = profile?.content ?? fetchedProfileContent;
-  const stallSlug =
-    shopMapContext.shopData.get(pubkey)?.content?.storefront?.shopSlug ?? null;
-  const displayName = (() => {
-    let name =
-      profile?.content?.nip05 && profile.nip05Verified
-        ? profile.content.nip05
-        : profileContent?.name || npub;
-    name = name.length > 15 ? name.slice(0, 15) + "..." : name;
-    return name;
-  })();
-  const pfp = profileContent?.picture || "/no-avatar.png";
-  const isNip05Verified = profile?.nip05Verified || false;
+  const shopProfile = shopMapContext.shopData.get(pubkey);
+  const stallSlug = shopProfile?.content?.storefront?.shopSlug ?? null;
+  const sellerDeleted = isDeletedNostrProfile(profileContent);
+  const displayName = resolvePublicDisplayName({
+    shopName: shopProfile?.content?.name,
+    displayName: profileContent?.display_name,
+    name: profileContent?.name,
+    fallback:
+      profileLookupDone || profileContent || shopProfile
+        ? npub
+          ? shortPubkeyLabel(npub)
+          : ""
+        : "",
+    deleted: sellerDeleted,
+  });
+  const pfp = sellerDeleted
+    ? "/no-avatar.png"
+    : profileContent?.picture || "/no-avatar.png";
+  const isNip05Verified = !sellerDeleted && (profile?.nip05Verified || false);
   const profileBadges = (profile?.badges || [])
     .filter((badge: Nip58ProfileBadge) => badge.thumbnail || badge.image)
     .slice(0, MAX_VISIBLE_PROFILE_BADGES);
   const displayNameWithBadges = (
-    <span className="inline-flex min-w-0 items-center gap-1">
+    <span className="inline-flex min-w-0 max-w-[14rem] items-center gap-1 sm:max-w-[18rem]">
       <span className="overflow-hidden text-ellipsis whitespace-nowrap">
         {displayName}
       </span>
+      {isNip05Verified ? (
+        <span className="inline-flex shrink-0" title="Verified">
+          <CheckIcon className="h-4 w-4" aria-hidden="true" />
+          <span className="sr-only">Verified</span>
+        </span>
+      ) : null}
       {profileBadges.map((badge: Nip58ProfileBadge) => (
         <img
           key={`${badge.definitionAddress}:${badge.awardEventId}`}

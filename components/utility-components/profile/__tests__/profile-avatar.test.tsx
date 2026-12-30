@@ -58,7 +58,7 @@ describe("ProfileAvatar", () => {
       }
     );
 
-    const truncatedNpub = npub.slice(0, 20) + "...";
+    const truncatedNpub = `${npub.slice(0, 12)}…`;
 
     expect(screen.getByTestId("mock-name")).toHaveTextContent(truncatedNpub);
 
@@ -97,10 +97,11 @@ describe("ProfileAvatar", () => {
     expect(avatar.src).toBe(profile.content.picture);
   });
 
-  it("should prioritize and display the verified NIP-05 identifier", () => {
+  it("shows the profile name instead of a verified NIP-05 identifier", () => {
     const profile = {
       content: {
         name: "testuser",
+        display_name: "Happy Farm",
         nip05: "user@example.com",
         picture: "http://example.com/pic.jpg",
       },
@@ -118,14 +119,14 @@ describe("ProfileAvatar", () => {
       providerProps: mockContext,
     });
 
-    expect(screen.getByTestId("mock-name")).toHaveTextContent(
+    expect(screen.getByTestId("mock-name")).toHaveTextContent("Happy Farm");
+    expect(screen.getByTestId("mock-name")).not.toHaveTextContent(
       profile.content.nip05
     );
   });
 
-  it("should truncate long display names", () => {
+  it("keeps a long display name intact for CSS truncation", () => {
     const longName = "this_is_a_very_long_display_name_that_must_be_truncated";
-    const truncatedName = "this_is_a_very_long_...";
 
     const profile = {
       content: {
@@ -145,7 +146,7 @@ describe("ProfileAvatar", () => {
       providerProps: mockContext,
     });
 
-    expect(screen.getByTestId("mock-name")).toHaveTextContent(truncatedName);
+    expect(screen.getByTestId("mock-name")).toHaveTextContent(longName);
   });
 
   it("should apply custom class names", () => {

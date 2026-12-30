@@ -121,7 +121,41 @@ test("uses direct verified TLS domains, preserves GUIDs and keeps hidden sellers
   expect(xml).toContain('<guid isPermaLink="false">honey</guid>');
   expect(xml).not.toContain("hidden.example");
   expect(xml).toContain("/listing/Baked-Bread</link>");
-  expect(mockQuery).toHaveBeenCalledTimes(2);
+  expect(mockQuery).toHaveBeenCalledTimes(3);
+});
+
+test("leaves out listings whose seller profile is a deletion tombstone", async () => {
+  const live = listing("eggs", "Pasture Eggs", ["eggs"]);
+  const gone = {
+    ...listing("ghee", "Pasture Ghee", ["dairy"]),
+    pubkey: "c".repeat(64),
+  };
+  fetchAllProductsFromDb.mockResolvedValue([live, gone]);
+  filterAllowedPublicEvents.mockImplementation((events) => events);
+  mockQuery
+    .mockResolvedValueOnce({ rows: [] })
+    .mockResolvedValueOnce({
+      rows: [
+        { ...live, title: "Pasture Eggs" },
+        { ...gone, title: "Pasture Ghee" },
+      ],
+    })
+    .mockResolvedValueOnce({
+      rows: [
+        {
+          pubkey: gone.pubkey,
+          content: JSON.stringify({
+            name: "Deleted Account",
+            about: "Deleted Account",
+            deleted: true,
+          }),
+        },
+      ],
+    });
+
+  const xml = await render();
+  expect(xml).toContain("Pasture Eggs");
+  expect(xml).not.toContain("Pasture Ghee");
 });
 
 test("does not link another seller’s slug when domain lookup fails", async () => {
