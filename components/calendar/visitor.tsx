@@ -322,23 +322,47 @@ export function Visitor({
           {contact && (
             <>
               <label>
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => {
-                    allow(e.target.checked);
-                    if (!e.target.checked) cadence("");
-                  }}
-                />{" "}
-                Send verification and requested reminders. SMS rates may apply.
-                Reply STOP to opt out.
+                {contact.startsWith("+") ? (
+                  <>
+                    <input
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => {
+                        allow(e.target.checked);
+                        if (!e.target.checked) cadence("");
+                      }}
+                    />{" "}
+                    Yes, text me booking verification codes and reminders from
+                    Self-sown. Message frequency varies. Msg & data rates may
+                    apply. Reply STOP to opt out, HELP for help. Consent is not
+                    a condition of purchase. See our{" "}
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Terms
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Privacy Policy
+                    </a>
+                    .
+                  </>
+                ) : (
+                  "Send a verification code to this email."
+                )}
               </label>
               {booking?.contact !== contact && (
                 <div className="cal-row">
                   <button
                     disabled={
                       busy ||
-                      !consent ||
+                      (contact.startsWith("+") && !consent) ||
                       (contact.startsWith("+") ? !data.sms : !data.email)
                     }
                     onClick={() =>

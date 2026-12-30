@@ -12,6 +12,7 @@ import {
   StatusPill,
 } from "@/components/seller-ui";
 import LoadingScreen from "@/components/loading-screen";
+import { SmsConsentCard } from "@/components/sms-consent-card";
 import {
   loadAccountPreferences,
   moveMintToFront,
@@ -480,6 +481,8 @@ export default function AccountSettingsScreen() {
       <ScreenTitle title="Account settings & preferences" />
 
       {loadError ? <Text style={styles.errorText}>{loadError}</Text> : null}
+
+      <SmsConsentCard source="mobile/settings/account" />
 
       <SellerCard
         title="Key backup"

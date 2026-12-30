@@ -8,6 +8,9 @@ import {
 } from "@/utils/types/types";
 import { motion, AnimatePresence } from "framer-motion";
 import { copyToClipboard } from "@/utils/clipboard";
+import SmsGuestConsent, {
+  saveGuestSmsConsent,
+} from "@/components/sms-guest-consent";
 import { joinClassNames } from "./sections/section-elements";
 
 interface StorefrontEmailPopupProps {
@@ -32,6 +35,7 @@ export default function StorefrontEmailPopupComponent({
   const [isVisible, setIsVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [smsConsent, setSmsConsent] = useState(false);
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");
@@ -150,6 +154,19 @@ export default function StorefrontEmailPopupComponent({
         return;
       }
 
+      if (config.collectPhone) {
+        try {
+          await saveGuestSmsConsent(
+            phone,
+            smsConsent,
+            typeof window !== "undefined"
+              ? window.location.pathname
+              : "/storefront"
+          );
+        } catch {
+          setErrorMsg("Could not save text preference.");
+        }
+      }
       setDiscountCode(data.discountCode);
       setStatus("success");
       trackEvent("email_captured", { source: "popup" });
@@ -340,6 +357,11 @@ export default function StorefrontEmailPopupComponent({
                           >
                             {successMessage}
                           </p>
+                          {errorMsg && (
+                            <p className="mb-4 text-center text-sm text-red-500">
+                              {errorMsg}
+                            </p>
+                          )}
                           <div
                             className="mb-4 rounded-lg border-2 border-dashed px-4 py-3"
                             style={{
@@ -482,6 +504,12 @@ export default function StorefrontEmailPopupComponent({
                                   color: text,
                                   backgroundColor: bg,
                                 }}
+                              />
+                            )}
+                            {config.collectPhone && (
+                              <SmsGuestConsent
+                                checked={smsConsent}
+                                onChange={setSmsConsent}
                               />
                             )}
                             {errorMsg && (

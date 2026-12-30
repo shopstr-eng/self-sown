@@ -74,6 +74,7 @@ export default async function handler(
     paymentIntentId,
     smsPhone,
     smsConsent,
+    smsSource,
   } = req.body;
 
   if (
@@ -214,7 +215,12 @@ export default async function handler(
     const buyerSmsPhone =
       smsConsent === true ? normalizeUsPhone(smsPhone) : null;
     if (buyerSmsPhone) {
-      await saveBuyerSmsConsent(orderId, buyerSmsPhone, buyerPubkeyStr);
+      await saveBuyerSmsConsent(
+        orderId,
+        buyerSmsPhone,
+        buyerPubkeyStr,
+        typeof smsSource === "string" ? smsSource.slice(0, 200) : undefined
+      );
     }
     if (sellerPubkeyStr) {
       await alertSellerOfNewOrder(

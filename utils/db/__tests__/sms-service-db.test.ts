@@ -118,11 +118,20 @@ maybeIt("verification, consent, dedupe, caps and STOP", async () => {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
 
-    // Switched off: nothing is sent or recorded.
+    // Switched off: nothing is sent, but consent is still recorded.
     delete process.env.SMS_ALERTS_ENABLED;
     await sms.alertSellerOfNewOrder("seller", "o1");
     await sms.saveBuyerSmsConsent("o1", "+15035550100");
     expect(send).not.toHaveBeenCalled();
+    expect(
+      (
+        await db
+          .getDbPool()
+          .query("SELECT phone FROM sms_order_consents WHERE order_id = $1", [
+            "o1",
+          ])
+      ).rows[0]?.phone
+    ).toBe("+15035550100");
     process.env.SMS_ALERTS_ENABLED = "true";
     await sms.saveBuyerSmsConsent("sms-flag-check", "+15035550123");
     delete process.env.SMS_ALERTS_ENABLED;
@@ -195,6 +204,47 @@ maybeIt("verification, consent, dedupe, caps and STOP", async () => {
     for (let i = 0; i < 10; i += 1)
       await sms.textBuyerOrderUpdate("o2", `type-${i}`);
     expect(send).toHaveBeenCalledTimes(4);
+
+    // Account opt-out then opt-in restores texts. A website opt-in must not
+    // clear a carrier STOP recorded in sms_buyer_opt_outs.
+    send.mockClear();
+    await sms.saveBuyerSmsConsent("reopt-1", "+15035550177", "buyer-reopt");
+    await sms.saveUserSmsConsent("buyer-reopt", {
+      optedIn: false,
+      phone: null,
+      source: "/settings/user-profile",
+    });
+    await sms.textBuyerOrderUpdate("reopt-1", "confirmed");
+    expect(send).not.toHaveBeenCalled();
+    await sms.saveUserSmsConsent("buyer-reopt", {
+      optedIn: true,
+      phone: "+15035550177",
+      source: "/settings/user-profile",
+    });
+    await sms.textBuyerOrderUpdate("reopt-1", "shipped");
+    expect(send).toHaveBeenCalledTimes(1);
+    await db.getDbPool().query(
+      `INSERT INTO sms_buyer_opt_outs (phone) VALUES ($1)
+       ON CONFLICT (phone) DO NOTHING`,
+      ["+15035550177"]
+    );
+    await sms.saveUserSmsConsent("buyer-reopt", {
+      optedIn: true,
+      phone: "+15035550177",
+      source: "/settings/user-profile",
+    });
+    send.mockClear();
+    await sms.textBuyerOrderUpdate("reopt-1", "completed");
+    expect(send).not.toHaveBeenCalled();
+    expect(
+      (
+        await db
+          .getDbPool()
+          .query("SELECT phone FROM sms_buyer_opt_outs WHERE phone = $1", [
+            "+15035550177",
+          ])
+      ).rows
+    ).toHaveLength(1);
 
     // A seller's 21610 still turns off seller alerts without creating a
     // buyer opt-out for that seller's number.

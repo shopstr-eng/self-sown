@@ -1,5 +1,6 @@
 import { SettingsBreadCrumbs } from "@/components/settings/settings-bread-crumbs";
 import MarketProfileForm from "@/components/settings/market-profile-form";
+import SmsConsentSettings from "@/components/settings/sms-consent-settings";
 import StripeConnectBanner from "@/components/stripe-connect/StripeConnectBanner";
 import ProtectedRoute from "@/components/utility-components/protected-route";
 
@@ -14,6 +15,9 @@ const ProfilePage = () => {
           />
           <SettingsBreadCrumbs />
           <MarketProfileForm />
+          <div className="mt-8 mb-10">
+            <SmsConsentSettings source="/settings/market-profile" />
+          </div>
         </div>
       </div>
     </ProtectedRoute>

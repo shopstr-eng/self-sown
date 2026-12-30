@@ -1,17 +1,24 @@
-import { useEffect, useState } from "react";
-import { Switch, Text, View } from "react-native";
-import { SELLER_SMS_CONSENT, type SellerSession } from "@self-sown/domain";
+import { useEffect, useRef, useState } from "react";
+import { Text } from "react-native";
+import { type SellerSession } from "@self-sown/domain";
 import { createNip98AuthorizationHeaderAsync } from "@self-sown/nostr";
 import { getApiBaseUrl } from "@/lib/api-base-url";
 import { useSessionStore } from "@/stores/session-store";
 import { ActionButton, SellerCard, SellerField } from "./seller-ui";
+import { SmsConsentLabel } from "./sms-consent-card";
 
 type Settings = {
   available: boolean;
+  sending?: boolean;
   phone?: string | null;
+  pendingPhone?: string | null;
+  consentPhone?: string | null;
   enabled?: boolean;
+  optedIn?: boolean;
   error?: string;
 };
+
+const SOURCE = "mobile/home";
 
 async function textAlertsRequest(
   session: SellerSession,
@@ -37,16 +44,19 @@ async function textAlertsRequest(
   return data;
 }
 
-/** New order texts. Renders nothing while texting is switched off. */
+/** New order texts. Shown even while sending is off so consent can be collected. */
 export function TextAlertsCard() {
   const session = useSessionStore((state) => state.session);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [consent, setConsent] = useState(false);
+  const [loadedConsent, setLoadedConsent] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const touched = useRef(false);
+  const loading = useRef(false);
 
   useEffect(() => {
     let current = true;
@@ -54,24 +64,37 @@ export function TextAlertsCard() {
     setPhone("");
     setCode("");
     setConsent(false);
+    setLoadedConsent(false);
     setCodeSent(false);
+    touched.current = false;
     if (session) {
-      // Check availability first so no signer prompt appears while it's off.
       void fetch(`${getApiBaseUrl()}/api/sms/seller-alerts`)
         .then((response) => response.json())
         .then(async (data: Settings) => {
-          if (!data.available || !current) return;
+          if (!current) return;
+          setSettings(data);
+          if (!data.sending) return;
           const own = await textAlertsRequest(session, { action: "status" });
-          if (current) setSettings(own);
+          if (!current) return;
+          setSettings(own);
+          setConsent(own.optedIn === true);
+          setPhone(own.phone || own.pendingPhone || own.consentPhone || "");
+          setLoadedConsent(true);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (current) setSettings({ available: false, sending: false });
+        });
     }
     return () => {
       current = false;
     };
   }, [session]);
 
-  if (!session || !settings?.available) return null;
+  if (!session || !settings) return null;
+
+  const savedPhone =
+    settings.phone || settings.pendingPhone || settings.consentPhone || "";
+  const dirty = consent !== (settings.optedIn === true) || phone !== savedPhone;
 
   async function run(body: Record<string, string>) {
     if (!session) return;
@@ -82,6 +105,11 @@ export function TextAlertsCard() {
       if (body.action === "start") setCodeSent(true);
       else {
         setSettings(data);
+        if (!touched.current || body.action !== "status") {
+          setConsent(data.optedIn === true);
+          setPhone(data.phone || data.pendingPhone || data.consentPhone || "");
+        }
+        setLoadedConsent(true);
         setCodeSent(false);
         setCode("");
       }
@@ -92,6 +120,15 @@ export function TextAlertsCard() {
     }
   }
 
+  const loadPreference = () => {
+    if (!loadedConsent && !loading.current) {
+      loading.current = true;
+      void run({ action: "status" }).finally(() => {
+        loading.current = false;
+      });
+    }
+  };
+
   return (
     <SellerCard title="New order texts">
       {settings.enabled ? (
@@ -101,7 +138,7 @@ export function TextAlertsCard() {
             label="Turn off texts"
             variant="secondary"
             disabled={busy}
-            onPress={() => void run({ action: "disable" })}
+            onPress={() => void run({ action: "disable", source: SOURCE })}
           />
         </>
       ) : (
@@ -109,22 +146,47 @@ export function TextAlertsCard() {
           <SellerField
             label="US mobile number"
             value={phone}
-            onChangeText={setPhone}
+            onChangeText={(value) => {
+              touched.current = true;
+              setPhone(value);
+            }}
             keyboardType="phone-pad"
+            onFocus={loadPreference}
           />
-          <View style={{ flexDirection: "row", gap: 12 }}>
-            <Switch
-              accessibilityLabel={SELLER_SMS_CONSENT}
-              value={consent}
-              onValueChange={setConsent}
-            />
-            <Text style={{ flex: 1 }}>{SELLER_SMS_CONSENT}</Text>
-          </View>
+          <SmsConsentLabel
+            checked={consent}
+            onChange={(value) => {
+              loadPreference();
+              touched.current = true;
+              setConsent(value);
+            }}
+          />
           <ActionButton
-            label="Send code"
-            disabled={busy || !consent || !phone.trim()}
-            onPress={() => void run({ action: "start", phone })}
+            label={settings.sending ? "Send code" : "Save text preference"}
+            disabled={
+              busy ||
+              (settings.sending
+                ? !consent || !phone.trim()
+                : !dirty || (consent && !phone.trim()))
+            }
+            onPress={() =>
+              void run(
+                settings.sending
+                  ? { action: "start", phone, source: SOURCE }
+                  : {
+                      action: "save",
+                      phone,
+                      consent: consent ? "true" : "false",
+                      source: SOURCE,
+                    }
+              )
+            }
           />
+          {!settings.sending && (settings.pendingPhone || settings.optedIn) ? (
+            <Text>
+              Preference saved. Verify this number before texts start.
+            </Text>
+          ) : null}
           {codeSent ? (
             <>
               <SellerField
@@ -136,7 +198,9 @@ export function TextAlertsCard() {
               <ActionButton
                 label="Verify number"
                 disabled={busy || code.trim().length !== 6}
-                onPress={() => void run({ action: "verify", code })}
+                onPress={() =>
+                  void run({ action: "verify", code, source: SOURCE })
+                }
               />
             </>
           ) : null}
