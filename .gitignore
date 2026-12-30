@@ -80,3 +80,6 @@ apps/mobile/credentials.json
 AGENTS.md
 
 /generated-artifacts/
+
+# Farm map importer cache (factual scrape cache; never commit contact dumps)
+/scripts/farm-map/.cache/

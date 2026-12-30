@@ -23,6 +23,7 @@ import {
 export * from "./order-messages";
 export * from "./remote-signer";
 export * from "./data-deletion";
+export * from "./farm-map-place";
 import { signSellerEvent, sellerEncrypt } from "./remote-signer";
 
 export const NOSTR_PACKAGE_READY = true as const;
@@ -44,7 +45,10 @@ export type SellerActionAuthTag =
   | "storefront-import-write"
   | "blog-scheduled-read"
   | "blog-scheduled-write"
-  | "blog-broadcast-write";
+  | "blog-broadcast-write"
+  | "farm-map-pin-read"
+  | "farm-map-pin-write"
+  | "farm-map-claim";
 
 type EventTemplateWithPubkey = EventTemplate & {
   pubkey: string;
@@ -342,6 +346,12 @@ function getSellerActionAuthContent(action: SellerActionAuthTag): string {
       return "Authorize saving or deleting blog drafts and scheduled posts";
     case "blog-broadcast-write":
       return "Authorize emailing a blog post to your audience";
+    case "farm-map-pin-read":
+      return "Authorize reading your farm map pin";
+    case "farm-map-pin-write":
+      return "Authorize updating your farm map pin";
+    case "farm-map-claim":
+      return "Authorize claiming a farm map listing";
     case "square-oauth":
       return "Authorize Square account connection";
     case "stripe-connect":

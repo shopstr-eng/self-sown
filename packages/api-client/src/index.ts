@@ -2,6 +2,7 @@ import type { NostrEventRecord, StripeConnectStatus } from "@self-sown/domain";
 
 export * from "./orders";
 export * from "./shipping";
+export * from "./farm-map";
 
 export const API_CLIENT_PACKAGE_READY = true as const;
 

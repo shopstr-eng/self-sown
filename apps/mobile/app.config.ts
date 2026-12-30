@@ -45,6 +45,7 @@ const config = {
   icon: "./assets/icon.png",
   plugins: [
     "expo-router",
+    "@maplibre/maplibre-react-native",
     // Pins the Kotlin Gradle Plugin version (the compiler itself) — the
     // android.kotlinVersion gradle property above does not reach it.
     "./plugins/with-android-kotlin-version.js",

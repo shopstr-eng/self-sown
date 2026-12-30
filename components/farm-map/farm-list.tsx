@@ -1,0 +1,36 @@
+import type { FarmMapPin } from "@self-sown/domain";
+import FarmListRow from "./farm-list-row";
+import { FarmMapEmpty, FarmMapSkeleton } from "./map-states";
+
+export default function FarmList({
+  listings,
+  loading,
+  selectedSlug,
+  onSelect,
+  onClear,
+  onWiden,
+}: {
+  listings: FarmMapPin[];
+  loading: boolean;
+  selectedSlug: string;
+  onSelect: (slug: string) => void;
+  onClear: () => void;
+  onWiden?: () => void;
+}) {
+  if (loading) return <FarmMapSkeleton />;
+  if (listings.length === 0) {
+    return <FarmMapEmpty onClear={onClear} onWiden={onWiden} />;
+  }
+  return (
+    <div className="overflow-hidden rounded-md border-2 border-black bg-white">
+      {listings.map((listing) => (
+        <FarmListRow
+          key={listing.id}
+          listing={listing}
+          selected={listing.slug === selectedSlug}
+          onSelect={onSelect}
+        />
+      ))}
+    </div>
+  );
+}

@@ -44,6 +44,14 @@ const SettingsPage = () => {
       route: "/settings/stall",
     },
     {
+      id: "map-pin",
+      title: "Map pin",
+      description: "Set or claim your pin on the farm map",
+      icon: MapPinIcon,
+      iconBg: "bg-slate-600",
+      route: "/settings/map-pin",
+    },
+    {
       id: "assistant",
       title: "Sprout",
       description: "Chat to manage your stall, products, and orders",

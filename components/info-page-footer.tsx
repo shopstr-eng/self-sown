@@ -7,7 +7,7 @@ import Link from "next/link";
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "/", label: "Home" },
   { href: "/marketplace", label: "Marketplace" },
-  { href: "/map", label: "Producer map" },
+  { href: "/farms", label: "Farm map" },
   { href: "/vendor-guide", label: "Vendor Guide" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },

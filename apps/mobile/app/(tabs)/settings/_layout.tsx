@@ -42,6 +42,14 @@ export default function SettingsStackLayout() {
         options={{ title: "Membership", headerBackTitle: "Settings" }}
       />
       <Stack.Screen
+        name="map-pin"
+        options={{ title: "Map pin", headerBackTitle: "Settings" }}
+      />
+      <Stack.Screen
+        name="claim-pin"
+        options={{ title: "Claim pin", headerBackTitle: "Map pin" }}
+      />
+      <Stack.Screen
         name="tap-to-pay"
         options={{ title: "Tap to Pay", headerBackTitle: "Settings" }}
       />
