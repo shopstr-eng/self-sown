@@ -7,7 +7,10 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { joinClassNames } from "@/utils/class-names";
-import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
+import {
+  PRIMARYBUTTONCLASSNAMES,
+  WHITEBUTTONCLASSNAMES,
+} from "@/utils/STATIC-VARIABLES";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import {
   PRICING_DISCLAIMER,
@@ -42,6 +45,16 @@ export default function SeoPage({ page }: { page: SeoPageContent }) {
                 {formatPageDate(page.dateModified)}
               </time>
             </p>
+          )}
+          {page.kind === "best" && (
+            <div className="mt-6">
+              <Link
+                href={SEO_CTA.buttonHref}
+                className={`${PRIMARYBUTTONCLASSNAMES} inline-flex items-center justify-center`}
+              >
+                Start free on Self-sown
+              </Link>
+            </div>
           )}
         </div>
 

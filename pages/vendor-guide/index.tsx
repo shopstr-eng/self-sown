@@ -989,9 +989,11 @@ const VendorGuidePage = () => {
               <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Button
                   className={PRIMARYBUTTONCLASSNAMES}
-                  onClick={() => void router.push("/marketplace")}
+                  onClick={() =>
+                    void router.push("/onboarding/new-account?flow=seller")
+                  }
                 >
-                  Free Milk
+                  Open a stall
                 </Button>
                 <Button
                   className={WHITEBUTTONCLASSNAMES}
