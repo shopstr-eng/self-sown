@@ -58,6 +58,13 @@ interface StorefrontThemeWrapperProps {
   // no dependency on a network call. Always false on the hosted platform, so
   // hosted custom-domain / marketplace behavior is unchanged.
   forceSelfHostChrome?: boolean;
+  // Listing pages can SSR the seller's storefront so the first paint already
+  // uses the stall header instead of flashing the platform green nav.
+  initialChrome?: {
+    storefront: StorefrontConfig;
+    shopName: string;
+    pictureUrl: string;
+  } | null;
   children: React.ReactNode;
 }
 
@@ -77,6 +84,7 @@ export default function StorefrontThemeWrapper(
 function StorefrontThemeWrapperInner({
   sellerPubkey,
   forceSelfHostChrome,
+  initialChrome,
   children,
 }: StorefrontThemeWrapperProps) {
   const shopMapContext = useContext(ShopMapContext);
@@ -104,24 +112,26 @@ function StorefrontThemeWrapperInner({
   // untouched.
   const entitled = forceSelfHostChrome || sellerIsPro;
 
-  const [storefront, setStorefront] = useState<StorefrontConfig | null>(null);
-  const [colors, setColors] = useState<StorefrontColorScheme>(DEFAULT_COLORS);
   const [cartQuantity, setCartQuantity] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const sf = sellerPubkey
-      ? shopMapContext.shopData.get(sellerPubkey)?.content?.storefront
-      : undefined;
-    // Reset first so one seller's design never carries over to the next.
-    setColors(
-      sf?.colorScheme
-        ? { ...DEFAULT_COLORS, ...sf.colorScheme }
-        : DEFAULT_COLORS
-    );
-    // Design is free; the paid switches need a plan.
-    setStorefront(!sf ? null : entitled ? sf : applyFreePlanLimits(sf));
-  }, [sellerPubkey, shopMapContext.shopData, entitled]);
+  const liveStorefront = sellerPubkey
+    ? shopMapContext.shopData.get(sellerPubkey)?.content?.storefront
+    : undefined;
+  // Prefer the live shop record once it arrives; until then use the SSR seed
+  // so listing pages do not flash the platform header.
+  const rawStorefront = liveStorefront ?? initialChrome?.storefront;
+  // Design is free; the paid switches need a plan.
+  const storefront = !rawStorefront
+    ? null
+    : liveStorefront
+      ? entitled
+        ? liveStorefront
+        : applyFreePlanLimits(liveStorefront)
+      : rawStorefront;
+  const colors: StorefrontColorScheme = storefront?.colorScheme
+    ? { ...DEFAULT_COLORS, ...storefront.colorScheme }
+    : DEFAULT_COLORS;
 
   useEffect(() => {
     if (sellerPubkey) {
@@ -202,9 +212,16 @@ function StorefrontThemeWrapperInner({
 
   const profile = profileContext?.profileData?.get(sellerPubkey);
   const shop = shopMapContext.shopData.get(sellerPubkey);
-  const shopName = shop?.content?.name || profile?.content?.name || "Stall";
+  const shopName =
+    shop?.content?.name ||
+    profile?.content?.name ||
+    initialChrome?.shopName ||
+    "Stall";
   const pictureUrl =
-    shop?.content?.ui?.picture || profile?.content?.picture || "";
+    shop?.content?.ui?.picture ||
+    profile?.content?.picture ||
+    initialChrome?.pictureUrl ||
+    "";
   const shopSlug = storefront?.shopSlug || "";
 
   const fontHeading = storefront?.fontHeading || "";

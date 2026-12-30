@@ -736,8 +736,8 @@ describe("listing page platform → custom-domain redirect", () => {
     )) as { props: { ogMeta: unknown } };
 
     expect(result.props).toBeDefined();
-    // The gate short-circuits before either DB lookup.
-    expect(getMembershipView).not.toHaveBeenCalled();
+    // The redirect gate short-circuits before the custom-domain lookup.
+    // Membership may still be read to seed listing storefront chrome.
     expect(resolveLiveSellerCustomDomainUrl).not.toHaveBeenCalled();
     // And the canonical/JSON-LD url stays on the custom-domain origin.
     const product = getProductJsonLd(result.props.ogMeta);

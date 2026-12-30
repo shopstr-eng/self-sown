@@ -67,6 +67,12 @@ import { getLocalStorageJson } from "@/utils/safe-json";
 import { CartDiscountsMap, isCartDiscountsMap } from "@/utils/cart-discounts";
 import { joinClassNames } from "@/utils/class-names";
 import { getAffiliateRefCookie } from "./affiliate-ref-tracker";
+import { listingOptionPrompt } from "@/utils/listing-option-prompt";
+import {
+  LISTING_BUY_BAR_HEIGHT_VAR,
+  clearRootCssVar,
+  setRootCssPx,
+} from "@/utils/bottom-inset";
 
 const SUMMARY_CHARACTER_LIMIT = 200;
 
@@ -154,6 +160,9 @@ export default function CheckoutCard({
     value: number;
   }>({ type: "none", value: 0 });
   const [discountError, setDiscountError] = useState("");
+  const [discountOpen, setDiscountOpen] = useState(false);
+  const optionPickerRef = useRef<HTMLDivElement>(null);
+  const buyBarRef = useRef<HTMLDivElement>(null);
   const [affiliateMeta, setAffiliateMeta] = useState<{
     code: string;
     codeId: number;
@@ -207,6 +216,38 @@ export default function CheckoutCard({
 
   const isZapsnag =
     productData.d === "zapsnag" || productData.categories?.includes("zapsnag");
+
+  const optionPrompt = listingOptionPrompt({
+    hasSizes,
+    selectedSize,
+    hasVolumes: !!hasVolumes,
+    selectedVolume,
+    hasWeights: !!hasWeights,
+    selectedWeight,
+    hasVariants,
+    selectedVariant,
+  });
+  const needsOption = optionPrompt !== null;
+  const purchaseBlocked = needsOption || isExpired;
+
+  const focusOptionPicker = () => {
+    const picker = optionPickerRef.current;
+    if (!picker) return;
+    picker.scrollIntoView({ behavior: "smooth", block: "center" });
+    const focusable = picker.querySelector<HTMLElement>(
+      "button, [role='button'], input, select"
+    );
+    focusable?.focus();
+  };
+
+  const handleBuyNowClick = () => {
+    if (sellerAccountDeleted) return;
+    if (needsOption) {
+      focusOptionPicker();
+      return;
+    }
+    toggleBuyNow();
+  };
 
   useEffect(() => {
     // Preload so the share click never awaits the network — navigator.share
@@ -334,6 +375,34 @@ export default function CheckoutCard({
   }, [productData.pubkey, reviewsContext, productData.d]);
 
   useEffect(() => {
+    const bar = buyBarRef.current;
+    if (!bar || isBeingPaid || isZapsnag) {
+      clearRootCssVar(LISTING_BUY_BAR_HEIGHT_VAR);
+      return;
+    }
+    const sync = () => {
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        clearRootCssVar(LISTING_BUY_BAR_HEIGHT_VAR);
+        return;
+      }
+      setRootCssPx(
+        LISTING_BUY_BAR_HEIGHT_VAR,
+        bar.getBoundingClientRect().height
+      );
+    };
+    sync();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    observer?.observe(bar);
+    window.addEventListener("resize", sync);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", sync);
+      clearRootCssVar(LISTING_BUY_BAR_HEIGHT_VAR);
+    };
+  }, [isBeingPaid, isZapsnag, productData.id]);
+
+  useEffect(() => {
     setHasSizes(
       !!(
         productData.sizes &&
@@ -367,10 +436,12 @@ export default function CheckoutCard({
   ]);
 
   const toggleBuyNow = () => {
+    if (sellerAccountDeleted) return;
     setIsBeingPaid(!isBeingPaid);
   };
 
   const handleAddToCart = () => {
+    if (sellerAccountDeleted) return;
     if (
       !currencySelection.hasOwnProperty(productData.currency.toUpperCase()) ||
       productData.totalCost < 1
@@ -871,45 +942,49 @@ export default function CheckoutCard({
   return (
     <div className="flex w-full items-center justify-center bg-white p-4">
       <div className="flex w-full max-w-7xl flex-col">
-        {!isBeingPaid ? (
+        {!isBeingPaid || sellerAccountDeleted ? (
           <>
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
               {/* LEFT COLUMN - Image Gallery */}
               <div className="flex w-full flex-row gap-4">
                 {/* Vertical Thumbnails */}
-                <div className="flex w-1/4 flex-col gap-2">
-                  <div ref={containerRef} className="overflow-hidden">
-                    <div className="flex flex-col space-y-2">
-                      {carouselThumbnails.map(({ image, index }) => (
-                        <img
-                          key={index}
-                          src={image}
-                          alt={`Product image ${index + 1}`}
-                          className={joinClassNames(
-                            "w-full cursor-pointer rounded-md object-cover",
-                            image === selectedImage
-                              ? "border-primary-yellow border-2"
-                              : "border-2 border-transparent"
-                          )}
-                          style={{ aspectRatio: "1 / 1" }}
-                          onClick={() => setSelectedImage(image)}
-                        />
-                      ))}
+                {productData.images.length > 1 && (
+                  <div className="flex w-1/4 flex-col gap-2">
+                    <div ref={containerRef} className="overflow-hidden">
+                      <div className="flex flex-col space-y-2">
+                        {carouselThumbnails.map(({ image, index }) => (
+                          <img
+                            key={index}
+                            src={image}
+                            alt={`Product image ${index + 1}`}
+                            className={joinClassNames(
+                              "w-full cursor-pointer rounded-md object-cover",
+                              image === selectedImage
+                                ? "border-primary-yellow border-2"
+                                : "border-2 border-transparent"
+                            )}
+                            style={{ aspectRatio: "1 / 1" }}
+                            onClick={() => setSelectedImage(image)}
+                          />
+                        ))}
+                      </div>
                     </div>
+                    {productData.images.length > 3 && (
+                      <button
+                        onClick={cycleCarousel}
+                        aria-label="Show next image"
+                        className="shadow-neo flex flex-col items-center rounded-md border-2 border-black bg-white py-1 transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                      >
+                        <ArrowLongDownIcon className="h-5 w-5" />
+                      </button>
+                    )}
                   </div>
-                  {productData.images.length > 3 && (
-                    <button
-                      onClick={cycleCarousel}
-                      aria-label="Show next image"
-                      className="shadow-neo flex flex-col items-center rounded-md border-2 border-black bg-white py-1 transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
-                    >
-                      <ArrowLongDownIcon className="h-5 w-5" />
-                    </button>
-                  )}
-                </div>
+                )}
 
                 {/* Main Image */}
-                <div className="w-3/4">
+                <div
+                  className={productData.images.length > 1 ? "w-3/4" : "w-full"}
+                >
                   <div className="shadow-neo rounded-md border-2 border-black bg-white p-4">
                     <img
                       src={selectedImage}
@@ -929,46 +1004,50 @@ export default function CheckoutCard({
               </div>
 
               {/* RIGHT COLUMN - Product Details */}
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-4 pr-20 lg:pr-0">
                 {/* Profile & Merchant Quality */}
-                <div className="flex flex-wrap items-center gap-3">
-                  <ProfileWithDropdown
-                    pubkey={productData.pubkey}
-                    dropDownKeys={
-                      productData.pubkey === userPubkey
-                        ? ["shop_profile"]
-                        : ["shop", "inquiry", "copy_npub", "report_profile"]
-                    }
-                  />
-                  {merchantQuality !== "" && (
-                    <div className="shadow-neo inline-flex items-center gap-2 rounded-md border-2 border-black bg-white px-3 py-1">
-                      {merchantReview >= 0.5 ? (
-                        <>
-                          <span className="text-lg">
-                            <FaceSmileIcon
-                              aria-hidden="true"
-                              className="inline h-[1em] w-[1em] align-[-0.125em]"
-                            />
-                          </span>
-                          <span className="text-sm font-semibold text-black">
-                            {merchantQuality}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="text-lg">
-                            <FaceFrownIcon
-                              aria-hidden="true"
-                              className="inline h-[1em] w-[1em] align-[-0.125em]"
-                            />
-                          </span>
-                          <span className="text-sm font-semibold text-black">
-                            {merchantQuality}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  )}
+                <div className="flex min-h-10 flex-nowrap items-center gap-3">
+                  <div className="min-w-0">
+                    <ProfileWithDropdown
+                      pubkey={productData.pubkey}
+                      dropDownKeys={
+                        productData.pubkey === userPubkey
+                          ? ["shop_profile"]
+                          : ["shop", "inquiry", "copy_npub", "report_profile"]
+                      }
+                    />
+                  </div>
+                  <div className="flex h-10 shrink-0 items-center">
+                    {merchantQuality !== "" && (
+                      <div className="shadow-neo inline-flex items-center gap-2 rounded-md border-2 border-black bg-white px-3 py-1">
+                        {merchantReview >= 0.5 ? (
+                          <>
+                            <span className="text-lg">
+                              <FaceSmileIcon
+                                aria-hidden="true"
+                                className="inline h-[1em] w-[1em] align-[-0.125em]"
+                              />
+                            </span>
+                            <span className="text-sm font-semibold text-black">
+                              {merchantQuality}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-lg">
+                              <FaceFrownIcon
+                                aria-hidden="true"
+                                className="inline h-[1em] w-[1em] align-[-0.125em]"
+                              />
+                            </span>
+                            <span className="text-sm font-semibold text-black">
+                              {merchantQuality}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Product Title */}
@@ -1090,35 +1169,37 @@ export default function CheckoutCard({
                     </div>
                   )}
 
-                {/* Volume Selector */}
-                {hasVolumes && (
-                  <VolumeSelector
-                    volumes={productData.volumes!}
-                    volumePrices={productData.volumePrices!}
-                    currency={productData.currency}
-                    selectedVolume={selectedVolume}
-                    onVolumeChange={setSelectedVolume}
-                    isRequired={true}
-                  />
-                )}
+                <div ref={optionPickerRef} id="listing-option-picker">
+                  {/* Volume Selector */}
+                  {hasVolumes && (
+                    <VolumeSelector
+                      volumes={productData.volumes!}
+                      volumePrices={productData.volumePrices!}
+                      currency={productData.currency}
+                      selectedVolume={selectedVolume}
+                      onVolumeChange={setSelectedVolume}
+                      isRequired={true}
+                    />
+                  )}
 
-                {/* Weight Selector */}
-                {hasWeights && (
-                  <WeightSelector
-                    weights={productData.weights!}
-                    weightPrices={productData.weightPrices!}
-                    currency={productData.currency}
-                    selectedWeight={selectedWeight}
-                    onWeightChange={setSelectedWeight}
-                    isRequired={true}
-                  />
-                )}
+                  {/* Weight Selector */}
+                  {hasWeights && (
+                    <WeightSelector
+                      weights={productData.weights!}
+                      weightPrices={productData.weightPrices!}
+                      currency={productData.currency}
+                      selectedWeight={selectedWeight}
+                      onWeightChange={setSelectedWeight}
+                      isRequired={true}
+                    />
+                  )}
 
-                {/* Size Grid */}
-                {hasSizes && renderSizeGrid()}
+                  {/* Size Grid */}
+                  {hasSizes && renderSizeGrid()}
 
-                {/* Variant Selector */}
-                {hasVariants && renderVariantGrid()}
+                  {/* Variant Selector */}
+                  {hasVariants && renderVariantGrid()}
+                </div>
 
                 {hasBulkPrices && activeBulkPrices && (
                   <BulkSelector
@@ -1169,7 +1250,9 @@ export default function CheckoutCard({
 
                 {isZapsnag ? (
                   <div className="mt-4">
-                    <ZapsnagButton product={productData} />
+                    {sellerAccountDeleted ? null : (
+                      <ZapsnagButton product={productData} />
+                    )}
                   </div>
                 ) : (
                   <>
@@ -1193,6 +1276,17 @@ export default function CheckoutCard({
                               : shipType === "fixed"
                                 ? `${shipVal} off shipping`
                                 : "";
+                        if (!discountOpen && !isApplied) {
+                          return (
+                            <button
+                              type="button"
+                              className="mt-4 text-left text-sm font-semibold text-black underline"
+                              onClick={() => setDiscountOpen(true)}
+                            >
+                              Have a discount code?
+                            </button>
+                          );
+                        }
                         return (
                           <div className="mt-4 space-y-2">
                             <div className="flex gap-2">
@@ -1265,25 +1359,17 @@ export default function CheckoutCard({
                         </Button>
                       ) : productData.status !== "sold" ? (
                         <>
-                          {/* Buy Now - Solid Yellow */}
+                          {/* Buy Now - Solid Yellow. Hidden on small screens
+                              because the sticky bar carries the same action. */}
                           <Button
                             className={joinClassNames(
-                              "bg-primary-yellow shadow-neo rounded-md border-2 border-black px-6 py-2 font-bold text-black transition-transform hover:-translate-y-0.5 active:translate-y-0.5",
-                              (hasSizes && !selectedSize) ||
-                                (hasVolumes && !selectedVolume) ||
-                                (hasWeights && !selectedWeight) ||
-                                (hasVariants && !selectedVariant)
+                              "bg-primary-yellow shadow-neo hidden rounded-md border-2 border-black px-6 py-2 font-bold text-black transition-transform hover:-translate-y-0.5 active:translate-y-0.5 lg:inline-flex",
+                              purchaseBlocked
                                 ? "cursor-not-allowed opacity-50"
                                 : ""
                             )}
                             onClick={toggleBuyNow}
-                            disabled={
-                              (hasSizes && !selectedSize) ||
-                              (hasVolumes && !selectedVolume) ||
-                              (hasWeights && !selectedWeight) ||
-                              (hasVariants && !selectedVariant) ||
-                              isExpired
-                            }
+                            disabled={purchaseBlocked}
                             size="lg"
                           >
                             Buy Now
@@ -1293,23 +1379,12 @@ export default function CheckoutCard({
                           <Button
                             className={joinClassNames(
                               "shadow-neo rounded-md border-2 border-black bg-white px-6 py-2 font-bold text-black transition-transform hover:-translate-y-0.5 hover:bg-gray-100 active:translate-y-0.5",
-                              isAdded ||
-                                (hasSizes && !selectedSize) ||
-                                (hasVolumes && !selectedVolume) ||
-                                (hasWeights && !selectedWeight) ||
-                                (hasVariants && !selectedVariant)
+                              isAdded || needsOption
                                 ? "cursor-not-allowed opacity-50"
                                 : ""
                             )}
                             onClick={handleAddToCart}
-                            disabled={
-                              isAdded ||
-                              (hasSizes && !selectedSize) ||
-                              (hasVolumes && !selectedVolume) ||
-                              (hasWeights && !selectedWeight) ||
-                              (hasVariants && !selectedVariant) ||
-                              isExpired
-                            }
+                            disabled={isAdded || purchaseBlocked}
                             size="lg"
                           >
                             Add To Cart
@@ -1351,6 +1426,56 @@ export default function CheckoutCard({
                 )}
               </div>
             </div>
+
+            {!isZapsnag && (
+              <div
+                ref={buyBarRef}
+                data-listing-buy-bar
+                className="fixed inset-x-0 z-40 border-t-2 border-black bg-white px-4 py-3 lg:hidden"
+                style={{
+                  bottom: "var(--ss-consent-banner-height, 0px)",
+                }}
+              >
+                <div className="mx-auto flex max-w-7xl items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-lg font-bold whitespace-nowrap text-black">
+                      {formatWithCommas(effectivePrice, productData.currency)}
+                    </p>
+                    {optionPrompt && !sellerAccountDeleted && (
+                      <p className="text-sm whitespace-nowrap text-black">
+                        {optionPrompt} to buy
+                      </p>
+                    )}
+                  </div>
+                  {sellerAccountDeleted ? (
+                    <Button
+                      className="shadow-neo shrink-0 cursor-not-allowed rounded-md border-2 border-black bg-gray-300 px-6 py-2 font-bold text-gray-600 opacity-50"
+                      disabled
+                      size="lg"
+                    >
+                      Seller unavailable
+                    </Button>
+                  ) : productData.status !== "sold" ? (
+                    <Button
+                      className="bg-primary-yellow shadow-neo shrink-0 rounded-md border-2 border-black px-6 py-2 font-bold text-black"
+                      onClick={handleBuyNowClick}
+                      disabled={isExpired}
+                      size="lg"
+                    >
+                      {optionPrompt ?? "Buy Now"}
+                    </Button>
+                  ) : (
+                    <Button
+                      className="shadow-neo shrink-0 cursor-not-allowed rounded-md border-2 border-black bg-gray-300 px-6 py-2 font-bold text-gray-600 opacity-50"
+                      disabled
+                      size="lg"
+                    >
+                      Sold Out
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Product Reviews Section */}
             {!isFetchingReviews && productReviews && (

@@ -36,6 +36,10 @@ import { getMembershipView } from "@/utils/pro/membership";
 import { SITE_URL, customDomainHostFromHeader } from "@/utils/site-url";
 import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
 import {
+  loadListingStorefrontChrome,
+  type ListingStorefrontChrome,
+} from "@/utils/listing-storefront-chrome";
+import {
   DELETED_ACCOUNT_LABEL,
   isDeletedNostrProfile,
 } from "@/utils/profile-display";
@@ -43,6 +47,8 @@ import {
 type ListingPageProps = {
   ogMeta: OgMetaProps;
   initialProductEvent: NostrEvent | null;
+  ssrListingStorefrontChrome?: ListingStorefrontChrome | null;
+  ssrListingHidesPlatformNav?: boolean;
   sellerAccountDeleted?: boolean;
 };
 
@@ -283,6 +289,9 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
         context.res.setHeader("X-Robots-Tag", "noindex, follow");
       }
       setPublicCatalogCacheHeaders(context.req, context.res);
+      const ssrListingStorefrontChrome = await loadListingStorefrontChrome(
+        event.pubkey
+      );
       return {
         props: {
           ogMeta: eventToProductOgMeta(
@@ -295,6 +304,8 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
             { sellerUnavailable: sellerAccountDeleted }
           ),
           initialProductEvent: event,
+          ssrListingStorefrontChrome,
+          ssrListingHidesPlatformNav: !!ssrListingStorefrontChrome,
           sellerAccountDeleted,
         },
       };
@@ -338,6 +349,8 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
     props: {
       ogMeta: { ...LISTING_FALLBACK, url: urlPath },
       initialProductEvent: null,
+      ssrListingStorefrontChrome: null,
+      ssrListingHidesPlatformNav: false,
       sellerAccountDeleted: false,
     },
   };
@@ -345,6 +358,7 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
 
 const Listing = ({
   initialProductEvent,
+  ssrListingStorefrontChrome = null,
   sellerAccountDeleted = false,
 }: ListingPageProps) => {
   const router = useRouter();
@@ -574,7 +588,11 @@ const Listing = ({
 
   if (sellerPubkey) {
     return (
-      <StorefrontThemeWrapper sellerPubkey={sellerPubkey} renderChrome={true}>
+      <StorefrontThemeWrapper
+        sellerPubkey={sellerPubkey}
+        renderChrome={true}
+        initialChrome={ssrListingStorefrontChrome}
+      >
         {view}
       </StorefrontThemeWrapper>
     );

@@ -1742,7 +1742,9 @@ function SelfSown({ props }: { props: AppProps }) {
                               router.pathname !== "/best" &&
                               !router.pathname.startsWith("/best/") &&
                               !router.pathname.startsWith("/stall/") &&
-                              !(router.asPath ?? "").startsWith("/stall/") && (
+                              !(router.asPath ?? "").startsWith("/stall/") &&
+                              pageProps?.ssrListingHidesPlatformNav !==
+                                true && (
                                 <TopNav
                                   setFocusedPubkey={setFocusedPubkey}
                                   setSelectedSection={setSelectedSection}

@@ -5,6 +5,11 @@ import {
   validSource,
 } from "./seller-source";
 import { useEffect, useRef, useState } from "react";
+import {
+  CONSENT_BANNER_HEIGHT_VAR,
+  clearRootCssVar,
+  setRootCssPx,
+} from "@/utils/bottom-inset";
 import Script from "next/script";
 import { useRouter } from "next/router";
 
@@ -149,8 +154,32 @@ function AnalyticsConsentBanner({
 }: {
   onChoose: (choice: Exclude<ConsentChoice, "unknown">) => void;
 }) {
+  const bannerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner) return;
+    const sync = () => {
+      setRootCssPx(
+        CONSENT_BANNER_HEIGHT_VAR,
+        banner.getBoundingClientRect().height
+      );
+    };
+    sync();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    observer?.observe(banner);
+    window.addEventListener("resize", sync);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", sync);
+      clearRootCssVar(CONSENT_BANNER_HEIGHT_VAR);
+    };
+  }, []);
+
   return (
     <aside
+      ref={bannerRef}
       aria-label="Analytics privacy choices"
       className="fixed inset-x-0 bottom-0 z-[100] border-t-2 border-black bg-white p-4 shadow-[0_-4px_0_0_rgba(0,0,0,0.12)]"
     >

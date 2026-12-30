@@ -86,13 +86,16 @@ jest.mock(
   () =>
     function MockCheckoutCard({
       productData,
+      sellerAccountDeleted,
     }: {
       productData: { title: string; summary?: string };
+      sellerAccountDeleted?: boolean;
     }) {
       return (
         <div data-testid="checkout-card">
           <div>{productData.title}</div>
           <div>{productData.summary}</div>
+          {sellerAccountDeleted ? <div>Seller unavailable</div> : null}
         </div>
       );
     }
@@ -203,10 +206,12 @@ function renderListingPage({
   initialProductEvent,
   productEvents,
   isLoading,
+  sellerAccountDeleted,
 }: {
   initialProductEvent: NostrEvent | null;
   productEvents: NostrEvent[];
   isLoading: boolean;
+  sellerAccountDeleted?: boolean;
 }) {
   return render(
     <ProductContext.Provider
@@ -220,6 +225,7 @@ function renderListingPage({
       <ListingPage
         ogMeta={defaultOgMeta}
         initialProductEvent={initialProductEvent}
+        sellerAccountDeleted={sellerAccountDeleted}
       />
     </ProductContext.Provider>
   );
@@ -383,5 +389,30 @@ describe("Listing page direct-load reconciliation", () => {
     );
     expect(screen.getByTestId("ss-spinner")).toBeInTheDocument();
     expect(screen.queryByText("Cold Load Listing")).not.toBeInTheDocument();
+  });
+
+  test("passes a deleted seller through to checkout and hides Follow Seller", async () => {
+    const seededEvent = createEvent({
+      id: "deleted-seller-event",
+      title: "Pasture Ghee",
+      summary: "Leftover listing",
+    });
+
+    renderListingPage({
+      initialProductEvent: seededEvent,
+      productEvents: [],
+      isLoading: false,
+      sellerAccountDeleted: true,
+    });
+
+    expect(screen.getByTestId("checkout-card")).toHaveTextContent(
+      "Seller unavailable"
+    );
+    expect(
+      screen.getByText("This seller's account is no longer available.")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /follow seller/i })
+    ).not.toBeInTheDocument();
   });
 });

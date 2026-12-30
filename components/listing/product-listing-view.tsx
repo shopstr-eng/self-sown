@@ -111,13 +111,16 @@ export default function ProductListingView({
   return (
     <>
       <div
-        className={`flex h-full min-h-screen flex-col bg-white ${topPaddingClass}`}
+        className={`flex h-full min-h-screen flex-col bg-white pb-28 lg:pb-0 ${topPaddingClass}`}
       >
         {productData ? (
           <>
             <div className="mx-auto flex w-full max-w-6xl justify-end px-6 pt-4">
               {sellerAccountDeleted ? null : (
-                <SellerFollowButton sellerPubkey={sellerPubkey} />
+                <SellerFollowButton
+                  sellerPubkey={sellerPubkey}
+                  tone="secondary"
+                />
               )}
             </div>
             {sellerAccountDeleted ? (
