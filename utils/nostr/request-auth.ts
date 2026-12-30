@@ -8,7 +8,7 @@ export const SIGNED_HTTP_REQUEST_KIND = 27235;
 export const SIGNED_HTTP_REQUEST_MAX_AGE_SECONDS = 300;
 
 type ProofValue = string | number | null | undefined;
-type ProofMethod = "GET" | "POST" | "PATCH" | "DELETE";
+type ProofMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export type SignedHttpRequestProof = {
   action: string;

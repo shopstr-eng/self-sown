@@ -118,6 +118,15 @@ const nextConfig = {
         },
       }
     : {}),
+  async redirects() {
+    return [
+      {
+        source: "/map",
+        destination: "/farms",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [

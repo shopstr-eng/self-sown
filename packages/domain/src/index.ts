@@ -22,3 +22,4 @@ export * from "./tap-to-pay-marketing-copy";
 export * from "./sms";
 export * from "./sprout";
 export * from "./format";
+export * from "./farm-map";

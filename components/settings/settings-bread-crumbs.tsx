@@ -10,6 +10,7 @@ const pathMap: { [key: string]: string } = {
   account: "Account Settings & Preferences",
   "shop-profile": "Stall Profile",
   stall: "Market Stall",
+  "map-pin": "Map pin",
   community: "Community Management",
   "api-keys": "API Keys",
   "email-flows": "Email Flows",

@@ -141,6 +141,22 @@ const TopNav = ({
       </Button>
       <Button
         as={NextLink}
+        href="/farms"
+        className={joinClassNames(
+          "w-full justify-start bg-transparent px-6",
+          router.pathname.startsWith("/farms")
+            ? "text-primary-yellow"
+            : "text-white",
+          "hover:text-primary-yellow"
+        )}
+        onClick={() => {
+          setIsMobileMenuOpen(false);
+        }}
+      >
+        Farm map
+      </Button>
+      <Button
+        as={NextLink}
         href="/communities"
         className={joinClassNames(
           "w-full justify-start bg-transparent px-6",
@@ -310,6 +326,19 @@ const TopNav = ({
             onClick={handleHomeClick}
           >
             Marketplace
+          </Button>
+          <Button
+            as={NextLink}
+            href="/farms"
+            className={joinClassNames(
+              "bg-transparent",
+              router.pathname.startsWith("/farms")
+                ? "text-primary-yellow font-bold"
+                : "text-white",
+              "hover:text-primary-yellow"
+            )}
+          >
+            Farm map
           </Button>
           <Button
             as={NextLink}

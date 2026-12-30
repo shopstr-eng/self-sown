@@ -58,6 +58,11 @@ export default function SettingsIndexScreen() {
             onPress: () => router.push("/settings/addresses"),
           },
           {
+            title: "Map pin",
+            label: "Set or claim your map pin",
+            onPress: () => router.push("/settings/map-pin" as never),
+          },
+          {
             title: "Membership",
             label: "View membership",
             onPress: () => router.push("/settings/membership"),
