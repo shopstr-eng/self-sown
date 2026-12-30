@@ -62,6 +62,11 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
       description:
         "Build on Self-sown: MCP server for AI agents, terminal CLI, and UCP REST catalog and checkout, with OpenAPI docs, error model, and rate-limit conventions.",
     },
+    "/tools/farm-fee-calculator": {
+      title: "Farm Fee Calculator: Self-sown vs Other Farm Stores",
+      description:
+        "See what a small farm would pay on Self-sown Free, Herd and Wrangler next to Barn2Door, Local Line, GrazeCart, Shopify and other stores with sourced fees.",
+    },
     "/faq": {
       title: "Self-sown FAQ: Fees, Payments, Selling & Privacy",
       description:

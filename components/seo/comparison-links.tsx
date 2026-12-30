@@ -2,6 +2,12 @@ import Link from "next/link";
 
 export const COMPARISON_LINKS = [
   {
+    href: "/tools/farm-fee-calculator",
+    label: "Farm fee calculator",
+    description:
+      "Enter monthly sales and order size to compare Self-sown with sourced platform fees.",
+  },
+  {
     href: "/vs/barn2door",
     label: "Self-sown vs. Barn2Door",
     description:

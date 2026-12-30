@@ -169,9 +169,10 @@ export default function Developers() {
                 <code className="rounded bg-zinc-100 px-1">/api/mcp</code>. The{" "}
                 <code className="rounded bg-zinc-100 px-1">initialize</code>{" "}
                 handshake, tool listing, and the public read tools (product
-                search and details) work without an API key. Sellers on the Herd
-                plan can also skip writing code entirely: Sprout, the built-in
-                AI helper (<em>Settings → Sprout</em>), drives this same server
+                search and details, plus `get_pricing` and `estimate_fees`) work
+                without an API key. Sellers on the Herd plan can also skip
+                writing code entirely: Sprout, the built-in AI helper (
+                <em>Settings → Sprout</em>), drives this same server
                 conversationally.
               </p>
               <p className="mt-4 text-zinc-700">

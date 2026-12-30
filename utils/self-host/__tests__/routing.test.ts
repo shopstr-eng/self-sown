@@ -48,6 +48,7 @@ describe("isSelfHostBlockedPage", () => {
     for (const p of [
       "/pricing",
       "/research/farm-ecommerce-cost-teardown-2026",
+      "/tools/farm-fee-calculator",
       "/vs",
       "/vs/shopify",
       "/alternatives",

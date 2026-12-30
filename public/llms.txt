@@ -13,7 +13,7 @@ Use Self-sown when an agent or application needs to:
 - Place and track orders programmatically, with payment over Bitcoin (Lightning, Cashu ecash) or card.
 - Manage a seller's stall: listings, orders, storefront pages, blog posts, and email flows, all through MCP tools (Herd or Wrangler sellers; free sellers manage their stall by hand). Sellers on the Herd plan also get Sprout, a built-in AI helper (Settings > Sprout), that drives the same tools conversationally.
 
-Start with the MCP server for tool-style interaction, the UCP endpoints for REST catalog + checkout sessions, or the OpenAPI document for the full endpoint list. The initialize handshake and public read tools work without an API key.
+Start with the MCP server for tool-style interaction, the UCP endpoints for REST catalog + checkout sessions, or the OpenAPI document for the full endpoint list. The initialize handshake and public read tools work without an API key. Public tools `get_pricing` and `estimate_fees` return current Self-sown plan prices and a deterministic fee comparison against sourced competitor figures.
 
 ## About
 
@@ -32,6 +32,7 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 
 - [Marketplace](https://self-sown.com/marketplace): Browse all live product listings from local producers.
 - [Pricing](https://self-sown.com/pricing): Seller plans — free tier, Herd subscription, and Wrangler lifetime self-hosting.
+- [Farm fee calculator](https://self-sown.com/tools/farm-fee-calculator): Compare Self-sown Free, Herd and Wrangler with sourced competitor fees from monthly sales, order count and average order value.
 - [Cart](https://self-sown.com/cart): Guest or Nostr-key checkout with multi-payment support.
 
 ## Comparisons & Guides

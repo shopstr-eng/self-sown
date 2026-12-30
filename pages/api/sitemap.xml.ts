@@ -84,6 +84,7 @@ const updated: Record<string, string> = {
   "/vs/local-line": "2026-12-21",
   "/alternatives/local-line": "2026-12-21",
   "/best/free-farm-ecommerce-platform": "2026-12-18",
+  "/tools/farm-fee-calculator": "2026-12-29",
 };
 
 export default async function handler(
@@ -116,6 +117,11 @@ export default async function handler(
     { url: "/faq", changefreq: "weekly", priority: "0.6" },
     { url: "/sprout", changefreq: "monthly", priority: "0.7" },
     { url: "/developers", changefreq: "monthly", priority: "0.6" },
+    {
+      url: "/tools/farm-fee-calculator",
+      changefreq: "monthly",
+      priority: "0.7",
+    },
     { url: "/tap-to-pay", changefreq: "monthly", priority: "0.6" },
     { url: "/terms", changefreq: "monthly", priority: "0.3" },
     { url: "/privacy", changefreq: "monthly", priority: "0.3" },

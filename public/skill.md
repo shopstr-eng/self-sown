@@ -56,6 +56,13 @@ Call `search_products` with optional `keyword`, `category`, `location`,
 `minPrice`, `maxPrice`, `currency`, and `limit`. Then `get_product_details`
 with a `productId` for the full listing.
 
+### Quote seller fees
+Call `get_pricing` for current Self-sown plans, prices, the 0% platform fee,
+what each plan includes, and the last-updated date. Call `estimate_fees` with
+`monthlySales`, `orderCount` and `averageOrderValue` (optional
+`currentPlatform`) for a deterministic comparison against sourced competitor
+figures. Both tools are public and need no API key. Do not invent prices.
+
 ### Place an order
 Call `create_order` with `productId`, optional `quantity`, `buyerEmail`,
 `discountCode`, and `paymentMethod` (`stripe`, `lightning`, `cashu`, or `fiat`).
