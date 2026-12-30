@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vendor app map pin mock-up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f1e8;
+        --surface: #ffffff;
+        --text: #17231e;
+        --muted: #4f5c56;
+        --primary: #0d4b3e;
+        --sand: #eee6d6;
+        --yellow: #ffd23f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Poppins, sans-serif;
+        background: #ddd;
+        color: var(--text);
+      }
+      .phone {
+        width: 390px;
+        min-height: 844px;
+        margin: 0 auto;
+        background: var(--bg);
+        border: 2px solid #000;
+      }
+      header {
+        background: var(--primary);
+        color: #fff;
+        padding: 16px;
+        font-weight: 800;
+      }
+      main {
+        padding: 16px;
+        display: grid;
+        gap: 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 28px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .card,
+      .field,
+      button,
+      .map {
+        border: 2px solid #000;
+        background: var(--surface);
+      }
+      .card {
+        padding: 12px;
+        display: grid;
+        gap: 8px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      label {
+        font-weight: 600;
+        font-size: 14px;
+        display: grid;
+        gap: 6px;
+      }
+      input,
+      textarea {
+        border: 2px solid #000;
+        padding: 10px;
+        font: inherit;
+      }
+      button {
+        padding: 10px 12px;
+        font: inherit;
+        font-weight: 700;
+        background: var(--primary);
+        color: #fff;
+      }
+      button.secondary {
+        background: #fff;
+        color: #000;
+      }
+      .map {
+        height: 220px;
+        background: var(--sand);
+        position: relative;
+      }
+      .pin {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 28px;
+        height: 28px;
+        margin: -14px 0 0 -14px;
+        border-radius: 50%;
+        background: var(--yellow);
+        border: 2px solid #000;
+      }
+      .banner {
+        background: #fff3bf;
+        border-bottom: 2px solid #000;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone" id="edit">
+      <div class="banner">
+        MOCK-UP of the Vendor app Map pin screen. Not a live Expo build.
+      </div>
+      <header>Map pin</header>
+      <main>
+        <h1>Map pin</h1>
+        <h2>Pins that may be your farm</h2>
+        <div class="card">
+          <strong>Red Barn Eggs</strong>
+          <div class="muted">Sacramento, CA</div>
+          <div class="muted">Same name Same town</div>
+          <button type="button">Claim this pin</button>
+        </div>
+        <label
+          >Farm address or town
+          <input value="1200 River Road" />
+        </label>
+        <button class="secondary" type="button">Find on map</button>
+        <div class="map">
+          <div class="pin" title="Willow Creek Dairy pin"></div>
+        </div>
+        <h2>Off-farm locations</h2>
+        <div>
+          <strong>Sacramento Saturday Market</strong>
+          <div class="muted">1000 Front Street, Sacramento</div>
+        </div>
+        <button type="button">Save pin</button>
+      </main>
+    </div>
+    <div class="phone" id="claim" style="margin-top: 24px">
+      <div class="banner">
+        MOCK-UP of the Vendor app Claim pin screen. Not a live Expo build.
+      </div>
+      <header>Claim pin</header>
+      <main>
+        <h1>Claim pin</h1>
+        <div>Red Barn Eggs</div>
+        <h2>Verify this listing</h2>
+        <button type="button">Send a code</button>
+        <label>Code <input /></label>
+        <button class="secondary" type="button">Verify code</button>
+        <button class="secondary" type="button">Check website</button>
+        <label>Note <textarea rows="4"></textarea></label>
+        <button class="secondary" type="button">Send for review</button>
+      </main>
+    </div>
+  </body>
+</html>

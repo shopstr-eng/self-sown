@@ -14,6 +14,8 @@ No API key required:
 - `get_categories` — live category names
 - `list_companies` / `get_company_details` — producer stalls
 - `get_storefront` — a stall by `pubkey` or `slug`
+- `search_map` — farms near a place, with the same public pins as
+  https://self-sown.com/farms and a `/farms/{slug}` URL
 
 Then `get_product_details` or `catalog_lookup` with the product id.
 

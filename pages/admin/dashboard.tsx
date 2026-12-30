@@ -5,6 +5,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import ProtectedRoute from "@/components/utility-components/protected-route";
 import SellerMembershipsPanel from "@/components/admin/seller-memberships-panel";
+import FarmMapModeration from "@/components/admin/farm-map-moderation";
 
 type AdminDomain = {
   domain: string;
@@ -437,6 +438,7 @@ function AdminDomainsInner() {
         </div>
       )}
 
+      <FarmMapModeration />
       <SellerMembershipsPanel />
     </div>
   );

@@ -81,6 +81,10 @@ const ALLOWLIST: Record<string, string> = {
     "hardcoded marketing links to specific demo stalls, not per-seller share links",
   "components/home/marketplace.tsx":
     "internal navigation (router.push) from a marketplace card",
+  "components/farm-map/farm-detail.tsx":
+    "internal navigation from a farm map listing to the seller stall",
+  "utils/farm-map/claim-verification.ts":
+    "claim verification looks for an existing stall link on the farm website; it does not generate a share URL",
   "components/listing/product-listing-view.tsx":
     "internal navigation to the stall-scoped order-confirmation page",
   "components/settings/shop-profile-form.tsx":

@@ -70,6 +70,8 @@ describe("central table registration", () => {
     expect(centralSource).toMatch(/import \{\s*ensurePrivacySchema\b/);
     expect(centralSource).toContain('from "./regulations-schema"');
     expect(centralSource).toContain("ensureRegulationsSchema,");
+    expect(centralSource).toContain('from "./farm-map-schema"');
+    expect(centralSource).toContain("ensureFarmMapSchema");
     const initialization = centralSource.slice(
       centralSource.indexOf("async function initializeTables()")
     );
@@ -81,6 +83,7 @@ describe("central table registration", () => {
     ).toBeLessThan(initialization.indexOf("tablesInitialized = true"));
     expect(initialization).toContain("await ensurePrivacySchema(client)");
     expect(initialization).toContain("await ensureRegulationsSchema(client)");
+    expect(initialization).toContain("await ensureFarmMapSchema(client)");
     const centralTables = new Set([
       ...tablesCreatedIn(centralSource),
       ...tablesCreatedIn(
@@ -95,6 +98,12 @@ describe("central table registration", () => {
       ...tablesCreatedIn(
         fs.readFileSync(
           path.join(REPO_ROOT, "utils/db/regulations-schema.ts"),
+          "utf8"
+        )
+      ),
+      ...tablesCreatedIn(
+        fs.readFileSync(
+          path.join(REPO_ROOT, "utils/db/farm-map-schema.ts"),
           "utf8"
         )
       ),

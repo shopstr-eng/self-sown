@@ -11,6 +11,9 @@ describe("isSelfHostBlockedPage", () => {
     for (const p of [
       "/marketplace",
       "/marketplace/category/dairy",
+      "/farms",
+      "/farms/willow-creek-dairy",
+      "/map",
       "/pro",
       "/pro/checkout",
       "/communities",

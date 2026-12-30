@@ -15,7 +15,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-export const CLI_VERSION = "0.2.0";
+export const CLI_VERSION = "0.3.0";
 
 const DEFAULT_BASE_URL = "https://self-sown.com";
 const API_KEY_ENV = "SELF_SOWN_API_KEY";
@@ -40,6 +40,11 @@ Usage:
   selfsown checkout retry <session-id> [--input file|-]
   selfsown tools [name] [--public]    List tools or inspect live parameters
   selfsown call <name> [--input file|-] [--public]    Run an MCP tool
+  selfsown map search [--location place] [--lat n] [--lng n] [--dist 10|25|50|100]
+      [--q text] [--product dairy,eggs] [--raw-milk] [--regen] [--selfsown]
+      [--limit n] [--cursor value] [--json]
+  selfsown pricing [--json]
+  selfsown fees --monthly-sales n --orders n --aov n [--platform id] [--json]
   selfsown version
 
 Global flags:
@@ -51,7 +56,8 @@ Global flags:
 Catalog commands are public. Checkout commands need a key — onboard mints a
 free shopping key for any agent, no membership required. Calendar management requires a full seller key. Use tools and call for listings, storefront settings, orders and messages.
 Use --public to ignore credentials. Signatures and payment approvals still apply.
-Output is JSON on stdout; errors are JSON on stderr, exit 1 (2 for usage).`;
+Map, pricing and fees print a readable summary by default; pass --json for JSON.
+Other commands print JSON on stdout. Errors are JSON on stderr, exit 1 (2 for usage).`;
 
 export class CliError extends Error {
   readonly status?: number;
@@ -100,6 +106,10 @@ const BOOLEAN_FLAGS: ReadonlySet<string> = new Set([
   "raw",
   "help",
   "version",
+  "json",
+  "raw-milk",
+  "regen",
+  "selfsown",
 ]);
 
 export function parseArgs(argv: string[]): ParsedArgs {
@@ -399,6 +409,170 @@ async function runOnboard(
   return result;
 }
 
+function wantsJson(flags: Record<string, string | true>): boolean {
+  return hasFlag(flags, "json") || hasFlag(flags, "raw");
+}
+
+function formatMapResult(result: unknown): string {
+  const body = result as {
+    total?: number;
+    mapUrl?: string;
+    listings?: Array<{
+      name?: string;
+      city?: string | null;
+      region?: string | null;
+      distanceMiles?: number | null;
+      products?: string[];
+      farmUrl?: string;
+    }>;
+  };
+  const lines = [`${body.total ?? 0} farms`];
+  if (body.mapUrl) lines.push(body.mapUrl);
+  for (const listing of body.listings ?? []) {
+    const town = [listing.city, listing.region].filter(Boolean).join(", ");
+    const distance =
+      listing.distanceMiles === null || listing.distanceMiles === undefined
+        ? ""
+        : ` · ${listing.distanceMiles.toFixed(1)} mi`;
+    lines.push(
+      `${listing.name ?? "Farm"} — ${town || "location not listed"}${distance}`
+    );
+    const products = (listing.products ?? []).join(", ");
+    if (products) lines.push(`  ${products}`);
+    if (listing.farmUrl) lines.push(`  ${listing.farmUrl}`);
+  }
+  return lines.join("\n");
+}
+
+function formatPricing(result: unknown): string {
+  const body = result as {
+    lastUpdated?: string;
+    calculatorUrl?: string;
+    plans?: Array<{ name?: string; priceCents?: number; billing?: string }>;
+  };
+  const lines = [
+    `Self-sown pricing (checked ${body.lastUpdated ?? "unknown"})`,
+  ];
+  for (const plan of body.plans ?? []) {
+    const dollars =
+      typeof plan.priceCents === "number" ? plan.priceCents / 100 : 0;
+    lines.push(`  ${plan.name}: $${dollars} ${plan.billing ?? ""}`.trim());
+  }
+  if (body.calculatorUrl) lines.push(body.calculatorUrl);
+  return lines.join("\n");
+}
+
+function formatFees(result: unknown): string {
+  const body = result as {
+    calculatorUrl?: string;
+    selfSown?: Array<{
+      name?: string;
+      monthly?: { sellerTotalCents?: number | null };
+    }>;
+    currentPlatform?: {
+      name?: string;
+      monthly?: { sellerTotalCents?: number | null };
+    } | null;
+  };
+  const lines = ["Fee estimate"];
+  for (const plan of body.selfSown ?? []) {
+    const cents = plan.monthly?.sellerTotalCents;
+    const total =
+      typeof cents === "number" ? `$${(cents / 100).toFixed(2)}` : "unknown";
+    lines.push(`  ${plan.name}: ${total} seller total / month`);
+  }
+  if (body.currentPlatform?.name) {
+    const cents = body.currentPlatform.monthly?.sellerTotalCents;
+    const total =
+      typeof cents === "number" ? `$${(cents / 100).toFixed(2)}` : "unknown";
+    lines.push(`  Current ${body.currentPlatform.name}: ${total} / month`);
+  }
+  if (body.calculatorUrl) lines.push(body.calculatorUrl);
+  return lines.join("\n");
+}
+
+async function runMapSearch(
+  ctx: CommandContext,
+  flags: Record<string, string | true>
+): Promise<unknown> {
+  const params = new URLSearchParams();
+  const q = stringFlag(flags, "q") ?? stringFlag(flags, "query");
+  if (q) params.set("q", q);
+  const product = stringFlag(flags, "product");
+  if (product) params.set("product", product);
+  if (hasFlag(flags, "raw-milk")) params.set("raw", "1");
+  if (hasFlag(flags, "regen")) params.set("regen", "1");
+  if (hasFlag(flags, "selfsown")) params.set("selfsown", "1");
+  const limit = stringFlag(flags, "limit");
+  if (limit) params.set("limit", limit);
+  const cursor = stringFlag(flags, "cursor");
+  if (cursor) params.set("cursor", cursor);
+
+  let lat = stringFlag(flags, "lat");
+  let lng = stringFlag(flags, "lng");
+  const location = stringFlag(flags, "location");
+  if ((!lat || !lng) && location) {
+    const pair = location.split(",").map((part) => part.trim());
+    if (
+      pair.length === 2 &&
+      pair.every((part) => part !== "" && Number.isFinite(Number(part)))
+    ) {
+      lat = pair[0];
+      lng = pair[1];
+    } else {
+      const geocoded = (await apiRequest(ctx.fetchImpl, {
+        method: "GET",
+        url: `${ctx.baseUrl}/api/map/geocode?q=${encodeURIComponent(location)}`,
+      })) as { result?: { lat?: number; lng?: number } };
+      if (
+        typeof geocoded.result?.lat !== "number" ||
+        typeof geocoded.result?.lng !== "number"
+      ) {
+        throw new CliError("We couldn't find that place.");
+      }
+      lat = String(geocoded.result.lat);
+      lng = String(geocoded.result.lng);
+    }
+  }
+  if (lat && lng) {
+    params.set("near", `${lat},${lng}`);
+    params.set(
+      "dist",
+      stringFlag(flags, "dist") ?? stringFlag(flags, "radius") ?? "25"
+    );
+  } else if (stringFlag(flags, "dist") || stringFlag(flags, "radius")) {
+    throw new CliError("--dist needs --location or --lat and --lng", {
+      usage: true,
+    });
+  }
+
+  const query = params.toString();
+  const result = (await apiRequest(ctx.fetchImpl, {
+    method: "GET",
+    url: `${ctx.baseUrl}/api/map/listings${query ? `?${query}` : ""}`,
+  })) as {
+    listings?: Array<Record<string, unknown>>;
+    total?: number;
+    nextCursor?: string | null;
+  };
+  const listings = (result.listings ?? []).map((listing) => ({
+    ...listing,
+    farmUrl:
+      typeof listing.slug === "string"
+        ? `${ctx.baseUrl}/farms/${listing.slug}`
+        : undefined,
+  }));
+  const mapParams = new URLSearchParams(params);
+  mapParams.delete("limit");
+  mapParams.delete("cursor");
+  const mapQuery = mapParams.toString();
+  return {
+    ...result,
+    listings,
+    mapUrl: `${ctx.baseUrl}/farms${mapQuery ? `?${mapQuery}` : ""}`,
+  };
+}
+
 async function runSearch(
   ctx: CommandContext,
   positionals: string[],
@@ -623,6 +797,15 @@ async function runTool(
       usage: true,
     });
   const args = readInput(flags);
+  return invokeMcpTool(ctx, name, args, cmd === "tools");
+}
+
+async function invokeMcpTool(
+  ctx: CommandContext,
+  name: string | undefined,
+  args: Record<string, unknown>,
+  describeOnly = false
+) {
   const headers: Record<string, string> = {
     Accept: "application/json, text/event-stream",
     "Content-Type": "application/json",
@@ -693,7 +876,7 @@ async function runTool(
         "Unknown or unavailable tool for this credential. Run selfsown tools.",
         { code: "TOOL_UNAVAILABLE" }
       );
-    if (cmd === "tools") return tool;
+    if (describeOnly) return tool;
     for (const k of Object.keys(args))
       if (!Object.hasOwn(tool.inputSchema?.properties ?? {}, k))
         throw new CliError("Unknown parameter. Check selfsown tools " + name, {
@@ -764,7 +947,10 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
       command !== "search" &&
       command !== "product" &&
       command !== "calendar" &&
-      command !== "checkout"
+      command !== "checkout" &&
+      command !== "map" &&
+      command !== "pricing" &&
+      command !== "fees"
     ) {
       throw new CliError(`unknown command "${command}"`, { usage: true });
     }
@@ -851,12 +1037,65 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
       case "product":
         result = await runProduct(ctx, positionals, flags);
         break;
+      case "map": {
+        if (positionals[1] && positionals[1] !== "search") {
+          throw new CliError("map requires search: selfsown map search", {
+            usage: true,
+          });
+        }
+        result = await runMapSearch(ctx, flags);
+        break;
+      }
+      case "pricing":
+        result = await invokeMcpTool(
+          { ...ctx, apiKey: undefined },
+          "get_pricing",
+          {}
+        );
+        break;
+      case "fees": {
+        const monthlySales = stringFlag(flags, "monthly-sales");
+        const orderCount = stringFlag(flags, "orders");
+        const averageOrderValue = stringFlag(flags, "aov");
+        if (!monthlySales || !orderCount || !averageOrderValue) {
+          throw new CliError(
+            "fees requires --monthly-sales, --orders and --aov",
+            { usage: true }
+          );
+        }
+        result = await invokeMcpTool(
+          { ...ctx, apiKey: undefined },
+          "estimate_fees",
+          {
+            monthlySales: Number(monthlySales),
+            orderCount: Number(orderCount),
+            averageOrderValue: Number(averageOrderValue),
+            ...(stringFlag(flags, "platform")
+              ? { currentPlatform: stringFlag(flags, "platform") }
+              : {}),
+          }
+        );
+        break;
+      }
       default:
         result = await runCheckout(ctx, positionals, flags);
         break;
     }
 
-    out(JSON.stringify(result, null, hasFlag(flags, "raw") ? 0 : 2));
+    if (
+      (command === "map" || command === "pricing" || command === "fees") &&
+      !wantsJson(flags)
+    ) {
+      out(
+        command === "map"
+          ? formatMapResult(result)
+          : command === "pricing"
+            ? formatPricing(result)
+            : formatFees(result)
+      );
+    } else {
+      out(JSON.stringify(result, null, hasFlag(flags, "raw") ? 0 : 2));
+    }
     return 0;
   } catch (error) {
     if (error instanceof CliError) {

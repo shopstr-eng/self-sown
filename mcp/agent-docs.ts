@@ -6,7 +6,8 @@ import { z } from "zod";
 export const SERVER_INSTRUCTIONS = [
   "Self-sown MCP (https://self-sown.com). After initialize, call resources/list and prompts/list before guessing workflows.",
   "Docs resources (same files as the website): selfsown://docs/skill.md, selfsown://docs/getting-started, selfsown://docs/buyer-find-and-order, selfsown://docs/seller-open-stall, selfsown://docs/developer-auth. Catalog: selfsown://catalog/products.",
-  "Prompts: getting_started, find_and_order, open_stall, developer_auth, report_issue.",
+  "Prompts: getting_started, find_and_order, find_producers_near_me, open_stall, compare_platform_fees, developer_auth, report_issue.",
+  "Public map search: search_map. Public fees: get_pricing and estimate_fees.",
   "Public reads need no key. Buying needs a shopping API key. Stall writes need a seller full_access key.",
   "If a tool fails or a capability is missing, call report_issue (bug, feature_request, or gave_up). Clients should ask the user to approve that write before sending.",
 ].join(" ");
@@ -139,6 +140,82 @@ export function registerAgentDocs(server: McpServer) {
         ? `\n\nSearch for: ${query}\nStart with search_products or catalog_search.`
         : "";
       return promptResult(`${guide}${extra}`);
+    }
+  );
+
+  server.registerPrompt(
+    "find_producers_near_me",
+    {
+      description: "Find farms near a place using the public farm map search.",
+      argsSchema: {
+        location: z
+          .string()
+          .max(200)
+          .optional()
+          .describe("Place name or lat,lng"),
+        product: z
+          .string()
+          .max(100)
+          .optional()
+          .describe("Farm map product, for example dairy or eggs"),
+      },
+    },
+    async ({ location, product }) => {
+      const place = location?.trim() || "Sacramento";
+      const item = product?.trim();
+      return promptResult(
+        [
+          "Find farms on the Self-sown farm map (https://self-sown.com/farms).",
+          "Call the public tool search_map. No API key is required.",
+          `Example arguments: ${JSON.stringify({
+            location: place,
+            ...(item ? { product: item } : {}),
+            dist: 25,
+            limit: 20,
+          })}`,
+          "Each result is a public map pin with name, city, region, products, distanceMiles, and farmUrl.",
+          "Open farmUrl (/farms/{slug}). Do not ask for a more precise location than the public map shows.",
+        ].join("\n")
+      );
+    }
+  );
+
+  server.registerPrompt(
+    "compare_platform_fees",
+    {
+      description:
+        "Compare Self-sown seller fees with sourced competitor figures.",
+      argsSchema: {
+        monthlySales: z.number().positive().optional(),
+        orderCount: z.number().positive().optional(),
+        averageOrderValue: z.number().positive().optional(),
+        currentPlatform: z.string().max(50).optional(),
+      },
+    },
+    async ({
+      monthlySales,
+      orderCount,
+      averageOrderValue,
+      currentPlatform,
+    }) => {
+      const inputs = {
+        monthlySales: monthlySales ?? 2000,
+        orderCount: orderCount ?? 40,
+        averageOrderValue: averageOrderValue ?? 50,
+        ...(currentPlatform
+          ? { currentPlatform }
+          : { currentPlatform: "barn2door" }),
+      };
+      return promptResult(
+        [
+          "Compare farm-store fees with Self-sown's sourced calculator.",
+          "Call get_pricing for current Self-sown plan prices. Do not invent fees.",
+          `Then call estimate_fees with ${JSON.stringify(inputs)}.`,
+          "Monthly sales must equal orders times average order value.",
+          "The result includes calculatorUrl with the same inputs prefilled on https://self-sown.com/tools/farm-fee-calculator.",
+          "Platform fees and card processor fees are listed separately.",
+        ].join("\n")
+      );
     }
   );
 

@@ -262,7 +262,7 @@ describe("ShopProfileForm", () => {
     await user.click(screen.getByRole("button", { name: /Save Stall/i }));
 
     await waitFor(() => {
-      expect(mockRouterPush).toHaveBeenCalledWith("/onboarding/first-product");
+      expect(mockRouterPush).toHaveBeenCalledWith("/onboarding/farm-map");
     });
   });
 

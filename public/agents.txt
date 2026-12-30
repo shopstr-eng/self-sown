@@ -54,6 +54,8 @@ UCP-Checkout-Sessions: https://self-sown.com/api/ucp/checkout/sessions
 # session lifecycle; `onboard` mints a free shopping API key.
 #   npx @self-sown/cli onboard --name <agent> --save
 #   npx @self-sown/cli search "raw milk"
+#   npx @self-sown/cli map search --location Sacramento --product dairy --dist 25
+#   npx @self-sown/cli fees --monthly-sales 2000 --orders 40 --aov 50 --json
 #   npx @self-sown/cli checkout create --product <id> --quantity 1
 # Source: https://github.com/shopstr-eng/self-sown/tree/main/packages/cli
 

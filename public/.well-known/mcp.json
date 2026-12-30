@@ -1,8 +1,8 @@
 {
   "$schema": "https://modelcontextprotocol.io/schema/mcp.json",
   "name": "Self-sown",
-  "description": "Model Context Protocol server for Self-sown — a permissionless, Bitcoin-native marketplace for local food and decentralized food systems built on Nostr. Browse and buy products, manage shops and listings, send messages, and operate a Cashu wallet.",
-  "version": "2.0.0",
+  "description": "Model Context Protocol server for Self-sown — a permissionless, Bitcoin-native marketplace for local food and decentralized food systems built on Nostr. Browse and buy products, search the farm map, compare sourced seller fees, manage shops and listings, send messages, and operate a Cashu wallet.",
+  "version": "2.2.0",
   "vendor": "Self-sown",
   "homepage": "https://self-sown.com",
   "documentation": "https://self-sown.com/skill.md",

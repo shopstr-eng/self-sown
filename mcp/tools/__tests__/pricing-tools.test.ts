@@ -56,6 +56,7 @@ describe("public pricing MCP tools", () => {
       "herd-annual",
       "wrangler",
     ]);
+    expect(pricingBody.calculatorUrl).toContain("/tools/farm-fee-calculator");
 
     const estimate = await client.callTool({
       name: "estimate_fees",
@@ -71,6 +72,8 @@ describe("public pricing MCP tools", () => {
     );
     expect(body.selfSown[0].monthly.platformCents).toBe(0);
     expect(body.currentPlatform.id).toBe("barn2door");
+    expect(body.calculatorUrl).toContain("monthlySales=2000");
+    expect(body.calculatorUrl).toContain("currentPlatform=barn2door");
     expect(body.competitors[0].sources[0].href).toMatch(/^https:\/\//);
     expect(body.competitors[0].checked).toBe("2026-12-21");
     expect(

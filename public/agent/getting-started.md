@@ -21,6 +21,10 @@ the MCP resource `selfsown://docs/getting-started`.
 Public read tools work without an API key. Buying needs a free `shopping`
 key. Stall management needs a `seller` key.
 
+Public map and fee tools: `search_map`, `get_pricing`, `estimate_fees`.
+Prompts `find_producers_near_me` and `compare_platform_fees` include worked
+examples.
+
 ## If you get stuck
 
 Call `report_issue` with what you tried, what happened, and (when you have

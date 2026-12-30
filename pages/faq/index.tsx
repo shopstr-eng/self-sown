@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
+import Link from "next/link";
 import { safeJsonLdString } from "@/utils/safe-json-ld";
 import { SITE_URL } from "@/utils/site-url";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
@@ -254,6 +255,14 @@ export default function Faq() {
             </h1>
             <p className="mt-4 text-center text-lg text-zinc-600">
               Answers to common questions about using Self-sown
+            </p>
+            <p className="mt-4 text-center">
+              <Link
+                href="/vendor-guide"
+                className="text-primary-green font-bold underline"
+              >
+                Vendor Guide
+              </Link>
             </p>
           </div>
 
