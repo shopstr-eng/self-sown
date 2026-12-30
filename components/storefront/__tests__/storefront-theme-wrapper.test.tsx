@@ -151,6 +151,54 @@ describe("StorefrontThemeWrapper platform-chrome preservation", () => {
     expect(document.body.style.getPropertyValue("--sf-text")).toBe("#000000");
   });
 
+  it("paints seeded listing chrome before shop data arrives", async () => {
+    (usePublicMembershipStatus as jest.Mock).mockReturnValue({ isPro: true });
+    render(
+      <SignerContext.Provider value={{ isLoggedIn: false, pubkey: undefined }}>
+        <ShopMapContext.Provider
+          value={{
+            shopData: new Map(),
+            isLoading: true,
+            updateShopData: jest.fn(),
+          }}
+        >
+          <ProfileMapContext.Provider
+            value={{
+              profileData: new Map(),
+              isLoading: true,
+              updateProfileData: jest.fn(),
+            }}
+          >
+            <StorefrontThemeWrapper
+              sellerPubkey={SELLER}
+              renderChrome={true}
+              initialChrome={{
+                shopName: "Seeded Stall",
+                pictureUrl: "",
+                storefront: {
+                  shopSlug: "seeded-stall",
+                  colorScheme: {
+                    primary: "#FFD23F",
+                    secondary: "#1B2A4A",
+                    accent: "#3B82F6",
+                    background: "#FFFFFF",
+                    text: "#000000",
+                  },
+                },
+              }}
+            >
+              <div data-testid="page-content">product page</div>
+            </StorefrontThemeWrapper>
+          </ProfileMapContext.Provider>
+        </ShopMapContext.Provider>
+      </SignerContext.Provider>
+    );
+    expect(screen.getByText("Seeded Stall")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.body.classList.contains("sf-active")).toBe(true);
+    });
+  });
+
   it("removes sf-active again on unmount", async () => {
     const { unmount } = renderWrapper({
       isPro: true,

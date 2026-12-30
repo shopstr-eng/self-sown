@@ -13,8 +13,10 @@ import type { NostrEvent } from "@/utils/types/types";
 
 export default function SellerFollowButton({
   sellerPubkey,
+  tone = "primary",
 }: {
   sellerPubkey: string;
+  tone?: "primary" | "secondary";
 }) {
   const { nostr } = useContext(NostrContext);
   const { signer, pubkey: userPubkey, isLoggedIn } = useContext(SignerContext);
@@ -69,7 +71,7 @@ export default function SellerFollowButton({
         isLoading={isSaving}
         aria-label={isFollowing ? "Unfollow seller" : "Follow seller"}
         className={
-          isFollowing
+          isFollowing || tone === "secondary"
             ? "shadow-neo border-2 border-black bg-white font-bold text-black"
             : "bg-primary-yellow shadow-neo border-2 border-black font-bold text-black"
         }

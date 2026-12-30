@@ -38,6 +38,7 @@ import {
   PRIMARYBUTTONCLASSNAMES,
   WHITEBUTTONCLASSNAMES,
 } from "@/utils/STATIC-VARIABLES";
+import { BOTTOM_INSET_EVENT, readBottomInsetPx } from "@/utils/bottom-inset";
 
 export type BubbleSide = "left" | "right";
 
@@ -55,15 +56,24 @@ const PANEL_HEIGHT_RATIO = 0.72;
 
 // --- Pure helpers (unit-tested) --------------------------------------------
 
-export function clampBubbleTop(top: number, viewportHeight: number): number {
+export function clampBubbleTop(
+  top: number,
+  viewportHeight: number,
+  bottomInset = 0
+): number {
   if (!Number.isFinite(top)) return EDGE_GAP;
-  const max = Math.max(EDGE_GAP, viewportHeight - BUBBLE_SIZE - EDGE_GAP);
+  const inset = Number.isFinite(bottomInset) ? Math.max(0, bottomInset) : 0;
+  const max = Math.max(
+    EDGE_GAP,
+    viewportHeight - BUBBLE_SIZE - EDGE_GAP - inset
+  );
   return Math.min(Math.max(top, EDGE_GAP), max);
 }
 
 export function readStoredBubblePosition(
   storage: Pick<Storage, "getItem">,
-  viewportHeight: number
+  viewportHeight: number,
+  bottomInset = 0
 ): BubblePosition | null {
   try {
     const raw = storage.getItem(BUBBLE_POSITION_STORAGE_KEY);
@@ -73,7 +83,7 @@ export function readStoredBubblePosition(
     if (typeof parsed.top !== "number") return null;
     return {
       side: parsed.side,
-      top: clampBubbleTop(parsed.top, viewportHeight),
+      top: clampBubbleTop(parsed.top, viewportHeight, bottomInset),
     };
   } catch {
     return null;
@@ -84,9 +94,13 @@ export function serializeBubblePosition(position: BubblePosition): string {
   return JSON.stringify({ side: position.side, top: Math.round(position.top) });
 }
 
-function defaultBubbleTop(viewportHeight: number): number {
+function defaultBubbleTop(viewportHeight: number, bottomInset = 0): number {
   // Default above the marketplace page's own bottom-right action button.
-  return clampBubbleTop(viewportHeight - BUBBLE_SIZE - 120, viewportHeight);
+  return clampBubbleTop(
+    viewportHeight - BUBBLE_SIZE - 120 - bottomInset,
+    viewportHeight,
+    bottomInset
+  );
 }
 
 export type AssistantAudience = "seller" | "buyer" | null;
@@ -277,25 +291,35 @@ export default function FloatingAssistant({
 
   // Resolve initial position from storage once client-side.
   useEffect(() => {
+    const inset = readBottomInsetPx();
     const stored = readStoredBubblePosition(
       window.localStorage,
-      window.innerHeight
+      window.innerHeight,
+      inset
     );
     setPosition(
-      stored ?? { side: "right", top: defaultBubbleTop(window.innerHeight) }
+      stored ?? {
+        side: "right",
+        top: defaultBubbleTop(window.innerHeight, inset),
+      }
     );
     setMounted(true);
   }, []);
 
-  // Keep the bubble on screen when the viewport resizes.
+  // Keep the bubble on screen when the viewport resizes or a bottom bar
+  // (consent banner, listing buy bar) changes height.
   useEffect(() => {
     const onResize = () =>
       setPosition((prev) => ({
         ...prev,
-        top: clampBubbleTop(prev.top, window.innerHeight),
+        top: clampBubbleTop(prev.top, window.innerHeight, readBottomInsetPx()),
       }));
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    window.addEventListener(BOTTOM_INSET_EVENT, onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener(BOTTOM_INSET_EVENT, onResize);
+    };
   }, []);
 
   // Account switch: drop the previous account's cached setup state. The chat
@@ -350,7 +374,11 @@ export default function FloatingAssistant({
     if (drag.moved) {
       setPosition((prev) => ({
         ...prev,
-        top: clampBubbleTop(drag.startTop + deltaY, window.innerHeight),
+        top: clampBubbleTop(
+          drag.startTop + deltaY,
+          window.innerHeight,
+          readBottomInsetPx()
+        ),
       }));
     }
   };

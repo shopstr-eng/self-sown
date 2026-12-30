@@ -35,10 +35,16 @@ import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-do
 import { getMembershipView } from "@/utils/pro/membership";
 import { SITE_URL, customDomainHostFromHeader } from "@/utils/site-url";
 import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
+import {
+  loadListingStorefrontChrome,
+  type ListingStorefrontChrome,
+} from "@/utils/listing-storefront-chrome";
 
 type ListingPageProps = {
   ogMeta: OgMetaProps;
   initialProductEvent: NostrEvent | null;
+  ssrListingStorefrontChrome?: ListingStorefrontChrome | null;
+  ssrListingHidesPlatformNav?: boolean;
 };
 
 type ResolvedListingState = {
@@ -266,6 +272,9 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
         context.res.setHeader("X-Robots-Tag", "noindex, follow");
       }
       setPublicCatalogCacheHeaders(context.req, context.res);
+      const ssrListingStorefrontChrome = await loadListingStorefrontChrome(
+        event.pubkey
+      );
       return {
         props: {
           ogMeta: eventToProductOgMeta(
@@ -275,6 +284,8 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
             await listingSellerName(event.pubkey)
           ),
           initialProductEvent: event,
+          ssrListingStorefrontChrome,
+          ssrListingHidesPlatformNav: !!ssrListingStorefrontChrome,
         },
       };
     };
@@ -317,11 +328,16 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
     props: {
       ogMeta: { ...LISTING_FALLBACK, url: urlPath },
       initialProductEvent: null,
+      ssrListingStorefrontChrome: null,
+      ssrListingHidesPlatformNav: false,
     },
   };
 };
 
-const Listing = ({ initialProductEvent }: ListingPageProps) => {
+const Listing = ({
+  initialProductEvent,
+  ssrListingStorefrontChrome = null,
+}: ListingPageProps) => {
   const router = useRouter();
   const seededListing = useMemo(
     () => resolveListingStateFromEvent(initialProductEvent),
@@ -548,7 +564,11 @@ const Listing = ({ initialProductEvent }: ListingPageProps) => {
 
   if (sellerPubkey) {
     return (
-      <StorefrontThemeWrapper sellerPubkey={sellerPubkey} renderChrome={true}>
+      <StorefrontThemeWrapper
+        sellerPubkey={sellerPubkey}
+        renderChrome={true}
+        initialChrome={ssrListingStorefrontChrome}
+      >
         {view}
       </StorefrontThemeWrapper>
     );

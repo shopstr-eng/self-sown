@@ -41,6 +41,11 @@ describe("clampBubbleTop", () => {
     expect(clampBubbleTop(100, 60)).toBe(16);
   });
 
+  it("keeps the bubble above a bottom inset such as a buy bar", () => {
+    // 800 - 56 (bubble) - 16 (gap) - 80 (inset) = 648
+    expect(clampBubbleTop(9999, 800, 80)).toBe(648);
+  });
+
   it("replaces non-finite input with the gap", () => {
     expect(clampBubbleTop(Number.NaN, 800)).toBe(16);
     expect(clampBubbleTop(Number.POSITIVE_INFINITY, 800)).toBe(16);
