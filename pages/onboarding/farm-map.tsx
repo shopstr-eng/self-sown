@@ -32,8 +32,9 @@ export default function OnboardingFarmMapPage() {
     if (plan) params.set("plan", plan);
     if (migrate) params.set("migrate", migrate);
     const qs = params.toString();
-    const suffix = qs ? `?${qs}` : "";
-    void router.push(`/onboarding/first-product${suffix}`);
+    void router.push(
+      qs ? `/onboarding/first-product?${qs}` : "/onboarding/first-product"
+    );
   };
 
   return (

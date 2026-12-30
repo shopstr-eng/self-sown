@@ -208,6 +208,14 @@ export async function listPublicListings(
   return { listings, total, nextCursor };
 }
 
+export async function listPublicPins(
+  filters: FarmMapUrlFilters,
+  limit = 8000
+): Promise<FarmMapPin[]> {
+  const result = await listPublicListings(filters, limit, null);
+  return result.listings;
+}
+
 export async function getListingBySlug(
   slug: string
 ): Promise<FarmMapListingDetail | null> {

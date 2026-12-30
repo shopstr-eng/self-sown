@@ -81,6 +81,10 @@ const ALLOWLIST: Record<string, string> = {
     "hardcoded marketing links to specific demo stalls, not per-seller share links",
   "components/home/marketplace.tsx":
     "internal navigation (router.push) from a marketplace card",
+  "components/farm-map/farm-detail.tsx":
+    "internal navigation from a farm map listing to the seller stall",
+  "utils/farm-map/claim-verification.ts":
+    "claim verification looks for an existing stall link on the farm website; it does not generate a share URL",
   "components/listing/product-listing-view.tsx":
     "internal navigation to the stall-scoped order-confirmation page",
   "components/settings/shop-profile-form.tsx":
@@ -106,10 +110,6 @@ const ALLOWLIST: Record<string, string> = {
     "in-storefront relative navigation",
   "components/storefront/sections/section-related-products.tsx":
     "in-storefront relative navigation",
-  "components/farm-map/farm-detail.tsx":
-    "relative Visit stall link from a public farm listing; no absolute share URL is generated",
-  "utils/farm-map/claim-verification.ts":
-    "claim check looks for the platform /stall/<slug> path on the seller website; it does not generate a share link",
   // --- MCP tools (inline resolution against the MCP dbPool) -------------
   "mcp/tools/read-tools.ts":
     "resolves the verified custom domain inline before falling back to the /stall/<slug> path",

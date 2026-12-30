@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import Map, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
+import MapView, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl } from "maplibre-gl";
 import type { FarmMapListingDetail, FarmMapPin } from "@self-sown/domain";
 import { FarmPinMarker, OffFarmPinMarker } from "./pin-markers";
@@ -12,32 +12,30 @@ if (typeof window !== "undefined") {
 
 const DEFAULT_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
-function clusterPins(listings: FarmMapPin[]) {
-  const used = new Set<string>();
+function clusterPins(listings: FarmMapPin[], zoom: number) {
+  const cell = zoom < 5 ? 2 : zoom < 7 ? 0.6 : zoom < 10 ? 0.12 : 0.03;
+  const buckets = new Map<string, FarmMapPin[]>();
+  for (const listing of listings) {
+    const key = `${Math.round(listing.lat / cell)}:${Math.round(listing.lng / cell)}`;
+    const group = buckets.get(key) ?? [];
+    group.push(listing);
+    buckets.set(key, group);
+  }
   const items: Array<
     | { type: "pin"; listing: FarmMapPin }
     | { type: "cluster"; id: string; lat: number; lng: number; count: number }
   > = [];
-  for (const listing of listings) {
-    if (used.has(listing.id)) continue;
-    const group = listings.filter(
-      (other) =>
-        !used.has(other.id) &&
-        Math.abs(other.lat - listing.lat) < 0.012 &&
-        Math.abs(other.lng - listing.lng) < 0.012
-    );
+  for (const [key, group] of buckets) {
     if (group.length >= 3) {
-      for (const member of group) used.add(member.id);
       items.push({
         type: "cluster",
-        id: `cluster-${listing.id}`,
+        id: `cluster-${key}`,
         lat: group.reduce((sum, member) => sum + member.lat, 0) / group.length,
         lng: group.reduce((sum, member) => sum + member.lng, 0) / group.length,
         count: group.length,
       });
     } else {
-      used.add(listing.id);
-      items.push({ type: "pin", listing });
+      for (const listing of group) items.push({ type: "pin", listing });
     }
   }
   return items;
@@ -64,6 +62,7 @@ export default function FarmMapCanvas({
   const mapRef = useRef<MapRef>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [zoom, setZoom] = useState(listings.length ? 4 : 3);
   const center = useMemo(() => {
     if (selected) return { latitude: selected.lat, longitude: selected.lng };
     if (listings[0]) return { latitude: listings[0].lat, longitude: listings[0].lng };
@@ -85,12 +84,20 @@ export default function FarmMapCanvas({
         ]
       : listings.map((listing) => [listing.lng, listing.lat]);
     if (points.length === 0) return;
-    const lngs = points.map((point) => point[0]);
-    const lats = points.map((point) => point[1]);
+    let west = points[0]![0];
+    let east = points[0]![0];
+    let south = points[0]![1];
+    let north = points[0]![1];
+    for (const [lng, lat] of points) {
+      west = Math.min(west, lng);
+      east = Math.max(east, lng);
+      south = Math.min(south, lat);
+      north = Math.max(north, lat);
+    }
     mapRef.current.fitBounds(
       [
-        [Math.min(...lngs), Math.min(...lats)],
-        [Math.max(...lngs), Math.max(...lats)],
+        [west, south],
+        [east, north],
       ],
       { padding: 48, maxZoom: 11, duration: 0 }
     );
@@ -107,15 +114,16 @@ export default function FarmMapCanvas({
           Loading map
         </p>
       ) : null}
-      <Map
+      <MapView
         ref={mapRef}
-        initialViewState={{ ...center, zoom: listings.length ? 6 : 3 }}
+        initialViewState={{ ...center, zoom: listings.length ? 4 : 3 }}
         mapStyle={styleUrl || DEFAULT_STYLE}
         style={{ width: "100%", height: "100%" }}
         attributionControl={{ compact: true }}
         onLoad={() => setReady(true)}
         onError={() => setFailed(true)}
         onMoveEnd={(event) => {
+          setZoom(event.viewState.zoom);
           const bounds = event.target.getBounds();
           onMoveEnd?.({
             west: bounds.getWest(),
@@ -126,7 +134,7 @@ export default function FarmMapCanvas({
         }}
       >
         <NavigationControl position="top-right" />
-        {clusterPins(listings).map((item) =>
+        {clusterPins(listings, zoom).map((item) =>
           item.type === "cluster" ? (
             <Marker
               key={item.id}
@@ -168,7 +176,7 @@ export default function FarmMapCanvas({
             </Marker>
           ) : null
         )}
-      </Map>
+      </MapView>
       <p className="absolute bottom-1 left-2 text-[12px] text-black">
         © OpenStreetMap contributors
       </p>

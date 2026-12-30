@@ -8,6 +8,7 @@ import {
   type FarmMapKind,
   type FarmMapProduct,
 } from "@self-sown/domain";
+import { joinClassNames } from "@/utils/class-names";
 
 export default function RequestListingPage() {
   const [name, setName] = useState("");
@@ -51,9 +52,7 @@ export default function RequestListingPage() {
     });
     const body = await response.json();
     if (!response.ok) {
-      setError(
-        body.error || "The listing request could not be saved. Try again."
-      );
+      setError(body.error || "The listing request could not be saved. Try again.");
       return;
     }
     setMessage(
@@ -89,9 +88,7 @@ export default function RequestListingPage() {
                   <span className="mb-1 block text-sm font-semibold">Type</span>
                   <select
                     value={kind}
-                    onChange={(event) =>
-                      setKind(event.target.value as FarmMapKind)
-                    }
+                    onChange={(event) => setKind(event.target.value as FarmMapKind)}
                     className="w-full rounded-md border-2 border-black px-3 py-2"
                   >
                     {FARM_MAP_KINDS.map((item) => (
@@ -105,21 +102,19 @@ export default function RequestListingPage() {
               <section className="space-y-3">
                 <p className="text-sm font-semibold">Products and services</p>
                 <div className="flex flex-wrap gap-2">
-                  {FARM_MAP_PRODUCTS.map((product) => {
-                    const tone = products.includes(product)
-                      ? "bg-primary-yellow"
-                      : "bg-white";
-                    return (
-                      <button
-                        key={product}
-                        type="button"
-                        onClick={() => toggleProduct(product)}
-                        className={`rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold ${tone}`}
-                      >
-                        {FARM_MAP_PRODUCT_LABELS[product]}
-                      </button>
-                    );
-                  })}
+                  {FARM_MAP_PRODUCTS.map((product) => (
+                    <button
+                      key={product}
+                      type="button"
+                      onClick={() => toggleProduct(product)}
+                      className={joinClassNames(
+                        "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
+                        products.includes(product) ? "bg-primary-yellow" : "bg-white"
+                      )}
+                    >
+                      {FARM_MAP_PRODUCT_LABELS[product]}
+                    </button>
+                  ))}
                 </div>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -152,9 +147,7 @@ export default function RequestListingPage() {
               </section>
               <section className="space-y-3">
                 <label className="block">
-                  <span className="mb-1 block text-sm font-semibold">
-                    Email
-                  </span>
+                  <span className="mb-1 block text-sm font-semibold">Email</span>
                   <input
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
@@ -162,9 +155,7 @@ export default function RequestListingPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-sm font-semibold">
-                    Phone
-                  </span>
+                  <span className="mb-1 block text-sm font-semibold">Phone</span>
                   <input
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
@@ -172,9 +163,7 @@ export default function RequestListingPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-sm font-semibold">
-                    Website
-                  </span>
+                  <span className="mb-1 block text-sm font-semibold">Website</span>
                   <input
                     value={website}
                     onChange={(event) => setWebsite(event.target.value)}
@@ -202,9 +191,7 @@ export default function RequestListingPage() {
               >
                 Send listing request
               </button>
-              {error ? (
-                <p className="text-sm font-semibold text-red-700">{error}</p>
-              ) : null}
+              {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
             </>
           )}
         </div>

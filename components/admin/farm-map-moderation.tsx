@@ -193,9 +193,41 @@ export default function FarmMapModeration() {
           <div>
             <h3 className="font-bold">Import batches</h3>
             {queue.batches.map((item) => (
-              <p key={item.id}>
-                {item.source} {item.record_count} {item.status}
-              </p>
+              <div key={item.id} className="flex items-center justify-between gap-3 py-2">
+                <span>
+                  {item.source} {item.record_count} {item.status}
+                </span>
+                {item.status === "staged" ? (
+                  <span className="flex gap-2">
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() =>
+                        void decide(
+                          `/api/admin/farm-map/batches/${item.id}`,
+                          "admin-farm-map-batch-approve",
+                          "approve"
+                        )
+                      }
+                    >
+                      Approve import
+                    </button>
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() =>
+                        void decide(
+                          `/api/admin/farm-map/batches/${item.id}`,
+                          "admin-farm-map-batch-reject",
+                          "reject"
+                        )
+                      }
+                    >
+                      Reject import
+                    </button>
+                  </span>
+                ) : null}
+              </div>
             ))}
           </div>
         </div>

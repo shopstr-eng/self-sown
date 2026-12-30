@@ -4,6 +4,7 @@ import {
   type FarmMapProduct,
 } from "@self-sown/domain";
 import type { FarmMapUrlFilters } from "@/utils/farm-map/url-filters";
+import { joinClassNames } from "@/utils/class-names";
 
 export default function FarmFilters({
   filters,
@@ -18,11 +19,6 @@ export default function FarmFilters({
       : [...filters.product, product];
     onChange({ product: next });
   };
-  const chipTone = (active: boolean) =>
-    active ? "bg-primary-yellow text-black" : "bg-white text-black";
-  const rawTone = chipTone(filters.raw);
-  const regenTone = chipTone(filters.regen);
-  const selfTone = chipTone(filters.selfsown);
 
   return (
     <div className="space-y-3">
@@ -38,15 +34,15 @@ export default function FarmFilters({
       <div className="flex flex-wrap gap-2">
         {FARM_MAP_PRODUCTS.map((product) => {
           const active = filters.product.includes(product);
-          const tone = active
-            ? "bg-primary-yellow text-black"
-            : "bg-white text-black";
           return (
             <button
               key={product}
               type="button"
               onClick={() => toggleProduct(product)}
-              className={`rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold ${tone}`}
+              className={joinClassNames(
+                "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
+                active ? "bg-primary-yellow text-black" : "bg-white text-black"
+              )}
             >
               {FARM_MAP_PRODUCT_LABELS[product]}
             </button>
@@ -55,21 +51,30 @@ export default function FarmFilters({
         <button
           type="button"
           onClick={() => onChange({ raw: !filters.raw })}
-          className={`rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold ${rawTone}`}
+          className={joinClassNames(
+            "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
+            filters.raw ? "bg-primary-yellow text-black" : "bg-white text-black"
+          )}
         >
           Raw milk
         </button>
         <button
           type="button"
           onClick={() => onChange({ regen: !filters.regen })}
-          className={`rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold ${regenTone}`}
+          className={joinClassNames(
+            "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
+            filters.regen ? "bg-primary-yellow text-black" : "bg-white text-black"
+          )}
         >
           Regenerative
         </button>
         <button
           type="button"
           onClick={() => onChange({ selfsown: !filters.selfsown })}
-          className={`rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold ${selfTone}`}
+          className={joinClassNames(
+            "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
+            filters.selfsown ? "bg-primary-yellow text-black" : "bg-white text-black"
+          )}
         >
           Self-sown sellers
         </button>

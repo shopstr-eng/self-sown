@@ -9,6 +9,7 @@ export default function FarmList({
   onSelect,
   onClear,
   onWiden,
+  onShowMore,
 }: {
   listings: FarmMapPin[];
   loading: boolean;
@@ -16,6 +17,7 @@ export default function FarmList({
   onSelect: (slug: string) => void;
   onClear: () => void;
   onWiden?: () => void;
+  onShowMore?: () => void;
 }) {
   if (loading) return <FarmMapSkeleton />;
   if (listings.length === 0) {
@@ -31,6 +33,15 @@ export default function FarmList({
           onSelect={onSelect}
         />
       ))}
+      {onShowMore ? (
+        <button
+          type="button"
+          onClick={onShowMore}
+          className="w-full px-4 py-3 text-sm font-semibold text-black"
+        >
+          Show more
+        </button>
+      ) : null}
     </div>
   );
 }
