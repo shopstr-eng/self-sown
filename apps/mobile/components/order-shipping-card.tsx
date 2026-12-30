@@ -108,7 +108,7 @@ export function OrderShippingCard(props: OrderShippingCardProps) {
                 </Text>
                 <Text style={styles.detailValue}>
                   {rate.currency} {rate.rate.toFixed(2)}
-                  {rate.deliveryDays ? ` · ${rate.deliveryDays} days` : ""}
+                  {rate.deliveryDays ? `, ${rate.deliveryDays} days` : ""}
                 </Text>
               </Pressable>
             );

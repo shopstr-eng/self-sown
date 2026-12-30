@@ -61,7 +61,7 @@ const SettingsPage = () => {
     },
     {
       id: "calendar",
-      title: "Events & bookings",
+      title: "Events & Bookings",
       description: "Manage stall events, availability and reservations",
       icon: CalendarDaysIcon,
       iconBg: "bg-slate-600",

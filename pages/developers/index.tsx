@@ -140,7 +140,7 @@ export default function Developers() {
           content="Build on Self-sown: MCP server, CLI, and UCP REST catalog and checkout for AI agents, with OpenAPI docs, error model, rate limits, and deprecation policy."
         />
       </Head>
-      <div className="bg-grid-pattern flex min-h-screen flex-col bg-white py-8 md:pb-20">
+      <div className="flex min-h-screen flex-col bg-white py-8 md:pb-20">
         <div className="container mx-auto max-w-4xl px-4">
           <div className="mb-12">
             <button

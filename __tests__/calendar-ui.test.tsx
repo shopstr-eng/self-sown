@@ -36,12 +36,12 @@ test("server-rendered event and a guest booking with private management", async 
   const ui = <Visitor seller={seller} initial={data} call={call} />;
   expect(renderToString(ui)).toContain("Berry picking");
   render(ui);
-  fireEvent.click(screen.getByText(/Book ·/));
+  fireEvent.click(screen.getByText(/Book,/));
   fireEvent.change(screen.getByLabelText("Name *"), {
     target: { value: "Guest" },
   });
   fireEvent.click(screen.getByText("Confirm booking"));
-  await screen.findByText(/Confirmed ·/);
+  await screen.findByText(/Confirmed/);
   expect(call).toHaveBeenCalledWith(
     "book",
     expect.objectContaining({
@@ -131,7 +131,7 @@ test("visitor confirms cancellation and explicitly opts into a public RSVP witho
     );
     await click("Cancel reservation");
     await click("Cancel reservation");
-    await screen.findByText(/Cancelled ·/);
+    await screen.findByText(/Cancelled/);
     await click("Public RSVP");
     expect(call).not.toHaveBeenCalledWith("rsvp", expect.anything());
     await click("Publish attendance");

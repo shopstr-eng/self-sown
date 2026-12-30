@@ -23,7 +23,7 @@ export default function CalendarDom({
   const [guest, view] = useState(false),
     [target, select] = useState(seller);
   return (
-    <div style={{ fontFamily: "system-ui", color: "#142519" }}>
+    <div style={{ fontFamily: "Poppins, sans-serif", color: "#142519" }}>
       <CalendarStyle />
       <div className="ss-cal">
         <button onClick={() => view(!guest)}>

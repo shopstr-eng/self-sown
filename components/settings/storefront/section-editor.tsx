@@ -196,8 +196,8 @@ export default function SectionEditor({
         isFlashing ? "border-blue-500 ring-2 ring-blue-500" : "border-gray-200"
       )}
     >
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
           {dragHandleProps && (
             <button
               type="button"
@@ -230,15 +230,17 @@ export default function SectionEditor({
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-2 text-sm font-bold text-black"
+            className="flex min-w-0 items-center gap-2 text-sm font-bold text-black"
           >
             <span className="text-xs">{isExpanded ? "▾" : "▸"}</span>
-            {SECTION_LABELS[section.type] || section.type}
-            {(section.marqueeText || section.heading) && (
-              <span className="font-normal text-gray-400">
-                : {section.marqueeText || section.heading}
-              </span>
-            )}
+            <span className="truncate">
+              {SECTION_LABELS[section.type] || section.type}
+              {(section.marqueeText || section.heading) && (
+                <span className="font-normal text-gray-400">
+                  : {section.marqueeText || section.heading}
+                </span>
+              )}
+            </span>
           </button>
         </div>
         <div className="flex items-center gap-2">
@@ -446,13 +448,13 @@ export default function SectionEditor({
               <div>
                 <label className="mb-1 block text-xs text-gray-500">
                   Overlay Opacity:{" "}
-                  {Math.round((section.overlayOpacity ?? 0.6) * 100)}%
+                  {Math.round((section.overlayOpacity ?? 0.35) * 100)}%
                 </label>
                 <input
                   type="range"
                   min="0"
                   max="100"
-                  value={Math.round((section.overlayOpacity ?? 0.6) * 100)}
+                  value={Math.round((section.overlayOpacity ?? 0.35) * 100)}
                   onChange={(e) =>
                     update({ overlayOpacity: parseInt(e.target.value) / 100 })
                   }
@@ -1376,7 +1378,7 @@ export default function SectionEditor({
                 href="/settings/blog"
                 className="text-primary-green inline-block text-sm font-bold underline underline-offset-2 hover:opacity-80"
               >
-                Manage your blog posts →
+                Manage your blog posts
               </Link>
               <Select
                 label="Blog Layout"

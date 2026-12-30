@@ -58,7 +58,7 @@ const AddressesSettingsPage = () => {
 
           <div className="mb-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-              <h1 className="text-3xl font-bold">Saved addresses</h1>
+              <h1 className="text-3xl font-bold">Saved Addresses</h1>
               <Button
                 className={BLACKBUTTONCLASSNAMES}
                 onClick={() => handleAddAddress()}

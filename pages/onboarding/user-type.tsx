@@ -1,8 +1,4 @@
-import {
-  ArrowRightIcon,
-  ShoppingBagIcon,
-  UserIcon,
-} from "@heroicons/react/24/outline";
+import { ShoppingBagIcon, UserIcon } from "@heroicons/react/24/outline";
 import {
   useSellerSource,
   finishRole,
@@ -164,13 +160,7 @@ const UserTypeSelection = () => {
                 onClick={handleNext}
                 isDisabled={!selectedType}
               >
-                Next{" "}
-                <span aria-hidden="true" className="ml-1 text-lg leading-none">
-                  <ArrowRightIcon
-                    aria-hidden="true"
-                    className="inline h-[1em] w-[1em] align-[-0.125em]"
-                  />
-                </span>
+                Next
               </Button>
             </div>
           </CardBody>

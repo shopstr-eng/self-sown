@@ -10,14 +10,14 @@ export function sproutGreeting(
   name?: string | null
 ): string {
   const who = name?.trim();
-  const hello = who ? `Hi ${who}, I'm Sprout.` : "Hi, I'm Sprout.";
+  const hello = who ? `Sprout here, ${who}.` : "Sprout here.";
   if (audience === "seller") {
-    return `${hello} I help you run your stall. Ask about orders, listings or stock, or tell me what to change.`;
+    return `${hello} Ask about orders, listings or stock, or tell me what to change.`;
   }
   if (audience === "shop") {
-    return `${hello} I know my way around this shop. What are you looking for?`;
+    return `${hello} Ask what this shop sells.`;
   }
-  return `${hello} I help people find local food and artisan goods on Self-sown. What are you hungry for?`;
+  return `${hello} Ask about local food and artisan goods on Self-sown.`;
 }
 
 const SELLER_LOADING_LINES = [

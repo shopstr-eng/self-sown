@@ -45,10 +45,12 @@ export function OrderReturnLabelCard(props: Props) {
       {returns.labels.map((label) => (
         <View key={label.shipmentId} style={styles.group}>
           <Text style={styles.title}>
-            Return label · {label.carrier} {label.service}
+            Return label {label.carrier} {label.service}
           </Text>
           <Text selectable style={styles.text}>
-            {label.currency} {(label.rateUsd ?? label.rate ?? 0).toFixed(2)} ·{" "}
+            {label.currency} {(label.rateUsd ?? label.rate ?? 0).toFixed(2)}
+          </Text>
+          <Text selectable style={styles.text}>
             {label.trackingCode || "Tracking pending"}
           </Text>
           <ActionButton
@@ -70,7 +72,7 @@ export function OrderReturnLabelCard(props: Props) {
         <>
           {props.from ? (
             <View style={styles.group}>
-              <Text style={styles.title}>Return from · Buyer</Text>
+              <Text style={styles.title}>Return from buyer</Text>
               <Text selectable style={styles.text}>
                 {[
                   props.from.name,
@@ -88,7 +90,7 @@ export function OrderReturnLabelCard(props: Props) {
           ) : null}
           {defaults ? (
             <View style={styles.group}>
-              <Text style={styles.title}>Return to · Your saved address</Text>
+              <Text style={styles.title}>Return to your saved address</Text>
               <Text selectable style={styles.text}>
                 {[
                   defaults.fromName,
@@ -110,7 +112,7 @@ export function OrderReturnLabelCard(props: Props) {
               {props.parcel.lengthIn &&
               props.parcel.widthIn &&
               props.parcel.heightIn
-                ? ` · ${props.parcel.lengthIn} × ${props.parcel.widthIn} × ${props.parcel.heightIn} in`
+                ? `, ${props.parcel.lengthIn} × ${props.parcel.widthIn} × ${props.parcel.heightIn} in`
                 : ""}
             </Text>
           ) : null}

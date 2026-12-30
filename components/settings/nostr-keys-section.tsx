@@ -139,12 +139,16 @@ const NostrKeysSection = () => {
       });
       const data = await res.json();
       if (!res.ok) {
-        setRecoverySetupError(data.error || "Failed to send verification.");
+        setRecoverySetupError(
+          data.error || "The verification email could not be sent."
+        );
         return;
       }
       setVerificationSent(true);
     } catch {
-      setRecoverySetupError("Something went wrong.");
+      setRecoverySetupError(
+        "The verification email could not be sent. Check your connection and try again."
+      );
     } finally {
       setVerificationLoading(false);
     }
@@ -211,13 +215,15 @@ const NostrKeysSection = () => {
       const result = await submitSetupRecovery();
       if (!result.ok) {
         setRecoverySetupError(
-          result.error || "Failed to regenerate recovery key."
+          result.error || "The recovery key could not be regenerated."
         );
         return;
       }
       completeRecoverySetup(result.recoveryKey!);
     } catch {
-      setRecoverySetupError("Something went wrong.");
+      setRecoverySetupError(
+        "The recovery key could not be regenerated. Check your connection and try again."
+      );
     } finally {
       setRecoverySetupLoading(false);
     }
@@ -233,13 +239,17 @@ const NostrKeysSection = () => {
     try {
       const result = await submitSetupRecovery();
       if (!result.ok) {
-        setRecoverySetupError(result.error || "Failed to set up recovery.");
+        setRecoverySetupError(
+          result.error || "Account recovery could not be set up."
+        );
         return;
       }
       setHasRecoverySetup(true);
       completeRecoverySetup(result.recoveryKey!);
     } catch {
-      setRecoverySetupError("Something went wrong.");
+      setRecoverySetupError(
+        "Account recovery could not be set up. Check your connection and try again."
+      );
     } finally {
       setRecoverySetupLoading(false);
     }
@@ -266,12 +276,13 @@ const NostrKeysSection = () => {
       </div>
 
       {/* NPub Display */}
+      <p className="mb-1 text-xs font-bold text-gray-500">Public key (npub)</p>
       <div className="mb-4 flex items-center justify-between gap-2 overflow-hidden rounded-md border-3 border-black bg-white p-3">
         <p className="min-w-0 flex-1 font-mono text-sm font-medium break-all text-black">
           {userNPub!}
         </p>
         <Tooltip
-          content={isNPubCopied ? "Copied!" : "Copy npub"}
+          content={isNPubCopied ? "Copied!" : "Copy public key"}
           classNames={{
             content: "text-black bg-white border border-black rounded-md",
           }}
@@ -279,7 +290,7 @@ const NostrKeysSection = () => {
         >
           <Button
             isIconOnly
-            aria-label={isNPubCopied ? "npub copied" : "Copy npub"}
+            aria-label={isNPubCopied ? "Public key copied" : "Copy public key"}
             variant="light"
             className="h-6 w-6 min-w-0 shrink-0 p-0 text-black"
             onClick={() => void handleCopyNPub()}
@@ -301,76 +312,87 @@ const NostrKeysSection = () => {
 
       {/* NSec Display */}
       {(userNSec || signer instanceof NostrNSecSigner) && (
-        <div className="mb-4 flex items-center justify-between gap-2 overflow-hidden rounded-md border-3 border-black bg-white p-3">
-          <p className="min-w-0 flex-1 font-mono text-sm font-medium break-all text-black">
-            {isNSecVisible
-              ? userNSec
-              : "•••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••"}
+        <>
+          <p className="mb-1 text-xs font-bold text-gray-500">
+            Secret key (nsec)
           </p>
-          <div className="flex shrink-0 gap-2">
-            <Tooltip
-              content={isNSecVisible ? "Hide nsec" : "Show nsec"}
-              classNames={{
-                content: "text-black bg-white border border-black rounded-md",
-              }}
-              closeDelay={100}
-            >
-              <Button
-                isIconOnly
-                aria-label={isNSecVisible ? "Hide nsec" : "Show nsec"}
-                variant="light"
-                className="h-6 w-6 min-w-0 p-0 text-black"
-                onClick={() => void handleToggleNSec()}
+          <div className="mb-4 flex items-center justify-between gap-2 overflow-hidden rounded-md border-3 border-black bg-white p-3">
+            <p className="min-w-0 flex-1 font-mono text-sm font-medium break-all text-black">
+              {isNSecVisible
+                ? userNSec
+                : "•••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••"}
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <Tooltip
+                content={isNSecVisible ? "Hide secret key" : "Show secret key"}
+                classNames={{
+                  content: "text-black bg-white border border-black rounded-md",
+                }}
+                closeDelay={100}
               >
-                {isNSecVisible ? (
-                  <EyeSlashIcon
-                    aria-hidden="true"
-                    className="inline h-[1em] w-[1em] align-[-0.125em]"
-                  />
-                ) : (
-                  <EyeIcon
-                    aria-hidden="true"
-                    className="inline h-[1em] w-[1em] align-[-0.125em]"
-                  />
-                )}
-              </Button>
-            </Tooltip>
-            <Tooltip
-              content={isNSecCopied ? "Copied!" : "Copy nsec"}
-              classNames={{
-                content: "text-black bg-white border border-black rounded-md",
-              }}
-              closeDelay={100}
-            >
-              <Button
-                isIconOnly
-                aria-label={isNSecCopied ? "nsec copied" : "Copy nsec"}
-                variant="light"
-                className="h-6 w-6 min-w-0 p-0 text-black"
-                onClick={() => void handleCopyNSec()}
+                <Button
+                  isIconOnly
+                  aria-label={
+                    isNSecVisible ? "Hide secret key" : "Show secret key"
+                  }
+                  variant="light"
+                  className="h-6 w-6 min-w-0 p-0 text-black"
+                  onClick={() => void handleToggleNSec()}
+                >
+                  {isNSecVisible ? (
+                    <EyeSlashIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
+                  ) : (
+                    <EyeIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
+                  )}
+                </Button>
+              </Tooltip>
+              <Tooltip
+                content={isNSecCopied ? "Copied!" : "Copy secret key"}
+                classNames={{
+                  content: "text-black bg-white border border-black rounded-md",
+                }}
+                closeDelay={100}
               >
-                {isNSecCopied ? (
-                  <CheckIcon
-                    aria-hidden="true"
-                    className="inline h-[1em] w-[1em] align-[-0.125em]"
-                  />
-                ) : (
-                  <ClipboardIcon
-                    aria-hidden="true"
-                    className="inline h-[1em] w-[1em] align-[-0.125em]"
-                  />
-                )}
-              </Button>
-            </Tooltip>
+                <Button
+                  isIconOnly
+                  aria-label={
+                    isNSecCopied ? "Secret key copied" : "Copy secret key"
+                  }
+                  variant="light"
+                  className="h-6 w-6 min-w-0 p-0 text-black"
+                  onClick={() => void handleCopyNSec()}
+                >
+                  {isNSecCopied ? (
+                    <CheckIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
+                  ) : (
+                    <ClipboardIcon
+                      aria-hidden="true"
+                      className="inline h-[1em] w-[1em] align-[-0.125em]"
+                    />
+                  )}
+                </Button>
+              </Tooltip>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* NCryptsec Display */}
       {(userNcryptsec || signer instanceof NostrNSecSigner) && (
         <div className="mb-2 flex items-center justify-between gap-2 overflow-hidden rounded-md border-3 border-black bg-white p-3">
           <div className="min-w-0 flex-1">
-            <p className="mb-1 text-xs font-bold text-gray-500">ncryptsec</p>
+            <p className="mb-1 text-xs font-bold text-gray-500">
+              Encrypted secret key (ncryptsec)
+            </p>
             <p className="font-mono text-sm font-medium break-all text-black">
               {isNcryptsecVisible
                 ? userNcryptsec

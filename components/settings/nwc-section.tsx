@@ -8,7 +8,6 @@ import {
   Spinner,
 } from "@heroui/react";
 import {
-  CheckCircleIcon,
   ExclamationCircleIcon,
   InformationCircleIcon,
   WalletIcon,
@@ -141,11 +140,14 @@ const NWCSection = () => {
 
   return (
     <div className="mb-8">
-      <h2 className="mb-4 text-2xl font-bold">Nostr Wallet Connect</h2>
+      <h2 className="mb-4 text-2xl font-bold">Lightning wallet</h2>
+      <p className="mb-4 text-sm text-gray-600">
+        Nostr Wallet Connect connection string
+      </p>
 
       <Input
         isClearable
-        label="Nostr Wallet Connect String"
+        label="Wallet connection string"
         placeholder="nostr+walletconnect://..."
         value={nwcString}
         onValueChange={(v) => {
@@ -167,9 +169,9 @@ const NWCSection = () => {
       <div className="mb-4 flex items-start gap-2 text-sm text-gray-600">
         <InformationCircleIcon className="mt-0.5 h-5 w-5 shrink-0" />
         <p>
-          Connect your wallet using a Nostr Wallet Connect (NIP-47) connection
-          string (e.g., from Alby, Mutiny, or Umbrel). This allows Self-sown to
-          request payments directly from your wallet.
+          Paste the connection string from your Lightning wallet (Alby, Mutiny,
+          or Umbrel). Self-sown uses it to request payments. The protocol name
+          is Nostr Wallet Connect (NIP-47).
         </p>
       </div>
 
@@ -177,13 +179,6 @@ const NWCSection = () => {
         <div className="shadow-neo mb-4 flex items-center rounded-md border-2 border-black bg-red-100 p-3 text-red-700">
           <ExclamationCircleIcon className="mr-2 h-5 w-5" />
           <span className="text-sm">{error}</span>
-        </div>
-      )}
-
-      {isSaved && !error && (
-        <div className="shadow-neo mb-4 flex items-center rounded-md border-2 border-black bg-green-100 p-3 text-green-700">
-          <CheckCircleIcon className="mr-2 h-5 w-5" />
-          <span className="text-sm">Wallet connected successfully!</span>
         </div>
       )}
 

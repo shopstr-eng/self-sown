@@ -1,5 +1,5 @@
 import { signSellerEvent } from "@self-sown/nostr";
-import type { SellerSession } from "@self-sown/domain";
+import { formatDate, type SellerSession } from "@self-sown/domain";
 
 import { getApiBaseUrl } from "./api-base-url";
 
@@ -288,12 +288,9 @@ export async function syncProMembership(session: SellerSession): Promise<void> {
 export async function syncAppleMembership(
   session: SellerSession
 ): Promise<MobileMembershipView> {
-  return postSigned(
-    session,
-    "/api/pro/apple-sync",
-    "sync_apple_membership",
-    { pubkey: session.pubkey }
-  );
+  return postSigned(session, "/api/pro/apple-sync", "sync_apple_membership", {
+    pubkey: session.pubkey,
+  });
 }
 
 // Poll the public status endpoint until the entitlement lands or the attempt
@@ -338,14 +335,7 @@ export function formatProCoverage(
   const s = start ? new Date(start).getTime() : NaN;
   const e = end ? new Date(end).getTime() : NaN;
   if (!Number.isFinite(s) || !Number.isFinite(e)) return null;
-  const opts: Intl.DateTimeFormatOptions = {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  };
-  const startStr = new Date(s).toLocaleDateString(undefined, opts);
-  const endStr = new Date(e).toLocaleDateString(undefined, opts);
-  return `${startStr} – ${endStr}`;
+  return `${formatDate(s)} – ${formatDate(e)}`;
 }
 
 export function proHistoryTermLabel(item: MobileProBillingHistoryItem): string {
@@ -368,11 +358,7 @@ export function formatProDate(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  return formatDate(date);
 }
 
 // Pure display mapping for the membership screen, kept separate so it is

@@ -135,11 +135,10 @@ export default function TemplateScreen() {
             );
           })}
         </View>
-        <Text>
-          {theme.name} · {theme.description}
-        </Text>
-        <DesignHint text={theme.fonts.join(" / ") + " · " + theme.layout} />
-        <Text style={{ fontWeight: "bold" }}>Palette · {palette.name}</Text>
+        <Text>{theme.name}</Text>
+        <Text>{theme.description}</Text>
+        <DesignHint text={`${theme.fonts.join(" / ")}  ${theme.layout}`} />
+        <Text style={{ fontWeight: "bold" }}>Palette {palette.name}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {STALL_TEMPLATES.map((t) => (
             <Pressable

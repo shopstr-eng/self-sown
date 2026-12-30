@@ -81,9 +81,7 @@ export default function StorefrontFooterNewsletter({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(
-          data.error || "Something went wrong. Please try again."
-        );
+        throw new Error(data.error || "The subscription could not be saved.");
       }
       setState("success");
     } catch (err) {
@@ -91,7 +89,7 @@ export default function StorefrontFooterNewsletter({
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
+          : "The subscription could not be saved. Check your connection and try again."
       );
     }
   };

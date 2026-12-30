@@ -188,7 +188,9 @@ export default function ImportDesignModal({
       setStep("preview");
     } catch (err) {
       console.error("Import design failed:", err);
-      setError("Something went wrong. Please try again.");
+      setError(
+        "The website design could not be imported. Check the URL and try again."
+      );
       setStep("url");
     } finally {
       setIsLoading(false);

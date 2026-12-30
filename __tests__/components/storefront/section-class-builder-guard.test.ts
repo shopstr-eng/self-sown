@@ -1009,11 +1009,6 @@ const NON_CLASS_TEMPLATE_ALLOWLIST: Array<{
   },
   {
     file: "pages/settings/email-flows.tsx",
-    snippet: 'data.flow.status === "active" ? "active" : "paused"',
-    reason: "status word in flow-toggle success message text",
-  },
-  {
-    file: "pages/settings/email-flows.tsx",
     snippet: "data.skipped ? `",
     reason: "skipped-count suffix in flow-send confirmation text",
   },

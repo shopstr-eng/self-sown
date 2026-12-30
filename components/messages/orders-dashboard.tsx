@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDate } from "@/utils/format-date";
+import { formatWithCommas } from "@/components/utility-components/display-monetary-info";
 import {
   DocumentIcon,
   HandThumbDownIcon,
@@ -2142,7 +2143,7 @@ const OrdersDashboard = ({
                   <th className="px-4 py-3 text-left text-xs font-semibold text-black">
                     Shopper/Vendor
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-black">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-black">
                     Amount
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-black">
@@ -2297,20 +2298,17 @@ const OrdersDashboard = ({
                             );
                           })()}
                         </td>
-                        <td className="px-4 py-4 text-sm whitespace-nowrap text-black">
+                        <td className="px-4 py-4 text-right text-sm whitespace-nowrap text-black tabular-nums">
                           {order.amount > 0
-                            ? displayCurrency === "sats"
-                              ? `${getConvertedAmount(
+                            ? formatWithCommas(
+                                getConvertedAmount(
                                   order.amount,
                                   order.currency || "sats"
-                                ).toLocaleString()} sats`
-                              : `$${getConvertedAmount(
-                                  order.amount,
-                                  order.currency || "sats"
-                                ).toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                })}`
+                                ),
+                                displayCurrency === "sats"
+                                  ? "sats"
+                                  : displayCurrency || "USD"
+                              )
                             : "N/A"}
                         </td>
                         <td className="px-4 py-4 text-sm whitespace-nowrap">

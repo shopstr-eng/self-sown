@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Linking, Text, View } from "react-native";
-import type { NotificationDeviceSummary } from "@self-sown/domain";
+import { formatDate, type NotificationDeviceSummary } from "@self-sown/domain";
 import { ActionButton, SellerCard } from "./seller-ui";
 import {
   authorizeNotifications,
@@ -101,9 +101,9 @@ export function NotificationSettings() {
         .map((device) => (
           <View key={device.deviceId}>
             <Text>
-              {device.platform === "ios" ? "iPhone / iPad" : "Android"} · Last
-              active {new Date(device.lastSeenAt).toLocaleDateString()}
+              {device.platform === "ios" ? "iPhone / iPad" : "Android"}
             </Text>
+            <Text>Last active {formatDate(device.lastSeenAt)}</Text>
             <ActionButton
               label="Revoke device"
               variant="secondary"

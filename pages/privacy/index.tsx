@@ -161,7 +161,7 @@ export default function PrivacyPolicy() {
   return (
     <>
       {/* Main container with new background pattern */}
-      <div className="bg-grid-pattern flex min-h-screen flex-col bg-white py-8 md:pb-20">
+      <div className="flex min-h-screen flex-col bg-white py-8 md:pb-20">
         {/* Centered content with a max-width for readability */}
         <div className="container mx-auto max-w-4xl px-4">
           <div className="mb-12">
