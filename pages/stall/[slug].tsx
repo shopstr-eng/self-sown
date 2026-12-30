@@ -203,7 +203,8 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
               const baseOg = eventToProductOgMeta(
                 productEvent,
                 `/stall/${shopSlug}`,
-                canonicalStallUrl
+                canonicalStallUrl,
+                branding.shopName || ssrShopName
               );
               // Add the seller Store node alongside the Product node — the
               // SAME builder + inputs as the standard Pro root below, so the

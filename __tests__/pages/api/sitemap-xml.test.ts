@@ -682,8 +682,10 @@ it("uses event dates, omits unknown dates and prefers both dairy stalls over dup
     expect(xml).not.toContain(`/marketplace/${slug}</loc>`);
   }
   expect(xml).toMatch(/freemilk<\/loc>\s*<lastmod>2023-11-14/);
-  expect(xml).not.toMatch(
-    /(?:thecalfatfootdairy|manifesto)<\/loc>\s*<lastmod>/
+  expect(xml).not.toMatch(/thecalfatfootdairy<\/loc>\s*<lastmod>/);
+  expect(xml).toMatch(/manifesto<\/loc>\s*<lastmod>2026-12-29/);
+  expect(xml).toMatch(
+    /\/tools\/farm-fee-calculator<\/loc>\s*<lastmod>2026-12-29/
   );
   for (const path of [
     "/vs/locally-grown",
@@ -712,6 +714,24 @@ it("only advertises communities with visible public descriptions", async () => {
   expect(xml.match(/\/communities\/naddr/g)).toHaveLength(1);
 });
 
+it("emits a content lastmod on every static and SEO sitemap URL", async () => {
+  stubTables({ stalls: [], domains: [] });
+  const xml = await renderSitemap();
+  const blocks = xml.split("<url>").slice(1);
+  expect(blocks.length).toBeGreaterThan(30);
+  for (const block of blocks) {
+    const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1] ?? "";
+    if (
+      loc.includes("/stall/") ||
+      loc.includes("/listing/") ||
+      loc.includes("/communities/") ||
+      loc.includes("/marketplace/")
+    ) {
+      continue;
+    }
+    expect(block).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  }
+});
 it("omits account utility pages while keeping the newly linked comparison pages", async () => {
   stubTables({ stalls: [], domains: [] });
   const xml = await renderSitemap();

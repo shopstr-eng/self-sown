@@ -15,6 +15,7 @@ export default function BestIndex() {
       blurb="The best online marketplace for your kind of farm, ranch, homestead, or craft — honestly ranked, competitors included, with real 2026 prices."
       links={LINKS}
       relatedContent={<ComparisonLinks />}
+      path="/best"
     />
   );
 }

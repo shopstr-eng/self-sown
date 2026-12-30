@@ -38,7 +38,8 @@ export function clipMetaDescription(
 export function eventToProductOgMeta(
   event: NostrEvent,
   urlPath: string,
-  canonicalUrl?: string
+  canonicalUrl?: string,
+  sellerName?: string
 ): OgMetaProps {
   const productData = parseTags(event);
   if (productData) {
@@ -48,9 +49,13 @@ export function eventToProductOgMeta(
     )?.galleryImages?.[0];
     let jsonLd: Record<string, unknown>[] | undefined;
     try {
+      const resolvedName = sellerName?.trim();
       jsonLd = [
         buildProductJsonLd(
-          eventToUcpProduct(event, canonicalUrl ? { canonicalUrl } : {})
+          eventToUcpProduct(event, {
+            ...(canonicalUrl ? { canonicalUrl } : {}),
+            ...(resolvedName ? { sellerName: resolvedName } : {}),
+          })
         ),
       ];
     } catch {

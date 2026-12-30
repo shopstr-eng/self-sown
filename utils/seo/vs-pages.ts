@@ -202,6 +202,22 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     intro: [
       "Choose Self-sown Free for straightforward farm pickup. Choose Barn2Door Business if you need assisted onboarding and routing integration. Entrepreneur starts at $99/month billed yearly plus $399 setup, before service, merchant and card fees.",
     ],
+    answerBlock: {
+      heading: "How much does Barn2Door cost?",
+      paragraph:
+        "Barn2Door Entrepreneur is $99/month billed annually ($1,188) plus a $399 setup fee — $1,587 for setup and subscription before service, merchant and card fees. Business is $159/month plus $499 setup ($2,407 in year one). Scale is $299/month plus $599 setup ($4,187). Self-sown Free is a $0/month stall in the farm's own style, with no platform fees from Self-sown. Figures checked December 21, 2026.",
+    },
+    bestIf: [
+      {
+        ifYou: "Best if you want $0 platform fees and your own stall",
+        pick: "Self-sown Free",
+      },
+      {
+        ifYou:
+          "Best if you want assisted onboarding, routing, and catch-weight tools",
+        pick: "Barn2Door",
+      },
+    ],
     table: vsTable(
       "Barn2Door",
       "$99-299/mo billed annually + $399-599 setup",
@@ -240,7 +256,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     related: [
       research,
       ...sources("free", "barn", "local"),
-      { href: "/alternatives/barn2door", label: "Best Barn2Door alternatives" },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
       {
         href: "/best/online-marketplace-for-farmers",
         label: "Best online marketplace for farmers",
@@ -342,6 +358,21 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     intro: [
       "For direct pickup orders, Self-sown Free avoids a fixed subscription. Local Line Core costs $1,044 a year and includes two price lists. If shops and households buy at different prices, test the wholesale workflow before switching.",
     ],
+    answerBlock: {
+      heading: "Local Line pricing",
+      paragraph:
+        "Local Line Core is $87/month billed annually ($1,044/year) plus 2.9% + 30¢ card processing, and includes two price lists. A December 1–31, 2026 promotion lists $76/month ($916 for the year); this page uses the regular annual price. Self-sown Free is $0/month with no platform fees from Self-sown. Local Line still wins for wholesale price lists and food hubs. Figures checked December 21, 2026.",
+    },
+    bestIf: [
+      {
+        ifYou: "Best if you want $0 platform fees and your own stall",
+        pick: "Self-sown Free",
+      },
+      {
+        ifYou: "Best if you sell wholesale to food hubs",
+        pick: "Local Line",
+      },
+    ],
     table: vsTable(
       "Local Line",
       "Core: $87/mo billed annually",
@@ -351,6 +382,38 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     ),
     sections: [
       examples("local", "barn"),
+      {
+        heading: "Local Line Core price check",
+        paragraphs: [
+          "Core is the published entry plan. Higher Local Line tiers sit behind a sales conversation, so they are left out here. The December promotion is listed only so a farm can tell it apart from the regular rate.",
+        ],
+        table: {
+          columns: ["Plan", "Regular price", "Checked"],
+          rows: [
+            [
+              "Local Line Core",
+              "$87/mo billed annually ($1,044/yr) + 2.9% + 30¢ processing; two price lists",
+              "December 21, 2026",
+            ],
+            [
+              "December 1–31, 2026 promotion",
+              "$76/mo ($916 for the year) — not used in the annual examples",
+              "December 21, 2026",
+            ],
+            [
+              "Self-sown Free",
+              "$0/mo; no platform fees from Self-sown",
+              "December 21, 2026",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Where Local Line wins",
+        paragraphs: [
+          "Local Line is the stronger tool for wholesale price lists, B2B ordering, and food hubs that aggregate many producers. If shops and households buy at different prices, keep or test that workflow before switching. Self-sown is the better fit when every buyer pays the same retail price and you want a free stall of your own.",
+        ],
+      },
       {
         heading: "Run a wholesale test",
         paragraphs: [
@@ -385,6 +448,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
         href: "/alternatives/local-line",
         label: "Best Local Line alternatives",
       },
+      { href: "/alternatives/barn2door", label: "Barn2Door alternatives" },
       {
         href: "/best/online-marketplace-for-farmers",
         label: "Best online marketplace for farmers",

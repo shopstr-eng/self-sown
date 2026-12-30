@@ -38,6 +38,16 @@ export const castiron: SeoPageContent = {
     "For a new pickup menu, use a store where you can test a live order. Self-sown Free lets you list a batch and take payment at pickup. If you used Castiron for custom cakes, test your entire quote and deposit process before moving.",
     caveat,
   ],
+  bestIf: [
+    {
+      ifYou: "Best if you want $0 platform fees and your own stall",
+      pick: "Self-sown Free",
+    },
+    {
+      ifYou: "Best if you still need Castiron invoices and custom-cake quotes",
+      pick: "Keep the current Castiron workflow until a replacement is verified",
+    },
+  ],
   table: {
     columns: ["Decision", "Self-sown Free", "Castiron"],
     rows: [
@@ -79,6 +89,16 @@ export const homegrown: SeoPageContent = {
   kind: "vs",
   intro: [
     "Homegrown costs $120 a year with annual billing or $12.50 month to month. Pick it if its local delivery and pickup schedule saves you time. Choose Self-sown Free for a basic stall with no fixed cost, particularly if you close for winter.",
+  ],
+  bestIf: [
+    {
+      ifYou: "Best if you want $0 platform fees and your own stall",
+      pick: "Self-sown Free",
+    },
+    {
+      ifYou: "Best if local delivery windows save you time",
+      pick: "Homegrown",
+    },
   ],
   sections: [
     examples("home"),
@@ -174,6 +194,16 @@ export const bakeryGuide: SeoPageContent = {
   kind: "best",
   intro: [
     "For a weekly bake with a fixed loaf count, use Self-sown Free and a dated pickup listing. For a drop that sells out in minutes, compare Hotplate’s countdown and text alerts against what customers pay at checkout.",
+  ],
+  bestIf: [
+    {
+      ifYou: "Best if you want $0 platform fees and your own stall",
+      pick: "Self-sown Free",
+    },
+    {
+      ifYou: "Best if a sell-out drop needs countdown and text alerts",
+      pick: "Hotplate",
+    },
   ],
   table: {
     columns: ["One $20 basket", "Buyer pays", "Baker receives"],

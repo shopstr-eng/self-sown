@@ -1157,6 +1157,14 @@ export default function StandaloneLanding() {
 
           <ComparisonLinks />
           <p className="mt-6 text-center font-bold underline">
+            <Link href="/best/ecommerce-for-raw-milk-dairies">
+              Best e-commerce for raw milk dairies
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-sm text-zinc-600">
+            Self-sown was formerly called Milk Market.
+          </p>
+          <p className="mt-6 text-center font-bold underline">
             <Link href="/research/farm-ecommerce-cost-teardown-2026">
               Compare first-year and renewal costs for 12 stores
             </Link>

@@ -119,6 +119,9 @@ jest.mock("@/utils/db/db-service", () => ({
   fetchProductByIdFromDb: jest.fn(),
   fetchProductByDTagAndPubkey: jest.fn(),
   fetchProductByListingSlug: jest.fn(),
+  fetchShopProfileByPubkeyFromDb: jest.fn(),
+  fetchProfileByPubkeyFromDb: jest.fn(),
+  fetchProductsByPubkeyFromDb: jest.fn(),
 }));
 
 // The page's GSSP imports these for the platform → custom-domain redirect

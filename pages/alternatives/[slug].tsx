@@ -4,6 +4,7 @@ import { ALTERNATIVES_PAGES } from "@/utils/seo/alternatives-pages";
 import {
   buildSeoBreadcrumbJsonLd,
   buildSeoFaqJsonLd,
+  buildSeoPageJsonLd,
   makeSeoGetStaticPaths,
   makeSeoGetStaticProps,
 } from "@/utils/seo/static-props";
@@ -17,9 +18,14 @@ export const getStaticProps = makeSeoGetStaticProps(ALTERNATIVES_PAGES);
 export default function AlternativesPage({ page }: { page: SeoPageContent }) {
   const faqJsonLd = buildSeoFaqJsonLd(page);
   const breadcrumbJsonLd = buildSeoBreadcrumbJsonLd(page, SITE_URL);
+  const pageJsonLd = buildSeoPageJsonLd(page, SITE_URL);
   return (
     <>
       <Head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLdString(pageJsonLd) }}
+        />
         {faqJsonLd && (
           <script
             type="application/ld+json"

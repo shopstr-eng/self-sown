@@ -25,6 +25,8 @@ import {
   fetchProductByDTagAndPubkey,
   fetchProductByListingSlug,
   fetchProductsByPubkeyFromDb,
+  fetchShopProfileByPubkeyFromDb,
+  fetchProfileByPubkeyFromDb,
 } from "@/utils/db/db-service";
 import { eventToProductOgMeta } from "@/utils/og/product-og";
 import { NostrEvent } from "@/utils/types/types";
@@ -44,6 +46,37 @@ type ResolvedListingState = {
   rawEvent: NostrEvent;
   isZapsnag: boolean;
 };
+
+async function listingSellerName(pubkey: string): Promise<string | undefined> {
+  try {
+    const shopEvent = await fetchShopProfileByPubkeyFromDb(pubkey);
+    if (shopEvent?.content) {
+      const shop = JSON.parse(shopEvent.content) as { name?: unknown };
+      if (typeof shop.name === "string" && shop.name.trim()) {
+        return shop.name.trim();
+      }
+    }
+  } catch {
+    // Fall through to the kind:0 profile name.
+  }
+  try {
+    const profileEvent = await fetchProfileByPubkeyFromDb(pubkey);
+    if (profileEvent?.content) {
+      const profile = JSON.parse(profileEvent.content) as {
+        display_name?: unknown;
+        name?: unknown;
+      };
+      const name =
+        (typeof profile.display_name === "string" && profile.display_name) ||
+        (typeof profile.name === "string" && profile.name) ||
+        "";
+      if (name.trim()) return name.trim();
+    }
+  } catch {
+    // JSON-LD falls back to the generic seller label.
+  }
+  return undefined;
+}
 
 function resolveListingStateFromEvent(
   event: NostrEvent | null | undefined
@@ -238,7 +271,8 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
           ogMeta: eventToProductOgMeta(
             event,
             urlPath,
-            await resolveListingCanonicalUrl(event, context.req.headers)
+            await resolveListingCanonicalUrl(event, context.req.headers),
+            await listingSellerName(event.pubkey)
           ),
           initialProductEvent: event,
         },
