@@ -1,6 +1,7 @@
 import { ChevronRightIcon, BuildingStorefrontIcon } from "@heroicons/react/24/outline";
 import type { FarmMapPin } from "@self-sown/domain";
 import Link from "next/link";
+import { joinClassNames } from "@/utils/class-names";
 
 export default function FarmListRow({
   listing,
@@ -19,9 +20,10 @@ export default function FarmListRow({
         event.preventDefault();
         onSelect(listing.slug);
       }}
-      className={`flex min-h-[44px] items-center gap-3 border-b-2 border-black px-4 py-3 hover:bg-earth-sand active:bg-earth-sand ${
+      className={joinClassNames(
+        "flex min-h-[44px] items-center gap-3 border-b-2 border-black px-4 py-3 hover:bg-earth-sand active:bg-earth-sand",
         selected ? "bg-earth-sand" : "bg-white"
-      }`}
+      )}
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">

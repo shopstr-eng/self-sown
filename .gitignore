@@ -83,3 +83,4 @@ AGENTS.md
 
 # Farm map importer cache (factual scrape cache; never commit contact dumps)
 /scripts/farm-map/.cache/
+/scripts/farm-map/out/

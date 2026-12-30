@@ -18,7 +18,12 @@ import {
   type FarmMapUrlFilters,
 } from "@/utils/farm-map/url-filters";
 import { replaceSearchParams } from "@/utils/replace-query";
-import { getListingBySlug, listPublicListings } from "@/utils/farm-map/queries";
+import {
+  getListingBySlug,
+  listPublicListings,
+  listPublicPins,
+} from "@/utils/farm-map/queries";
+import { joinClassNames } from "@/utils/class-names";
 
 const FarmMapCanvas = dynamic(
   () => import("@/components/farm-map/farm-map-canvas"),
@@ -28,11 +33,13 @@ const FarmMapCanvas = dynamic(
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const filters = parseFarmMapQuery(context.query);
   const result = await listPublicListings(filters, 50, null);
+  const pins = await listPublicPins(filters, 8000);
   const selected = filters.pin ? await getListingBySlug(filters.pin) : null;
   return {
     props: {
       initialFilters: filters,
       initialResult: result,
+      initialPins: pins,
       initialSelected: selected,
       mapStyleUrl:
         process.env.MAP_STYLE_URL ||
@@ -44,16 +51,22 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 export default function FarmMapPage({
   initialFilters,
   initialResult,
+  initialPins,
   initialSelected,
   mapStyleUrl,
 }: {
   initialFilters: FarmMapUrlFilters;
   initialResult: FarmMapListResponse;
+  initialPins: FarmMapPin[];
   initialSelected: FarmMapListingDetail | null;
   mapStyleUrl: string;
 }) {
   const [filters, setFilters] = useState(initialFilters);
   const [listings, setListings] = useState<FarmMapPin[]>(initialResult.listings);
+  const [pins, setPins] = useState<FarmMapPin[]>(initialPins);
+  const [nextCursor, setNextCursor] = useState<string | null>(
+    initialResult.nextCursor
+  );
   const [total, setTotal] = useState(initialResult.total);
   const [selected, setSelected] = useState<FarmMapListingDetail | null>(
     initialSelected
@@ -80,7 +93,13 @@ export default function FarmMapPage({
       const response = await fetch(`/api/map/listings?${params.toString()}`);
       const body = (await response.json()) as FarmMapListResponse;
       setListings(body.listings ?? []);
+      setNextCursor(body.nextCursor ?? null);
       setTotal(body.total ?? 0);
+      const pinParams = new URLSearchParams(params);
+      pinParams.set("pins", "1");
+      const pinResponse = await fetch(`/api/map/listings?${pinParams.toString()}`);
+      const pinBody = (await pinResponse.json()) as FarmMapListResponse;
+      setPins(pinBody.listings ?? []);
     } finally {
       setLoading(false);
     }
@@ -117,6 +136,24 @@ export default function FarmMapPage({
         selectedSlug={selected?.slug ?? ""}
         onSelect={(slug) => void selectPin(slug)}
         onClear={clearFilters}
+        onShowMore={
+          nextCursor
+            ? () => {
+                void (async () => {
+                  const params = new URLSearchParams();
+                  const serialized = farmMapFiltersToSearchParams(filters);
+                  for (const [key, value] of Object.entries(serialized)) {
+                    if (value) params.set(key, value);
+                  }
+                  params.set("cursor", nextCursor);
+                  const response = await fetch(`/api/map/listings?${params.toString()}`);
+                  const body = (await response.json()) as FarmMapListResponse;
+                  setListings((current) => [...current, ...(body.listings ?? [])]);
+                  setNextCursor(body.nextCursor ?? null);
+                })();
+              }
+            : undefined
+        }
         onWiden={
           filters.dist
             ? () =>
@@ -128,7 +165,7 @@ export default function FarmMapPage({
         }
       />
     ),
-    [listings, loading, selected, filters]
+    [listings, loading, selected, filters, nextCursor]
   );
 
   return (
@@ -154,9 +191,10 @@ export default function FarmMapPage({
           <div className="flex gap-2 md:hidden">
             <button
               type="button"
-              className={`rounded-md border-2 border-black px-3 py-2 text-sm font-semibold ${
+              className={joinClassNames(
+                "rounded-md border-2 border-black px-3 py-2 text-sm font-semibold",
                 mobileView === "list" ? "bg-primary-yellow" : "bg-white"
-              }`}
+              )}
               onClick={() => {
                 setMobileView("list");
                 void applyFilters({ ...filters, view: "list" });
@@ -166,9 +204,10 @@ export default function FarmMapPage({
             </button>
             <button
               type="button"
-              className={`rounded-md border-2 border-black px-3 py-2 text-sm font-semibold ${
+              className={joinClassNames(
+                "rounded-md border-2 border-black px-3 py-2 text-sm font-semibold",
                 mobileView === "map" ? "bg-primary-yellow" : "bg-white"
-              }`}
+              )}
               onClick={() => {
                 setMobileView("map");
                 void applyFilters({ ...filters, view: "map" });
@@ -178,7 +217,7 @@ export default function FarmMapPage({
             </button>
           </div>
           <div className="grid min-h-[640px] gap-4 lg:grid-cols-[420px_1fr]">
-            <div className={`${mobileView === "map" ? "hidden md:block" : ""}`}>
+            <div className={joinClassNames(mobileView === "map" && "hidden md:block")}>
               {selected ? (
                 <FarmDetail
                   listing={selected}
@@ -193,9 +232,10 @@ export default function FarmMapPage({
               )}
             </div>
             <div
-              className={`relative min-h-[420px] overflow-hidden rounded-md border-2 border-black ${
-                mobileView === "list" ? "hidden md:block" : ""
-              }`}
+              className={joinClassNames(
+                "relative h-[70vh] min-h-[420px] overflow-hidden rounded-md border-2 border-black lg:sticky lg:top-24",
+                mobileView === "list" && "hidden md:block"
+              )}
             >
               {moved ? (
                 <button
@@ -230,7 +270,7 @@ export default function FarmMapPage({
                 Near me
               </button>
               <FarmMapCanvas
-                listings={listings}
+                listings={pins}
                 selected={selected}
                 styleUrl={mapStyleUrl}
                 onSelect={(slug) => void selectPin(slug)}

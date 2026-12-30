@@ -1,5 +1,6 @@
 import { BuildingStorefrontIcon, ShoppingBagIcon } from "@heroicons/react/24/outline";
 import type { FarmMapPin } from "@self-sown/domain";
+import { joinClassNames } from "@/utils/class-names";
 
 export function FarmPinMarker({
   listing,
@@ -12,7 +13,9 @@ export function FarmPinMarker({
   const size = selfSown ? 36 : 30;
   return (
     <div
-      aria-label={`${listing.name}${selfSown ? ", Self-sown seller" : ""}`}
+      aria-label={
+        selfSown ? listing.name + ", Self-sown seller" : listing.name
+      }
       className="relative"
       style={{ width: size, height: size + 8 }}
     >
@@ -20,9 +23,10 @@ export function FarmPinMarker({
         <span className="absolute -inset-3 rounded-full border-2 border-dashed border-primary-green bg-earth-sand/60" />
       ) : null}
       <span
-        className={`relative flex items-center justify-center rounded-t-full border-black ${
+        className={joinClassNames(
+          "relative flex items-center justify-center rounded-t-full border-black",
           selfSown ? "bg-primary-yellow" : "bg-white"
-        }`}
+        )}
         style={{
           width: size,
           height: size,

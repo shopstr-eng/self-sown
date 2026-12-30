@@ -8,6 +8,7 @@ import {
   type FarmMapKind,
   type FarmMapProduct,
 } from "@self-sown/domain";
+import { joinClassNames } from "@/utils/class-names";
 
 export default function RequestListingPage() {
   const [name, setName] = useState("");
@@ -106,9 +107,10 @@ export default function RequestListingPage() {
                       key={product}
                       type="button"
                       onClick={() => toggleProduct(product)}
-                      className={`rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold ${
+                      className={joinClassNames(
+                        "rounded-md border-2 border-black px-3 py-1.5 text-sm font-semibold",
                         products.includes(product) ? "bg-primary-yellow" : "bg-white"
-                      }`}
+                      )}
                     >
                       {FARM_MAP_PRODUCT_LABELS[product]}
                     </button>

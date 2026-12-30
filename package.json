@@ -41,7 +41,9 @@
     "test:watch": "jest --watch",
     "prepare": "husky",
     "pre-commit": "node scripts/run-staged-checks.mjs",
-    "test:mobile": "pnpm --filter @self-sown/mobile test"
+    "test:mobile": "pnpm --filter @self-sown/mobile test",
+    "farm-map:build-seed": "tsx scripts/farm-map/build-seed.ts",
+    "farm-map:load-seed": "tsx scripts/farm-map/load-seed.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.109.1",
