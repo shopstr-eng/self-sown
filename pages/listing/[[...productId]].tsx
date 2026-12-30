@@ -35,10 +35,15 @@ import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-do
 import { getMembershipView } from "@/utils/pro/membership";
 import { SITE_URL, customDomainHostFromHeader } from "@/utils/site-url";
 import { setPublicCatalogCacheHeaders } from "@/utils/seo/public-cache-headers";
+import {
+  DELETED_ACCOUNT_LABEL,
+  isDeletedNostrProfile,
+} from "@/utils/profile-display";
 
 type ListingPageProps = {
   ogMeta: OgMetaProps;
   initialProductEvent: NostrEvent | null;
+  sellerAccountDeleted?: boolean;
 };
 
 type ResolvedListingState = {
@@ -76,6 +81,15 @@ async function listingSellerName(pubkey: string): Promise<string | undefined> {
     // JSON-LD falls back to the generic seller label.
   }
   return undefined;
+}
+
+async function listingSellerAccountDeleted(pubkey: string): Promise<boolean> {
+  try {
+    const profileEvent = await fetchProfileByPubkeyFromDb(pubkey);
+    return isDeletedNostrProfile(profileEvent?.content);
+  } catch {
+    return false;
+  }
 }
 
 function resolveListingStateFromEvent(
@@ -262,7 +276,10 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
       // Off-topic listings (software, services, printables, pet gifts) stay
       // live in the marketplace but are kept out of search indexes, matching
       // their exclusion from the sitemap and RSS feed.
-      if (isOffTopicListingForSitemap(event.tags)) {
+      const sellerAccountDeleted = await listingSellerAccountDeleted(
+        event.pubkey
+      );
+      if (isOffTopicListingForSitemap(event.tags) || sellerAccountDeleted) {
         context.res.setHeader("X-Robots-Tag", "noindex, follow");
       }
       setPublicCatalogCacheHeaders(context.req, context.res);
@@ -272,9 +289,13 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
             event,
             urlPath,
             await resolveListingCanonicalUrl(event, context.req.headers),
-            await listingSellerName(event.pubkey)
+            sellerAccountDeleted
+              ? DELETED_ACCOUNT_LABEL
+              : await listingSellerName(event.pubkey),
+            { sellerUnavailable: sellerAccountDeleted }
           ),
           initialProductEvent: event,
+          sellerAccountDeleted,
         },
       };
     };
@@ -317,11 +338,15 @@ export const getServerSideProps: GetServerSideProps<ListingPageProps> = async (
     props: {
       ogMeta: { ...LISTING_FALLBACK, url: urlPath },
       initialProductEvent: null,
+      sellerAccountDeleted: false,
     },
   };
 };
 
-const Listing = ({ initialProductEvent }: ListingPageProps) => {
+const Listing = ({
+  initialProductEvent,
+  sellerAccountDeleted = false,
+}: ListingPageProps) => {
   const router = useRouter();
   const seededListing = useMemo(
     () => resolveListingStateFromEvent(initialProductEvent),
@@ -543,6 +568,7 @@ const Listing = ({ initialProductEvent }: ListingPageProps) => {
       rawEvent={rawEvent}
       isZapsnag={isZapsnag}
       isListingNotFound={isListingNotFound}
+      sellerAccountDeleted={sellerAccountDeleted}
     />
   );
 

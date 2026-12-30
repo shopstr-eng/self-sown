@@ -38,4 +38,31 @@ describe("getNostrProfilePresentation", () => {
       pictureUrl: "",
     });
   });
+
+  it("does not use an address-like identifier as the visible name", () => {
+    expect(
+      getNostrProfilePresentation({
+        display_name: "self-sown@self-sown.com",
+        name: "Self-sown",
+      })
+    ).toEqual({
+      displayName: "Self-sown",
+      pictureUrl: "",
+    });
+  });
+
+  it("labels a deleted profile as Deleted Account", () => {
+    expect(
+      getNostrProfilePresentation({
+        display_name: "Deleted Account",
+        name: "Deleted Account",
+        about: "Deleted Account",
+        deleted: true,
+        picture: "https://images.example/profile.jpg",
+      })
+    ).toEqual({
+      displayName: "Deleted Account",
+      pictureUrl: "",
+    });
+  });
 });

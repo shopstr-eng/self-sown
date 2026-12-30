@@ -18,6 +18,7 @@ import { nip19 } from "nostr-tools";
 import { SITE_URL } from "@/utils/site-url";
 import { SEO_PAGE_PATHS, sitemapLastmod } from "@/utils/seo";
 import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
+import { loadDeletedSellerPubkeys } from "@/utils/seo/deleted-seller-listings";
 import { isThinSellerMarketplaceSlug } from "@/utils/seo/thin-seller-pages";
 import { getMembershipView } from "@/utils/pro/membership";
 import {
@@ -149,6 +150,7 @@ export default async function handler(
     tags?: string[][];
     content?: string;
   }> = [];
+  let deletedSellerPubkeys = new Set<string>();
 
   try {
     const pool = getDbPool();
@@ -200,6 +202,12 @@ export default async function handler(
       // the dead-sitemap-entries bug this query shape fixes.
       const listingsResult = await client.query(discoveryListingsSql);
       listingRows = listingsResult.rows;
+      deletedSellerPubkeys = await loadDeletedSellerPubkeys(
+        (sql, params) => client.query(sql, params),
+        listingRows
+          .map((row) => row.pubkey)
+          .filter((pubkey): pubkey is string => typeof pubkey === "string")
+      );
     } finally {
       client.release();
     }
@@ -352,6 +360,7 @@ export default async function handler(
     if (customDomainPubkeys.has(pubkey)) continue;
     if (!servableListingIds.has(id)) continue;
     if (isOffTopicListingForSitemap(row.tags)) continue;
+    if (deletedSellerPubkeys.has(pubkey)) continue;
     const siblings = listingsBySeller.get(pubkey);
     if (!siblings) continue;
     const candidate: ListingSlugCandidate = {

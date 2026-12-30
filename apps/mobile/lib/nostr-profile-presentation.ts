@@ -24,12 +24,22 @@ export function getNostrProfilePresentation(
   }
 
   const profile = content as Record<string, unknown>;
-  const displayName =
-    trimmedString(profile.display_name) || trimmedString(profile.name);
+  const deleted =
+    profile.deleted === true ||
+    ((trimmedString(profile.name) === "Deleted Account" ||
+      trimmedString(profile.display_name) === "Deleted Account") &&
+      trimmedString(profile.about) === "Deleted Account");
+  const candidates = [
+    trimmedString(profile.display_name),
+    trimmedString(profile.name),
+  ];
+  const displayName = deleted
+    ? "Deleted Account"
+    : candidates.find((value) => value && !value.includes("@")) || "";
   const picture = trimmedString(profile.picture);
 
   return {
     displayName,
-    pictureUrl: isHttpUrl(picture) ? picture : "",
+    pictureUrl: deleted ? "" : isHttpUrl(picture) ? picture : "",
   };
 }

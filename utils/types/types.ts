@@ -117,11 +117,13 @@ export interface ProfileData {
   pubkey: string;
   content: {
     name?: string;
+    display_name?: string;
     picture?: string;
     about?: string;
     banner?: string;
     lud16?: string;
     nip05?: string;
+    deleted?: boolean;
     payment_preference?: string;
     fiat_options?: string[];
     ss_donation?: number;
