@@ -2,6 +2,7 @@ import { registerCatalog } from "./tools/ucp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerReadTools } from "./tools/read-tools";
 import { registerPricingTools } from "./tools/pricing-tools";
+import { registerMapTools } from "./tools/map-tools";
 import { registerResources } from "./resources";
 import { ToolContext } from "./audit-log";
 import { registerAgentDocs, SERVER_INSTRUCTIONS } from "./agent-docs";
@@ -25,6 +26,7 @@ export function createMcpServer(context?: ToolContext): McpServer {
 
   registerReadTools(server, context);
   registerPricingTools(server, context);
+  registerMapTools(server, context);
   registerCatalog(server, context);
   registerResources(server);
   registerAgentDocs(server);

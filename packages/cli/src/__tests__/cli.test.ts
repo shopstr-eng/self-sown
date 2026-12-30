@@ -482,3 +482,143 @@ it("reports a malformed HTTP endpoint as a usage error", async () => {
   expect(await main(["tools", "--base-url", "https://bad host"], h.io)).toBe(2);
   expect(h.calls).toHaveLength(0);
 });
+
+describe("map and fees", () => {
+  it("searches the public map API and prints a readable summary", async () => {
+    const { io, stdout, calls } = makeHarness({
+      responder: () =>
+        makeResponse(200, {
+          total: 1,
+          mapUrl: "https://self-sown.com/map?location=Washington",
+          producers: [
+            {
+              name: "Jumping Chicken Farm",
+              location: "Washington",
+              distanceMiles: 0,
+              categories: ["Milk"],
+              pickup: true,
+              stallUrl: "https://self-sown.com/stall/jumping-chicken",
+            },
+          ],
+        }),
+    });
+    const exit = await main(
+      [
+        "map",
+        "search",
+        "--location",
+        "Washington",
+        "--category",
+        "Milk",
+        "--pickup",
+      ],
+      io
+    );
+    expect(exit).toBe(0);
+    expect(calls[0]?.url).toContain("/api/map/search?");
+    expect(calls[0]?.url).toContain("location=Washington");
+    expect(calls[0]?.url).toContain("pickup=1");
+    expect(stdout[0]).toContain("Jumping Chicken Farm");
+    expect(stdout[0]).toContain("Washington");
+  });
+
+  it("prints map JSON when --json is set", async () => {
+    const { io, stdout } = makeHarness({
+      responder: () =>
+        makeResponse(200, { total: 0, producers: [], mapUrl: "/map" }),
+    });
+    expect(await main(["map", "search", "--json"], io)).toBe(0);
+    expect(JSON.parse(stdout[0] ?? "{}")).toMatchObject({ total: 0 });
+  });
+
+  it("calls public MCP fee tools", async () => {
+    const { io, stdout, calls } = makeHarness({
+      responder: ({ init }) => {
+        if (init.method === "DELETE") return makeResponse(204, "");
+        const { id, method, params } = JSON.parse(init.body!);
+        if (method === "initialize")
+          return makeResponse(
+            200,
+            { id, result: { protocolVersion: "2025-06-18" } },
+            { "mcp-session-id": "s1" }
+          );
+        if (method === "notifications/initialized")
+          return makeResponse(202, "");
+        if (method === "tools/list")
+          return makeResponse(200, {
+            id,
+            result: {
+              tools: [
+                {
+                  name: "estimate_fees",
+                  inputSchema: {
+                    properties: {
+                      monthlySales: {},
+                      orderCount: {},
+                      averageOrderValue: {},
+                      currentPlatform: {},
+                    },
+                  },
+                },
+                { name: "get_pricing", inputSchema: { properties: {} } },
+              ],
+            },
+          });
+        return makeResponse(200, {
+          id,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  params.name === "get_pricing"
+                    ? {
+                        lastUpdated: "2026-12-21",
+                        calculatorUrl:
+                          "https://self-sown.com/tools/farm-fee-calculator",
+                        plans: [
+                          { name: "Free", priceCents: 0, billing: "none" },
+                        ],
+                      }
+                    : {
+                        calculatorUrl:
+                          "https://self-sown.com/tools/farm-fee-calculator?monthlySales=2000",
+                        selfSown: [
+                          {
+                            name: "Self-sown Free",
+                            monthly: { sellerTotalCents: 4200 },
+                          },
+                        ],
+                      }
+                ),
+              },
+            ],
+          },
+        });
+      },
+    });
+    expect(await main(["pricing"], io)).toBe(0);
+    expect(stdout[0]).toContain("Self-sown pricing");
+    expect(
+      await main(
+        [
+          "fees",
+          "--monthly-sales",
+          "2000",
+          "--orders",
+          "40",
+          "--aov",
+          "50",
+          "--platform",
+          "barn2door",
+          "--json",
+        ],
+        io
+      )
+    ).toBe(0);
+    expect(JSON.parse(stdout[1] ?? "{}").selfSown[0].name).toBe(
+      "Self-sown Free"
+    );
+    expect(calls.some((call) => call.url.endsWith("/api/mcp"))).toBe(true);
+  });
+});

@@ -13,7 +13,7 @@ Use Self-sown when an agent or application needs to:
 - Place and track orders programmatically, with payment over Bitcoin (Lightning, Cashu ecash) or card.
 - Manage a seller's stall: listings, orders, storefront pages, blog posts, and email flows, all through MCP tools (Herd or Wrangler sellers; free sellers manage their stall by hand). Sellers on the Herd plan also get Sprout, a built-in AI helper (Settings > Sprout), that drives the same tools conversationally.
 
-Start with the MCP server for tool-style interaction, the UCP endpoints for REST catalog + checkout sessions, or the OpenAPI document for the full endpoint list. The initialize handshake and public read tools work without an API key. Public tools `get_pricing` and `estimate_fees` return current Self-sown plan prices and a deterministic fee comparison against sourced competitor figures.
+Start with the MCP server for tool-style interaction, the UCP endpoints for REST catalog + checkout sessions, or the OpenAPI document for the full endpoint list. The initialize handshake and public read tools work without an API key. Public tools `search_map`, `get_pricing` and `estimate_fees` search the producer map and return current Self-sown plan prices plus a deterministic fee comparison against sourced competitor figures.
 
 ## About
 
@@ -31,6 +31,7 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 ## Marketplace
 
 - [Marketplace](https://self-sown.com/marketplace): Browse all live product listings from local producers.
+- [Producer map](https://self-sown.com/map): Find producers by public location, radius, category, pickup and delivery.
 - [Pricing](https://self-sown.com/pricing): Seller plans — free tier, Herd subscription, and Wrangler lifetime self-hosting.
 - [Farm fee calculator](https://self-sown.com/tools/farm-fee-calculator): Compare Self-sown Free, Herd and Wrangler with sourced competitor fees from monthly sales, order count and average order value.
 - [Cart](https://self-sown.com/cart): Guest or Nostr-key checkout with multi-payment support.
@@ -59,7 +60,7 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 - [Seller how-to](https://self-sown.com/agent/seller-open-stall.md): Open a stall and list products; MCP resource `selfsown://docs/seller-open-stall` and prompt `open_stall`.
 - [Developer auth how-to](https://self-sown.com/agent/developer-auth.md): API keys and agent auth; MCP resource `selfsown://docs/developer-auth` and prompt `developer_auth`.
 - [MCP discovery](https://self-sown.com/.well-known/mcp.json): JSON-RPC 2.0 Model Context Protocol endpoint description. After initialize, agents should call `resources/list` and `prompts/list`. Report bugs, missing features, or gave-up workflows with the `report_issue` tool.
-- [CLI](https://www.npmjs.com/package/@self-sown/cli): Official terminal client (`npx @self-sown/cli`) — onboard for a free shopping key, search the catalog, and run checkout sessions without an MCP runtime.
+- [CLI](https://www.npmjs.com/package/@self-sown/cli): Official terminal client (`npx @self-sown/cli`) — onboard for a free shopping key, search the catalog and producer map, estimate fees, and run checkout sessions without an MCP runtime.
 - [Protected resource metadata](https://self-sown.com/.well-known/oauth-protected-resource): RFC 9728 machine-readable API scopes (shopping, seller) for least-privilege key requests.
 - [Authorization server metadata](https://self-sown.com/.well-known/oauth-authorization-server): RFC 8414 endpoints for the agent-auth flow (identity assertion → token exchange → revocation).
 - [Agent auth skill](https://self-sown.com/auth.md): step-by-step agent authentication flow — mint an identity assertion, exchange it for a working API key, call the API, revoke.

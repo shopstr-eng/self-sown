@@ -46,6 +46,9 @@ selfsown onboard --name my-shopping-agent --save
 
 # 2. Search the public catalog
 selfsown search "raw milk" --limit 5
+selfsown map search --location Washington --category Milk --pickup
+selfsown pricing
+selfsown fees --monthly-sales 2000 --orders 40 --aov 50 --platform barn2door --json
 
 # 3. Look up a product
 selfsown product <product-id>
@@ -59,8 +62,10 @@ selfsown checkout status <session-id>
 selfsown checkout complete <session-id>
 ```
 
-Every command prints JSON to stdout. Errors print JSON to stderr and exit 1
-(exit 2 for usage errors). Pass `--raw` for compact single-line output.
+`map search`, `pricing` and `fees` print a readable summary by default. Pass
+`--json` for JSON. Other commands print JSON to stdout. Errors print JSON to
+stderr and exit 1 (exit 2 for usage errors). Pass `--raw` for compact
+single-line output.
 
 ## Commands
 
@@ -68,6 +73,9 @@ Every command prints JSON to stdout. Errors print JSON to stderr and exit 1
 | -------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onboard --name <n> [--save]`    | none         | Mint a free shopping API key. `--save` writes it to `~/.config/selfsown/config.json` (mode 600). The key is shown once — save it.                                                                                                                                             |
 | `search <query>`                 | none         | Search the catalog. Flags: `--category`, `--seller`, `--availability in_stock\|out_of_stock`, `--location`, `--limit`, `--offset`.                                                                                                                                            |
+| `map search`                     | none         | Search the producer map. Flags: `--location`, `--lat`, `--lng`, `--radius`, `--category`, `--query`, `--pickup`, `--delivery`, `--limit`, `--json`.                                                                                                                         |
+| `pricing`                        | none         | Current Self-sown plan prices from `get_pricing`. Pass `--json` for JSON.                                                                                                                                                                                                  |
+| `fees`                           | none         | Fee estimate from `estimate_fees`. Required: `--monthly-sales`, `--orders`, `--aov`. Optional: `--platform`, `--json`.                                                                                                                                                     |
 | `product <id>`                   | none         | Fetch one product by id, or `--slug <s> --pubkey <seller-pubkey>`.                                                                                                                                                                                                            |
 | `checkout create --product <id>` | shopping key | Create a checkout session. Options: `--quantity`, `--email`, `--variant`, `--size`, `--volume`, `--weight`, `--bulk-units`, `--discount-code`, `--payment-method`, `--mint-url`, `--cashu-token`, `--fiat-method`, `--subscription-frequency`, `--shipping-address '<json>'`. |
 | `checkout list`                  | shopping key | List your checkout sessions (`--limit`, `--offset`). Sessions are private to the API key that created them.                                                                                                                                                                   |

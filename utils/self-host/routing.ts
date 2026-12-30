@@ -13,6 +13,7 @@
 // storefront page builder; the platform's legal pages don't apply to them.)
 const SELF_HOST_BLOCKED_PAGE_PREFIXES = [
   "/marketplace",
+  "/map",
   "/pro",
   "/communities",
   "/about",

@@ -10,6 +10,7 @@ describe("isSelfHostBlockedPage", () => {
   it("blocks marketplace, pro-billing, communities, and discovery shortcuts", () => {
     for (const p of [
       "/marketplace",
+      "/map",
       "/marketplace/category/dairy",
       "/pro",
       "/pro/checkout",

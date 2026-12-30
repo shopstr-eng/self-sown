@@ -62,6 +62,11 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
       description:
         "Build on Self-sown: MCP server for AI agents, terminal CLI, and UCP REST catalog and checkout, with OpenAPI docs, error model, and rate-limit conventions.",
     },
+    "/map": {
+      title: "Producer Map: Find Local Farms | Self-sown",
+      description:
+        "Find Self-sown producers by public location, category, pickup and delivery. Locations stay at the same coarse labels the marketplace shows.",
+    },
     "/tools/farm-fee-calculator": {
       title: "Farm Fee Calculator: Self-sown vs Other Farm Stores",
       description:

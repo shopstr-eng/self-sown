@@ -164,6 +164,7 @@ const AGENT_VIEW_PATHS = new Set([
   "/pricing",
   "/research/farm-ecommerce-cost-teardown-2026",
   "/tools/farm-fee-calculator",
+  "/map",
   "/",
   "/about",
   "/manifesto",

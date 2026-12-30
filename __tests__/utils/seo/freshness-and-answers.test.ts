@@ -10,6 +10,7 @@ import { SITE_URL } from "@/utils/site-url";
 const STATIC_SITEMAP_PATHS = [
   "/",
   "/marketplace",
+  "/map",
   "/vendor-guide",
   "/about",
   "/manifesto",

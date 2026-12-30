@@ -72,6 +72,7 @@ exports[`pins every live operation, top-level parameter and required flag used b
   "report_issue: attempted! error happened! howUsed toolName type! whyNeeded",
   "retry_failed_relay_publish: eventId!",
   "reverse_affiliate_referral: note orderId! originalGrossSmallest refundedSmallest",
+  "search_map: category delivery lat limit lng location pickup query radiusMiles",
   "search_products: category currency cursor keyword limit location maxPrice minPrice seller",
   "send_broadcast_email: audience_source body_html! idempotency_key subject!",
   "send_cashu_payment: invoice! mintUrl",

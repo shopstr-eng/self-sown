@@ -73,7 +73,7 @@ describe("MCP docs, prompts, and feedback", () => {
     expect(skillText).toBe(
       readFileSync(join(process.cwd(), "public/skill.md"), "utf8")
     );
-    expect(skillText).toContain("version: 2.3.0");
+    expect(skillText).toContain("version: 2.4.0");
 
     const buyer = await client.readResource({
       uri: "selfsown://docs/buyer-find-and-order",
@@ -97,8 +97,10 @@ describe("MCP docs, prompts, and feedback", () => {
     const { client, server } = await connectClient();
     const { prompts } = await client.listPrompts();
     expect(prompts.map((prompt) => prompt.name).sort()).toEqual([
+      "compare_platform_fees",
       "developer_auth",
       "find_and_order",
+      "find_producers_near_me",
       "getting_started",
       "open_stall",
       "report_issue",

@@ -243,6 +243,16 @@ Before confirmation, the page previews eligible records, blockers, and retention
 
 Do not share a private key in a text field. If you cannot sign in, use [account recovery](${SITE}/auth/recover).`,
   },
+  "/map": {
+    title: "Producer Map: Find Local Farms | Self-sown",
+    description:
+      "Find Self-sown producers by public location, category, pickup and delivery. Locations stay at the same coarse labels the marketplace shows.",
+    markdown: `# Producer map
+
+Search Self-sown farms and makers at ${SITE}/map by place name, latitude and longitude, radius, category, keyword, pickup and delivery. Results use the same public location labels as the marketplace. Pickup street addresses are not published.
+
+Agents can call the public MCP tool \`search_map\` at ${SITE}/api/mcp or GET ${SITE}/api/map/search.`,
+  },
   "/tools/farm-fee-calculator": {
     title: "Farm Fee Calculator: Self-sown vs Other Farm Stores",
     description:
