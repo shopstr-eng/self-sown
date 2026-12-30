@@ -15,7 +15,11 @@ import {
 import { NostrNSecSigner } from "@/utils/nostr/signers/nostr-nsec-signer";
 import { NostrNIP07Signer } from "@/utils/nostr/signers/nostr-nip07-signer";
 import { newPromiseWithTimeout } from "../timeout";
-import { filterPublicContent, requirePublicContent, isPublicContent } from "../content-policy";
+import {
+  filterPublicContent,
+  requirePublicContent,
+  isPublicContent,
+} from "../content-policy";
 
 export type NostrRelay = {
   url: string;
@@ -147,9 +151,12 @@ export class NostrManager {
             onevent(event);
             return;
           }
-          const assessment = filterPublicContent([event]).then((allowed) => {
-            if (allowed.length) onevent(event);
-          }).catch(() => {}).finally(() => assessments.delete(assessment));
+          const assessment = filterPublicContent([event])
+            .then((allowed) => {
+              if (allowed.length) onevent(event);
+            })
+            .catch(() => {})
+            .finally(() => assessments.delete(assessment));
           assessments.add(assessment);
         }
       };

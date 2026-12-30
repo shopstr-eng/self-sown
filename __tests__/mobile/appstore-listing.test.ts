@@ -1,13 +1,24 @@
 import { ChildProcess, execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer, IncomingMessage, Server, ServerResponse } from "node:http";
+import {
+  createServer,
+  IncomingMessage,
+  Server,
+  ServerResponse,
+} from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { LISTING } from "../../apps/mobile/scripts/appstore-listing.mjs";
 
 const repoRoot = path.resolve(__dirname, "..", "..");
-const script = path.join(repoRoot, "apps", "mobile", "scripts", "appstore-listing.mjs");
+const script = path.join(
+  repoRoot,
+  "apps",
+  "mobile",
+  "scripts",
+  "appstore-listing.mjs"
+);
 
 type Call = { method: string; path: string; body: any };
 
@@ -23,7 +34,13 @@ interface StubState {
   price: {
     exists: boolean;
     baseTerritory: string;
-    prices: { id: string; pricePoint: string; startDate: string | null; endDate: string | null; customerPrice: string }[];
+    prices: {
+      id: string;
+      pricePoint: string;
+      startDate: string | null;
+      endDate: string | null;
+      customerPrice: string;
+    }[];
   };
 }
 
@@ -57,7 +74,13 @@ function canonicalState(): StubState {
       exists: true,
       baseTerritory: LISTING.pricing.baseTerritory,
       prices: [
-        { id: "P1", pricePoint: "PP0", startDate: null, endDate: null, customerPrice: "0.0" },
+        {
+          id: "P1",
+          pricePoint: "PP0",
+          startDate: null,
+          endDate: null,
+          customerPrice: "0.0",
+        },
       ],
     },
   };
@@ -70,7 +93,9 @@ function startStub() {
     req.on("data", (c) => chunks.push(c as Buffer));
     req.on("end", () => {
       const raw = Buffer.concat(chunks);
-      const isJson = (req.headers["content-type"] ?? "").includes("application/json");
+      const isJson = (req.headers["content-type"] ?? "").includes(
+        "application/json"
+      );
       const parsed = isJson && raw.length ? JSON.parse(raw.toString()) : null;
       const p = new URL(req.url ?? "", "http://x").pathname;
       const m = req.method ?? "GET";
@@ -104,12 +129,16 @@ function startStub() {
         });
       if (m === "GET" && p === "/v1/apps/APP/appInfos")
         return reply(200, {
-          data: [{ id: "INFO", attributes: { state: "PREPARE_FOR_SUBMISSION" } }],
+          data: [
+            { id: "INFO", attributes: { state: "PREPARE_FOR_SUBMISSION" } },
+          ],
         });
       if (m === "GET" && p === "/v1/appInfos/INFO/appInfoLocalizations")
         return reply(200, { data: state.infoLoc ? [state.infoLoc] : [] });
       if (m === "GET" && p === "/v1/appInfos/INFO/primaryCategory")
-        return reply(200, { data: state.category ? { id: state.category } : null });
+        return reply(200, {
+          data: state.category ? { id: state.category } : null,
+        });
       if (m === "GET" && p === "/v1/appInfos/INFO/ageRatingDeclaration")
         return reply(200, { data: state.age });
       if (m === "GET" && p === "/v1/apps/APP/appStoreVersions")
@@ -125,7 +154,10 @@ function startStub() {
             },
           ],
         });
-      if (m === "GET" && p === "/v1/appStoreVersions/VER/appStoreVersionLocalizations")
+      if (
+        m === "GET" &&
+        p === "/v1/appStoreVersions/VER/appStoreVersionLocalizations"
+      )
         return reply(200, { data: state.versionLoc ? [state.versionLoc] : [] });
       if (m === "GET" && p === "/v1/apps/APP/appPriceSchedule")
         return state.price.exists
@@ -133,7 +165,12 @@ function startStub() {
               data: {
                 id: "SCHED",
                 relationships: {
-                  baseTerritory: { data: { type: "territories", id: state.price.baseTerritory } },
+                  baseTerritory: {
+                    data: {
+                      type: "territories",
+                      id: state.price.baseTerritory,
+                    },
+                  },
                 },
               },
             })
@@ -151,7 +188,9 @@ function startStub() {
           })),
         });
       if (m === "GET" && p === "/v1/apps/APP/appPricePoints")
-        return reply(200, { data: [{ id: "FREE_PP", attributes: { customerPrice: "0.0" } }] });
+        return reply(200, {
+          data: [{ id: "FREE_PP", attributes: { customerPrice: "0.0" } }],
+        });
 
       if (m === "PATCH" && p === "/v1/appInfoLocalizations/INFO_LOC") {
         Object.assign(state.infoLoc!.attributes, parsed.data.attributes);
@@ -170,7 +209,8 @@ function startStub() {
         return reply(200, { data: state.age });
       }
       if (m === "PATCH" && p === "/v1/apps/APP") {
-        state.app.contentRightsDeclaration = parsed.data.attributes.contentRightsDeclaration;
+        state.app.contentRightsDeclaration =
+          parsed.data.attributes.contentRightsDeclaration;
         return reply(200, { data: { id: "APP", attributes: state.app } });
       }
       if (m === "PATCH" && p === "/v1/appStoreVersionLocalizations/VER_LOC") {
@@ -178,12 +218,17 @@ function startStub() {
         return reply(200, { data: state.versionLoc });
       }
       if (m === "POST" && p === "/v1/appStoreVersionLocalizations") {
-        state.versionLoc = { id: "VER_LOC", attributes: parsed.data.attributes };
+        state.versionLoc = {
+          id: "VER_LOC",
+          attributes: parsed.data.attributes,
+        };
         return reply(201, { data: state.versionLoc });
       }
       if (m === "PATCH" && p === "/v1/appStoreVersions/VER") {
         state.copyright = parsed.data.attributes.copyright;
-        return reply(200, { data: { id: "VER", attributes: { copyright: state.copyright } } });
+        return reply(200, {
+          data: { id: "VER", attributes: { copyright: state.copyright } },
+        });
       }
       if (m === "POST" && p === "/v1/appPriceSchedules") {
         state.price = {
@@ -192,7 +237,8 @@ function startStub() {
           prices: [
             {
               id: "P1",
-              pricePoint: parsed.included[0].relationships.appPricePoint.data.id,
+              pricePoint:
+                parsed.included[0].relationships.appPricePoint.data.id,
               startDate: null,
               endDate: null,
               customerPrice: "0.0",
@@ -201,7 +247,9 @@ function startStub() {
         };
         return reply(201, { data: { id: "SCHED" } });
       }
-      return reply(404, { errors: [{ code: "NOT_FOUND", detail: `${m} ${p}` }] });
+      return reply(404, {
+        errors: [{ code: "NOT_FOUND", detail: `${m} ${p}` }],
+      });
     });
   });
   return { server, state };
@@ -215,7 +263,15 @@ beforeAll(() => {
   keyPath = path.join(dir, "asc-key.p8");
   execFileSync(
     "openssl",
-    ["genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256", "-out", keyPath],
+    [
+      "genpkey",
+      "-algorithm",
+      "EC",
+      "-pkeyopt",
+      "ec_paramgen_curve:P-256",
+      "-out",
+      keyPath,
+    ],
     { stdio: "ignore" }
   );
 });
@@ -223,26 +279,28 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function runCli(args: string[], base: string) {
-  return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-    const child: ChildProcess = spawn("node", [script, ...args], {
-      cwd: repoRoot,
-      env: {
-        ...process.env,
-        APP_STORE_CONNECT_KEY_ID: "TESTKEY",
-        APP_STORE_CONNECT_ISSUER_ID: "TESTISSUER",
-        APP_STORE_CONNECT_PRIVATE_KEY: "",
-        ASC_KEY_PATH: keyPath,
-        ASC_API_BASE_URL: base,
-      },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout?.on("data", (c) => (stdout += c.toString()));
-    child.stderr?.on("data", (c) => (stderr += c.toString()));
-    child.on("error", () => resolve({ code: 1, stdout, stderr }));
-    child.on("close", (code) => resolve({ code: code ?? 1, stdout, stderr }));
-  });
+  return new Promise<{ code: number; stdout: string; stderr: string }>(
+    (resolve) => {
+      const child: ChildProcess = spawn("node", [script, ...args], {
+        cwd: repoRoot,
+        env: {
+          ...process.env,
+          APP_STORE_CONNECT_KEY_ID: "TESTKEY",
+          APP_STORE_CONNECT_ISSUER_ID: "TESTISSUER",
+          APP_STORE_CONNECT_PRIVATE_KEY: "",
+          ASC_KEY_PATH: keyPath,
+          ASC_API_BASE_URL: base,
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      let stderr = "";
+      child.stdout?.on("data", (c) => (stdout += c.toString()));
+      child.stderr?.on("data", (c) => (stderr += c.toString()));
+      child.on("error", () => resolve({ code: 1, stdout, stderr }));
+      child.on("close", (code) => resolve({ code: code ?? 1, stdout, stderr }));
+    }
+  );
 }
 
 let server: Server;
@@ -253,7 +311,9 @@ beforeEach(async () => {
   const started = startStub();
   server = started.server;
   state = started.state;
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+  await new Promise<void>((resolve) =>
+    server.listen(0, "127.0.0.1", () => resolve())
+  );
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
@@ -287,7 +347,13 @@ describe("appstore-listing check", () => {
     state.category = "BUSINESS";
     state.app.contentRightsDeclaration = "DOES_NOT_USE_THIRD_PARTY_CONTENT";
     state.price.prices = [
-      { id: "P1", pricePoint: "PP0", startDate: null, endDate: null, customerPrice: "4.99" },
+      {
+        id: "P1",
+        pricePoint: "PP0",
+        startDate: null,
+        endDate: null,
+        customerPrice: "4.99",
+      },
     ];
     const result = await runCli(["check"], base);
     expect(result.code).not.toBe(0);
@@ -305,8 +371,20 @@ describe("appstore-listing check", () => {
   it("flags a non-free price even when a zero-priced entry also exists", async () => {
     state.price.prices = [
       // An expired free period (history) plus a current paid period.
-      { id: "OLD", pricePoint: "PP0", startDate: "2024-01-01T00:00:00Z", endDate: "2024-06-01T00:00:00Z", customerPrice: "0.0" },
-      { id: "NOW", pricePoint: "PP9", startDate: "2024-06-01T00:00:00Z", endDate: null, customerPrice: "9.99" },
+      {
+        id: "OLD",
+        pricePoint: "PP0",
+        startDate: "2024-01-01T00:00:00Z",
+        endDate: "2024-06-01T00:00:00Z",
+        customerPrice: "0.0",
+      },
+      {
+        id: "NOW",
+        pricePoint: "PP9",
+        startDate: "2024-06-01T00:00:00Z",
+        endDate: null,
+        customerPrice: "9.99",
+      },
     ];
     const result = await runCli(["check"], base);
     expect(result.code).not.toBe(0);
@@ -315,8 +393,20 @@ describe("appstore-listing check", () => {
 
   it("flags a scheduled future paid price", async () => {
     state.price.prices = [
-      { id: "NOW", pricePoint: "PP0", startDate: null, endDate: "2030-01-01T00:00:00Z", customerPrice: "0.0" },
-      { id: "SOON", pricePoint: "PP9", startDate: "2027-01-01T00:00:00Z", endDate: null, customerPrice: "9.99" },
+      {
+        id: "NOW",
+        pricePoint: "PP0",
+        startDate: null,
+        endDate: "2030-01-01T00:00:00Z",
+        customerPrice: "0.0",
+      },
+      {
+        id: "SOON",
+        pricePoint: "PP9",
+        startDate: "2027-01-01T00:00:00Z",
+        endDate: null,
+        customerPrice: "9.99",
+      },
     ];
     const result = await runCli(["check"], base);
     expect(result.code).not.toBe(0);
@@ -343,54 +433,100 @@ describe("appstore-listing apply", () => {
     const result = await runCli(["apply"], base);
     expect(result.code).toBe(0);
 
-    const infoPatch = state.calls.find((c) => c.method === "PATCH" && c.path === "/v1/appInfoLocalizations/INFO_LOC");
+    const infoPatch = state.calls.find(
+      (c) =>
+        c.method === "PATCH" && c.path === "/v1/appInfoLocalizations/INFO_LOC"
+    );
     expect(infoPatch!.body.data.attributes.name).toBe(LISTING.app.name);
 
-    const categoryPatch = state.calls.find((c) => c.method === "PATCH" && c.path === "/v1/appInfos/INFO");
-    expect(categoryPatch!.body.data.relationships.primaryCategory.data.id).toBe(LISTING.app.primaryCategory);
+    const categoryPatch = state.calls.find(
+      (c) => c.method === "PATCH" && c.path === "/v1/appInfos/INFO"
+    );
+    expect(categoryPatch!.body.data.relationships.primaryCategory.data.id).toBe(
+      LISTING.app.primaryCategory
+    );
 
-    const agePatch = state.calls.find((c) => c.method === "PATCH" && c.path === "/v1/ageRatingDeclarations/AGE");
+    const agePatch = state.calls.find(
+      (c) => c.method === "PATCH" && c.path === "/v1/ageRatingDeclarations/AGE"
+    );
     expect(agePatch!.body.data.attributes.messagingAndChat).toBe(true);
 
-    const appPatch = state.calls.find((c) => c.method === "PATCH" && c.path === "/v1/apps/APP");
-    expect(appPatch!.body.data.attributes.contentRightsDeclaration).toBe(LISTING.app.contentRightsDeclaration);
+    const appPatch = state.calls.find(
+      (c) => c.method === "PATCH" && c.path === "/v1/apps/APP"
+    );
+    expect(appPatch!.body.data.attributes.contentRightsDeclaration).toBe(
+      LISTING.app.contentRightsDeclaration
+    );
 
-    const verLocPatch = state.calls.find((c) => c.method === "PATCH" && c.path === "/v1/appStoreVersionLocalizations/VER_LOC");
-    expect(verLocPatch!.body.data.attributes.keywords).toBe(LISTING.version.keywords);
+    const verLocPatch = state.calls.find(
+      (c) =>
+        c.method === "PATCH" &&
+        c.path === "/v1/appStoreVersionLocalizations/VER_LOC"
+    );
+    expect(verLocPatch!.body.data.attributes.keywords).toBe(
+      LISTING.version.keywords
+    );
 
-    const verPatch = state.calls.find((c) => c.method === "PATCH" && c.path === "/v1/appStoreVersions/VER");
-    expect(verPatch!.body.data.attributes.copyright).toBe(LISTING.version.copyright);
+    const verPatch = state.calls.find(
+      (c) => c.method === "PATCH" && c.path === "/v1/appStoreVersions/VER"
+    );
+    expect(verPatch!.body.data.attributes.copyright).toBe(
+      LISTING.version.copyright
+    );
   });
 
   it("creates the version localization for a new version", async () => {
     state.versionLoc = null;
     const result = await runCli(["apply"], base);
     expect(result.code).toBe(0);
-    const created = state.calls.find((c) => c.method === "POST" && c.path === "/v1/appStoreVersionLocalizations");
+    const created = state.calls.find(
+      (c) =>
+        c.method === "POST" && c.path === "/v1/appStoreVersionLocalizations"
+    );
     expect(created).toBeTruthy();
-    expect(created!.body.data.attributes.description).toBe(LISTING.version.description);
+    expect(created!.body.data.attributes.description).toBe(
+      LISTING.version.description
+    );
     expect(created!.body.data.attributes.locale).toBe("en-US");
-    expect(created!.body.data.relationships.appStoreVersion.data.id).toBe("VER");
+    expect(created!.body.data.relationships.appStoreVersion.data.id).toBe(
+      "VER"
+    );
   });
 
   it("creates a free price schedule when the app has none", async () => {
     state.price = { exists: false, baseTerritory: "USA", prices: [] };
     const result = await runCli(["apply"], base);
     expect(result.code).toBe(0);
-    const created = state.calls.find((c) => c.method === "POST" && c.path === "/v1/appPriceSchedules");
+    const created = state.calls.find(
+      (c) => c.method === "POST" && c.path === "/v1/appPriceSchedules"
+    );
     expect(created).toBeTruthy();
-    expect(created!.body.data.relationships.baseTerritory.data.id).toBe(LISTING.pricing.baseTerritory);
-    expect(created!.body.included[0].relationships.appPricePoint.data.id).toBe("FREE_PP");
+    expect(created!.body.data.relationships.baseTerritory.data.id).toBe(
+      LISTING.pricing.baseTerritory
+    );
+    expect(created!.body.included[0].relationships.appPricePoint.data.id).toBe(
+      "FREE_PP"
+    );
   });
 
   it("fails loudly when an existing paid schedule cannot be changed via the API", async () => {
     state.price.prices = [
-      { id: "NOW", pricePoint: "PP9", startDate: null, endDate: null, customerPrice: "9.99" },
+      {
+        id: "NOW",
+        pricePoint: "PP9",
+        startDate: null,
+        endDate: null,
+        customerPrice: "9.99",
+      },
     ];
     const result = await runCli(["apply"], base);
     expect(result.code).not.toBe(0);
     expect(result.stderr).toContain("cannot change an existing price schedule");
-    expect(state.calls.some((c) => c.method === "POST" && c.path === "/v1/appPriceSchedules")).toBe(false);
+    expect(
+      state.calls.some(
+        (c) => c.method === "POST" && c.path === "/v1/appPriceSchedules"
+      )
+    ).toBe(false);
   });
 
   it("writes nothing when an explicitly selected app already matches", async () => {

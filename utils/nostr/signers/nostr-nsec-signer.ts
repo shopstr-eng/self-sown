@@ -187,7 +187,11 @@ export class NostrNSecSigner implements NostrSigner {
     // loses it on every full page load (refresh, Stripe OAuth round-trip),
     // which re-prompts the user mid-flow. Tab-scoped storage matches the
     // "this session" promise.
-    if (!passphrase && !this.memoryOnlyUnlock && typeof sessionStorage !== "undefined") {
+    if (
+      !passphrase &&
+      !this.memoryOnlyUnlock &&
+      typeof sessionStorage !== "undefined"
+    ) {
       try {
         const stored = sessionStorage.getItem(this.rememberedStorageKey());
         if (stored) {

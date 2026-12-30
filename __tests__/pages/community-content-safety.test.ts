@@ -13,9 +13,18 @@ jest.mock("@/components/utility-components/ss-spinner", () => () => null);
 test("does not render a withheld cached community or emit its Open Graph content", async () => {
   const pubkey = "a".repeat(64);
   (fetchCommunityByPubkeyAndIdentifier as jest.Mock).mockResolvedValue(null);
-  const naddr = nip19.naddrEncode({ pubkey, identifier: "withheld", kind: 34550 });
-  const result = await getServerSideProps({ query: { naddr } } as unknown as GetServerSidePropsContext);
-  expect(fetchCommunityByPubkeyAndIdentifier).toHaveBeenCalledWith(pubkey, "withheld");
+  const naddr = nip19.naddrEncode({
+    pubkey,
+    identifier: "withheld",
+    kind: 34550,
+  });
+  const result = await getServerSideProps({
+    query: { naddr },
+  } as unknown as GetServerSidePropsContext);
+  expect(fetchCommunityByPubkeyAndIdentifier).toHaveBeenCalledWith(
+    pubkey,
+    "withheld"
+  );
   expect(result).toEqual({ notFound: true });
   expect(result).not.toHaveProperty("props");
 });

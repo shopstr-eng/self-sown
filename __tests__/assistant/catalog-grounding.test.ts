@@ -90,12 +90,10 @@ beforeEach(() => {
           }
         : { events: [], nextOffset: 500 }
     );
-  jest
-    .mocked(fetchProductsByPubkeyPageFromDb)
-    .mockResolvedValue({
-      events: [listing("bread", other), listing("honey")],
-      nextOffset: null,
-    });
+  jest.mocked(fetchProductsByPubkeyPageFromDb).mockResolvedValue({
+    events: [listing("bread", other), listing("honey")],
+    nextOffset: null,
+  });
 });
 const messages = [{ role: "user" as const, content: "What is sold here?" }];
 it("grounds a first answer in grid-visible products even without a model lookup", async () => {

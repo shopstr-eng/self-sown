@@ -56,11 +56,19 @@ describe("/api/db/cache-event", () => {
   it("returns a policy rejection for a verified but prohibited public event", async () => {
     verifyEventMock.mockReturnValue(true);
     cacheEventMock.mockRejectedValueOnce(new ContentPolicyError());
-    const req = createRequest("POST", { id: "denied", pubkey: "seller", kind: 30402, content: "denied", tags: [] });
+    const req = createRequest("POST", {
+      id: "denied",
+      pubkey: "seller",
+      kind: 30402,
+      content: "denied",
+      tags: [],
+    });
     const res = createResponse();
     await cacheEventHandler(req, res as unknown as NextApiResponse);
     expect(res.statusCode).toBe(422);
-    expect(res.jsonBody).toEqual({ error: expect.stringContaining("prohibited") });
+    expect(res.jsonBody).toEqual({
+      error: expect.stringContaining("prohibited"),
+    });
   });
 
   it("rejects forged single-event cache writes", async () => {

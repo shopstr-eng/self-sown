@@ -4,6 +4,7 @@ description: Owner rules for App Store membership prices vs card prices, the lif
 ---
 
 Rules (owner decisions, 2026-12-06):
+
 - iPhone subscription prices = card price / 0.7 (priced for a 30% cut even though
   the account is in the Small Business Program at 15% — owner chose the higher
   price knowingly). Monthly $30, Yearly $239.99 (no $240.00 point exists).

@@ -91,7 +91,8 @@ export function parseNwcConnectionString(raw: string): NwcConnectionDetails {
 }
 
 function assertNwcRelays(relays: string[]): void {
-  if (!relays.length) throw new Error("Reconnect your wallet in Settings → Account.");
+  if (!relays.length)
+    throw new Error("Reconnect your wallet in Settings → Account.");
   relays.forEach((relay) => assertSecureServiceUrl(relay, "websocket"));
 }
 
