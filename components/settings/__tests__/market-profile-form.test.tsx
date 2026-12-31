@@ -248,6 +248,50 @@ describe("MarketProfileForm", () => {
     });
   });
 
+  test("renders when the saved profile omits ss_donation", async () => {
+    (global.fetch as jest.Mock).mockImplementation((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve(
+            String(url).includes("/api/db/fetch-profile")
+              ? {
+                  profile: {
+                    content: {
+                      display_name: "Seeded Seller",
+                      name: "seeded",
+                    },
+                  },
+                }
+              : {}
+          ),
+      })
+    );
+
+    renderWithProviders(<MarketProfileForm />, new Map());
+
+    expect(
+      await screen.findByDisplayValue("Seeded Seller")
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("seeded")).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton")).toHaveValue(0);
+    expect(
+      screen.getByPlaceholderText("Add your Lightning address...")
+    ).toHaveValue("");
+    expect(screen.getByRole("button", { name: /Save Profile/i })).toBeEnabled();
+
+    mockCreateNostrProfileEvent.mockResolvedValue({});
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Save Profile/i }));
+    await waitFor(() => {
+      expect(mockCreateNostrProfileEvent).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.any(Object),
+        expect.stringContaining('"ss_donation":0')
+      );
+    });
+  });
+
   test("shows fiat preference when the storefront turns Bitcoin off", async () => {
     (global.fetch as jest.Mock).mockImplementation((url: string) =>
       Promise.resolve({
