@@ -207,11 +207,21 @@ export default function Developers() {
                 create an API key under <em>Settings → API keys</em> and send it
                 as{" "}
                 <code className="rounded bg-zinc-100 px-1">
-                  Authorization: Bearer sk_…
+                  Authorization: Bearer ss_…
                 </code>
                 . Keys come in three scopes: <strong>read</strong>,{" "}
                 <strong>read_write</strong> (adds purchasing), and{" "}
                 <strong>full_access</strong> (adds stall/account management).
+              </p>
+              <p className="mt-4 text-zinc-700">
+                Directory listing:{" "}
+                <a
+                  href="https://glama.ai/mcp/connectors/com.self-sown/self-sown"
+                  className="underline"
+                >
+                  Glama
+                </a>
+                .
               </p>
               <p className="mt-4 text-zinc-700">
                 After{" "}

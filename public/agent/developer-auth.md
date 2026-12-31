@@ -10,11 +10,13 @@ User-connected clients (Claude, ChatGPT, Gemini, VS Code, Cursor) should use
 OAuth. Public tools stay usable without a token.
 
 1. Read `/.well-known/oauth-protected-resource/api/mcp` (resource
-   `https://self-sown.com/api/mcp`) and
+   `https://self-sown.com/api/mcp`) or
+   `/.well-known/oauth-protected-resource/api/mcp/openai` (resource
+   `https://self-sown.com/api/mcp/openai`) and
    `/.well-known/oauth-authorization-server`.
 2. Identify with a Client ID Metadata Document, or `POST /api/oauth2/register`.
 3. Send the user to `/oauth/authorize` with PKCE `S256` and
-   `resource=https://self-sown.com/api/mcp`.
+   `resource` set to the MCP endpoint you are calling.
 4. Exchange the code at `POST /api/oauth2/token`. Access tokens expire in 15
    minutes; rotate the refresh token on every use.
 5. Call MCP with `Authorization: Bearer sso_…`. Revoke with

@@ -90,6 +90,12 @@ describe("OAuth scopes and audience", () => {
       resourceMatchesMcp("https://self-sown.com/api/mcp", "self-sown.com")
     ).toBe(true);
     expect(
+      resourceMatchesMcp(
+        "https://self-sown.com/api/mcp/openai",
+        "self-sown.com"
+      )
+    ).toBe(true);
+    expect(
       resourceMatchesMcp("https://evil.example/api/mcp", "self-sown.com")
     ).toBe(false);
   });

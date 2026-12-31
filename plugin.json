@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "self-sown",
+  "displayName": "Self-sown",
+  "version": "1.0.0",
+  "description": "Find local farms and food, browse stalls, and manage a farm shop.",
+  "author": {
+    "name": "Self-sown",
+    "url": "https://self-sown.com"
+  },
+  "homepage": "https://self-sown.com",
+  "repository": "https://github.com/shopstr-eng/self-sown",
+  "license": "GPL-3.0-only",
+  "privacyPolicyUrl": "https://self-sown.com/privacy",
+  "termsOfServiceUrl": "https://self-sown.com/terms",
+  "keywords": ["mcp", "local-food", "farm", "marketplace"]
+}

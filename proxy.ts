@@ -363,7 +363,9 @@ function withAdvisoryRateLimitHeaders(
 
   const { pathname } = request.nextUrl;
   const enforcesDocumentedBudget =
-    pathname === "/api/mcp" || pathname === "/api/mcp/status";
+    pathname === "/api/mcp" ||
+    pathname === "/api/mcp/openai" ||
+    pathname === "/api/mcp/status";
   if (!enforcesDocumentedBudget) return res;
 
   res.headers.set("RateLimit-Limit", "600");
@@ -675,6 +677,24 @@ async function routeRequest(request: NextRequest) {
     );
   }
 
+  // Meta Muse MCP connector domain-control challenge. Exact public path is
+  // /.well-known/muse-challenge/<token> (no extension). Rewrite before the
+  // www→apex redirect so a verification fetch is never bounced, and before
+  // self-host / custom-domain stall rewrites that would otherwise swallow
+  // the path. Prefix-specific so other /.well-known routes stay untouched.
+  const museChallenge = pathname.match(
+    /^\/\.well-known\/muse-challenge\/([^/]+)$/
+  );
+  if (museChallenge) {
+    const url = new URL("/api/.well-known/muse-challenge", request.url);
+    url.searchParams.set("token", museChallenge[1] ?? "");
+    const res = NextResponse.rewrite(url, {
+      request: { headers: stripInternalHeaders(request.headers) },
+    });
+    res.headers.set(RL_SKIP_HEADER, "1");
+    return res;
+  }
+
   // Legacy base domain (milk.market): 301 page traffic to the canonical host,
   // preserving path + query so previously-sent email deep links (order
   // confirmations, HMAC-signed review/unsubscribe links with 90-day click
@@ -815,6 +835,18 @@ async function routeRequest(request: NextRequest) {
     return res;
   }
 
+  if (pathname === "/.well-known/oauth-protected-resource/api/mcp/openai") {
+    const res = NextResponse.rewrite(
+      new URL(
+        "/api/.well-known/oauth-protected-resource/api/mcp/openai",
+        request.url
+      ),
+      { request: { headers: stripInternalHeaders(request.headers) } }
+    );
+    res.headers.set(RL_SKIP_HEADER, "1");
+    return res;
+  }
+
   // RFC 8414 authorization-server metadata (auth.md agent-auth discovery).
   // Same every-host rule as the PRM rewrite above: clients derive this URL
   // from the origin they're calling, and the route derives `issuer` from the
@@ -824,6 +856,26 @@ async function routeRequest(request: NextRequest) {
       new URL("/api/.well-known/oauth-authorization-server", request.url),
       { request: { headers: stripInternalHeaders(request.headers) } }
     );
+    res.headers.set(RL_SKIP_HEADER, "1");
+    return res;
+  }
+
+  // Marketplace listing and domain-verification documents. Handlers 404 off
+  // the platform host. Served before host routing so verifiers are not
+  // redirected.
+  const marketplaceWellKnown: Record<string, string> = {
+    "/.well-known/ai-catalog.json": "/api/.well-known/ai-catalog.json",
+    "/.well-known/mcp-registry-auth": "/api/.well-known/mcp-registry-auth",
+    "/.well-known/openai-apps-challenge":
+      "/api/.well-known/openai-apps-challenge",
+    "/.well-known/google-connected-apps":
+      "/api/.well-known/google-connected-apps",
+  };
+  const marketplaceRewrite = marketplaceWellKnown[pathname];
+  if (marketplaceRewrite) {
+    const res = NextResponse.rewrite(new URL(marketplaceRewrite, request.url), {
+      request: { headers: stripInternalHeaders(request.headers) },
+    });
     res.headers.set(RL_SKIP_HEADER, "1");
     return res;
   }

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
+  "mcpServers": {
+    "self-sown": {
+      "type": "streamable-http",
+      "url": "https://self-sown.com/api/mcp/openai",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://self-sown.com/oauth/authorize",
+            "tokenUrl": "https://self-sown.com/api/oauth2/token",
+            "registrationUrl": "https://self-sown.com/api/oauth2/register",
+            "client": { "mode": "dcr" },
+            "resource": "https://self-sown.com/api/mcp/openai"
+          }
+        }
+      }
+    }
+  }
+}

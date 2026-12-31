@@ -1,16 +1,32 @@
 import { originFromHostHeader } from "@/utils/site-url";
+import { OPENAI_MCP_PATH } from "@/mcp/openai-profile";
+
+export const MCP_RESOURCE_PATH = "/api/mcp";
+export const MCP_RESOURCE_PATHS = [MCP_RESOURCE_PATH, OPENAI_MCP_PATH] as const;
+
+export function mcpResourcePathFromRequestUrl(
+  url: string | undefined
+): (typeof MCP_RESOURCE_PATHS)[number] {
+  const path = (url || "").split("?")[0] ?? "";
+  return path === OPENAI_MCP_PATH || path.endsWith(OPENAI_MCP_PATH)
+    ? OPENAI_MCP_PATH
+    : MCP_RESOURCE_PATH;
+}
 
 /** Canonical MCP resource identifier (RFC 8707 / RFC 9728). */
 export function mcpResourceFromHost(
-  hostHeader: string | string[] | undefined
+  hostHeader: string | string[] | undefined,
+  resourcePath: string = MCP_RESOURCE_PATH
 ): string {
-  return `${originFromHostHeader(hostHeader)}/api/mcp`;
+  return `${originFromHostHeader(hostHeader)}${resourcePath}`;
 }
 
 export function mcpProtectedResourceMetadataUrl(
-  hostHeader: string | string[] | undefined
+  hostHeader: string | string[] | undefined,
+  requestUrl?: string
 ): string {
-  return `${originFromHostHeader(hostHeader)}/.well-known/oauth-protected-resource/api/mcp`;
+  const resourcePath = mcpResourcePathFromRequestUrl(requestUrl);
+  return `${originFromHostHeader(hostHeader)}/.well-known/oauth-protected-resource${resourcePath}`;
 }
 
 export function normalizeResourceUri(raw: string): string | null {
@@ -33,8 +49,8 @@ export function resourceMatchesMcp(
   const normalized = normalizeResourceUri(requested);
   if (!normalized) return false;
   const origin = originFromHostHeader(hostHeader);
-  const mcp = `${origin}/api/mcp`;
-  return normalized === mcp || normalized === origin;
+  if (normalized === origin) return true;
+  return MCP_RESOURCE_PATHS.some((path) => normalized === `${origin}${path}`);
 }
 
 export function tokenAudienceAllowsRequest(

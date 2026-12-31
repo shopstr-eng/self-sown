@@ -1,0 +1,11 @@
+{
+  "name": "self-sown",
+  "version": "1.0.0",
+  "description": "Find local farms and food, and open a free stall with no platform fees.",
+  "mcpServers": {
+    "self-sown": {
+      "httpUrl": "https://self-sown.com/api/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

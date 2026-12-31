@@ -172,6 +172,10 @@ const nextConfig = {
           source: "/.well-known/http-message-signatures-directory",
           destination: "/api/.well-known/http-message-signatures-directory",
         },
+        {
+          source: "/.well-known/muse-challenge/:token",
+          destination: "/api/.well-known/muse-challenge?token=:token",
+        },
       ],
       fallback: [],
     };

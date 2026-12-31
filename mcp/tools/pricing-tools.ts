@@ -48,7 +48,7 @@ export function registerPricingTools(server: McpServer, context?: ToolContext) {
   registerTool(
     server,
     "get_pricing",
-    "Return current Self-sown seller plans, prices, the 0% platform fee, what each plan includes, the last-updated date, and a link to the farm fee calculator. Public; no API key required.",
+    "Return current Self-sown seller plan names, prices, included features, the last-updated date, and the farm fee calculator URL. Public; no API key required.",
     getPricingSchema,
     async () => jsonResult(getPricing()),
     context
@@ -57,7 +57,7 @@ export function registerPricingTools(server: McpServer, context?: ToolContext) {
   registerTool(
     server,
     "estimate_fees",
-    "Compute Self-sown and sourced competitor seller costs from monthly sales, order count and average order value, matching the farm fee calculator. Optional currentPlatform selects the plan comparison. Platform fees and processor fees are separate. Competitor figures include source URLs and checked dates. Ranges are returned where published pricing is a range. The result includes a calculator URL with the same inputs prefilled. Public; no API key required.",
+    "Compute seller costs for Self-sown and, when currentPlatform is set, one sourced comparison platform, from monthly sales, order count, and average order value. Returns platform and processor amounts separately, source URLs, checked dates, ranges where published pricing is a range, and a calculator URL with the same inputs. Public; no API key required.",
     estimateFeesSchema,
     async (args) => {
       try {

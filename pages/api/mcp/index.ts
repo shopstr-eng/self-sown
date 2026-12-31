@@ -30,13 +30,15 @@ import {
   MAX_ORDER_QUANTITY,
   MAX_SELECTED_BULK_UNITS,
 } from "@/utils/ucp/order-limits";
-import { wrapWithAudit, type ToolCb } from "@/mcp/audit-log";
+import { type ToolCb } from "@/mcp/audit-log";
 import { computeMcpRequestHash } from "@/utils/x402/request-binding";
 import {
   encodePaymentSignatureHeader,
   type X402PaymentPayload,
 } from "@/utils/x402/types";
 import { registerX402Tools } from "@/mcp/tools/x402-tools";
+import { registerTool } from "@/mcp/tools/register-tool";
+import { profileFromRequestUrl, type McpProfile } from "@/mcp/openai-profile";
 import { getSiteUrl } from "@/utils/site-url";
 
 // MCP protocol entry — high per-IP cap for legitimate session traffic, with
@@ -74,6 +76,9 @@ interface McpSession {
   lastActivityAt: number;
   // Set on keyless sessions so the per-IP concurrency cap can be enforced.
   anonIp?: string;
+  // OpenAI sessions are opened on /api/mcp/openai and must stay on that
+  // profile so a later request cannot pick up the public fee tools.
+  profile: McpProfile;
 }
 
 const sessions = new Map<string, McpSession>();
@@ -149,11 +154,13 @@ export function registerPurchaseTools(
     schema: Args,
     cb: ToolCallback<Args>
   ) {
-    return server.tool(
+    return registerTool(
+      server,
       name,
       description,
       schema,
-      wrapWithAudit(name, cb as ToolCb, auditContext) as ToolCallback<Args>
+      cb as ToolCb,
+      auditContext
     );
   }
 
@@ -1061,7 +1068,7 @@ export default async function handler(
       recordRequest(Date.now() - requestStart, false);
       res.setHeader(
         "WWW-Authenticate",
-        `Bearer resource_metadata="${mcpProtectedResourceMetadataUrl(req.headers.host)}", scope="buyer:read buyer:checkout"`
+        `Bearer resource_metadata="${mcpProtectedResourceMetadataUrl(req.headers.host, req.url)}", scope="buyer:read buyer:checkout"`
       );
       return res.status(401).json({
         jsonrpc: "2.0",
@@ -1077,7 +1084,7 @@ export default async function handler(
       recordRequest(Date.now() - requestStart, false);
       res.setHeader(
         "WWW-Authenticate",
-        `Bearer error="invalid_token", resource_metadata="${mcpProtectedResourceMetadataUrl(req.headers.host)}"`
+        `Bearer error="invalid_token", resource_metadata="${mcpProtectedResourceMetadataUrl(req.headers.host, req.url)}"`
       );
       return res.status(401).json({
         jsonrpc: "2.0",
@@ -1149,6 +1156,13 @@ export default async function handler(
       }
       if ((session.apiKey?.id ?? null) !== (apiKey?.id ?? null))
         return rejectSessionMismatch(res);
+      if (session.profile !== profileFromRequestUrl(req.url)) {
+        return res.status(404).json({
+          jsonrpc: "2.0",
+          error: { code: -32000, message: "Session not found" },
+          id: null,
+        });
+      }
       session.lastActivityAt = Date.now();
       await session.transport.handleRequest(req as any, res as any, req.body);
       return;
@@ -1238,6 +1252,7 @@ export default async function handler(
             apiKey,
             createdAt: now,
             lastActivityAt: now,
+            profile: profileFromRequestUrl(req.url),
             ...(anonIp ? { anonIp } : {}),
           });
           if (anonIp) {
@@ -1253,16 +1268,19 @@ export default async function handler(
       // Unauthenticated sessions (no Bearer key) get the public read tools,
       // docs resources/prompts, and report_issue; purchase/write tools
       // require a valid key.
-      const server = createMcpServer({
-        ...(apiKey
-          ? {
-              apiKeyId: apiKey.id,
-              pubkey: apiKey.pubkey,
-              audience: apiKey.audience,
-            }
-          : {}),
-        clientIp: getRequestIp(req),
-      });
+      const server = createMcpServer(
+        {
+          ...(apiKey
+            ? {
+                apiKeyId: apiKey.id,
+                pubkey: apiKey.pubkey,
+                audience: apiKey.audience,
+              }
+            : {}),
+          clientIp: getRequestIp(req),
+        },
+        { profile: profileFromRequestUrl(req.url) }
+      );
       registerCalendar(server, apiKey ?? undefined);
       if (apiKey && token) {
         registerPurchaseTools(server, apiKey, token);
@@ -1306,6 +1324,13 @@ export default async function handler(
       }
       if ((session.apiKey?.id ?? null) !== (apiKey?.id ?? null))
         return rejectSessionMismatch(res);
+      if (session.profile !== profileFromRequestUrl(req.url)) {
+        return res.status(404).json({
+          jsonrpc: "2.0",
+          error: { code: -32000, message: "Session not found" },
+          id: null,
+        });
+      }
       session.lastActivityAt = Date.now();
       await session.transport.handleRequest(req as any, res as any);
       return;
@@ -1338,6 +1363,13 @@ export default async function handler(
       }
       if ((session.apiKey?.id ?? null) !== (apiKey?.id ?? null))
         return rejectSessionMismatch(res);
+      if (session.profile !== profileFromRequestUrl(req.url)) {
+        return res.status(404).json({
+          jsonrpc: "2.0",
+          error: { code: -32000, message: "Session not found" },
+          id: null,
+        });
+      }
       await session.transport.handleRequest(req as any, res as any);
       dropSession(sessionId);
       return;

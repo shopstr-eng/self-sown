@@ -552,7 +552,7 @@ function setAuthChallenge(req: NextApiRequest, res: NextApiResponse): void {
   const origin = originFromHostHeader(req.headers.host);
   const path = typeof req.url === "string" ? req.url : "";
   const metadata = path.includes("/api/mcp")
-    ? mcpProtectedResourceMetadataUrl(req.headers.host)
+    ? mcpProtectedResourceMetadataUrl(req.headers.host, path)
     : `${origin}/.well-known/oauth-protected-resource`;
   res.setHeader(
     "WWW-Authenticate",
@@ -595,10 +595,9 @@ export async function authenticateRequest(
 
   if (requiredPermission === "read_write" && !canUsePurchaseTools(apiKey)) {
     if (apiKey.oauth_scopes) {
-      const origin = originFromHostHeader(req.headers.host);
       res.setHeader(
         "WWW-Authenticate",
-        `Bearer error="insufficient_scope", scope="buyer:checkout", resource_metadata="${origin}/.well-known/oauth-protected-resource/api/mcp"`
+        `Bearer error="insufficient_scope", scope="buyer:checkout", resource_metadata="${mcpProtectedResourceMetadataUrl(req.headers.host, typeof req.url === "string" ? req.url : undefined)}"`
       );
     }
     res.status(403).json({

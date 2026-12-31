@@ -7,14 +7,13 @@ import {
   canUseSellerWriteTools,
   getAgentSigner,
 } from "@/utils/mcp/auth";
+import { registerTool } from "./register-tool";
 export function registerCalendar(server: McpServer, key?: ApiKeyRecord) {
-  server.registerTool(
+  registerTool(
+    server,
     "stall_calendar",
-    {
-      description:
-        "list seller events (seller hex); code, book, manage, change or cancel a reservation using a private random 32-byte hex token. Pass slot key and from (Unix seconds), ordered answers and optional verified contact, consent and offsets in minutes. rsvp requires explicit public signed 31925. Seller full access: dashboard, save whole series + design with version, cancelBooking by id, publish pending NIP-52 with signer or signed batch. Never publish guest information.",
-      inputSchema: request.shape,
-    },
+    "list seller events (seller hex); code, book, manage, change or cancel a reservation using a private random 32-byte hex token. Pass slot key and from (Unix seconds), ordered answers and optional verified contact, consent and offsets in minutes. rsvp requires explicit public signed 31925. Seller full access: dashboard, save whole series + design with version, cancelBooking by id, publish pending NIP-52 with signer or signed batch. Never publish guest information.",
+    request.shape,
     async (input) => {
       try {
         const owner =

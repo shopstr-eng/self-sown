@@ -30,12 +30,13 @@ seller through the Model Context Protocol (MCP).
     `read_write`, `full_access`) and keep working.
 
 Connect a user account with OAuth: discover
-`/.well-known/oauth-protected-resource/api/mcp` and
-`/.well-known/oauth-authorization-server`, register via Client ID Metadata
-Document or `POST /api/oauth2/register`, then complete authorization-code +
-PKCE at `/oauth/authorize`. Access tokens are short-lived (`sso_…`); refresh
-with rotation at `POST /api/oauth2/token`. Users revoke apps in
-Settings → Connected apps.
+`/.well-known/oauth-protected-resource/api/mcp` (or
+`/.well-known/oauth-protected-resource/api/mcp/openai` for the OpenAI
+endpoint) and `/.well-known/oauth-authorization-server`, register via Client
+ID Metadata Document or `POST /api/oauth2/register`, then complete
+authorization-code + PKCE at `/oauth/authorize`. Access tokens are
+short-lived (`sso_…`); refresh with rotation at `POST /api/oauth2/token`.
+Users revoke apps in Settings → Connected apps.
 
 API keys remain available from Settings → API keys, the onboarding endpoint,
 or the agent-auth flow (`POST /api/agent/identity` → `POST /api/oauth2/token`,
@@ -76,8 +77,8 @@ the public map coordinates. Example: `search_map` with
 `{"location":"Sacramento","product":"dairy","dist":25}`.
 
 ### Quote seller fees
-Call `get_pricing` for current Self-sown plans, prices, the 0% platform fee,
-what each plan includes, the last-updated date, and the calculator URL. Call
+Call `get_pricing` for current Self-sown plans, prices, included features,
+the last-updated date, and the calculator URL. Call
 `estimate_fees` with `monthlySales`, `orderCount` and `averageOrderValue`
 (optional `currentPlatform`) for a deterministic comparison against sourced
 competitor figures. The result includes `calculatorUrl` with those inputs
