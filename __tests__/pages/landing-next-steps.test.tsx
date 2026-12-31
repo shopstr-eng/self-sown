@@ -87,7 +87,7 @@ describe("landing page next steps", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Open a stall" }));
     expect(mockPush).toHaveBeenCalledWith(SELLER_SIGNUP);
-    expect(screen.getAllByText("Video coming soon").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/walkthrough$/)).toHaveLength(9);
   });
 
   it("links the FAQ heading area to the vendor guide", () => {
