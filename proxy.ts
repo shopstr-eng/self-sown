@@ -672,6 +672,24 @@ async function routeRequest(request: NextRequest) {
     );
   }
 
+  // Meta Muse MCP connector domain-control challenge. Exact public path is
+  // /.well-known/muse-challenge/<token> (no extension). Rewrite before the
+  // www→apex redirect so a verification fetch is never bounced, and before
+  // self-host / custom-domain stall rewrites that would otherwise swallow
+  // the path. Prefix-specific so other /.well-known routes stay untouched.
+  const museChallenge = pathname.match(
+    /^\/\.well-known\/muse-challenge\/([^/]+)$/
+  );
+  if (museChallenge) {
+    const url = new URL("/api/.well-known/muse-challenge", request.url);
+    url.searchParams.set("token", museChallenge[1] ?? "");
+    const res = NextResponse.rewrite(url, {
+      request: { headers: stripInternalHeaders(request.headers) },
+    });
+    res.headers.set(RL_SKIP_HEADER, "1");
+    return res;
+  }
+
   // Legacy base domain (milk.market): 301 page traffic to the canonical host,
   // preserving path + query so previously-sent email deep links (order
   // confirmations, HMAC-signed review/unsubscribe links with 90-day click
