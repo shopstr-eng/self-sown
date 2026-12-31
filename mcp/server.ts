@@ -8,10 +8,7 @@ import { ToolContext } from "./audit-log";
 import { registerAgentDocs, SERVER_INSTRUCTIONS } from "./agent-docs";
 import { registerFeedbackTool } from "./tools/feedback";
 import { MCP_SERVER_VERSION } from "./registry-identity";
-import {
-  filterOpenAiDoc,
-  type McpProfile,
-} from "./openai-profile";
+import { filterOpenAiDoc, type McpProfile } from "./openai-profile";
 
 export function createMcpServer(
   context?: ToolContext,

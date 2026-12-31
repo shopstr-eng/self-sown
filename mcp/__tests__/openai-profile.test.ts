@@ -49,7 +49,9 @@ describe("OpenAI MCP profile", () => {
     }
     expect(openai.names).toContain("search_map");
     expect(openai.prompts).not.toContain("compare_platform_fees");
-    expect(openai.skillText).not.toMatch(/get_pricing|estimate_fees|Herd|Wrangler/);
+    expect(openai.skillText).not.toMatch(
+      /get_pricing|estimate_fees|Herd|Wrangler/
+    );
     expect(openai.instructions).not.toMatch(/get_pricing|estimate_fees/);
   });
 

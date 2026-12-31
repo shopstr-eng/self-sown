@@ -30,10 +30,7 @@ export function profileFromRequestUrl(url: string | undefined): McpProfile {
 /** Drop fee-tool instructions from docs served on the OpenAI MCP endpoint. */
 export function filterOpenAiDoc(text: string): string {
   return text
-    .replace(
-      /\n### Quote seller fees\n[\s\S]*?(?=\n### |\n## |$)/,
-      "\n"
-    )
+    .replace(/\n### Quote seller fees\n[\s\S]*?(?=\n### |\n## |$)/, "\n")
     .replace(
       /Public map and fee tools: `search_map`, `get_pricing`, `estimate_fees`\./g,
       "Public map tool: `search_map`."

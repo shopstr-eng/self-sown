@@ -191,43 +191,43 @@ export function registerAgentDocs(
 
   if (profile !== "openai")
     server.registerPrompt(
-    "compare_platform_fees",
-    {
-      description:
-        "Compare Self-sown seller fees with sourced competitor figures.",
-      argsSchema: {
-        monthlySales: z.number().positive().optional(),
-        orderCount: z.number().positive().optional(),
-        averageOrderValue: z.number().positive().optional(),
-        currentPlatform: z.string().max(50).optional(),
+      "compare_platform_fees",
+      {
+        description:
+          "Compare Self-sown seller fees with sourced competitor figures.",
+        argsSchema: {
+          monthlySales: z.number().positive().optional(),
+          orderCount: z.number().positive().optional(),
+          averageOrderValue: z.number().positive().optional(),
+          currentPlatform: z.string().max(50).optional(),
+        },
       },
-    },
-    async ({
-      monthlySales,
-      orderCount,
-      averageOrderValue,
-      currentPlatform,
-    }) => {
-      const inputs = {
-        monthlySales: monthlySales ?? 2000,
-        orderCount: orderCount ?? 40,
-        averageOrderValue: averageOrderValue ?? 50,
-        ...(currentPlatform
-          ? { currentPlatform }
-          : { currentPlatform: "barn2door" }),
-      };
-      return promptResult(
-        [
-          "Compare farm-store fees with Self-sown's sourced calculator.",
-          "Call get_pricing for current Self-sown plan prices. Do not invent fees.",
-          `Then call estimate_fees with ${JSON.stringify(inputs)}.`,
-          "Monthly sales must equal orders times average order value.",
-          "The result includes calculatorUrl with the same inputs prefilled on https://self-sown.com/tools/farm-fee-calculator.",
-          "Platform fees and card processor fees are listed separately.",
-        ].join("\n")
-      );
-    }
-  );
+      async ({
+        monthlySales,
+        orderCount,
+        averageOrderValue,
+        currentPlatform,
+      }) => {
+        const inputs = {
+          monthlySales: monthlySales ?? 2000,
+          orderCount: orderCount ?? 40,
+          averageOrderValue: averageOrderValue ?? 50,
+          ...(currentPlatform
+            ? { currentPlatform }
+            : { currentPlatform: "barn2door" }),
+        };
+        return promptResult(
+          [
+            "Compare farm-store fees with Self-sown's sourced calculator.",
+            "Call get_pricing for current Self-sown plan prices. Do not invent fees.",
+            `Then call estimate_fees with ${JSON.stringify(inputs)}.`,
+            "Monthly sales must equal orders times average order value.",
+            "The result includes calculatorUrl with the same inputs prefilled on https://self-sown.com/tools/farm-fee-calculator.",
+            "Platform fees and card processor fees are listed separately.",
+          ].join("\n")
+        );
+      }
+    );
 
   server.registerPrompt(
     "open_stall",
