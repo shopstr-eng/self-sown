@@ -6,8 +6,10 @@ import type { NostrEvent } from "@/utils/types/types";
 import {
   buildMerchantFeedItems,
   formatMerchantPrice,
+  isLiveAnimalListing,
   mapMerchantAvailability,
   mapUcpProductToMerchantItems,
+  merchantProductType,
   renderMerchantFeedCsv,
   renderMerchantFeedXml,
   toMerchantPlainText,
@@ -167,6 +169,19 @@ describe("mapUcpProductToMerchantItems", () => {
     expect(items[0]!.brand).toBe("Display Farm");
   });
 
+  it("uses Self-sown only when neither stall nor profile name is available", () => {
+    const product = eventToUcpProduct(
+      makeEvent([
+        ["title", "Raw Milk"],
+        ["price", "12", "USD"],
+        ["image", "https://cdn.example.com/milk.jpg"],
+      ]),
+      { platformUrl: SITE_URL, listingSlug: "raw-milk" }
+    );
+    const { items } = mapUcpProductToMerchantItems(product);
+    expect(items[0]!.brand).toBe("Self-sown");
+  });
+
   it("skips listings with no real image", () => {
     const product = productFrom([
       ["title", "Raw Milk"],
@@ -192,6 +207,83 @@ describe("mapUcpProductToMerchantItems", () => {
     expect(items[0]!.title).toBe("Raw Milk - Gallon");
     expect(items[0]!.availability).toBe("in stock");
     expect(items[1]!.availability).toBe("out of stock");
+    expect(items[0]!.link).toBe(
+      `${SITE_URL}/listing/raw-milk?variant=size%3AGallon`
+    );
+    expect(items[1]!.link).toBe(
+      `${SITE_URL}/listing/raw-milk?variant=size%3AHalf+gallon`
+    );
+    expect(items[0]!.link).not.toBe(items[1]!.link);
+  });
+
+  it("gives volume variants unique landing links and matching prices", () => {
+    const product = productFrom([
+      ["title", "Raw Goat Milk - St. John Creamery"],
+      ["price", "6", "USD"],
+      ["image", "https://cdn.example.com/milk.jpg"],
+      ["volume", "Half-gallon", "15"],
+      ["volume", "Pint", "6"],
+    ]);
+    const { items } = mapUcpProductToMerchantItems(product);
+    expect(items).toHaveLength(2);
+    expect(items[0]!.link).toBe(
+      `${SITE_URL}/listing/raw-milk?variant=volume%3AHalf-gallon`
+    );
+    expect(items[0]!.price).toBe("15.00 USD");
+    expect(items[1]!.link).toBe(
+      `${SITE_URL}/listing/raw-milk?variant=volume%3APint`
+    );
+    expect(items[1]!.price).toBe("6.00 USD");
+  });
+
+  it("strips platform tags from product_type and drops duplicates", () => {
+    expect(
+      merchantProductType([
+        "Milk",
+        "Goat",
+        "shopstr",
+        "MilkMarket",
+        "FREEMILK",
+        "Food",
+        "shopstr",
+        "MilkMarket",
+        "FREEMILK",
+      ])
+    ).toBe("Milk > Goat > Food");
+    expect(
+      merchantProductType(["food & drink", "milkmarket", "freemilk"])
+    ).toBe("food & drink");
+  });
+
+  it("leaves google_product_category empty for live-animal listings", () => {
+    const product = productFrom([
+      ["title", "Mixed Kinder Goat Does - Jumping Chicken Farm"],
+      ["price", "250", "USD"],
+      ["image", "https://cdn.example.com/goat.jpg"],
+      ["t", "Pets"],
+      ["t", "Goat"],
+      ["t", "shopstr"],
+      ["t", "MilkMarket"],
+      ["t", "FREEMILK"],
+    ]);
+    expect(isLiveAnimalListing(product)).toBe(true);
+    const { items } = mapUcpProductToMerchantItems(product);
+    expect(items[0]!.google_product_category).toBeUndefined();
+    expect(items[0]!.product_type).toBe("Pets > Goat");
+  });
+
+  it("keeps Pet Food mapping for pet products that are not live animals", () => {
+    const product = productFrom([
+      ["title", "Goat Milk Pet Treats"],
+      ["price", "8", "USD"],
+      ["image", "https://cdn.example.com/treats.jpg"],
+      ["t", "pets"],
+    ]);
+    expect(isLiveAnimalListing(product)).toBe(false);
+    const { items } = mapUcpProductToMerchantItems(product);
+    expect(items[0]!.google_product_category).toBe(
+      "Animals & Pet Supplies > Pet Supplies > Pet Food"
+    );
   });
 
   it("skips unconverted bitcoin listings and counts them", () => {

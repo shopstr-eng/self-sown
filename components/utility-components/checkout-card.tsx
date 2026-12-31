@@ -7,6 +7,7 @@ import parseTags, {
 } from "@/utils/parsers/product-parser-functions";
 import { formatHandlingTime } from "@/utils/parsers/product-tag-helpers";
 import { getListingSlug } from "@/utils/url-slugs";
+import { listingSelectionFromQuery } from "@/utils/listing-variant-query";
 import { ProfileWithDropdown } from "./profile/profile-dropdown";
 import { DisplayCheckoutCost } from "./display-monetary-info";
 import ProductInvoiceCard from "../product-invoice-card";
@@ -413,6 +414,27 @@ export default function CheckoutCard({
       )
     );
   }, [productData.sizes, productData.sizeQuantities]);
+
+  useEffect(() => {
+    if (router.isReady === false) return;
+    const selection = listingSelectionFromQuery(
+      router.query || {},
+      productData
+    );
+    if (!selection) return;
+    if (selection.size) setSelectedSize(selection.size);
+    if (selection.volume) setSelectedVolume(selection.volume);
+    if (selection.weight) setSelectedWeight(selection.weight);
+    if (selection.variant) setSelectedVariant(selection.variant);
+  }, [
+    productData,
+    router.isReady,
+    router.query,
+    router.query?.variant,
+    router.query?.size,
+    router.query?.volume,
+    router.query?.weight,
+  ]);
 
   useEffect(() => {
     if (sellerAccountDeleted) {

@@ -17,7 +17,31 @@ import {
 
 const SATS_PER_BTC = 100_000_000;
 
-async function loadSellerBrands(
+function parseProfileContent(content: unknown): Record<string, unknown> | null {
+  if (content && typeof content === "object" && !Array.isArray(content)) {
+    return content as Record<string, unknown>;
+  }
+  if (typeof content !== "string" || !content.trim()) return null;
+  try {
+    const parsed = JSON.parse(content) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // Skip malformed profile JSON; brand falls back later.
+  }
+  return null;
+}
+
+function stringField(
+  content: Record<string, unknown> | null,
+  key: string
+): string | undefined {
+  const value = content?.[key];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+export async function loadSellerBrands(
   pubkeys: string[]
 ): Promise<Map<string, string>> {
   const brands = new Map<string, string>();
@@ -28,7 +52,7 @@ async function loadSellerBrands(
     const { rows } = await getDbPool().query<{
       pubkey: string;
       kind: number;
-      content: string;
+      content: unknown;
     }>(
       `SELECT DISTINCT ON (pubkey, kind) pubkey, kind, content
        FROM profile_events
@@ -43,23 +67,15 @@ async function loadSellerBrands(
       { name?: string; display_name?: string }
     >();
     for (const row of rows) {
-      try {
-        const content = JSON.parse(row.content) as Record<string, unknown>;
-        if (row.kind === 30019) {
-          shops.set(row.pubkey, {
-            name: typeof content.name === "string" ? content.name : undefined,
-          });
-        } else if (row.kind === 0) {
-          profiles.set(row.pubkey, {
-            name: typeof content.name === "string" ? content.name : undefined,
-            display_name:
-              typeof content.display_name === "string"
-                ? content.display_name
-                : undefined,
-          });
-        }
-      } catch {
-        // Skip malformed profile JSON; brand falls back later.
+      const content = parseProfileContent(row.content);
+      if (!content) continue;
+      if (row.kind === 30019) {
+        shops.set(row.pubkey, { name: stringField(content, "name") });
+      } else if (row.kind === 0) {
+        profiles.set(row.pubkey, {
+          name: stringField(content, "name"),
+          display_name: stringField(content, "display_name"),
+        });
       }
     }
 
