@@ -66,8 +66,8 @@ the public map coordinates. Example: `search_map` with
 `{"location":"Sacramento","product":"dairy","dist":25}`.
 
 ### Quote seller fees
-Call `get_pricing` for current Self-sown plans, prices, the 0% platform fee,
-what each plan includes, the last-updated date, and the calculator URL. Call
+Call `get_pricing` for current Self-sown plans, prices, included features,
+the last-updated date, and the calculator URL. Call
 `estimate_fees` with `monthlySales`, `orderCount` and `averageOrderValue`
 (optional `currentPlatform`) for a deterministic comparison against sourced
 competitor figures. The result includes `calculatorUrl` with those inputs

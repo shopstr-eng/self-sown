@@ -35,6 +35,13 @@ const NOT_PURE_DISCOVERY_SURFACES = new Set([
   "pages/api/.well-known/http-message-signatures-directory.ts",
   // RFC 9728 protected-resource metadata — scope names only, no prose.
   "pages/api/.well-known/oauth-protected-resource.ts",
+  // Domain-verification proofs — opaque tokens, no prose.
+  "pages/api/.well-known/mcp-registry-auth.ts",
+  "pages/api/.well-known/openai-apps-challenge.ts",
+  "pages/api/.well-known/google-connected-apps.ts",
+  // Marketplace listing card. Carries the public pitch, including the fee
+  // wording that pure transport documents must not duplicate.
+  "pages/api/.well-known/ai-catalog.json.ts",
   // Muse MCP connector domain-control token — a fixed challenge string, no prose.
   "pages/api/.well-known/muse-challenge.ts",
   // Rich-content surface: intentionally carries tiers, pricing, and fee

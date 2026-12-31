@@ -126,6 +126,14 @@ describe("/developers portal", () => {
   it("names the deprecation policy in the meta description", () => {
     expect(src).toMatch(/content="[^"]*deprecation/);
   });
+
+  it("shows the ss_ API key prefix and the Glama listing", () => {
+    expect(src).toContain("Authorization: Bearer ss_");
+    expect(src).not.toContain("Authorization: Bearer sk_");
+    expect(src).toContain(
+      "https://glama.ai/mcp/connectors/com.self-sown/self-sown"
+    );
+  });
 });
 
 describe("homepage heading hierarchy", () => {

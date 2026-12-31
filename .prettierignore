@@ -1,6 +1,8 @@
 .next
 node_modules
 public
+# Byte-for-byte copy of public/skill.md; prettier must not rewrite only the copy.
+skills
 out
 build
 dist
