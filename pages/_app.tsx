@@ -133,6 +133,8 @@ const MACHINE_READABLE_PATHS = [
   "/llms.txt",
   "/llms-full.txt",
   "/rss.xml",
+  "/feeds/products.xml",
+  "/feeds/products.csv",
   "/sitemap.xml",
   "/robots.txt",
   "/humans.txt",

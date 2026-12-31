@@ -26,6 +26,8 @@ L402: https://self-sown.com/.well-known/l402.json
 x402: https://self-sown.com/.well-known/x402.json
 Web-Bot-Auth: https://self-sown.com/.well-known/http-message-signatures-directory
 Feed: https://self-sown.com/rss.xml
+Shopping-Feed: https://self-sown.com/feeds/products.xml
+Shopping-Feed-CSV: https://self-sown.com/feeds/products.csv
 Sitemap: https://self-sown.com/sitemap.xml
 
 # --- Programmatic access (preferred) -----------------------------------------
@@ -116,6 +118,7 @@ Signature-Algorithm: ed25519
 # Public catalog surfaces Grok Bot can already read:
 #   https://self-sown.com/marketplace
 #   https://self-sown.com/rss.xml
+#   https://self-sown.com/feeds/products.xml
 #   https://self-sown.com/.well-known/ucp
 #   https://self-sown.com/api/ucp/catalog/search
 # New sellers and listings appear on those surfaces automatically once the

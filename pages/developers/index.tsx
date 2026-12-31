@@ -116,6 +116,12 @@ const MACHINE_READABLE: { href: string; label: string; blurb: string }[] = [
     blurb: "Public marketplace listings as an RSS 2.0 feed.",
   },
   {
+    href: "/feeds/products.xml",
+    label: "feeds/products.xml",
+    blurb:
+      "Google Merchant / X Shopping product feed (RSS 2.0 + g: namespace). CSV at /feeds/products.csv.",
+  },
+  {
     href: "/sitemap.xml",
     label: "sitemap.xml",
     blurb: "XML sitemap of primary pages.",
