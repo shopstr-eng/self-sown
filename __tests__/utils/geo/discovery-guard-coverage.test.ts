@@ -42,6 +42,8 @@ const NOT_PURE_DISCOVERY_SURFACES = new Set([
   // Marketplace listing card. Carries the public pitch, including the fee
   // wording that pure transport documents must not duplicate.
   "pages/api/.well-known/ai-catalog.json.ts",
+  // Muse MCP connector domain-control token — a fixed challenge string, no prose.
+  "pages/api/.well-known/muse-challenge.ts",
   // Rich-content surface: intentionally carries tiers, pricing, and fee
   // claims (guarded by llms-full-price-sync / structured-data-claim-sync).
   "utils/geo/page-content.ts",
