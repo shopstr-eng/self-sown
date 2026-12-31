@@ -31,6 +31,7 @@ import {
 import { eventToProductOgMeta } from "@/utils/og/product-og";
 import { NostrEvent } from "@/utils/types/types";
 import { bindAffiliateRefToSeller } from "@/components/utility-components/affiliate-ref-tracker";
+import { listingPathWithQuery } from "@/utils/listing-variant-query";
 import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-domain-redirect";
 import { getMembershipView } from "@/utils/pro/membership";
 import { SITE_URL, customDomainHostFromHeader } from "@/utils/site-url";
@@ -559,7 +560,7 @@ const Listing = ({
       const target = sfSlug
         ? `/stall/${sfSlug}/listing/${canonicalSlug}`
         : `/listing/${canonicalSlug}`;
-      router.replace(target, undefined, {
+      router.replace(listingPathWithQuery(target, router.asPath), undefined, {
         shallow: true,
       });
     }
@@ -570,6 +571,7 @@ const Listing = ({
     productIdString,
     rawEvent,
     router,
+    router.asPath,
     router.isReady,
     isZapsnag,
   ]);

@@ -391,6 +391,36 @@ describe("Listing page direct-load reconciliation", () => {
     expect(screen.queryByText("Cold Load Listing")).not.toBeInTheDocument();
   });
 
+  test("keeps the variant query when redirecting to the canonical listing slug", async () => {
+    const seededEvent = createEvent({
+      id: "goat-milk-event",
+      title: "Raw Goat Milk",
+      summary: "Half-gallon listing",
+    });
+    routerState = {
+      ...routerState,
+      asPath: `/listing/${relayHintedIdentifier}?variant=volume%3AHalf-gallon`,
+      query: {
+        productId: [relayHintedIdentifier],
+        variant: "volume:Half-gallon",
+      } as { productId: string[] },
+    };
+
+    renderListingPage({
+      initialProductEvent: seededEvent,
+      productEvents: [seededEvent],
+      isLoading: false,
+    });
+
+    await waitFor(() =>
+      expect(routerState.replace).toHaveBeenCalledWith(
+        "/listing/Raw-Goat-Milk?variant=volume%3AHalf-gallon",
+        undefined,
+        { shallow: true }
+      )
+    );
+  });
+
   test("passes a deleted seller through to checkout and hides Follow Seller", async () => {
     const seededEvent = createEvent({
       id: "deleted-seller-event",

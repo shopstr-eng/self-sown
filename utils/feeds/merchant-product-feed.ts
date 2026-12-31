@@ -1,7 +1,12 @@
 import { createHash } from "crypto";
+import { merchantVariantListingUrl } from "@/utils/listing-variant-query";
 import { SITE_URL } from "@/utils/site-url";
 import { isBitcoinCurrency, SATS_PER_BTC, toUcpMoney } from "@/utils/ucp/money";
-import { UCP_VENDOR_NAMESPACE, type UcpProduct } from "@/utils/ucp/types";
+import {
+  UCP_VENDOR_NAMESPACE,
+  type UcpProduct,
+  type UcpVariant,
+} from "@/utils/ucp/types";
 
 export const MERCHANT_FEED_CACHE_CONTROL =
   "public, max-age=60, s-maxage=300, stale-while-revalidate=600";
@@ -224,11 +229,64 @@ function brandFor(product: UcpProduct, brands: Map<string, string>): string {
   return truncateField(named, MERCHANT_BRAND_MAX);
 }
 
-function productType(product: UcpProduct): string | undefined {
-  const levels = (product.categories || [])
-    .map((c) => c.trim())
-    .filter(Boolean);
+const PLATFORM_PRODUCT_TYPE_TAGS = new Set([
+  "shopstr",
+  "milkmarket",
+  "milk-market",
+  "milk market",
+  "freemilk",
+  "self-sown",
+  "selfsown",
+  "self sown",
+  "savebeef",
+]);
+
+export function merchantProductType(
+  categories: string[] | undefined
+): string | undefined {
+  const seen = new Set<string>();
+  const levels: string[] = [];
+  for (const raw of categories || []) {
+    const trimmed = (raw || "").trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (PLATFORM_PRODUCT_TYPE_TAGS.has(key)) continue;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    levels.push(trimmed);
+  }
   return levels.length > 0 ? levels.join(" > ") : undefined;
+}
+
+const LIVE_ANIMAL_FOOD_WORDS =
+  /\b(eggs?|milk|cheese|meat|butter|yogurt|ghee|cream)\b/i;
+const LIVE_ANIMAL_TITLE =
+  /\b(does|bucks|hens?|roosters?|ducks?|chicks?|chickens?|livestock|live animals?)\b/i;
+
+export function isLiveAnimalListing(product: {
+  title?: string;
+  categories?: string[];
+}): boolean {
+  const title = product.title || "";
+  if (LIVE_ANIMAL_FOOD_WORDS.test(title)) return false;
+  if (!LIVE_ANIMAL_TITLE.test(title)) return false;
+  const cats = (product.categories || []).map((c) => c.trim().toLowerCase());
+  return (
+    cats.includes("pets") ||
+    cats.includes("livestock") ||
+    cats.includes("animals") ||
+    cats.length === 0
+  );
+}
+
+function listingLink(product: UcpProduct, platformUrl: string): string {
+  return product.url.startsWith("http")
+    ? product.url
+    : `${platformUrl}${product.url.startsWith("/") ? "" : "/"}${product.url}`;
+}
+
+function variantLink(baseLink: string, variant: UcpVariant): string {
+  return merchantVariantListingUrl(baseLink, variant.id);
 }
 
 export function mapUcpProductToMerchantItems(
@@ -270,16 +328,17 @@ export function mapUcpProductToMerchantItems(
   );
   const brand = brandFor(product, opts.brands || new Map());
   const extraImages = images.slice(1, 11);
-  const type = productType(product);
-  const googleCategory = product.taxonomy?.google;
+  const type = merchantProductType(product.categories);
+  const googleCategory = isLiveAnimalListing(product)
+    ? undefined
+    : product.taxonomy?.google;
   const quantity = product.inventory?.quantity ?? null;
+  const baseLink = listingLink(product, platformUrl);
 
   const shared = {
     description,
     condition: "new" as const,
-    link: product.url.startsWith("http")
-      ? product.url
-      : `${platformUrl}${product.url.startsWith("/") ? "" : "/"}${product.url}`,
+    link: baseLink,
     image_link: images[0]!,
     brand,
     ...(extraImages.length > 0 ? { additional_image_link: extraImages } : {}),
@@ -341,6 +400,7 @@ export function mapUcpProductToMerchantItems(
       price,
       item_group_id: truncateField(product.id, MERCHANT_ID_MAX),
       ...shared,
+      link: variantLink(baseLink, variant),
     });
   }
 

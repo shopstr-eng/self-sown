@@ -149,6 +149,55 @@ describe("/feeds/products.xml", () => {
     expect(body).toContain("Pasture Eggs");
     expect(body).not.toContain("Pasture Ghee");
   });
+
+  it("uses the stall name, then the profile display name, for brand", async () => {
+    fetchAllProductsPageFromDb.mockResolvedValue({
+      events: [listing("eggs", "Pasture Eggs")],
+      nextOffset: null,
+    });
+    mockQuery.mockImplementation(async (sql: string) => {
+      if (String(sql).includes("kind IN (0, 30019)")) {
+        return {
+          rows: [
+            {
+              pubkey: SELLER,
+              kind: 30019,
+              content: JSON.stringify({ name: "Green Pastures Stall" }),
+            },
+            {
+              pubkey: SELLER,
+              kind: 0,
+              content: JSON.stringify({
+                display_name: "Pasture Display",
+                name: "pasture",
+              }),
+            },
+          ],
+        };
+      }
+      return { rows: [] };
+    });
+
+    const stall = await render(xmlHandler);
+    expect(stall.body).toContain("<g:brand>Green Pastures Stall</g:brand>");
+
+    mockQuery.mockImplementation(async (sql: string) => {
+      if (String(sql).includes("kind IN (0, 30019)")) {
+        return {
+          rows: [
+            {
+              pubkey: SELLER,
+              kind: 0,
+              content: JSON.stringify({ display_name: "Pasture Display" }),
+            },
+          ],
+        };
+      }
+      return { rows: [] };
+    });
+    const profile = await render(xmlHandler);
+    expect(profile.body).toContain("<g:brand>Pasture Display</g:brand>");
+  });
 });
 
 describe("/feeds/products.csv", () => {
