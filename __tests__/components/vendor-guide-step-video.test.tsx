@@ -1,7 +1,12 @@
 /** @jest-environment jsdom */
 import "@testing-library/jest-dom";
 import { act, render, screen } from "@testing-library/react";
-import VendorGuideStepVideo from "@/components/vendor-guide-step-video";
+import { readFileSync } from "fs";
+import { join } from "path";
+import VendorGuideStepVideo, {
+  VENDOR_GUIDE_STEP_VIDEOS,
+  vendorGuideVideoAssetPath,
+} from "@/components/vendor-guide-step-video";
 
 type ObserverCallback = IntersectionObserverCallback;
 
@@ -140,4 +145,54 @@ describe("VendorGuideStepVideo", () => {
     );
     expect(play).not.toHaveBeenCalled();
   });
+
+  it("exposes measured durations and stable poster and MP4 URLs for each step", () => {
+    render(<VendorGuideStepVideo step={1} />);
+    const video = screen.getByLabelText(
+      "Step 1: Create Your Account walkthrough"
+    );
+    expect(video).toHaveAttribute("data-duration-seconds", "47.72");
+    expect(video).toHaveAttribute("data-duration", "PT47.72S");
+    expect(video).toHaveAttribute(
+      "poster",
+      "/vendor-guide/step-01-create-your-account-desktop.jpg"
+    );
+
+    for (const step of Object.keys(VENDOR_GUIDE_STEP_VIDEOS).map(
+      Number
+    ) as Array<keyof typeof VENDOR_GUIDE_STEP_VIDEOS>) {
+      const clip = VENDOR_GUIDE_STEP_VIDEOS[step];
+      expect(clip.durationIso8601).toBe(
+        clip.durationSeconds === 20 ? "PT20S" : `PT${clip.durationSeconds}S`
+      );
+      for (const kind of ["desktop", "mobile"] as const) {
+        const mp4 = vendorGuideVideoAssetPath(clip.slug, kind, "mp4");
+        const poster = vendorGuideVideoAssetPath(clip.slug, kind, "jpg");
+        expect(mp4).toBe(`/vendor-guide/${clip.slug}-${kind}.mp4`);
+        expect(poster).toBe(`/vendor-guide/${clip.slug}-${kind}.jpg`);
+        const file = join(process.cwd(), "public", mp4);
+        expect(readMp4DurationSeconds(file)).toBeCloseTo(
+          clip.durationSeconds,
+          2
+        );
+      }
+    }
+  });
 });
+
+function readMp4DurationSeconds(file: string) {
+  const buf = readFileSync(file);
+  const marker = buf.indexOf(Buffer.from("mvhd"));
+  if (marker < 0) {
+    throw new Error(`No mvhd box in ${file}`);
+  }
+  const version = buf[marker + 4];
+  if (version === 1) {
+    const timescale = buf.readUInt32BE(marker + 24);
+    const duration = Number(buf.readBigUInt64BE(marker + 28));
+    return duration / timescale;
+  }
+  const timescale = buf.readUInt32BE(marker + 16);
+  const duration = buf.readUInt32BE(marker + 20);
+  return duration / timescale;
+}
