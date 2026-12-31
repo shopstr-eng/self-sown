@@ -69,6 +69,7 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 - [L402 discovery](https://self-sown.com/.well-known/l402.json): Facilitator-agnostic L402 (HTTP 402) pay-per-request standard for paid endpoints.
 - [x402 discovery](https://self-sown.com/.well-known/x402.json): x402 v2 payments (exact scheme, Bitcoin Lightning lnbtc) — agent-paid endpoints plus buyer-side payment tooling.
 - [Web Bot Auth directory](https://self-sown.com/.well-known/http-message-signatures-directory): Ed25519 HTTP Message Signature public keys (JWK Set) for verifiable agent identity.
+- Grok Bot: welcome to browse public pages and complete guest checkout at [/cart](https://self-sown.com/cart). Identify signed requests by Signature-Agent `https://cursorusercontent.com` and keys at `https://cursorusercontent.com/.well-known/http-message-signatures-directory`. Official merchant docs say the User-Agent is ordinary Chrome; do not match on it. Catalog reads: [/rss.xml](https://self-sown.com/rss.xml), [UCP](https://self-sown.com/.well-known/ucp), JSON-LD on listing pages.
 - [OpenAPI spec](https://self-sown.com/openapi.json): Machine-readable description of public endpoints.
 - [UCP discovery](https://self-sown.com/.well-known/ucp): Universal Commerce Protocol profile (REST catalog search/lookup and checkout sessions) for AI shopping agents, layered over the same catalog and order pipeline as MCP.
 - [Developer portal](https://self-sown.com/developers): Human-readable quickstart, error model, rate-limit conventions, and the versioning/deprecation policy tying all machine-readable surfaces together.
@@ -76,6 +77,6 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 ## Optional
 
 - [Full text for LLMs](https://self-sown.com/llms-full.txt): Expanded plain-text description of the whole platform.
-- [Product feed (RSS)](https://self-sown.com/rss.xml): Recent product listings as an RSS feed.
+- [Product feed (RSS)](https://self-sown.com/rss.xml): Public marketplace listings as an RSS feed. New shops appear here automatically once a listing is marketplace-visible.
 - [Security policy](https://self-sown.com/.well-known/security.txt): How to report security issues (RFC 9116).
 - [Sitemap](https://self-sown.com/sitemap.xml): XML sitemap of primary pages.

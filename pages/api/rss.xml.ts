@@ -3,7 +3,7 @@ import { isValidDomain } from "@/utils/db/custom-domains";
 import { membershipView } from "@/utils/pro/membership-status";
 import type { ProMembershipRow } from "@/utils/pro/constants";
 import type { NextApiRequest, NextApiResponse } from "next";
-import { getDbPool, fetchAllProductsFromDb } from "@/utils/db/db-service";
+import { getDbPool } from "@/utils/db/db-service";
 import parseTags, {
   ProductData,
 } from "@/utils/parsers/product-parser-functions";
@@ -15,10 +15,7 @@ import {
 import { SITE_URL } from "@/utils/site-url";
 import { isOffTopicListingForSitemap } from "@/utils/seo/sitemap-listing-topic";
 import { loadDeletedSellerPubkeys } from "@/utils/seo/deleted-seller-listings";
-import {
-  filterAllowedPublicEvents,
-  MARKETPLACE_LIST_DEADLINE_MS,
-} from "@/utils/server/content-moderation";
+import { fetchMarketplaceCatalogEvents } from "@/utils/server/public-catalog";
 
 const BASE_URL = SITE_URL;
 
@@ -61,17 +58,14 @@ export default async function handler(
   let items = "";
 
   try {
-    // The feed advertises the same listings as the sitemap: only ones the
-    // listing page will serve (moderation, fail closed) and only local food
-    // and artisan goods (off-topic tags are left out).
-    const candidates = (await fetchAllProductsFromDb(80, 0)).filter(
+    // Marketplace-wide public catalog: every listing a shopper can see on
+    // /marketplace, including newly published shops. Moderation, the listing
+    // password allowlist, and the grid's price/image gates are applied in
+    // fetchMarketplaceCatalogEvents. Off-topic tags stay out, matching the
+    // sitemap.
+    const events = (await fetchMarketplaceCatalogEvents()).filter(
       (event) => !isOffTopicListingForSitemap(event.tags)
     );
-    const events = (
-      await filterAllowedPublicEvents(candidates, {
-        deadlineMs: MARKETPLACE_LIST_DEADLINE_MS,
-      })
-    ).slice(0, 50);
     const parsed = events
       .map((event) => ({ event, data: parseTags(event) }))
       .filter(
@@ -160,7 +154,7 @@ export default async function handler(
     <title>Self-sown - Local Food Listings</title>
     <link>${escapeXml(BASE_URL)}/marketplace</link>
     <atom:link href="${escapeXml(BASE_URL)}/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Recent product listings from local food producers on Self-sown, where farmers and makers sell directly to their buyers.</description>
+    <description>Public product listings from local food producers on Self-sown, where farmers and makers sell directly to their buyers.</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <ttl>60</ttl>
@@ -169,6 +163,6 @@ ${items}
 </rss>`;
 
   res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=600, s-maxage=600");
+  res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");
   res.status(200).send(feed);
 }

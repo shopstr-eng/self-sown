@@ -333,9 +333,9 @@ export default function handler(_req: NextApiRequest, res: NextApiResponse) {
       "/rss.xml": {
         get: {
           operationId: "productFeed",
-          summary: "RSS 2.0 feed of recent product listings",
+          summary: "RSS 2.0 feed of public marketplace listings",
           description:
-            "RSS 2.0 feed of the most recent product listings across the marketplace; poll it to watch for new inventory without an API key.",
+            "RSS 2.0 feed of every public marketplace listing, including newly published shops. Withheld, off-topic, and non-marketplace listings are omitted. Poll it to watch for new inventory without an API key.",
           responses: {
             "200": {
               description: "RSS feed",

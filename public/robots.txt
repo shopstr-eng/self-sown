@@ -48,6 +48,15 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
+# Grok Bot (https://grok.com/bot-shopping-partner) is welcome to browse public
+# pages and complete guest checkout. Official merchant docs say its User-Agent
+# is an ordinary Chrome string that changes, so do not match on User-Agent.
+# Identify signed requests by Web Bot Auth:
+#   Signature-Agent: https://cursorusercontent.com
+#   Key directory: https://cursorusercontent.com/.well-known/http-message-signatures-directory
+# Private paths stay disallowed under User-agent: * above
+# (/api/, /settings/, /onboarding/, /auth/, /wallet/).
+
 Sitemap: https://self-sown.com/sitemap.xml
 
 # Resources for agents and LLMs

@@ -1,6 +1,6 @@
 # agents.txt: AI agent access policy for Self-sown
 # https://self-sown.com
-# Last updated: 2026-09-29
+# Last updated: 2026-12-31
 
 # Self-sown welcomes well-behaved autonomous agents. This file describes how
 # agents should access the site and its API. It complements /robots.txt and
@@ -105,3 +105,24 @@ Rate-Limit: 30 requests/minute per IP for unauthenticated MCP initialize (5 conc
 # Signature-Agent header so we can verify them in return.
 Web-Bot-Auth-Directory: https://self-sown.com/.well-known/http-message-signatures-directory
 Signature-Algorithm: ed25519
+
+# --- Grok Bot ----------------------------------------------------------------
+# Grok Bot (https://grok.com/bot-shopping-partner) may browse public pages and
+# complete guest checkout for shoppers. Official merchant docs say its
+# User-Agent is an ordinary Chrome string that changes; do not treat a
+# User-Agent match as identity. Signed requests advertise:
+#   Signature-Agent: https://cursorusercontent.com
+#   Key directory: https://cursorusercontent.com/.well-known/http-message-signatures-directory
+# Public catalog surfaces Grok Bot can already read:
+#   https://self-sown.com/marketplace
+#   https://self-sown.com/rss.xml
+#   https://self-sown.com/.well-known/ucp
+#   https://self-sown.com/api/ucp/catalog/search
+# New sellers and listings appear on those surfaces automatically once the
+# listing is marketplace-visible. There is no separate per-shop registration.
+# Guest checkout lives at https://self-sown.com/cart (email, no account).
+# Private paths remain disallowed: /api/ (except documented MCP/UCP/discovery),
+# /settings/, /onboarding/, /auth/, /wallet/.
+Allow: Grok Bot browse public listings and complete guest checkout
+Grok-Bot-Signature-Agent: https://cursorusercontent.com
+Grok-Bot-Key-Directory: https://cursorusercontent.com/.well-known/http-message-signatures-directory

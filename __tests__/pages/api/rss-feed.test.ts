@@ -1,26 +1,25 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
 const mockQuery = jest.fn();
-const fetchAllProductsFromDb = jest.fn();
-const filterAllowedPublicEvents = jest.fn();
+const fetchAllProductsPageFromDb = jest.fn();
+const getAuthedSellerPubkeys = jest.fn();
 
 jest.mock("@/utils/db/db-service", () => ({
   getDbPool: () => ({ query: (...args: unknown[]) => mockQuery(...args) }),
-  fetchAllProductsFromDb: (...args: unknown[]) =>
-    fetchAllProductsFromDb(...args),
-}));
-jest.mock("@/utils/server/content-moderation", () => ({
-  MARKETPLACE_LIST_DEADLINE_MS: 1000,
-  filterAllowedPublicEvents: (...args: unknown[]) =>
-    filterAllowedPublicEvents(...args),
+  fetchAllProductsPageFromDb: (...args: unknown[]) =>
+    fetchAllProductsPageFromDb(...args),
+  getAuthedSellerPubkeys: (...args: unknown[]) =>
+    getAuthedSellerPubkeys(...args),
 }));
 
 import handler from "@/pages/api/rss.xml";
 
-function listing(id: string, title: string, topics: string[]) {
+const SELLER = "a".repeat(64);
+
+function listing(id: string, title: string, topics: string[], pubkey = SELLER) {
   return {
     id,
-    pubkey: "a".repeat(64),
+    pubkey,
     created_at: 1_765_000_000,
     kind: 30402,
     content: "",
@@ -29,6 +28,7 @@ function listing(id: string, title: string, topics: string[]) {
       ["d", id],
       ["title", title],
       ["price", "5", "USD"],
+      ["image", "https://cdn.example.com/item.jpg"],
       ...topics.map((topic) => ["t", topic]),
     ],
   };
@@ -49,47 +49,66 @@ async function render() {
 
 beforeEach(() => {
   mockQuery.mockReset().mockResolvedValue({ rows: [] });
-  fetchAllProductsFromDb.mockReset();
-  filterAllowedPublicEvents.mockReset();
+  fetchAllProductsPageFromDb.mockReset();
+  getAuthedSellerPubkeys
+    .mockReset()
+    .mockResolvedValue([SELLER, "b".repeat(64)]);
 });
 
 describe("/rss.xml", () => {
-  it("leaves out off-topic and moderation-withheld listings", async () => {
-    fetchAllProductsFromDb.mockResolvedValue([
-      listing("eggs", "Pasture Eggs", ["eggs"]),
-      listing("ornament", "Pet Photo Ornament", ["pet-gifts"]),
-      listing("preflight", "Podcast Feed Preflight", ["services"]),
-      listing("withheld", "Withheld Honey", ["honey"]),
-    ]);
-    filterAllowedPublicEvents.mockImplementation(
-      async (events: Array<{ id: string }>) =>
-        events.filter((event) => event.id !== "withheld")
-    );
+  it("leaves out off-topic and non-marketplace listings", async () => {
+    fetchAllProductsPageFromDb.mockResolvedValue({
+      events: [
+        listing("eggs", "Pasture Eggs", ["eggs"]),
+        listing("ornament", "Pet Photo Ornament", ["pet-gifts"]),
+        listing("preflight", "Podcast Feed Preflight", ["services"]),
+        {
+          ...listing("no-image", "No Photo Milk", ["dairy"]),
+          tags: [
+            ["d", "no-image"],
+            ["title", "No Photo Milk"],
+            ["price", "5", "USD"],
+            ["t", "dairy"],
+          ],
+        },
+        listing("outsider", "Hidden Farm Eggs", ["eggs"], "d".repeat(64)),
+      ],
+      nextOffset: null,
+    });
+    getAuthedSellerPubkeys.mockResolvedValue([SELLER]);
 
     const body = await render();
 
     expect(body).toContain("Pasture Eggs");
     expect(body).not.toContain("Pet Photo Ornament");
     expect(body).not.toContain("Podcast Feed Preflight");
-    expect(body).not.toContain("Withheld Honey");
-    expect(filterAllowedPublicEvents).toHaveBeenCalledWith(
-      [
-        expect.objectContaining({ id: "eggs" }),
-        expect.objectContaining({ id: "withheld" }),
-      ],
-      { deadlineMs: 1000 }
-    );
+    expect(body).not.toContain("No Photo Milk");
+    expect(body).not.toContain("Hidden Farm Eggs");
+  });
+
+  it("includes every marketplace listing, not just the newest page", async () => {
+    const first = listing("eggs", "Pasture Eggs", ["eggs"]);
+    const later = listing("honey", "Wildflower Honey", ["honey"]);
+    fetchAllProductsPageFromDb
+      .mockResolvedValueOnce({ events: [first], nextOffset: 500 })
+      .mockResolvedValueOnce({ events: [later], nextOffset: null });
+
+    const body = await render();
+
+    expect(body).toContain("Pasture Eggs");
+    expect(body).toContain("Wildflower Honey");
+    expect(fetchAllProductsPageFromDb).toHaveBeenNthCalledWith(1, 500, 0);
+    expect(fetchAllProductsPageFromDb).toHaveBeenNthCalledWith(2, 500, 500);
   });
 });
 
 test("uses direct verified TLS domains, preserves GUIDs and keeps hidden sellers on platform", async () => {
   const honey = listing("honey", "Honey Cajeta", ["honey"]);
-  const other = {
-    ...listing("other", "Baked Bread", ["bread"]),
-    pubkey: "b".repeat(64),
-  };
-  fetchAllProductsFromDb.mockResolvedValue([honey, other]);
-  filterAllowedPublicEvents.mockImplementation((events) => events);
+  const other = listing("other", "Baked Bread", ["bread"], "b".repeat(64));
+  fetchAllProductsPageFromDb.mockResolvedValue({
+    events: [honey, other],
+    nextOffset: null,
+  });
   mockQuery
     .mockResolvedValueOnce({
       rows: [
@@ -126,12 +145,12 @@ test("uses direct verified TLS domains, preserves GUIDs and keeps hidden sellers
 
 test("leaves out listings whose seller profile is a deletion tombstone", async () => {
   const live = listing("eggs", "Pasture Eggs", ["eggs"]);
-  const gone = {
-    ...listing("ghee", "Pasture Ghee", ["dairy"]),
-    pubkey: "c".repeat(64),
-  };
-  fetchAllProductsFromDb.mockResolvedValue([live, gone]);
-  filterAllowedPublicEvents.mockImplementation((events) => events);
+  const gone = listing("ghee", "Pasture Ghee", ["dairy"], "c".repeat(64));
+  fetchAllProductsPageFromDb.mockResolvedValue({
+    events: [live, gone],
+    nextOffset: null,
+  });
+  getAuthedSellerPubkeys.mockResolvedValue([SELLER, "c".repeat(64)]);
   mockQuery
     .mockResolvedValueOnce({ rows: [] })
     .mockResolvedValueOnce({
@@ -160,8 +179,10 @@ test("leaves out listings whose seller profile is a deletion tombstone", async (
 
 test("does not link another seller’s slug when domain lookup fails", async () => {
   const honey = listing("honey", "Honey Cajeta", ["honey"]);
-  fetchAllProductsFromDb.mockResolvedValue([honey]);
-  filterAllowedPublicEvents.mockImplementation((events) => events);
+  fetchAllProductsPageFromDb.mockResolvedValue({
+    events: [honey],
+    nextOffset: null,
+  });
   mockQuery.mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce({
     rows: [
       { id: "new", pubkey: "b".repeat(64), title: "Honey Cajeta" },

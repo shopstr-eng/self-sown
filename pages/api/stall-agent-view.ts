@@ -160,13 +160,13 @@ export default async function handler(
       });
     }
 
-    // Sitemap needs the full seller inventory; other surfaces are previews.
-    const isSitemap = format === "sitemap";
+    // Sitemap and RSS need the full seller inventory; other surfaces are previews.
+    const includeFullCatalog = format === "sitemap" || format === "rss";
     const [shopEvent, profileEvent, sellerEvents, blogEvents] =
       await Promise.all([
         fetchShopProfileByPubkeyFromDb(pubkey),
         fetchProfileByPubkeyFromDb(pubkey),
-        fetchProductsByPubkeyFromDb(pubkey, isSitemap ? 100_000 : 500),
+        fetchProductsByPubkeyFromDb(pubkey, includeFullCatalog ? 100_000 : 500),
         fetchBlogPostsByPubkeyFromDb(pubkey),
       ]);
 
@@ -202,7 +202,7 @@ export default async function handler(
     const allSellerData = sellerParsed.map((e) => e.data);
 
     const products: StallProductSummary[] = (
-      isSitemap ? sellerParsed : sellerParsed.slice(0, 50)
+      includeFullCatalog ? sellerParsed : sellerParsed.slice(0, 50)
     ).map(({ event, data }) => ({
       title: data.title || "Untitled listing",
       slug: getListingSlug(data, allSellerData) || event.id,
@@ -220,7 +220,7 @@ export default async function handler(
       .filter((p): p is BlogPost => p !== null)
       .sort((a, b) => b.publishedAt - a.publishedAt);
     const blogPosts: StallBlogSummary[] = (
-      isSitemap ? parsedPosts : parsedPosts.slice(0, 50)
+      format === "sitemap" ? parsedPosts : parsedPosts.slice(0, 50)
     ).map((p) => ({
       title: p.title,
       slug: getBlogPostSlug(p, parsedPosts),

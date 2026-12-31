@@ -73,6 +73,8 @@ Custom seller storefronts (a seller's own domain or /stall/<slug>) serve the sam
 
 Agents that send `Accept: text/markdown`, `Accept: application/json`, or identify as a known LLM crawler receive non-HTML representations of key content pages.
 
+Grok Bot (https://grok.com/bot-shopping-partner) is welcome to browse public pages and complete guest checkout at https://self-sown.com/cart. Official merchant docs say its User-Agent is an ordinary Chrome string that changes, so identity is the Web Bot Auth Signature-Agent `https://cursorusercontent.com` with keys at `https://cursorusercontent.com/.well-known/http-message-signatures-directory`. Catalog surfaces already published for agents: https://self-sown.com/rss.xml, schema.org Product JSON-LD on listing pages, and UCP catalog search at https://self-sown.com/api/ucp/catalog/search. Newly published marketplace-visible shops and listings appear on those surfaces automatically.
+
 ## Links
 
 - Website: https://self-sown.com

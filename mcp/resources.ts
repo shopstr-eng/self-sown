@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { fetchAllProductsFromDb } from "@/utils/db/db-service";
+import { fetchMarketplaceCatalogEvents } from "@/utils/server/public-catalog";
 import { buildUcpCatalog } from "@/utils/ucp/catalog";
 
 export function registerResources(server: McpServer) {
@@ -12,7 +12,7 @@ export function registerResources(server: McpServer) {
       mimeType: "application/json",
     },
     async () => {
-      const events = await fetchAllProductsFromDb();
+      const events = await fetchMarketplaceCatalogEvents();
       const products = buildUcpCatalog(events);
 
       return {

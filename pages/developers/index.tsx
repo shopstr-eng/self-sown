@@ -113,7 +113,7 @@ const MACHINE_READABLE: { href: string; label: string; blurb: string }[] = [
   {
     href: "/rss.xml",
     label: "rss.xml",
-    blurb: "Recent product listings as an RSS 2.0 feed.",
+    blurb: "Public marketplace listings as an RSS 2.0 feed.",
   },
   {
     href: "/sitemap.xml",
