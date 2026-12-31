@@ -1,6 +1,16 @@
 # @self-sown/cli
 
-Use Self-sown from a terminal. Search and view public events without signing in. Shopping keys are free; seller access requires membership and the appropriate permission level. Some actions require a browser, wallet or signer.
+Find local farms and food from a terminal. Self-sown stalls are free and the platform fee is zero. Search and view public events without signing in. Shopping keys are free; seller access requires membership and the appropriate permission level. Some actions require a browser, wallet or signer.
+
+## Agent use
+
+Agents can drive the same catalog through the remote MCP server at `https://self-sown.com/api/mcp`, or through this CLI when a shell is available and an MCP runtime is not.
+
+- Public, no key: `selfsown tools --public`, `search`, `map search`, `pricing`, `fees`, and product lookup.
+- Free shopping key: `selfsown onboard --name my-agent --save`, then checkout and order commands.
+- Skill and MCP setup: https://self-sown.com/skill.md and https://self-sown.com/developers.
+
+Prefer `SELF_SOWN_API_KEY` over putting a key on the command line. Ask the user before spending, sending, or publishing.
 
 ## Find and run operations
 

@@ -26,13 +26,14 @@ import {
   MAX_ORDER_QUANTITY,
   MAX_SELECTED_BULK_UNITS,
 } from "@/utils/ucp/order-limits";
-import { wrapWithAudit, type ToolCb } from "@/mcp/audit-log";
+import { type ToolCb } from "@/mcp/audit-log";
 import { computeMcpRequestHash } from "@/utils/x402/request-binding";
 import {
   encodePaymentSignatureHeader,
   type X402PaymentPayload,
 } from "@/utils/x402/types";
 import { registerX402Tools } from "@/mcp/tools/x402-tools";
+import { registerTool } from "@/mcp/tools/register-tool";
 import { getSiteUrl } from "@/utils/site-url";
 
 // MCP protocol entry — high per-IP cap for legitimate session traffic, with
@@ -144,11 +145,13 @@ export function registerPurchaseTools(
     schema: Args,
     cb: ToolCallback<Args>
   ) {
-    return server.tool(
+    return registerTool(
+      server,
       name,
       description,
       schema,
-      wrapWithAudit(name, cb as ToolCb, auditContext) as ToolCallback<Args>
+      cb as ToolCb,
+      auditContext
     );
   }
 

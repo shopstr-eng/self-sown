@@ -7,12 +7,13 @@ import { registerResources } from "./resources";
 import { ToolContext } from "./audit-log";
 import { registerAgentDocs, SERVER_INSTRUCTIONS } from "./agent-docs";
 import { registerFeedbackTool } from "./tools/feedback";
+import { MCP_SERVER_VERSION } from "./registry-identity";
 
 export function createMcpServer(context?: ToolContext): McpServer {
   const server = new McpServer(
     {
       name: "self-sown",
-      version: "1.0.0",
+      version: MCP_SERVER_VERSION,
     },
     {
       capabilities: {

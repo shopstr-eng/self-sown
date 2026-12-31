@@ -36,6 +36,9 @@ describe("public pricing MCP tools", () => {
     expect(estimate.inputSchema.properties).toHaveProperty("currentPlatform");
     const pricing = tools.find((tool) => tool.name === "get_pricing")!;
     expect(pricing.inputSchema.properties ?? {}).toEqual({});
+    expect(pricing.description).toMatch(/plan names, prices/);
+    expect(pricing.description).not.toMatch(/0%|best|official/i);
+    expect(estimate.description).not.toMatch(/best|cheaper|save money/i);
     await client.close();
   });
 

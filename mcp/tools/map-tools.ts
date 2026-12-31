@@ -75,7 +75,6 @@ export function registerMapTools(server: McpServer, context?: ToolContext) {
         );
       }
     },
-    context,
-    { readOnlyHint: true }
+    context
   );
 }

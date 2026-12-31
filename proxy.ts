@@ -816,6 +816,26 @@ async function routeRequest(request: NextRequest) {
     return res;
   }
 
+  // Marketplace listing and domain-verification documents. Handlers 404 off
+  // the platform host. Served before host routing so verifiers are not
+  // redirected.
+  const marketplaceWellKnown: Record<string, string> = {
+    "/.well-known/ai-catalog.json": "/api/.well-known/ai-catalog.json",
+    "/.well-known/mcp-registry-auth": "/api/.well-known/mcp-registry-auth",
+    "/.well-known/openai-apps-challenge":
+      "/api/.well-known/openai-apps-challenge",
+    "/.well-known/google-connected-apps":
+      "/api/.well-known/google-connected-apps",
+  };
+  const marketplaceRewrite = marketplaceWellKnown[pathname];
+  if (marketplaceRewrite) {
+    const res = NextResponse.rewrite(new URL(marketplaceRewrite, request.url), {
+      request: { headers: stripInternalHeaders(request.headers) },
+    });
+    res.headers.set(RL_SKIP_HEADER, "1");
+    return res;
+  }
+
   // Single-tenant self-host mode. When SS_SELF_HOST is on, this whole instance
   // serves exactly one seller's storefront regardless of host: the marketplace,
   // Nostr discovery, and platform Pro-billing surfaces are hidden, and every

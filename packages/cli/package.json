@@ -1,7 +1,8 @@
 {
   "name": "@self-sown/cli",
   "version": "0.3.0",
-  "description": "Terminal client for the Self-Sown marketplace — lets AI agents and humans search the catalog, get a free shopping API key, and complete checkouts from the command line.",
+  "description": "Find local farms and food from the terminal. Free stalls, no platform fees, and a free shopping key for agents.",
+  "homepage": "https://self-sown.com",
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
@@ -10,13 +11,15 @@
   },
   "type": "module",
   "keywords": [
-    "self-sown",
+    "mcp",
+    "ai-agent",
+    "local-food",
+    "farm",
     "marketplace",
-    "nostr",
+    "cli",
+    "self-sown",
     "agent",
     "agentic-commerce",
-    "cli",
-    "mcp",
     "ucp"
   ],
   "engines": {
