@@ -292,6 +292,9 @@ export function buildStallAgentsTxt(input: StallContentInput): string {
 
 Contact: ${origin}
 Policy: This seller's storefront. Platform-wide agent rules: ${PLATFORM}/agents.txt
+# Grok Bot may browse this storefront and complete guest checkout. Identify
+# signed requests by Signature-Agent https://cursorusercontent.com
+# (keys: https://cursorusercontent.com/.well-known/http-message-signatures-directory).
 
 # Machine-readable versions of this shop
 LLMs: ${origin}/llms.txt
@@ -334,6 +337,11 @@ User-agent: PerplexityBot
 Allow: /
 User-agent: Google-Extended
 Allow: /
+
+# Grok Bot is welcome to browse this storefront and complete guest checkout.
+# Official merchant docs say its User-Agent is an ordinary Chrome string;
+# identify signed requests by Signature-Agent https://cursorusercontent.com
+# (keys: https://cursorusercontent.com/.well-known/http-message-signatures-directory).
 
 LLM: ${origin}/llms.txt
 Sitemap: ${origin}/sitemap.xml

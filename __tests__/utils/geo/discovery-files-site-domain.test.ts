@@ -64,6 +64,8 @@ const EXTERNAL_HOST_ALLOWLIST = new Set([
   "mint.minibits.cash", // documented default Cashu mint for the x402 buyer tool
   "play.google.com", // Android app listing on Google Play
   "zapstore.dev", // Android app listing on Zapstore
+  "grok.com", // Grok Bot merchant program documentation
+  "cursorusercontent.com", // Grok Bot Web Bot Auth Signature-Agent / key directory
 ]);
 
 // Paths that must never be advertised on the legacy host: operational

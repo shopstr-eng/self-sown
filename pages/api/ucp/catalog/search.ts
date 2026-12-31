@@ -1,9 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { nip19 } from "nostr-tools";
 import {
-  fetchAllProductsFromDb,
-  fetchProductsByPubkeyFromDb,
-} from "@/utils/db/db-service";
+  fetchMarketplaceCatalogEvents,
+  fetchSellerCatalogEvents,
+} from "@/utils/server/public-catalog";
 import { applyRateLimit } from "@/utils/rate-limit";
 import {
   decodePaginationCursor,
@@ -24,9 +24,6 @@ const RATE_LIMIT = { limit: 600, windowMs: 60 * 1000 };
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
-// Cap on how many listings we map before filtering. Mirrors the MCP catalog
-// resource so friendly-slug disambiguation sees a seller's full set.
-const SCAN_CAP = 1000;
 
 /**
  * GET /api/ucp/catalog/search — Universal Commerce Protocol catalog search.
@@ -119,8 +116,8 @@ export default async function handler(
     }
 
     const events = sellerPubkey
-      ? await fetchProductsByPubkeyFromDb(sellerPubkey, SCAN_CAP, 0)
-      : await fetchAllProductsFromDb(SCAN_CAP, 0);
+      ? await fetchSellerCatalogEvents(sellerPubkey)
+      : await fetchMarketplaceCatalogEvents();
 
     const sellerOrigin = scope === "seller" ? baseUrl : undefined;
     const platformUrl = getSiteUrl();
