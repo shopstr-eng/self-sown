@@ -149,6 +149,14 @@ const nextConfig = {
           destination: "/api/rss.xml",
         },
         {
+          source: "/feeds/products.xml",
+          destination: "/api/feeds/products.xml",
+        },
+        {
+          source: "/feeds/products.csv",
+          destination: "/api/feeds/products.csv",
+        },
+        {
           source: "/feed.xml",
           destination: "/api/rss.xml",
         },

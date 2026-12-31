@@ -352,6 +352,51 @@ export default function handler(_req: NextApiRequest, res: NextApiResponse) {
           },
         },
       },
+      "/feeds/products.xml": {
+        get: {
+          operationId: "shoppingProductFeedXml",
+          summary: "Google Merchant / X Shopping XML product feed",
+          description:
+            "RSS 2.0 product feed with the Google Merchant namespace covering every public marketplace listing. Suitable as a scheduled feed for X Shopping Manager and Google Merchant Center. Hidden, deleted, imageless, and unpriceable listings are omitted. CSV copy at /feeds/products.csv.",
+          responses: {
+            "200": {
+              description: "Merchant product feed",
+              content: {
+                "application/xml": {
+                  schema: {
+                    type: "string",
+                    description:
+                      "RSS 2.0 XML document with xmlns:g attributes.",
+                  },
+                },
+              },
+            },
+            "429": { $ref: "#/components/responses/RateLimited" },
+          },
+        },
+      },
+      "/feeds/products.csv": {
+        get: {
+          operationId: "shoppingProductFeedCsv",
+          summary: "Google Merchant / X Shopping CSV product feed",
+          description:
+            "CSV copy of /feeds/products.xml with the same public-catalog visibility rules.",
+          responses: {
+            "200": {
+              description: "Merchant product feed CSV",
+              content: {
+                "text/csv": {
+                  schema: {
+                    type: "string",
+                    description: "CSV product feed.",
+                  },
+                },
+              },
+            },
+            "429": { $ref: "#/components/responses/RateLimited" },
+          },
+        },
+      },
       "/sitemap.xml": {
         get: {
           operationId: "sitemap",

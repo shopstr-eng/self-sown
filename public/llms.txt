@@ -9,7 +9,7 @@ Self-sown is a free online store and marketplace for farmers, food makers and ar
 Use Self-sown when an agent or application needs to:
 
 - Search a live catalog of local-food products (produce, meat, eggs, dairy, baked goods, honey, preserves) from independent producers.
-- Read structured product details (price, availability, shipping options, seller identity) as JSON, JSON-LD, or RSS.
+- Read structured product details (price, availability, shipping options, seller identity) as JSON, JSON-LD, RSS, or the Google Merchant / X Shopping product feed.
 - Place and track orders programmatically, with payment over Bitcoin (Lightning, Cashu ecash) or card.
 - Manage a seller's stall: listings, orders, storefront pages, blog posts, and email flows, all through MCP tools (Herd or Wrangler sellers; free sellers manage their stall by hand). Sellers on the Herd plan also get Sprout, a built-in AI helper (Settings > Sprout), that drives the same tools conversationally.
 
@@ -78,5 +78,6 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 
 - [Full text for LLMs](https://self-sown.com/llms-full.txt): Expanded plain-text description of the whole platform.
 - [Product feed (RSS)](https://self-sown.com/rss.xml): Public marketplace listings as an RSS feed. New shops appear here automatically once a listing is marketplace-visible.
+- [Shopping product feed (XML)](https://self-sown.com/feeds/products.xml): Google Merchant / X Shopping Manager RSS 2.0 feed of every public listing. Scheduled ingest can poll this URL. CSV copy: [feeds/products.csv](https://self-sown.com/feeds/products.csv).
 - [Security policy](https://self-sown.com/.well-known/security.txt): How to report security issues (RFC 9116).
 - [Sitemap](https://self-sown.com/sitemap.xml): XML sitemap of primary pages.

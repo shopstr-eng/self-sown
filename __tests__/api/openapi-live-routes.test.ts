@@ -34,12 +34,16 @@ const METHOD_DISPATCH_ALLOWLIST = new Set([
   "GET /.well-known/l402.json",
   "GET /.well-known/x402.json",
   "GET /rss.xml",
+  "GET /feeds/products.xml",
+  "GET /feeds/products.csv",
   "GET /sitemap.xml",
   "GET /api/mcp/status",
 ]);
 
 const ROUTE_SOURCE_OVERRIDES: Record<string, string> = {
   "/rss.xml": "pages/api/rss.xml.ts",
+  "/feeds/products.xml": "pages/api/feeds/products.xml.ts",
+  "/feeds/products.csv": "pages/api/feeds/products.csv.ts",
   "/sitemap.xml": "pages/api/sitemap.xml.ts",
   "/.well-known/ucp": "pages/api/.well-known/ucp.ts",
   // Served via proxy rewrite (all hosts), same as the PRM/ucp well-knowns.
