@@ -33,6 +33,10 @@ jest.mock("@/utils/db/db-service", () => ({
 }));
 
 jest.mock("@/utils/mcp/auth", () => ({
+  canUseBuyerReadTools: (k: any) =>
+    k.audience === "shopping" ||
+    k.permissions !== "read" ||
+    Boolean(k.oauth_scopes),
   canUsePurchaseTools: () => true,
   canUseSellerReadTools: () => true,
   canUseSellerWriteTools: (k: any) => k.permissions === "full_access",

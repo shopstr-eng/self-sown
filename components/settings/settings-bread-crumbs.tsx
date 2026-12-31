@@ -13,6 +13,7 @@ const pathMap: { [key: string]: string } = {
   "map-pin": "Map pin",
   community: "Community Management",
   "api-keys": "API Keys",
+  "connected-apps": "Connected apps",
   "email-flows": "Email Flows",
   blog: "Blog",
   payments: "Payments",

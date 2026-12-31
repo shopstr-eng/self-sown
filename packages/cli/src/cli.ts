@@ -12,6 +12,8 @@
  */
 
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -26,6 +28,7 @@ const USAGE = `selfsown — shop the Self-Sown marketplace from a terminal
 
 Usage:
   selfsown onboard --name <agent-name> [--save]
+  selfsown login [--scope "buyer:read buyer:checkout"] [--save]
   selfsown search <query> [--category c] [--seller pubkey] [--availability in_stock] [--location loc] [--limit n] [--offset n] [--cursor value]
   selfsown product <product-id>
   selfsown product --slug <slug> --pubkey <seller-pubkey>
@@ -370,6 +373,121 @@ function requireApiKey(ctx: CommandContext): string {
     );
   }
   return ctx.apiKey;
+}
+
+async function runLogin(
+  ctx: CommandContext,
+  flags: Record<string, string | true>
+): Promise<unknown> {
+  const scope =
+    stringFlag(flags, "scope") ?? "buyer:read buyer:checkout offline_access";
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const port = 53682;
+  const redirectUri = `http://127.0.0.1:${port}/callback`;
+
+  const registerRes = await ctx.fetchImpl(
+    `${ctx.baseUrl}/api/oauth2/register`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_name: "Self-sown CLI",
+        redirect_uris: [redirectUri],
+        grant_types: ["authorization_code", "refresh_token"],
+        token_endpoint_auth_method: "none",
+        application_type: "native",
+      }),
+    }
+  );
+  const registered = (await registerRes.json()) as {
+    client_id?: string;
+    error?: string;
+  };
+  if (!registerRes.ok || !registered.client_id) {
+    throw new CliError(registered.error || "Client registration failed");
+  }
+
+  const resource = `${ctx.baseUrl.replace(/\/+$/, "")}/api/mcp`;
+  const authorize = new URL(`${ctx.baseUrl}/oauth/authorize`);
+  authorize.searchParams.set("response_type", "code");
+  authorize.searchParams.set("client_id", registered.client_id);
+  authorize.searchParams.set("redirect_uri", redirectUri);
+  authorize.searchParams.set("code_challenge", challenge);
+  authorize.searchParams.set("code_challenge_method", "S256");
+  authorize.searchParams.set("scope", scope);
+  authorize.searchParams.set("resource", resource);
+  authorize.searchParams.set("state", randomBytes(8).toString("hex"));
+
+  ctx.err(`Open this URL to sign in:\n${authorize.toString()}\n`);
+
+  const code = await new Promise<string>((resolve, reject) => {
+    const server = createServer((req, res) => {
+      const url = new URL(req.url || "/", redirectUri);
+      const nextCode = url.searchParams.get("code");
+      const error = url.searchParams.get("error");
+      res.writeHead(200, { "Content-Type": "text/plain" });
+      res.end(
+        nextCode
+          ? "Self-sown CLI login complete. You can close this window."
+          : `Login failed: ${error || "missing code"}`
+      );
+      server.close();
+      if (nextCode) resolve(nextCode);
+      else reject(new CliError(error || "Authorization failed"));
+    });
+    server.listen(port, "127.0.0.1");
+    setTimeout(
+      () => {
+        server.close();
+        reject(new CliError("Login timed out"));
+      },
+      5 * 60 * 1000
+    );
+  });
+
+  const tokenRes = await ctx.fetchImpl(`${ctx.baseUrl}/api/oauth2/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: redirectUri,
+      client_id: registered.client_id,
+      code_verifier: verifier,
+      resource,
+    }),
+  });
+  const tokens = (await tokenRes.json()) as {
+    access_token?: string;
+    refresh_token?: string;
+    error?: string;
+  };
+  if (!tokenRes.ok || !tokens.access_token) {
+    throw new CliError(tokens.error || "Token exchange failed");
+  }
+
+  if (hasFlag(flags, "save")) {
+    ctx.writeConfig(
+      ctx.configPath,
+      JSON.stringify(
+        {
+          baseUrl: ctx.baseUrl,
+          apiKey: tokens.access_token,
+          refreshToken: tokens.refresh_token,
+          clientId: registered.client_id,
+        },
+        null,
+        2
+      )
+    );
+  }
+
+  return {
+    access_token: tokens.access_token,
+    refresh_token: tokens.refresh_token,
+    saved: hasFlag(flags, "save"),
+  };
 }
 
 async function runOnboard(
@@ -944,6 +1062,7 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
       command !== "tools" &&
       command !== "call" &&
       command !== "onboard" &&
+      command !== "login" &&
       command !== "search" &&
       command !== "product" &&
       command !== "calendar" &&
@@ -990,6 +1109,7 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
         !["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname) &&
         (apiKey ||
           command === "onboard" ||
+          command === "login" ||
           command === "calendar" ||
           command === "call"))
     )
@@ -1030,6 +1150,9 @@ export async function main(argv: string[], io: CliIo = {}): Promise<number> {
       }
       case "onboard":
         result = await runOnboard(ctx, flags);
+        break;
+      case "login":
+        result = await runLogin(ctx, flags);
         break;
       case "search":
         result = await runSearch(ctx, positionals, flags);

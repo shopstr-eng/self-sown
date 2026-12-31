@@ -93,11 +93,11 @@ describe("marketplace listing files", () => {
       url: "https://self-sown.com/api/mcp/openai",
       extensions: { "com.openai": { auth: OPENAI_MCP_AUTH } },
     });
-    expect(OPENAI_MCP_AUTH.type).toBe("none");
+    expect(OPENAI_MCP_AUTH.type).toBe("mixed");
     expect(OPENAI_MCP_AUTH_AFTER_OAUTH).toBe("mixed");
-    expect(mcp.mcpServers["self-sown"].extensions["com.openai"].auth).toEqual({
-      type: "none",
-    });
+    expect(mcp.mcpServers["self-sown"].extensions["com.openai"].auth).toEqual(
+      OPENAI_MCP_AUTH
+    );
     expect(plugin.description).not.toMatch(/pricing|free trial|discount/i);
 
     const gemini = JSON.parse(read("gemini-extension.json"));

@@ -34,7 +34,9 @@ const NOT_PURE_DISCOVERY_SURFACES = new Set([
   // Web Bot Auth JWKS directory — public keys, no marketing prose.
   "pages/api/.well-known/http-message-signatures-directory.ts",
   // RFC 9728 protected-resource metadata — scope names only, no prose.
-  "pages/api/.well-known/oauth-protected-resource.ts",
+  "pages/api/.well-known/oauth-protected-resource/index.ts",
+  "pages/api/.well-known/oauth-protected-resource/api/mcp/index.ts",
+  "pages/api/.well-known/oauth-protected-resource/api/mcp/openai.ts",
   // Domain-verification proofs — opaque tokens, no prose.
   "pages/api/.well-known/mcp-registry-auth.ts",
   "pages/api/.well-known/openai-apps-challenge.ts",

@@ -43,6 +43,11 @@ export default function SettingsIndexScreen() {
             onPress: () => router.push("/settings/account"),
           },
           {
+            title: "Connected apps",
+            label: "Review and revoke connected apps",
+            onPress: () => router.push("/settings/connected-apps" as never),
+          },
+          {
             title: "Privacy & data",
             label: "Privacy and deletion choices",
             onPress: () => router.push("/settings/privacy" as never),

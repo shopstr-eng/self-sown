@@ -9,7 +9,7 @@ export const SERVER_INSTRUCTIONS = [
   "Docs resources (same files as the website): selfsown://docs/skill.md, selfsown://docs/getting-started, selfsown://docs/buyer-find-and-order, selfsown://docs/seller-open-stall, selfsown://docs/developer-auth. Catalog: selfsown://catalog/products.",
   "Prompts: getting_started, find_and_order, find_producers_near_me, open_stall, compare_platform_fees, developer_auth, report_issue.",
   "Public map search: search_map. Public fees: get_pricing and estimate_fees.",
-  "Public reads need no key. Buying needs a shopping API key. Stall writes need a seller full_access key.",
+  "Public reads need no key. Buying needs a shopping API key or an OAuth token with buyer:checkout. Stall writes need a seller full_access key or seller:manage.",
   "If a tool fails or a capability is missing, call report_issue (bug, feature_request, or gave_up). Clients should ask the user to approve that write before sending.",
 ].join(" ");
 

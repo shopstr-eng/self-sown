@@ -9,7 +9,7 @@ jest.mock("@/utils/rate-limit", () => ({
   applyRateLimit: jest.fn(async () => true),
 }));
 
-import handler from "@/pages/api/.well-known/oauth-protected-resource";
+import handler from "@/pages/api/.well-known/oauth-protected-resource/index";
 import openapiHandler from "@/pages/api/openapi.json";
 import { SITE_URL } from "@/utils/site-url";
 import { readFileSync } from "fs";

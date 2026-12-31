@@ -2,7 +2,7 @@
 
 Find local farms and food on Self-sown. Stalls are free and the platform fee is zero.
 
-Connect to the remote MCP server at `https://self-sown.com/api/mcp` (Streamable HTTP). Public tools such as `search_map`, `search_products`, `catalog_search`, `get_pricing`, and `estimate_fees` need no API key. Buying and stall management need a Self-sown API key.
+Connect to the remote MCP server at `https://self-sown.com/api/mcp` (Streamable HTTP). Public tools such as `search_map`, `search_products`, `catalog_search`, `get_pricing`, and `estimate_fees` need no API key. Buying and stall management need OAuth 2.1 or a Self-sown API key.
 
 Follow the skill and guides:
 

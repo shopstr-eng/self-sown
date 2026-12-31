@@ -52,6 +52,10 @@ jest.mock("@/utils/mcp/metrics", () => ({ recordRequest: jest.fn() }));
 
 const mockGetAgentSigner: jest.Mock = jest.fn(async () => null);
 jest.mock("@/utils/mcp/auth", () => ({
+  canUseBuyerReadTools: (k: any) =>
+    k.audience === "shopping" ||
+    k.permissions !== "read" ||
+    Boolean(k.oauth_scopes),
   canUsePurchaseTools: (k: any) =>
     k.audience === "shopping" || k.permissions !== "read",
   canUseSellerReadTools: (k: any) =>

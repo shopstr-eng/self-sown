@@ -38,6 +38,8 @@ const fakeSigner = {
   encrypt: jest.fn((_pk: string, data: string) => `enc:${data}`),
 };
 jest.mock("@/utils/mcp/auth", () => ({
+  canUseBuyerReadTools: (k: any) =>
+    k.audience === "shopping" || k.permissions !== "read",
   canUsePurchaseTools: (k: any) =>
     k.audience === "shopping" || k.permissions !== "read",
   canUseSellerReadTools: (k: any) =>
