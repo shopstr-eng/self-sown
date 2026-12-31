@@ -4,6 +4,15 @@ import type { PoolClient } from "pg";
 import { getDbPool, withSchemaDdlLock } from "@/utils/db/db-service";
 import { isPubkeyProEntitled } from "@/utils/pro/membership";
 import { originFromHostHeader } from "@/utils/site-url";
+import {
+  hasBuyerCheckout,
+  hasBuyerRead,
+  hasSellerManage,
+  hasSellerRead,
+  parseScopeString,
+} from "@/utils/oauth/scopes";
+import { ACCESS_TOKEN_PREFIX } from "@/utils/oauth/crypto";
+import { mcpProtectedResourceMetadataUrl } from "@/utils/oauth/resource";
 
 // Shared "Pro required" message for MCP authentication failures so REST and
 // JSON-RPC entry points surface identical copy.
@@ -40,20 +49,40 @@ export interface ApiKeyRecord {
   last_used_at: string | null;
   is_active: boolean;
   encrypted_nsec?: string | null;
+  oauth_scopes?: string[];
+  oauth_grant_id?: number;
+  oauth_resource?: string;
+}
+
+function oauthScopes(apiKey: ApiKeyRecord): string[] | undefined {
+  return apiKey.oauth_scopes;
 }
 
 /** True for keys that can browse the catalog and place/track orders. */
 export function canUsePurchaseTools(apiKey: ApiKeyRecord): boolean {
+  const scopes = oauthScopes(apiKey);
+  if (scopes) return hasBuyerCheckout(scopes);
   return apiKey.audience === "shopping" || apiKey.permissions !== "read";
+}
+
+/** Buyer order/status reads. OAuth `buyer:read` is enough; API keys keep prior rules. */
+export function canUseBuyerReadTools(apiKey: ApiKeyRecord): boolean {
+  const scopes = oauthScopes(apiKey);
+  if (scopes) return hasBuyerRead(scopes);
+  return canUsePurchaseTools(apiKey);
 }
 
 /** Seller-scoped reads (order/label/email dashboards). Seller keys only. */
 export function canUseSellerReadTools(apiKey: ApiKeyRecord): boolean {
+  const scopes = oauthScopes(apiKey);
+  if (scopes) return hasSellerRead(scopes);
   return apiKey.audience !== "shopping" && apiKey.permissions !== "read";
 }
 
 /** Seller management tooling (write tools). Seller keys at full_access. */
 export function canUseSellerWriteTools(apiKey: ApiKeyRecord): boolean {
+  const scopes = oauthScopes(apiKey);
+  if (scopes) return hasSellerManage(scopes);
   return apiKey.audience !== "shopping" && apiKey.permissions === "full_access";
 }
 
@@ -379,9 +408,46 @@ export function verifyApiKey(key: string, storedHash: string): boolean {
   );
 }
 
+async function validateOAuthAccessToken(
+  key: string
+): Promise<ApiKeyRecord | null> {
+  const { initializeOAuthTables, lookupAccessToken } =
+    await import("@/utils/oauth/store");
+  await initializeOAuthTables();
+  const found = await lookupAccessToken(key);
+  if (!found) return null;
+
+  const pool = getDbPool();
+  let client: PoolClient | undefined;
+  try {
+    client = await pool.connect();
+    const result = await client.query(
+      `SELECT * FROM mcp_api_keys WHERE id = $1 AND is_active = TRUE`,
+      [found.api_key_id]
+    );
+    const match = result.rows[0] as ApiKeyRecord | undefined;
+    if (!match) return null;
+    await client.query(
+      `UPDATE mcp_api_keys SET last_used_at = CURRENT_TIMESTAMP WHERE id = $1`,
+      [match.id]
+    );
+    return {
+      ...match,
+      oauth_scopes: parseScopeString(found.grant.scopes),
+      oauth_grant_id: found.grant.id,
+      oauth_resource: found.grant.resource,
+    };
+  } finally {
+    if (client) client.release();
+  }
+}
+
 export async function validateApiKey(
   key: string
 ): Promise<ApiKeyRecord | null> {
+  if (key.startsWith(ACCESS_TOKEN_PREFIX)) {
+    return validateOAuthAccessToken(key);
+  }
   const prefix = key.substring(0, 10);
 
   const pool = getDbPool();
@@ -484,9 +550,13 @@ export function extractBearerToken(req: NextApiRequest): string | null {
 // metadata document there carries that host as its `resource`.
 function setAuthChallenge(req: NextApiRequest, res: NextApiResponse): void {
   const origin = originFromHostHeader(req.headers.host);
+  const path = typeof req.url === "string" ? req.url : "";
+  const metadata = path.includes("/api/mcp")
+    ? mcpProtectedResourceMetadataUrl(req.headers.host)
+    : `${origin}/.well-known/oauth-protected-resource`;
   res.setHeader(
     "WWW-Authenticate",
-    `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`
+    `Bearer resource_metadata="${metadata}", scope="buyer:read buyer:checkout"`
   );
 }
 
@@ -524,6 +594,13 @@ export async function authenticateRequest(
   }
 
   if (requiredPermission === "read_write" && !canUsePurchaseTools(apiKey)) {
+    if (apiKey.oauth_scopes) {
+      const origin = originFromHostHeader(req.headers.host);
+      res.setHeader(
+        "WWW-Authenticate",
+        `Bearer error="insufficient_scope", scope="buyer:checkout", resource_metadata="${origin}/.well-known/oauth-protected-resource/api/mcp"`
+      );
+    }
     res.status(403).json({
       error:
         "Insufficient permissions. This action requires a shopping API key or a seller key with purchase access.",

@@ -54,6 +54,9 @@ export const CUSTOM_DOMAIN_PLATFORM_PASSTHROUGH = [
   "/order-summary",
   "/auth/",
   "/auth",
+  "/oauth/",
+  "/oauth",
+  "/authorize",
   "/onboarding",
   // Buyer orders dashboard — reachable on a seller's custom domain so
   // {{review_link}} deep-links from flow emails open the review modal there.
@@ -797,6 +800,15 @@ async function routeRequest(request: NextRequest) {
   if (pathname === "/.well-known/oauth-protected-resource") {
     const res = NextResponse.rewrite(
       new URL("/api/.well-known/oauth-protected-resource", request.url),
+      { request: { headers: stripInternalHeaders(request.headers) } }
+    );
+    res.headers.set(RL_SKIP_HEADER, "1");
+    return res;
+  }
+
+  if (pathname === "/.well-known/oauth-protected-resource/api/mcp") {
+    const res = NextResponse.rewrite(
+      new URL("/api/.well-known/oauth-protected-resource-mcp", request.url),
       { request: { headers: stripInternalHeaders(request.headers) } }
     );
     res.headers.set(RL_SKIP_HEADER, "1");

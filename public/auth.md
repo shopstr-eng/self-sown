@@ -1,5 +1,17 @@
 # Agent Authentication (auth.md)
 
+Self-sown supports two live OAuth paths:
+
+1. **User-connected OAuth 2.1** (authorization code + PKCE) for AI clients
+   that sign a person in. Discovery:
+   `/.well-known/oauth-protected-resource/api/mcp` and
+   `/.well-known/oauth-authorization-server`. Register with a Client ID
+   Metadata Document or `POST /api/oauth2/register`, authorize at
+   `/oauth/authorize`, exchange at `POST /api/oauth2/token`. Access tokens
+   use the `sso_` prefix and expire in 15 minutes.
+2. **Agent-auth jwt-bearer** (below) for autonomous agents that mint a
+   shopping API key without a browser consent screen.
+
 Self-sown implements the agent-auth flow described at
 https://github.com/workos/auth.md. An agent obtains a service-signed
 identity assertion, exchanges it for an access token, and calls the API with

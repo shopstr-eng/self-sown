@@ -135,6 +135,14 @@ const SettingsPage = () => {
       iconBg: "bg-slate-600",
       route: "/settings/api-keys",
     },
+    {
+      id: "connected-apps",
+      title: "Connected apps",
+      description: "Review and revoke apps signed in with OAuth",
+      icon: KeyIcon,
+      iconBg: "bg-slate-600",
+      route: "/settings/connected-apps",
+    },
     // Wrangler (lifetime) only: download a self-hostable copy of your store.
     ...(membership.isLifetime
       ? [

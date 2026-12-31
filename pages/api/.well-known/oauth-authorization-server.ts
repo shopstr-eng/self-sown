@@ -11,11 +11,13 @@ import { SITE_URL, originFromHostHeader } from "@/utils/site-url";
 // derived from the request Host, never hardcoded to the platform origin.
 //
 // Every advertised endpoint is real and functional:
+//   /oauth/authorize     — OAuth 2.1 authorization-code + PKCE consent
+//   /api/oauth2/token    — authorization_code, refresh_token, and RFC 7523
+//                          jwt-bearer (agent identity -> shopping API key)
+//   /api/oauth2/register — RFC 7591 dynamic client registration
+//   /api/oauth2/revoke   — RFC 7009 revocation of OAuth tokens and API keys
 //   /api/agent/identity  — mints the identity_assertion (anonymous or
 //                          Nostr-proof service_auth)
-//   /api/oauth2/token    — RFC 7523 jwt-bearer exchange -> working shopping
-//                          API key
-//   /api/oauth2/revoke   — RFC 7009 revocation of that key
 // identity_types_supported lists ONLY the two types we verify; we do not
 // consume third-party ID-JAG assertions, so no identity_assertion block is
 // advertised.
@@ -54,10 +56,30 @@ export default async function handler(
   const origin = originFromHostHeader(req.headers.host);
   return res.status(200).json({
     issuer: origin,
+    authorization_endpoint: `${origin}/oauth/authorize`,
     token_endpoint: `${origin}/api/oauth2/token`,
+    registration_endpoint: `${origin}/api/oauth2/register`,
     revocation_endpoint: `${origin}/api/oauth2/revoke`,
-    grant_types_supported: ["urn:ietf:params:oauth:grant-type:jwt-bearer"],
+    grant_types_supported: [
+      "authorization_code",
+      "refresh_token",
+      "urn:ietf:params:oauth:grant-type:jwt-bearer",
+    ],
+    response_types_supported: ["code"],
+    code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none"],
+    revocation_endpoint_auth_methods_supported: ["none"],
+    scopes_supported: [
+      "buyer:read",
+      "buyer:checkout",
+      "seller:read",
+      "seller:manage",
+      "shopping",
+      "seller",
+      "offline_access",
+    ],
+    client_id_metadata_document_supported: true,
+    authorization_response_iss_parameter_supported: true,
     service_documentation: `${SITE_URL}/developers`,
     agent_auth: {
       skill: `${origin}/auth.md`,

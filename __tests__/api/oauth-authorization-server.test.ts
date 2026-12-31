@@ -80,8 +80,18 @@ describe("/.well-known/oauth-authorization-server", () => {
       "https://self-sown.com/api/oauth2/revoke"
     );
     expect(out.body.grant_types_supported).toEqual([
+      "authorization_code",
+      "refresh_token",
       "urn:ietf:params:oauth:grant-type:jwt-bearer",
     ]);
+    expect(out.body.authorization_endpoint).toBe(
+      "https://self-sown.com/oauth/authorize"
+    );
+    expect(out.body.registration_endpoint).toBe(
+      "https://self-sown.com/api/oauth2/register"
+    );
+    expect(out.body.code_challenge_methods_supported).toEqual(["S256"]);
+    expect(out.body.client_id_metadata_document_supported).toBe(true);
     expect(out.body.agent_auth.skill).toBe("https://self-sown.com/auth.md");
     expect(out.body.agent_auth.identity_endpoint).toBe(
       "https://self-sown.com/api/agent/identity"

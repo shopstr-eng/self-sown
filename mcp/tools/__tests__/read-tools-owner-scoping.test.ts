@@ -53,6 +53,8 @@ jest.mock("@/utils/pro/membership", () => ({
 const ownerPubkey = "b".repeat(64);
 
 jest.mock("@/utils/mcp/auth", () => ({
+  canUseBuyerReadTools: (k: any) =>
+    k.audience === "shopping" || k.permissions !== "read",
   canUsePurchaseTools: (k: any) =>
     k.audience === "shopping" || k.permissions !== "read",
   canUseSellerReadTools: (k: any) =>

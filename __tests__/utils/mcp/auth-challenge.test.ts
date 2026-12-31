@@ -56,7 +56,7 @@ describe("authenticateRequest WWW-Authenticate challenge", () => {
     expect(res.result).toBeNull();
     expect(res.status).toBe(401);
     expect(res.headers["www-authenticate"]).toBe(
-      `Bearer resource_metadata="${SITE_URL}/.well-known/oauth-protected-resource"`
+      `Bearer resource_metadata="${SITE_URL}/.well-known/oauth-protected-resource", scope="buyer:read buyer:checkout"`
     );
   });
 
@@ -64,7 +64,7 @@ describe("authenticateRequest WWW-Authenticate challenge", () => {
     const res = await invoke("greenpastures.farm");
     expect(res.status).toBe(401);
     expect(res.headers["www-authenticate"]).toBe(
-      'Bearer resource_metadata="https://greenpastures.farm/.well-known/oauth-protected-resource"'
+      'Bearer resource_metadata="https://greenpastures.farm/.well-known/oauth-protected-resource", scope="buyer:read buyer:checkout"'
     );
   });
 });

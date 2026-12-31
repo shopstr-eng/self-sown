@@ -161,6 +161,10 @@ const nextConfig = {
           destination: "/developers",
         },
         {
+          source: "/register",
+          destination: "/api/oauth2/register",
+        },
+        {
           source: "/.well-known/agent.json",
           destination: "/api/.well-known/agent.json",
         },

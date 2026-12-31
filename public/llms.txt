@@ -62,7 +62,8 @@ Start with the MCP server for tool-style interaction, the UCP endpoints for REST
 - [MCP discovery](https://self-sown.com/.well-known/mcp.json): JSON-RPC 2.0 Model Context Protocol endpoint description. After initialize, agents should call `resources/list` and `prompts/list`. Report bugs, missing features, or gave-up workflows with the `report_issue` tool.
 - [CLI](https://www.npmjs.com/package/@self-sown/cli): Official terminal client (`npx @self-sown/cli`) — onboard for a free shopping key, search the catalog and farm map, estimate fees, and run checkout sessions without an MCP runtime.
 - [Protected resource metadata](https://self-sown.com/.well-known/oauth-protected-resource): RFC 9728 machine-readable API scopes (shopping, seller) for least-privilege key requests.
-- [Authorization server metadata](https://self-sown.com/.well-known/oauth-authorization-server): RFC 8414 endpoints for the agent-auth flow (identity assertion → token exchange → revocation).
+- [MCP protected resource metadata](https://self-sown.com/.well-known/oauth-protected-resource/api/mcp): RFC 9728 metadata for the MCP endpoint, including OAuth scopes buyer:read, buyer:checkout, seller:read, and seller:manage.
+- [Authorization server metadata](https://self-sown.com/.well-known/oauth-authorization-server): RFC 8414 endpoints for OAuth 2.1 authorization-code + PKCE, dynamic client registration, refresh tokens, revocation, and the agent-auth jwt-bearer flow.
 - [Agent auth skill](https://self-sown.com/auth.md): step-by-step agent authentication flow — mint an identity assertion, exchange it for a working API key, call the API, revoke.
 - [A2A agent card](https://self-sown.com/.well-known/agent-card.json): Google A2A agent card describing capabilities.
 - [L402 discovery](https://self-sown.com/.well-known/l402.json): Facilitator-agnostic L402 (HTTP 402) pay-per-request standard for paid endpoints.

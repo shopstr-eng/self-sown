@@ -14,10 +14,14 @@ import {
   isApiKeyOwnerProEntitled,
   MCP_PRO_REQUIRED_MESSAGE,
   ApiKeyRecord,
+  canUseBuyerReadTools,
   canUsePurchaseTools,
   canUseSellerReadTools,
   canUseSellerWriteTools,
 } from "@/utils/mcp/auth";
+import { initializeOAuthTables } from "@/utils/oauth/store";
+import { tokenAudienceAllowsRequest } from "@/utils/oauth/resource";
+import { mcpProtectedResourceMetadataUrl } from "@/utils/oauth/resource";
 import { recordRequest } from "@/utils/mcp/metrics";
 import { registerWriteTools } from "@/mcp/tools/write-tools";
 import { applyRateLimit, getRequestIp } from "@/utils/rate-limit";
@@ -53,6 +57,7 @@ let tablesReady = false;
 async function ensureTables() {
   if (!tablesReady) {
     await initializeApiKeysTable();
+    await initializeOAuthTables();
     tablesReady = true;
   }
 }
@@ -405,7 +410,7 @@ export function registerPurchaseTools(
     },
     async ({ orderId }) => {
       const startTime = Date.now();
-      if (!canUsePurchaseTools(apiKey)) return permissionError();
+      if (!canUseBuyerReadTools(apiKey)) return permissionError();
 
       try {
         const orderRes = await fetch(
@@ -469,7 +474,7 @@ export function registerPurchaseTools(
     },
     async ({ limit, offset }) => {
       const startTime = Date.now();
-      if (!canUsePurchaseTools(apiKey)) return permissionError();
+      if (!canUseBuyerReadTools(apiKey)) return permissionError();
 
       try {
         const l = limit || 50;
@@ -708,7 +713,7 @@ export function registerPurchaseTools(
     },
     async (params) => {
       const startTime = Date.now();
-      if (!canUsePurchaseTools(apiKey)) return permissionError();
+      if (!canUseBuyerReadTools(apiKey)) return permissionError();
 
       try {
         const { getUnreadMessageCount } = await import("@/utils/db/db-service");
@@ -1054,9 +1059,32 @@ export default async function handler(
     apiKey = await validateApiKey(token);
     if (!apiKey) {
       recordRequest(Date.now() - requestStart, false);
+      res.setHeader(
+        "WWW-Authenticate",
+        `Bearer resource_metadata="${mcpProtectedResourceMetadataUrl(req.headers.host)}", scope="buyer:read buyer:checkout"`
+      );
       return res.status(401).json({
         jsonrpc: "2.0",
         error: { code: -32000, message: "Invalid or revoked API key" },
+        id: null,
+      });
+    }
+
+    if (
+      apiKey.oauth_resource &&
+      !tokenAudienceAllowsRequest(apiKey.oauth_resource, req.headers.host)
+    ) {
+      recordRequest(Date.now() - requestStart, false);
+      res.setHeader(
+        "WWW-Authenticate",
+        `Bearer error="invalid_token", resource_metadata="${mcpProtectedResourceMetadataUrl(req.headers.host)}"`
+      );
+      return res.status(401).json({
+        jsonrpc: "2.0",
+        error: {
+          code: -32000,
+          message: "Access token was not issued for this MCP resource",
+        },
         id: null,
       });
     }

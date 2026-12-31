@@ -194,8 +194,18 @@ export default function Developers() {
               </p>
               <CodeBlock>{TOOLS_LIST_CURL}</CodeBlock>
               <p className="mt-4 text-zinc-700">
-                To buy, manage orders, or administer a stall, create an API key
-                under <em>Settings → API keys</em> and send it as{" "}
+                User-connected clients should sign in with OAuth 2.1
+                (authorization code + PKCE) using the discovery documents at{" "}
+                <code className="rounded bg-zinc-100 px-1">
+                  /.well-known/oauth-protected-resource/api/mcp
+                </code>{" "}
+                and{" "}
+                <code className="rounded bg-zinc-100 px-1">
+                  /.well-known/oauth-authorization-server
+                </code>
+                . To buy, manage orders, or administer a stall with a key,
+                create an API key under <em>Settings → API keys</em> and send it
+                as{" "}
                 <code className="rounded bg-zinc-100 px-1">
                   Authorization: Bearer sk_…
                 </code>

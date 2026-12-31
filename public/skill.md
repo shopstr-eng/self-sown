@@ -3,8 +3,8 @@ name: self-sown
 description: Browse and buy local food, and manage a producer stall, on Self-sown (a permissionless Bitcoin-native Nostr marketplace) via its Model Context Protocol (MCP) server.
 homepage: https://self-sown.com
 mcp_endpoint: https://self-sown.com/api/mcp
-auth: Bearer API key (prefix "ss_") with audience "shopping" (free) or "seller" (membership-gated)
-version: 2.5.0
+auth: OAuth 2.1 authorization-code + PKCE, or Bearer API key (prefix "ss_") with audience "shopping" (free) or "seller" (membership-gated)
+version: 2.6.0
 ---
 
 # Self-sown Skill
@@ -17,7 +17,10 @@ seller through the Model Context Protocol (MCP).
 
 - Endpoint: `POST https://self-sown.com/api/mcp`
 - Transport: JSON-RPC 2.0 over Streamable HTTP
-- Authentication: send `Authorization: Bearer ss_...`
+- Authentication: OAuth 2.1 (preferred for user-connected clients) or
+  `Authorization: Bearer ss_...`
+- OAuth scopes: `buyer:read`, `buyer:checkout`, `seller:read`,
+  `seller:manage`. Aliases `shopping` and `seller` still work.
 - Audiences:
   - `shopping`: free for any agent — search and read public data, place and
     track orders (some reads need no key at all)
@@ -26,10 +29,17 @@ seller through the Model Context Protocol (MCP).
   - Keys created before audiences keep their legacy tier (`read`,
     `read_write`, `full_access`) and keep working.
 
-Get an API key from the Self-sown app (Settings → API keys), via the
-onboarding endpoint, or through the OAuth-style agent-auth flow
-(`POST /api/agent/identity` → `POST /api/oauth2/token`, see `/auth.md` and
-`/.well-known/oauth-authorization-server`).
+Connect a user account with OAuth: discover
+`/.well-known/oauth-protected-resource/api/mcp` and
+`/.well-known/oauth-authorization-server`, register via Client ID Metadata
+Document or `POST /api/oauth2/register`, then complete authorization-code +
+PKCE at `/oauth/authorize`. Access tokens are short-lived (`sso_…`); refresh
+with rotation at `POST /api/oauth2/token`. Users revoke apps in
+Settings → Connected apps.
+
+API keys remain available from Settings → API keys, the onboarding endpoint,
+or the agent-auth flow (`POST /api/agent/identity` → `POST /api/oauth2/token`,
+see `/auth.md`).
 
 After `initialize`, read the server `instructions`, then call
 `resources/list` and `prompts/list`. You should not need to leave the MCP

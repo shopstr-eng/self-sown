@@ -67,6 +67,10 @@ const mockSignAndPublishEvent = jest.fn();
 const mockSafeMeltProofs = jest.fn();
 
 jest.mock("@/utils/mcp/auth", () => ({
+  canUseBuyerReadTools: (k: any) =>
+    k.audience === "shopping" ||
+    k.permissions !== "read" ||
+    Boolean(k.oauth_scopes),
   canUsePurchaseTools: () => true,
   getAgentSigner: async () => ({
     signer: {

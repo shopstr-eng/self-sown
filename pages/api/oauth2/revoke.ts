@@ -6,29 +6,24 @@ import {
   revokeApiKey,
   validateApiKey,
 } from "@/utils/mcp/auth";
-
-// RFC 7009 token revocation, completing the auth.md agent-auth lifecycle:
-// identity -> token -> revoke. The token IS the API key issued by
-// /api/oauth2/token, so revocation deactivates that key. Possession of the
-// token is the authorization to revoke it (same rule as RFC 7009 public
-// clients) — a caller who never had the key cannot guess it (ss_ + 32 random
-// bytes), and a caller who has it could only revoke their own credential.
+import {
+  ACCESS_TOKEN_PREFIX,
+  REFRESH_TOKEN_PREFIX,
+} from "@/utils/oauth/crypto";
+import {
+  initializeOAuthTables,
+  revokeByToken,
+  writeOAuthAudit,
+} from "@/utils/oauth/store";
 
 const RATE_LIMIT = { limit: 30, windowMs: 60 * 1000 };
-
-let tablesReady = false;
-async function ensureTables() {
-  if (!tablesReady) {
-    await initializeApiKeysTable();
-    tablesReady = true;
-  }
-}
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
   res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "no-store");
 
   if (!(await applyRateLimit(req, res, "oauth2-revoke:ip", RATE_LIMIT))) return;
 
@@ -52,13 +47,23 @@ export default async function handler(
   }
 
   try {
-    await ensureTables();
+    await initializeApiKeysTable();
+    if (
+      token.startsWith(ACCESS_TOKEN_PREFIX) ||
+      token.startsWith(REFRESH_TOKEN_PREFIX)
+    ) {
+      await initializeOAuthTables();
+      const revoked = await revokeByToken(token);
+      if (revoked) {
+        await writeOAuthAudit({ event: "token_revoked" });
+      }
+      return res.status(200).json({ revoked: true });
+    }
+
     const record = await validateApiKey(token);
     if (record) {
       await revokeApiKey(record.id, record.pubkey);
     }
-    // RFC 7009 §2.2: 200 whether or not the token existed, so this endpoint
-    // cannot be used to probe which keys are valid.
     return res.status(200).json({ revoked: true });
   } catch (error) {
     console.error("oauth2/revoke failed:", error);
