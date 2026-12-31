@@ -25,12 +25,65 @@ import SelfSownSpinner from "@/components/utility-components/ss-spinner";
 import { derivePaymentPreference } from "@/utils/lightning/direct-lnurl";
 import {
   migrateLegacyDonationKey,
+  resolveDonationValue,
   stripLegacyDonationKeys,
 } from "@self-sown/domain";
 
 interface MarketProfileFormProps {
   isOnboarding?: boolean;
 }
+
+// Saved kind:0 profiles often omit optional keys. `reset()` replaces the whole
+// form state, so missing fields must be filled here — otherwise the donation
+// input calls `.toString()` on undefined after the loading remount.
+const MARKET_PROFILE_DEFAULT_VALUES = {
+  banner: "",
+  picture: "",
+  display_name: "",
+  name: "",
+  nip05: "",
+  about: "",
+  website: "",
+  lud16: "",
+  fiat_options: {} as FiatOptionsType,
+  ss_donation: 0,
+};
+
+const asFormString = (value: unknown) =>
+  typeof value === "string" ? value : "";
+
+const hydrateMarketProfileFormValues = (
+  content: Record<string, unknown> | null | undefined
+) => {
+  const migrated = migrateLegacyDonationKey(content) ?? {};
+  const fiatOptions = migrated.fiat_options;
+  const donation = resolveDonationValue(migrated);
+  const parsedDonation = Number(donation);
+  return {
+    ...MARKET_PROFILE_DEFAULT_VALUES,
+    ...migrated,
+    banner: asFormString(migrated.banner),
+    picture: asFormString(migrated.picture),
+    display_name: asFormString(migrated.display_name),
+    name: asFormString(migrated.name),
+    nip05: asFormString(migrated.nip05),
+    about: asFormString(migrated.about),
+    website: asFormString(migrated.website),
+    lud16: asFormString(migrated.lud16),
+    fiat_options:
+      fiatOptions &&
+      typeof fiatOptions === "object" &&
+      !Array.isArray(fiatOptions)
+        ? (fiatOptions as FiatOptionsType)
+        : {},
+    // Checkout, Stripe fee lookup, and the mobile seller form all treat a
+    // missing donation as 0%.
+    ss_donation:
+      Number.isFinite(parsedDonation) && parsedDonation >= 0
+        ? parsedDonation
+        : 0,
+  };
+};
 
 const MarketProfileForm = ({ isOnboarding }: MarketProfileFormProps) => {
   const router = useRouter();
@@ -43,24 +96,8 @@ const MarketProfileForm = ({ isOnboarding }: MarketProfileFormProps) => {
 
   const profileContext = useContext(ProfileMapContext);
   const { handleSubmit, control, reset, watch, setValue } = useForm({
-    defaultValues: {
-      banner: "",
-      picture: "",
-      display_name: "",
-      name: "",
-      nip05: "",
-      about: "",
-      website: "",
-      lud16: "",
-      fiat_options: {} as FiatOptionsType,
-      ss_donation: 0,
-    },
+    defaultValues: MARKET_PROFILE_DEFAULT_VALUES,
   });
-
-  // Pre-rebrand profiles store the donation rate under a legacy key; the
-  // shared migration maps it onto the canonical ss_donation field when
-  // hydrating the form (kept in lockstep with mobile via packages/domain).
-  const withDonationMigration = migrateLegacyDonationKey;
 
   const watchPicture = watch("picture");
   const defaultImage = "/no-avatar.png";
@@ -88,7 +125,7 @@ const MarketProfileForm = ({ isOnboarding }: MarketProfileFormProps) => {
       .then((data) => {
         if (contextLoadedRef.current) return;
         if (data?.profile?.content)
-          reset(withDonationMigration(data.profile.content));
+          reset(hydrateMarketProfileFormValues(data.profile.content));
       })
       .catch(() => {})
       .finally(() => {
@@ -114,7 +151,7 @@ const MarketProfileForm = ({ isOnboarding }: MarketProfileFormProps) => {
       isProfileContentPopulated(localFallback.content);
 
     reset(
-      withDonationMigration(
+      hydrateMarketProfileFormValues(
         shouldUseLocalFallback ? localFallback.content : profile.content
       )
     );
@@ -553,7 +590,7 @@ const MarketProfileForm = ({ isOnboarding }: MarketProfileFormProps) => {
                 fullWidth
                 onChange={onChange}
                 onBlur={onBlur}
-                value={value.toString()}
+                value={value == null ? "0" : String(value)}
               />
             )}
           />
