@@ -7,7 +7,6 @@ import {
   InformationCircleIcon,
   Bars3Icon,
   PlusIcon,
-  VideoCameraIcon,
 } from "@heroicons/react/24/outline";
 import {
   WHITEBUTTONCLASSNAMES,
@@ -16,17 +15,7 @@ import {
 import { joinClassNames } from "@/utils/class-names";
 import { SITE_URL } from "@/utils/site-url";
 import InfoPageFooter from "@/components/info-page-footer";
-
-const VideoPlaceholder = () => (
-  <div className="relative aspect-video w-full overflow-hidden rounded-lg border-3 border-black bg-gray-700">
-    <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-white">
-      <div className="shadow-neo flex h-16 w-16 items-center justify-center rounded-full border-3 border-black bg-white">
-        <VideoCameraIcon className="h-8 w-8 text-black" />
-      </div>
-      <span className="text-sm font-bold">Video coming soon</span>
-    </div>
-  </div>
-);
+import VendorGuideStepVideo from "@/components/vendor-guide-step-video";
 
 const VendorGuidePage = () => {
   const router = useRouter();
@@ -562,8 +551,7 @@ const VendorGuidePage = () => {
                   </div>
                 </div>
 
-                {/* Video Placeholder */}
-                <VideoPlaceholder />
+                <VendorGuideStepVideo step={1} />
               </div>
 
               {/* Step 2 */}
@@ -611,7 +599,7 @@ const VendorGuidePage = () => {
                     </div>
                   </div>
                   <div className="flex items-center justify-center lg:w-1/2">
-                    <VideoPlaceholder />
+                    <VendorGuideStepVideo step={2} />
                   </div>
                 </div>
               </div>
@@ -668,8 +656,7 @@ const VendorGuidePage = () => {
                   </div>
                 </div>
 
-                {/* Video Placeholder */}
-                <VideoPlaceholder />
+                <VendorGuideStepVideo step={3} />
               </div>
 
               {/* Step 4 */}
@@ -721,8 +708,7 @@ const VendorGuidePage = () => {
                   </div>
                 </div>
 
-                {/* Video Placeholder */}
-                <VideoPlaceholder />
+                <VendorGuideStepVideo step={4} />
               </div>
 
               {/* Step 5 */}
@@ -730,7 +716,7 @@ const VendorGuidePage = () => {
                 id="step-5"
                 className="bg-primary-green shadow-neo rounded-lg border-4 border-black p-6"
               >
-                <div className="flex items-start gap-4">
+                <div className="mb-6 flex items-start gap-4">
                   <div className="shadow-neo flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-black bg-white text-2xl font-bold text-black">
                     5
                   </div>
@@ -759,6 +745,7 @@ const VendorGuidePage = () => {
                     </ul>
                   </div>
                 </div>
+                <VendorGuideStepVideo step={5} />
               </div>
 
               {/* Step 6 */}
@@ -766,7 +753,7 @@ const VendorGuidePage = () => {
                 id="step-6"
                 className="bg-primary-green shadow-neo rounded-lg border-4 border-black p-6"
               >
-                <div className="flex items-start gap-4">
+                <div className="mb-6 flex items-start gap-4">
                   <div className="shadow-neo flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-black bg-white text-2xl font-bold text-black">
                     6
                   </div>
@@ -798,6 +785,7 @@ const VendorGuidePage = () => {
                     </ul>
                   </div>
                 </div>
+                <VendorGuideStepVideo step={6} />
               </div>
 
               {/* Step 7 */}
@@ -805,7 +793,7 @@ const VendorGuidePage = () => {
                 id="step-7"
                 className="bg-primary-green shadow-neo rounded-lg border-4 border-black p-6"
               >
-                <div className="flex items-start gap-4">
+                <div className="mb-6 flex items-start gap-4">
                   <div className="shadow-neo flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-black bg-white text-2xl font-bold text-black">
                     7
                   </div>
@@ -844,6 +832,7 @@ const VendorGuidePage = () => {
                     </ul>
                   </div>
                 </div>
+                <VendorGuideStepVideo step={7} />
               </div>
 
               {/* Step 8 */}
@@ -851,7 +840,7 @@ const VendorGuidePage = () => {
                 id="step-8"
                 className="bg-primary-green shadow-neo rounded-lg border-4 border-black p-6"
               >
-                <div className="flex items-start gap-4">
+                <div className="mb-6 flex items-start gap-4">
                   <div className="shadow-neo flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-black bg-white text-2xl font-bold text-black">
                     8
                   </div>
@@ -892,6 +881,7 @@ const VendorGuidePage = () => {
                     </ul>
                   </div>
                 </div>
+                <VendorGuideStepVideo step={8} />
               </div>
 
               {/* Step 9 */}
@@ -927,7 +917,7 @@ const VendorGuidePage = () => {
                     </div>
                   </div>
                   <div className="flex items-center justify-center lg:w-1/2">
-                    <VideoPlaceholder />
+                    <VendorGuideStepVideo step={9} />
                   </div>
                 </div>
               </div>
