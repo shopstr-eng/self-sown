@@ -90,7 +90,7 @@ describe("marketplace listing files", () => {
     const mcp = JSON.parse(read("mcp.json"));
     expect(mcp.mcpServers["self-sown"]).toMatchObject({
       type: "streamable-http",
-      url: "https://self-sown.com/api/mcp",
+      url: "https://self-sown.com/api/mcp/openai",
       extensions: { "com.openai": { auth: OPENAI_MCP_AUTH } },
     });
     expect(OPENAI_MCP_AUTH.type).toBe("none");

@@ -360,7 +360,9 @@ function withAdvisoryRateLimitHeaders(
 
   const { pathname } = request.nextUrl;
   const enforcesDocumentedBudget =
-    pathname === "/api/mcp" || pathname === "/api/mcp/status";
+    pathname === "/api/mcp" ||
+    pathname === "/api/mcp/openai" ||
+    pathname === "/api/mcp/status";
   if (!enforcesDocumentedBudget) return res;
 
   res.headers.set("RateLimit-Limit", "600");

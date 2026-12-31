@@ -72,7 +72,7 @@ describe("advisory RateLimit headers", () => {
 
   it("keeps the documented agent budget on /api/mcp paths", async () => {
     const proxy = loadProxy();
-    for (const path of ["/api/mcp", "/api/mcp/status"]) {
+    for (const path of ["/api/mcp", "/api/mcp/openai", "/api/mcp/status"]) {
       const res = await proxy(buildRequest(path));
       expect(res.headers.get("RateLimit-Limit")).toBe("600");
       expect(res.headers.get("RateLimit-Remaining")).toBe("600");

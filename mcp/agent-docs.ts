@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { filterOpenAiDoc } from "./openai-profile";
 
 export const SERVER_INSTRUCTIONS = [
   "Self-sown MCP (https://self-sown.com). After initialize, call resources/list and prompts/list before guessing workflows.",
@@ -89,7 +90,15 @@ function promptResult(text: string) {
   };
 }
 
-export function registerAgentDocs(server: McpServer) {
+export function registerAgentDocs(
+  server: McpServer,
+  profile: "public" | "openai" = "public"
+) {
+  const docText = (relativePath: string) => {
+    const text = readPublicDoc(relativePath);
+    return profile === "openai" ? filterOpenAiDoc(text) : text;
+  };
+
   for (const doc of AGENT_DOCS) {
     server.resource(
       doc.name,
@@ -103,7 +112,7 @@ export function registerAgentDocs(server: McpServer) {
           {
             uri: doc.uri,
             mimeType: "text/markdown",
-            text: readPublicDoc(doc.file),
+            text: docText(doc.file),
           },
         ],
       })
@@ -111,7 +120,7 @@ export function registerAgentDocs(server: McpServer) {
   }
 
   const gettingStarted = () =>
-    `${readPublicDoc("agent/getting-started.md")}\n\n---\n\n${readPublicDoc("skill.md")}`;
+    `${docText("agent/getting-started.md")}\n\n---\n\n${docText("skill.md")}`;
 
   server.registerPrompt(
     "getting_started",
@@ -180,7 +189,8 @@ export function registerAgentDocs(server: McpServer) {
     }
   );
 
-  server.registerPrompt(
+  if (profile !== "openai")
+    server.registerPrompt(
     "compare_platform_fees",
     {
       description:
