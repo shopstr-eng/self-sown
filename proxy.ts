@@ -808,7 +808,7 @@ async function routeRequest(request: NextRequest) {
 
   if (pathname === "/.well-known/oauth-protected-resource/api/mcp") {
     const res = NextResponse.rewrite(
-      new URL("/api/.well-known/oauth-protected-resource-mcp", request.url),
+      new URL("/api/.well-known/oauth-protected-resource/api/mcp", request.url),
       { request: { headers: stripInternalHeaders(request.headers) } }
     );
     res.headers.set(RL_SKIP_HEADER, "1");

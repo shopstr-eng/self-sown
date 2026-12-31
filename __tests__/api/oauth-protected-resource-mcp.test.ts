@@ -4,7 +4,7 @@ jest.mock("@/utils/rate-limit", () => ({
   applyRateLimit: jest.fn(async () => true),
 }));
 
-import handler from "@/pages/api/.well-known/oauth-protected-resource-mcp";
+import handler from "@/pages/api/.well-known/oauth-protected-resource/api/mcp";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 function invoke(host = "self-sown.com") {

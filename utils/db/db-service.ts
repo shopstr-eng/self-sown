@@ -1342,6 +1342,71 @@ async function initializeTables(): Promise<void> {
 
       CREATE INDEX IF NOT EXISTS idx_mcp_request_proofs_created_at ON mcp_request_proofs(created_at);
 
+      -- MCP OAuth 2.1 tables (also created lazily by utils/oauth/store.ts).
+      CREATE TABLE IF NOT EXISTS oauth_clients (
+          client_id TEXT PRIMARY KEY,
+          client_secret_hash TEXT,
+          client_name TEXT NOT NULL,
+          redirect_uris JSONB NOT NULL,
+          grant_types JSONB NOT NULL,
+          token_endpoint_auth_method TEXT NOT NULL DEFAULT 'none',
+          client_id_issued_at BIGINT NOT NULL,
+          metadata_url TEXT,
+          created_at TIMESTAMPTZ DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS oauth_grants (
+          id SERIAL PRIMARY KEY,
+          client_id TEXT NOT NULL,
+          pubkey TEXT NOT NULL,
+          scopes TEXT NOT NULL,
+          resource TEXT NOT NULL,
+          api_key_id INTEGER NOT NULL,
+          created_at TIMESTAMPTZ DEFAULT now(),
+          revoked_at TIMESTAMPTZ
+      );
+      CREATE INDEX IF NOT EXISTS idx_oauth_grants_pubkey ON oauth_grants(pubkey);
+      CREATE INDEX IF NOT EXISTS idx_oauth_grants_client ON oauth_grants(client_id);
+      CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
+          code_hash TEXT PRIMARY KEY,
+          client_id TEXT NOT NULL,
+          pubkey TEXT NOT NULL,
+          redirect_uri TEXT NOT NULL,
+          scopes TEXT NOT NULL,
+          resource TEXT NOT NULL,
+          code_challenge TEXT NOT NULL,
+          grant_id INTEGER,
+          expires_at TIMESTAMPTZ NOT NULL,
+          consumed_at TIMESTAMPTZ
+      );
+      CREATE TABLE IF NOT EXISTS oauth_access_tokens (
+          token_hash TEXT PRIMARY KEY,
+          grant_id INTEGER NOT NULL REFERENCES oauth_grants(id),
+          expires_at TIMESTAMPTZ NOT NULL,
+          revoked_at TIMESTAMPTZ,
+          created_at TIMESTAMPTZ DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_oauth_access_tokens_grant ON oauth_access_tokens(grant_id);
+      CREATE TABLE IF NOT EXISTS oauth_refresh_tokens (
+          token_hash TEXT PRIMARY KEY,
+          grant_id INTEGER NOT NULL REFERENCES oauth_grants(id),
+          family_id TEXT NOT NULL,
+          expires_at TIMESTAMPTZ NOT NULL,
+          revoked_at TIMESTAMPTZ,
+          replaced_by_hash TEXT,
+          created_at TIMESTAMPTZ DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_oauth_refresh_tokens_grant ON oauth_refresh_tokens(grant_id);
+      CREATE INDEX IF NOT EXISTS idx_oauth_refresh_tokens_family ON oauth_refresh_tokens(family_id);
+      CREATE TABLE IF NOT EXISTS oauth_audit_log (
+          id SERIAL PRIMARY KEY,
+          event TEXT NOT NULL,
+          client_id TEXT,
+          pubkey TEXT,
+          grant_id INTEGER,
+          detail JSONB,
+          created_at TIMESTAMPTZ DEFAULT now()
+      );
+
       -- Agent feedback from the MCP report_issue tool. Secrets/PII are
       -- stripped before insert.
       CREATE TABLE IF NOT EXISTS mcp_agent_feedback (

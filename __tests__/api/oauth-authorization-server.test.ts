@@ -21,7 +21,7 @@ jest.mock("@/utils/mcp/auth", () => ({
 }));
 
 import metadataHandler from "@/pages/api/.well-known/oauth-authorization-server";
-import prmHandler from "@/pages/api/.well-known/oauth-protected-resource";
+import prmHandler from "@/pages/api/.well-known/oauth-protected-resource/index";
 import identityHandler from "@/pages/api/agent/identity";
 import tokenHandler from "@/pages/api/oauth2/token";
 import revokeHandler from "@/pages/api/oauth2/revoke";
