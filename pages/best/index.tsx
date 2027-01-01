@@ -4,7 +4,7 @@ import ComparisonLinks from "@/components/seo/comparison-links";
 
 const LINKS: SeoHubLink[] = Object.values(GUIDES).map((p) => ({
   href: p.path,
-  label: p.h1.replace(" (2026)", ""),
+  label: p.h1.replace(" (2027)", ""),
   description: p.metaDescription,
 }));
 

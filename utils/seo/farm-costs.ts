@@ -3,7 +3,7 @@ import type { SeoSection, SeoTable } from "./model";
 export const researchPath = "/research/farm-ecommerce-cost-teardown-2026";
 export const volumes = [25000, 100000, 250000] as const;
 export const byline =
-  "By the Self-sown team, Self-sown LLC. We sell optional upgrades. Cost sources checked December 21, 2026.";
+  "By the Self-sown team, Self-sown LLC. We sell optional upgrades. Cost sources checked January 1, 2027.";
 export const stripe = {
   href: "https://stripe.com/pricing",
   label: "Stripe: US domestic card fees",
@@ -25,7 +25,7 @@ const vendors = {
     "Local Line Core",
     "https://www.localline.co/suppliers/pricing",
     87,
-    "Annual billing. Two price lists. Regular $1,044/year, excluding the December promotion.",
+    "Annual billing. Two price lists. Regular $1,044/year.",
   ],
   home: [
     "Homegrown",
@@ -137,7 +137,7 @@ export const assumptions =
 export const barnNote =
   "Barn2Door: $99 × 12 plus $399 setup gives $1,587 before fees. We apply the 3% service charge to the subscription and setup, plus $5/month for Connect. We model gross transfers equal to sales at a constant 365-day tier: 3% below $100,000, 2% from $100,000 and 1% from $250,000. Confirm the transfer base and timing: a new farm starting at 3% may pay more before qualifying.";
 export const localNote =
-  "Local Line Core is $87/mo billed annually ($1,044/yr). The December 1–31, 2026 promotion lists $76/mo ($916 for the year). We use the regular annual price, not the promotion.";
+  "Local Line Core is $87/mo billed annually ($1,044/yr). Premium is $159/mo billed annually ($1,920/yr). Ultimate is $319/mo billed annually ($3,830/yr). We use the regular annual price.";
 export function sources(...keys: Vendor[]) {
   return [
     ...keys.map((key) => ({

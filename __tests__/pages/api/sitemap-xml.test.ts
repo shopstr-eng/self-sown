@@ -753,7 +753,7 @@ it("uses event dates, omits unknown dates and prefers both dairy stalls over dup
   expect(xml).not.toMatch(/thecalfatfootdairy<\/loc>\s*<lastmod>/);
   expect(xml).toMatch(/manifesto<\/loc>\s*<lastmod>2026-12-29/);
   expect(xml).toMatch(
-    /\/tools\/farm-fee-calculator<\/loc>\s*<lastmod>2026-12-29/
+    /\/tools\/farm-fee-calculator<\/loc>\s*<lastmod>2027-01-01/
   );
   for (const path of [
     "/vs/locally-grown",
@@ -782,6 +782,25 @@ it("only advertises communities with visible public descriptions", async () => {
   expect(xml.match(/\/communities\/naddr/g)).toHaveLength(1);
 });
 
+it("uses the later of profile and listing dates for stall and listing lastmod", async () => {
+  stubTables({
+    domains: [],
+    stalls: [
+      { slug: "plain-shop", pubkey: PLATFORM_PK, created_at: 1700000000 },
+    ],
+    listings: [
+      {
+        id: "9".repeat(64),
+        pubkey: PLATFORM_PK,
+        title: "Fresh Eggs",
+        created_at: 1735689600,
+      },
+    ],
+  });
+  const xml = await renderSitemap();
+  expect(xml).toMatch(/\/stall\/plain-shop<\/loc>\s*<lastmod>2025-01-01/);
+  expect(xml).toMatch(/\/listing\/Fresh-Eggs<\/loc>\s*<lastmod>2025-01-01/);
+});
 it("emits a content lastmod on every static and SEO sitemap URL", async () => {
   stubTables({ stalls: [], domains: [] });
   const xml = await renderSitemap();

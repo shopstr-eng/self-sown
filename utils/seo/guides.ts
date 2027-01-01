@@ -52,10 +52,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "online-marketplace-for-farmers": {
     kind: "best",
     path: "/best/online-marketplace-for-farmers",
-    h1: "The best online marketplace for farmers (2026)",
-    metaTitle: "Best Online Marketplace for Farmers: 5 Honest Picks (2026)",
+    h1: "Best online marketplaces for local farms (2027)",
+    metaTitle: "Best Online Marketplaces for Local Farms (2027)",
     metaDescription:
-      "The best online marketplaces and stores for farmers in 2026 — from free (Self-sown) to full-service (Barn2Door). Real prices, honest tradeoffs.",
+      "Best online marketplaces for local farms in 2027: a free Self-sown stall, plus Barn2Door, Local Line, Square and GrazeCart, with real prices.",
     disclosure: DISCLOSURE,
     intro: [
       '"Online marketplace for farmers" covers everything from a Facebook post about eggs to a $299/mo farm platform. What matters is matching the tool to the size of the experiment you\'re running — and knowing who owns your customer list at the end.',
@@ -188,10 +188,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "ecommerce-platform-for-homesteaders": {
     kind: "best",
     path: "/best/ecommerce-platform-for-homesteaders",
-    h1: "The best e-commerce platform for homesteaders (2026)",
-    metaTitle: "Best E-commerce Platform for Homesteaders: 5 Picks (2026)",
+    h1: "The best e-commerce platform for homesteaders (2027)",
+    metaTitle: "Best E-commerce Platform for Homesteaders: 5 Picks (2027)",
     metaDescription:
-      "Homesteads sell a bit of everything — eggs, soap, seedlings, preserves. The best e-commerce platforms for homesteaders in 2026, honestly compared with real prices.",
+      "Homesteads sell a bit of everything — eggs, soap, seedlings, preserves. The best e-commerce platforms for homesteaders in 2027, honestly compared with real prices.",
     disclosure: DISCLOSURE,
     intro: [
       "A homestead store isn't like other stores. It sells a dozen categories at once — eggs this week, soap next month, tomato seedlings in spring — in small, irregular quantities, to people who mostly live nearby. Platforms built for single-product brands fit this badly.",
@@ -288,10 +288,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "platform-for-beef-ranches": {
     kind: "best",
     path: "/best/platform-for-beef-ranches",
-    h1: "The best platform for beef ranches selling direct (2026)",
-    metaTitle: "Best Platform for Beef Ranches Selling Direct: 5 Picks (2026)",
+    h1: "The best platform for beef ranches selling direct (2027)",
+    metaTitle: "Best Platform for Beef Ranches Selling Direct: 5 Picks (2027)",
     metaDescription:
-      "The best platforms for ranches selling beef direct in 2026 — GrazeCart, Self-sown, BeefMaps, Barn2Door, Square. Real prices, honest tradeoffs.",
+      "The best platforms for ranches selling beef direct in 2027 — GrazeCart, Self-sown, BeefMaps, Barn2Door, Square. Real prices, honest tradeoffs.",
     disclosure: DISCLOSURE,
     intro: [
       "Selling beef direct is a specific job: quarters and halves by deposit, priced cuts, bundle boxes, maybe catch-weight fulfillment — to buyers who are often specifically hunting ranch-direct meat. The right stack is usually a directory plus a store, not one magic platform.",
@@ -381,10 +381,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "online-store-for-farmers-market-vendors": {
     kind: "best",
     path: "/best/online-store-for-farmers-market-vendors",
-    h1: "The best online store for farmers market vendors (2026)",
-    metaTitle: "Best Online Store for Farmers Market Vendors: 5 Picks (2026)",
+    h1: "The best online store for farmers market vendors (2027)",
+    metaTitle: "Best Online Store for Farmers Market Vendors: 5 Picks (2027)",
     metaDescription:
-      "Pre-orders, market pickup, and the booth-to-online loop. The best online stores for farmers market vendors in 2026 — real prices, honest tradeoffs.",
+      "Pre-orders, market pickup, and the booth-to-online loop. The best online stores for farmers market vendors in 2027 — real prices, honest tradeoffs.",
     disclosure: DISCLOSURE,
     intro: [
       "The market vendor's online store has one job the others don't: the pre-order. Let customers order Thursday, pick up Saturday at the booth — no queue, no sold-out disappointment, no cash handling. Everything else is secondary.",
@@ -488,10 +488,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "platform-for-selling-honey-preserves": {
     kind: "best",
     path: "/best/platform-for-selling-honey-preserves",
-    h1: "The best platform for selling honey & preserves (2026)",
-    metaTitle: "Best Platform for Selling Honey & Preserves Online (2026)",
+    h1: "The best platform for selling honey & preserves (2027)",
+    metaTitle: "Best Platform for Selling Honey & Preserves Online (2027)",
     metaDescription:
-      "Honey and jam ship well and keep forever — but platform fees sting on small jars. The best platforms for selling honey & preserves in 2026, honestly compared.",
+      "Honey and jam ship well and keep forever — but platform fees sting on small jars. The best platforms for selling honey & preserves in 2027, honestly compared.",
     disclosure: DISCLOSURE,
     intro: [
       "Honey and preserves are nearly perfect e-commerce products: shelf-stable, shippable, giftable. The catch is the price point — an $8-12 jar can't absorb platform fees the way a $60 candle can, so the fee structure matters more here than almost anywhere.",
@@ -584,14 +584,14 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "ecommerce-for-raw-milk-dairies": {
     kind: "best",
     path: "/best/ecommerce-for-raw-milk-dairies",
-    h1: "The best e-commerce platform for raw milk dairies (2026)",
-    metaTitle: "Best E-commerce for Raw Milk Dairies: 5 Honest Picks (2026)",
+    h1: "The best e-commerce platform for raw milk dairies (2027)",
+    metaTitle: "Best E-commerce for Raw Milk Dairies: 5 Honest Picks (2027)",
     metaDescription:
-      "Raw milk dairies get deplatformed by mainstream e-commerce. The best options in 2026 — starting with the ones that won't freeze your account. Honest comparison.",
+      "Raw milk dairies get deplatformed by mainstream e-commerce. The best options in 2027 — starting with the ones that won't freeze your account. Honest comparison.",
     disclosure: DISCLOSURE,
     intro: [
       "Raw milk e-commerce has a problem no other food category has: the platform itself is the risk. Payment processors list raw dairy in restricted categories, marketplace bots flag the listings, and dairies lose stores and funds with no appeal — even in states where their sales are completely legal.",
-      "So this ranking weights something other guides ignore: can the platform take your store down? Prices checked October 2026.",
+      "So this ranking weights something other guides ignore: can the platform take your store down? Prices checked January 1, 2027.",
     ],
     table: {
       columns: ["Option", "Deplatforming risk", "Cost"],
@@ -712,10 +712,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "marketplace-for-handmade-soap-candles": {
     kind: "best",
     path: "/best/marketplace-for-handmade-soap-candles",
-    h1: "The best marketplace for handmade soap & candles (2026)",
-    metaTitle: "Best Marketplace for Handmade Soap & Candles: 5 Picks (2026)",
+    h1: "The best marketplace for handmade soap & candles (2027)",
+    metaTitle: "Best Marketplace for Handmade Soap & Candles: 5 Picks (2027)",
     metaDescription:
-      "Etsy owns handmade search traffic — and takes 10%+ for it. The best marketplaces for soap & candle makers in 2026, honestly ranked.",
+      "Etsy owns handmade search traffic — and takes 10%+ for it. The best marketplaces for soap & candle makers in 2027, honestly ranked.",
     disclosure: DISCLOSURE,
     intro: [
       "Soap and candles are Etsy's heartland, and honesty requires starting there: no other platform delivers that many buyers searching for exactly what you make. The honest follow-up: Etsy knows it, and prices accordingly — the stacked fees pass 10% of every order.",
@@ -782,7 +782,7 @@ export const GUIDES: Record<string, SeoPageContent> = {
     ],
     faq: [
       {
-        q: "Is Etsy worth it for soap and candles in 2026?",
+        q: "Is Etsy worth it for soap and candles in 2027?",
         a: "For discovery, yes — its handmade search traffic is unmatched. As the only home for an established shop, the ~10-15% total take is hard to justify when a free owned store exists.",
       },
       {
@@ -807,10 +807,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "platform-for-selling-eggs-produce": {
     kind: "best",
     path: "/best/platform-for-selling-eggs-produce",
-    h1: "The best platform for selling eggs & produce (2026)",
-    metaTitle: "Best Platform for Selling Eggs & Produce Online (2026)",
+    h1: "Sell eggs online: the best platform for eggs and produce (2027)",
+    metaTitle: "Sell Eggs Online: Free Stall for Eggs & Produce",
     metaDescription:
-      "Eggs and produce are low-price, hyperlocal, and perishable — most platforms fit badly. The best options in 2026, honestly compared with real fees.",
+      "Sell eggs online from a free stall for local pickup. Compare Self-sown, Square, Facebook, Local Line and Barn2Door for eggs and produce.",
     disclosure: DISCLOSURE,
     intro: [
       "Eggs and produce break the assumptions of most e-commerce platforms. The orders are small ($5-20), the customers are all local, the inventory changes weekly, and shipping usually isn't a thing. A platform charging 10% per order or $100/mo isn't a tool for this — it's a tax on it.",
@@ -918,11 +918,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "marketplace-for-wool-fiber": {
     kind: "best",
     path: "/best/marketplace-for-wool-fiber",
-    h1: "The best marketplace for wool & fiber producers (2026)",
-    metaTitle:
-      "Where to Sell Wool & Fiber Online: 5 Marketplaces Compared (2026)",
+    h1: "Where to sell wool and fiber online (2027)",
+    metaTitle: "Sell Wool & Fiber Online: 5 Marketplaces (2027)",
     metaDescription:
-      "Where to sell wool and fiber online: Etsy for shoppers who search, or a free Self-sown stall with no platform fees for buyers who already follow your farm. Five compared.",
+      "Sell wool and fiber online from a free stall in your farm's style, or use Etsy when you need marketplace search. Five options compared, with fees.",
     disclosure: DISCLOSURE,
     intro: [
       "Fiber is the unusual farm product where buyers are genuinely everywhere — the handspinning, knitting, and weaving community is national, online-native, and happy to pay shipping for the right fleece or yarn. That changes the platform math: discovery matters more here than for eggs or produce.",
@@ -1024,10 +1023,10 @@ export const GUIDES: Record<string, SeoPageContent> = {
   "online-store-for-flower-farms": {
     kind: "best",
     path: "/best/online-store-for-flower-farms",
-    h1: "The best online store for flower farms (2026)",
-    metaTitle: "Best Online Store for Flower Farms: 5 Honest Picks (2026)",
+    h1: "The best online store for flower farms (2027)",
+    metaTitle: "Best Online Store for Flower Farms: 5 Honest Picks (2027)",
     metaDescription:
-      "Bouquet subscriptions, wedding inquiries, market pre-orders — the best online stores for flower farms in 2026, honestly compared with real prices.",
+      "Bouquet subscriptions, wedding inquiries, market pre-orders — the best online stores for flower farms in 2027, honestly compared with real prices.",
     disclosure: DISCLOSURE,
     intro: [
       "Flower farming has three distinct revenue streams — bouquet subscriptions, wedding/event work, and market bunches — and they want different tooling. Subscriptions want recurring billing; weddings want inquiry forms; market pre-orders want a simple store. No platform does all three perfectly.",

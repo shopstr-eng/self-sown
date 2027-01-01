@@ -106,7 +106,7 @@ export const pricing: SeoPageContent = {
 };
 export const teardown: SeoPageContent = {
   kind: "research",
-  ...pageInfo(researchPath, "2026 farm ecommerce costs: 12 platforms"),
+  ...pageInfo(researchPath, "2027 farm ecommerce costs: 12 platforms"),
   intro: [
     "At $25,000 of sales, card processing alone can cost $875. At $100,000, a 2% seller commission adds $2,000. Compare the same basket before choosing a subscription.",
     assumptions,

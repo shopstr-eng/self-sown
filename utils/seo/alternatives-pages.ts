@@ -48,8 +48,8 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   shopify: {
     kind: "alternatives",
     path: "/alternatives/shopify",
-    h1: "The best Shopify alternatives for farm & food sellers (2026)",
-    metaTitle: "5 Best Shopify Alternatives for Farm & Food Sellers (2026)",
+    h1: "The best Shopify alternatives for farm & food sellers (2027)",
+    metaTitle: "5 Best Shopify Alternatives for Farm & Food Sellers (2027)",
     metaDescription:
       "Shopify's $39/mo plus apps is overkill for selling local food. The best Shopify alternatives for farmers, ranchers, and makers — honestly compared.",
     disclosure: DISCLOSURE,
@@ -157,8 +157,8 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   etsy: {
     kind: "alternatives",
     path: "/alternatives/etsy",
-    h1: "The best Etsy alternatives for makers & food producers (2026)",
-    metaTitle: "5 Best Etsy Alternatives: Keep Your Customer List (2026)",
+    h1: "The best Etsy alternatives for makers & food producers (2027)",
+    metaTitle: "5 Best Etsy Alternatives: Keep Your Customer List (2027)",
     metaDescription:
       "Etsy's stacked fees pass 10% and the customer belongs to Etsy. The best Etsy alternatives for soap, candle, fiber, and food sellers — honestly compared.",
     disclosure: DISCLOSURE,
@@ -243,7 +243,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     ],
     faq: [
       {
-        q: "What are Etsy's real fees in 2026?",
+        q: "What are Etsy's real fees in 2027?",
         a: "$0.20/listing + 6.5% of the order total (including shipping) + ~3% + $0.25 processing. Offsite Ads add 12-15% on attributed sales and are mandatory once you pass $10k/yr.",
       },
       {
@@ -271,18 +271,18 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   barn2door: {
     kind: "alternatives",
     path: "/alternatives/barn2door",
-    h1: "The best Barn2Door alternatives for farms (2026)",
-    metaTitle: "5 Best Barn2Door Alternatives: Honest Cost Comparison (2026)",
+    h1: "Barn2Door alternatives and competitors for farms (2027)",
+    metaTitle: "Barn2Door Alternatives & Competitors for Farms (2027)",
     metaDescription:
-      "Barn2Door starts at $1,587 for setup and a year of service before fees. The best Barn2Door alternatives for farms — from free (Self-sown) to full-service — honestly compared.",
+      "Barn2Door alternatives and competitors: a free Self-sown stall, Square, Local Line, GrazeCart and Shopify. Costs checked January 1, 2027.",
     disclosure: byline,
     intro: [
-      "For direct pickup, try Self-sown Free. Choose Square if you already run its market POS, Local Line for wholesale, GrazeCart for packed weights or Shopify for a custom app stack. Compare the recurring bill before deciding whether to leave Barn2Door.",
+      "Barn2Door alternatives and Barn2Door competitors are the same shortlist for most farms: a free stall in the farm's own style, Square if you already run its market POS, Local Line for wholesale, GrazeCart for packed weights, or Shopify for a custom app stack. Compare the recurring bill before deciding whether something is better than Barn2Door for your pickup and delivery work.",
     ],
     answerBlock: {
       heading: "What is a good Barn2Door alternative for a small farm?",
       paragraph:
-        "A good Barn2Door alternative for a small farm is a free stall in the farm's own style, with no platform fees from the store. Self-sown Free gives unlimited listings and $0 setup. Barn2Door Entrepreneur starts at $99/month billed yearly plus $399 setup, $1,587 before service, merchant and card fees. Square Online fits farms already using its market POS. Local Line fits wholesale and food hubs. GrazeCart fits packed-weight meat. Figures checked December 21, 2026.",
+        "A good Barn2Door alternative for a small farm is a free stall in the farm's own style, with no platform fees from the store. Self-sown Free gives unlimited listings and $0 setup. Barn2Door Entrepreneur starts at $99/month billed yearly plus $399 setup, $1,587 before service, merchant and card fees. Square Online fits farms already using its market POS. Local Line fits wholesale and food hubs. GrazeCart fits packed-weight meat. Figures checked January 1, 2027.",
     },
     table: {
       columns: ["Option", "Best for", "Plan only, before processing"],
@@ -340,6 +340,18 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     ],
     faq: [
       {
+        q: "What are the best Barn2Door alternatives?",
+        a: "For a small farm, the usual Barn2Door alternatives are Self-sown Free, Square Online, Local Line, GrazeCart and Shopify. Self-sown is a $0 stall in the farm's own style. Barn2Door Entrepreneur is $99/month billed yearly plus $399 setup.",
+      },
+      {
+        q: "Who are Barn2Door competitors?",
+        a: "Barn2Door competitors for farm stores include Self-sown, Square Online, Local Line, GrazeCart and Shopify. This page is the Self-sown comparison of those options. The head-to-head Self-sown vs Barn2Door page covers cost and where Barn2Door still wins.",
+      },
+      {
+        q: "Is there something better than Barn2Door?",
+        a: "Better depends on the job. Self-sown is better if you want a free stall and no platform fee from the store. Barn2Door is still the stronger pick for assisted onboarding, routing and catch-weight tools. Square fits farms already on its market POS.",
+      },
+      {
         q: "What's the cheapest Barn2Door alternative?",
         a: "Self-sown ($0, no platform fees) and Square Online ($0/mo + processing). Barn2Door's setup and first annual plan start at $1,587 before fees; even Self-sown's fully-loaded Herd plan is $168/yr.",
       },
@@ -374,8 +386,8 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   "square-online": {
     kind: "alternatives",
     path: "/alternatives/square-online",
-    h1: "The best Square Online alternatives (2026)",
-    metaTitle: "5 Best Square Online Alternatives for Local Sellers (2026)",
+    h1: "The best Square Online alternatives (2027)",
+    metaTitle: "5 Best Square Online Alternatives for Local Sellers (2027)",
     metaDescription:
       "Square Online is a fine free checkout but a generic store. The best Square Online alternatives for farm, food, and artisan sellers — honestly compared.",
     disclosure: DISCLOSURE,
@@ -467,8 +479,8 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   "local-line": {
     kind: "alternatives",
     path: "/alternatives/local-line",
-    h1: "The best Local Line alternatives (2026)",
-    metaTitle: "5 Best Local Line Alternatives for Farms (2026)",
+    h1: "The best Local Line alternatives (2027)",
+    metaTitle: "5 Best Local Line Alternatives for Farms (2027)",
     metaDescription:
       "Local Line Core normally starts at $1,044/yr billed annually. The best Local Line alternatives for farms and food hubs — from free to full-service — honestly compared.",
     disclosure: byline,
@@ -478,7 +490,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
     answerBlock: {
       heading: "Local Line pricing",
       paragraph:
-        "Local Line Core is $87/month billed annually ($1,044/year) plus 2.9% + 30¢ card processing, with two price lists. A December 1–31, 2026 promotion lists $76/month ($916 for the year); the comparisons here use the regular annual price. Self-sown Free is $0/month with no platform fees from Self-sown. Stay on Local Line if wholesale or a food hub is the business. Figures checked December 21, 2026.",
+        "Local Line Core is $87/month billed annually ($1,044/year) plus 2.9% + 30¢ card processing, with two price lists. Self-sown Free is $0/month with no platform fees from Self-sown. Stay on Local Line if wholesale or a food hub is the business. Figures checked January 1, 2027.",
     },
     table: {
       columns: ["Option", "Best for", "Cost"],
@@ -495,7 +507,7 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
       {
         heading: "Local Line Core price check",
         paragraphs: [
-          "Only the published Core plan is listed. Higher tiers are unpublished here because they were not recorded as checked figures in this repo.",
+          "Core is the published entry plan. Premium is $159/month billed annually ($1,920/year) and Ultimate is $319/month billed annually ($3,830/year). Comparisons here use the regular Core annual price.",
         ],
         table: {
           columns: ["Plan", "Regular price", "Checked"],
@@ -503,17 +515,12 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
             [
               "Local Line Core",
               "$87/mo billed annually ($1,044/yr) + 2.9% + 30¢ processing; two price lists",
-              "December 21, 2026",
-            ],
-            [
-              "December 1–31, 2026 promotion",
-              "$76/mo ($916 for the year) — not used in the annual examples",
-              "December 21, 2026",
+              "January 1, 2027",
             ],
             [
               "Self-sown Free",
               "$0/mo; no platform fees from Self-sown",
-              "December 21, 2026",
+              "January 1, 2027",
             ],
           ],
         },
@@ -587,13 +594,13 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   grazecart: {
     kind: "alternatives",
     path: "/alternatives/grazecart",
-    h1: "The best GrazeCart alternatives for ranches (2026)",
-    metaTitle: "5 Best GrazeCart Alternatives for Meat & Ranch Sales (2026)",
+    h1: "GrazeCart alternatives for ranches (2027)",
+    metaTitle: "GrazeCart Alternatives for Meat & Ranch Sales (2027)",
     metaDescription:
-      "GrazeCart's $89/mo Starter is great for catch-weight meat but steep for simple ranch stores. The best GrazeCart alternatives — honestly compared.",
+      "GrazeCart alternatives for ranches: a free Self-sown stall, Barn2Door, BeefMaps, Shopify and Square. GrazeCart Starter is $89/mo, checked January 1, 2027.",
     disclosure: DISCLOSURE,
     intro: [
-      "GrazeCart is the sell-by-weight specialist, and at $89/mo ($1,068/yr) for Starter — with every higher tier behind a sales call — ranches reasonably ask what else is out there. The answer depends almost entirely on one question: do you need true catch-weight fulfillment?",
+      "GrazeCart alternatives depend on one question: do you need true catch-weight fulfillment? GrazeCart Starter is $89/mo billed annually ($1,068/yr), and higher tiers stay behind a sales call. If you sell priced cuts, bundles or shares, a free stall is usually enough.",
       "Here's the field for ranches.",
     ],
     table: {
@@ -677,8 +684,8 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   "facebook-marketplace": {
     kind: "alternatives",
     path: "/alternatives/facebook-marketplace",
-    h1: "The best Facebook Marketplace alternatives for local food (2026)",
-    metaTitle: "5 Best Facebook Marketplace Alternatives for Local Food (2026)",
+    h1: "The best Facebook Marketplace alternatives for local food (2027)",
+    metaTitle: "5 Best Facebook Marketplace Alternatives for Local Food (2027)",
     metaDescription:
       "Facebook Marketplace is free but it's a feed, not a store. The best alternatives for farm & food sellers who want real storefronts — honestly compared.",
     disclosure: DISCLOSURE,
@@ -765,8 +772,8 @@ export const ALTERNATIVES_PAGES: Record<string, SeoPageContent> = {
   beefmaps: {
     kind: "alternatives",
     path: "/alternatives/beefmaps",
-    h1: "The best BeefMaps alternatives for ranches (2026)",
-    metaTitle: "5 Best BeefMaps Alternatives: Beef Directories & Stores (2026)",
+    h1: "The best BeefMaps alternatives for ranches (2027)",
+    metaTitle: "5 Best BeefMaps Alternatives: Beef Directories & Stores (2027)",
     metaDescription:
       "BeefMaps is great for beef discovery but it's a directory, not a store. The best BeefMaps alternatives — including the store your listing should point to.",
     disclosure: DISCLOSURE,

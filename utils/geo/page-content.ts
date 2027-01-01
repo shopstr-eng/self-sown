@@ -61,12 +61,18 @@ for (const [hubPath, kind] of Object.entries(SEO_HUB_KINDS)) {
 
 export const PAGE_CONTENT: Record<string, PageContent> = {
   "/": {
-    title: "Sell Farm & Food Products Online Free | Self-sown",
+    title: "Free Stall to Sell Milk, Eggs & Farm Food | Self-sown",
     description:
-      "List your products in minutes and keep 100% of every sale, with zero platform fees. Free forever, and no one can shut your store down. Built for local food producers, farmers, and artisan makers, with payments in Bitcoin, cards, or cash.",
+      "Open a free stall in your farm's own style. Sell milk, eggs and local food online with no platform fees from Self-sown. Keep your customer list.",
     markdown: `# Self-sown
 
-Self-sown is the local food and artisan goods marketplace at self-sown.com. In gardening, “self-sown” describes plants that grow from naturally scattered seeds. List your products in minutes, get paid directly, and keep everything you earn. Because it runs on Nostr, an open and decentralized network, your store and customer list belong to you, and no one can freeze your account or shut you down.
+Self-sown is the local food and artisan goods marketplace at self-sown.com. Milk Market is now Self-sown. Open a free stall in your farm's own style, list unlimited products, and sell milk, eggs, produce, meat, dairy, baked goods, honey, preserves, and handmade goods. There is no platform fee from Self-sown. Start for free, set your prices, and get paid directly.
+
+## Free stall
+A Self-sown stall is a storefront in the seller's own style. Free includes unlimited listings and no mandatory platform fees. Optional Herd and Wrangler plans add a custom domain, marketing tools, or self-hosting.
+
+## Compare stores
+Shopify plans run from $39 to $2,300 a month. Barn2Door runs $99 to $299 a month billed yearly, plus setup. See [pricing](${SITE}/pricing), [platform comparisons](${SITE}/vs), and [Barn2Door alternatives](${SITE}/alternatives/barn2door).
 
 ## What you can buy and sell
 Farm-fresh produce, meat, eggs, dairy, baked goods, honey, preserves, and other local and handmade goods.
@@ -88,7 +94,7 @@ Use the Model Context Protocol server at \`${SITE}/api/mcp\`. See [/llms.txt](${
       "Self-sown connects farmers, food makers, and artisans directly with the people they feed, with no middlemen and no mandatory platform fees.",
     markdown: `# About Self-sown
 
-Self-sown is the local food and artisan goods marketplace at self-sown.com. In gardening, “self-sown” describes plants that grow from naturally scattered seeds. The marketplace changed its name from Milk Market to Self-sown in 2026. Farmers, food makers, and artisans sell meat, eggs, produce, dairy, baked goods, honey, preserves, and handmade goods straight to their customers, set their own prices, and get paid directly.
+Self-sown is the local food and artisan goods marketplace at self-sown.com. In gardening, “self-sown” describes plants that grow from naturally scattered seeds. The marketplace changed its name from Milk Market to Self-sown in 2027. Farmers, food makers, and artisans sell meat, eggs, produce, dairy, baked goods, honey, preserves, and handmade goods straight to their customers, set their own prices, and get paid directly.
 
 Anyone can open a stall without asking permission. Under the hood, listings live on Nostr, an open network, so a producer's store and customer list belong to them and no single company can remove them.
 
@@ -249,7 +255,7 @@ Do not share a private key in a text field. If you cannot sign in, use [account 
       "See what a small farm would pay on Self-sown Free, Herd and Wrangler next to Barn2Door, Local Line, GrazeCart, Shopify and other stores with sourced fees.",
     markdown: `# What would this farm pay in store fees?
 
-Self-sown Free is a $0 stall with no platform fee. Enter monthly sales, order count and average order value at ${SITE}/tools/farm-fee-calculator to compare Self-sown Free, Herd and Wrangler with Barn2Door, Local Line, GrazeCart, Shopify and other stores whose public prices are already sourced. Card processing is listed apart from platform fees. Prices checked December 21, 2026.
+Self-sown Free is a $0 stall with no platform fee. Enter monthly sales, order count and average order value at ${SITE}/tools/farm-fee-calculator to compare Self-sown Free, Herd and Wrangler with Barn2Door, Local Line, GrazeCart, Shopify and other stores whose public prices are already sourced. Card processing is listed apart from platform fees. Prices checked January 1, 2027.
 
 Agents can call the public MCP tools \`get_pricing\` and \`estimate_fees\` at ${SITE}/api/mcp.`,
   },

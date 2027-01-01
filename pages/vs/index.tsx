@@ -3,7 +3,7 @@ import { VS_PAGES } from "@/utils/seo/vs-pages";
 
 const LINKS: SeoHubLink[] = Object.values(VS_PAGES).map((p) => ({
   href: p.path,
-  label: p.h1.replace(" (2026)", ""),
+  label: p.h1.replace(" (2027)", ""),
   description: p.metaDescription,
 }));
 

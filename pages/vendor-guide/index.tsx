@@ -15,7 +15,10 @@ import {
 import { joinClassNames } from "@/utils/class-names";
 import { SITE_URL } from "@/utils/site-url";
 import InfoPageFooter from "@/components/info-page-footer";
-import VendorGuideStepVideo from "@/components/vendor-guide-step-video";
+import VendorGuideStepVideo, {
+  vendorGuideVideoObject,
+  vendorGuideVideoObjects,
+} from "@/components/vendor-guide-step-video";
 
 const VendorGuidePage = () => {
   const router = useRouter();
@@ -265,56 +268,74 @@ const VendorGuidePage = () => {
                   name: "Create Your Account",
                   text: "Sign up for Self-sown using your Nostr identity or create a new one. Complete the onboarding process and set up your user profile with payment preferences.",
                   url: `${SITE_URL}/vendor-guide#step-1`,
+                  video: vendorGuideVideoObject(1, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "Choose Your Membership",
                   text: "Selling is free with unlimited listings and no mandatory transaction fees. Self-sown never adds a fee of its own. Bitcoin payments have no fees at all, and if you accept cards through Stripe or Square, that processor charges its own standard processing fee. The free plan also includes custom stall design, custom product pages, a community page, and shipping labels through your own Shippo account. Upgrade to Herd ($21/month) for custom domains, affiliate management, discount codes, automated email flows with open/click/conversion analytics, AI agent access, and an in-app AI seller assistant.",
                   url: `${SITE_URL}/vendor-guide#step-2`,
+                  video: vendorGuideVideoObject(2, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "List Your Products",
                   text: "Use the listing password to create product listings. Add details like name, description, price, photos, and pickup or delivery options.",
                   url: `${SITE_URL}/vendor-guide#step-3`,
+                  video: vendorGuideVideoObject(3, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "Manage Orders",
                   text: "Receive and process orders through the orders dashboard. Accept Bitcoin payments via Lightning or Cashu, card payments via Stripe or Square, or arrange cash transactions directly with customers.",
                   url: `${SITE_URL}/vendor-guide#step-4`,
+                  video: vendorGuideVideoObject(4, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "Customize Your Stall",
                   text: "Personalize your public stall with colors, fonts, banners, and page sections so buyers can browse your products with a branded experience.",
                   url: `${SITE_URL}/vendor-guide#step-5`,
+                  video: vendorGuideVideoObject(5, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "Self-Host Your Store",
                   text: "On the Wrangler lifetime plan, run your own single-tenant copy of Self-sown on your own server, with your own Stripe account, no platform fees, and no marketplace chrome, so buyers only ever see your brand.",
                   url: `${SITE_URL}/vendor-guide#step-6`,
+                  video: vendorGuideVideoObject(6, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "Set Up Email Flows",
                   text: "Configure automated email sequences to onboard new customers, confirm orders, and keep buyers engaged with your farm or shop. Track opens, clicks, and conversions for every flow and one-time send.",
                   url: `${SITE_URL}/vendor-guide#step-7`,
+                  video: vendorGuideVideoObject(7, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "Enable AI Agent (MCP) Access",
                   text: "Activate the Model Context Protocol endpoint so AI agents can manage your stall (creating and updating listings, tracking inventory, and handling orders), and so agentic shopping tools can discover and purchase from your stall automatically. Sprout, the built-in AI helper (Settings -> Sprout), chats over the same tools.",
                   url: `${SITE_URL}/vendor-guide#step-8`,
+                  video: vendorGuideVideoObject(8, SITE_URL),
                 },
                 {
                   "@type": "HowToStep",
                   name: "Grow Your Business",
                   text: "Regularly update your listings, engage with customers, share your story and growing practices, and leverage the Self-sown community to expand your reach.",
                   url: `${SITE_URL}/vendor-guide#step-9`,
+                  video: vendorGuideVideoObject(9, SITE_URL),
                 },
               ],
+            }),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": vendorGuideVideoObjects(SITE_URL),
             }),
           }}
         />

@@ -135,7 +135,7 @@ export default function FarmFeeCalculatorPage() {
             sales, order count and average order value to see that cost next to
             Barn2Door, Local Line, GrazeCart, Shopify and the other stores whose
             public prices we have already checked. Card processing is listed
-            apart from platform fees. Prices checked December 21, 2026.
+            apart from platform fees. Prices checked January 1, 2027.
           </p>
 
           <form

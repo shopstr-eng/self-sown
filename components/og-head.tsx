@@ -85,9 +85,9 @@ export default function OgHead({
 }
 
 export const DEFAULT_OG: OgMetaProps = {
-  title: "Sell Farm & Food Products Online Free | Self-sown",
+  title: "Free Stall to Sell Milk, Eggs & Farm Food | Self-sown",
   description:
-    "Open a free online farm store in minutes. Unlimited listings, no platform fees from us, and your customer list stays yours. Take cards, Venmo, cash or Bitcoin.",
+    "Open a free stall in your farm's own style. Sell milk, eggs and local food online with no platform fees from Self-sown. Keep your customer list.",
   image: "/og-preview.png",
   url: "/",
 };

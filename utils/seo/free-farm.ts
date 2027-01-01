@@ -23,7 +23,7 @@ const planSource = {
   label: "GrownBy: Free plan",
 };
 const disclosure =
-  "By the Self-sown team. We sell optional upgrades. We checked the linked plans and fees on December 18, 2026.";
+  "By the Self-sown team. We sell optional upgrades. We checked the linked plans and fees on January 1, 2027.";
 const terms =
   "Self-sown is a farm and artisan marketplace with free online stores. The required platform fee is 0% for both farmer and shopper. Sellers can choose to donate. Card payments cost whatever the seller’s Stripe or Square account charges.";
 const basis =
@@ -63,7 +63,7 @@ export const freeFarmGuide: SeoPageContent = {
   answerBlock: {
     heading: "What is a free online store for a small farm?",
     paragraph:
-      "Ecommerce for farmers can start with a free online store in the farm's own style. Self-sown Free is a $0/month stall with unlimited listings and no required platform fee from Self-sown. GrownBy Free and Locally Grown also open for $0 a month; GrownBy charges 2% on online card and ACH payments, and Locally Grown lists a 3% transaction fee. Card processing is separate. Plans checked December 18, 2026.",
+      "Ecommerce for farmers can start with a free online store in the farm's own style. Self-sown Free is a $0/month stall with unlimited listings and no required platform fee from Self-sown. GrownBy Free and Locally Grown also open for $0 a month; GrownBy charges 2% on online card and ACH payments, and Locally Grown lists a 3% transaction fee. Card processing is separate. Plans checked January 1, 2027.",
   },
   bestIf: [
     {

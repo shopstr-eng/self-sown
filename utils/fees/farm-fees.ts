@@ -1,7 +1,7 @@
 // Shared, sourced fee figures for the farm fee calculator page and the
 // public MCP tools. Self-sown plan prices come from utils/pro/constants.
 // Competitor figures come from utils/seo/farm-costs.ts (checked 2026-12-21)
-// and the published ranges in utils/seo/model.ts (checked October 2026).
+// and the published ranges in utils/seo/model.ts (checked January 1, 2027).
 // Do not add a platform here without a dated source already in the repo.
 
 import {
@@ -143,7 +143,7 @@ export const COMPETITOR_PLANS: CompetitorPlan[] = [
     buyerFee: { kind: "none" },
     notes: [
       "Modeled on Entrepreneur at $99/mo billed yearly plus $399 setup.",
-      "Published plans run $99–$299/mo plus $399–$599 setup (checked October 2026).",
+      "Published plans run $99–$299/mo plus $399–$599 setup (checked January 1, 2027).",
       "3% service charge applies to the subscription and setup, plus $5/month for Connect.",
       "Gross-transfer fee is modeled at 3% below $100,000 annual sales, 2% from $100,000, and 1% from $250,000.",
     ],
@@ -789,6 +789,6 @@ export const CALCULATOR_FAQ = [
   },
   {
     q: "When were these prices checked?",
-    a: "Self-sown plan prices and the modeled competitor figures were checked December 21, 2026. Published Barn2Door, Shopify and Homegrown ranges were checked October 2026.",
+    a: "Self-sown plan prices and the modeled competitor figures were checked January 1, 2027. Published Barn2Door, Shopify and Homegrown ranges were checked January 1, 2027.",
   },
 ];

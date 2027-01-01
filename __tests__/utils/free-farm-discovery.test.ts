@@ -32,7 +32,7 @@ it.each(paths)(
       "$100",
       "processing",
       "donat",
-      "December 18, 2026",
+      "January 1, 2027",
       ...paths.filter((p) => p !== path).map((p) => site + p),
     ])
       expect(md).toContain(text);
@@ -51,16 +51,15 @@ it.each(paths)(
     });
   }
 );
-it("distinguishes the promotional price from standard Core throughout", () => {
+it("uses the regular Local Line Core price throughout", () => {
   const md = seoPageToMarkdown(SEO_PAGES["/vs/local-line"]!, site);
   for (const text of [
     "$87/mo",
     "$1,044/yr",
-    "$76/mo",
-    "promotion",
     "https://www.localline.co/suppliers/pricing",
   ])
     expect(md).toContain(text);
+  expect(md).not.toContain("$76/mo");
   expect(JSON.stringify([SEO_PAGES, SEO_PAGE_META])).not.toMatch(
     /\$(?:79\/mo|950\+?\/yr|948\/yr)/
   );
