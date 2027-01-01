@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { getClientIp } from "@/utils/client-ip";
 
 interface RateLimitEntry {
   count: number;
@@ -59,11 +60,7 @@ export function rateLimit(config: RateLimitConfig) {
       if (entry.resetAt < now) store.delete(key);
     }
 
-    const identifier = keyFn
-      ? keyFn(req)
-      : (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
-        req.socket.remoteAddress ||
-        "unknown";
+    const identifier = keyFn ? keyFn(req) : getClientIp(req);
 
     const entry = store.get(identifier);
 

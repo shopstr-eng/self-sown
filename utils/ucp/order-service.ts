@@ -23,6 +23,7 @@ import { isBitcoinCurrency, SATS_PER_BTC } from "@/utils/ucp/money";
 import { MAX_ORDER_QUANTITY } from "@/utils/ucp/order-limits";
 import { sumProofAmounts } from "@/utils/cashu/proof-amount";
 import { decodeBolt11 } from "@/utils/x402/bolt11";
+import { getInternalBaseUrl } from "@/utils/deployment-url";
 import {
   buildLnBtcRequirement,
   type X402RequestContext,
@@ -663,7 +664,7 @@ async function initializeSubscription(
   // donation fee, affiliate, idempotency, and the subscriptions-table insert
   // all live there) instead of duplicating that logic on the order path. The
   // self-call mirrors how the MCP order tool already reaches create-order.
-  const baseUrl = `http://localhost:${process.env.PORT || 5000}`;
+  const baseUrl = getInternalBaseUrl();
   const productEventId = product.d
     ? `30402:${product.pubkey}:${product.d}`
     : productId;

@@ -1,6 +1,5 @@
-// Twilio access through the Replit connection, mirroring
-// utils/email/sendgrid-client.ts. The REST API needs a form body, so we call it
-// directly. Never log the credentials.
+// Twilio access: direct credentials first, then the Replit connection.
+// Never log the credentials.
 
 interface TwilioCredentials {
   accountSid: string;
@@ -9,7 +8,37 @@ interface TwilioCredentials {
   fromNumber: string;
 }
 
-async function getCredentials(): Promise<TwilioCredentials> {
+function directCredentials(): TwilioCredentials | null {
+  const accountSid = (process.env.TWILIO_ACCOUNT_SID || "").trim();
+  const fromNumber = (
+    process.env.TWILIO_FROM ||
+    process.env.TWILIO_PHONE_NUMBER ||
+    ""
+  ).trim();
+  const apiKey = (process.env.TWILIO_API_KEY || "").trim();
+  const apiKeySecret = (
+    process.env.TWILIO_API_KEY_SECRET ||
+    process.env.TWILIO_API_SECRET ||
+    ""
+  ).trim();
+  const authToken = (process.env.TWILIO_AUTH_TOKEN || "").trim();
+
+  if (!accountSid || !fromNumber) return null;
+  if (apiKey && apiKeySecret) {
+    return { accountSid, apiKey, apiKeySecret, fromNumber };
+  }
+  if (authToken) {
+    return {
+      accountSid,
+      apiKey: accountSid,
+      apiKeySecret: authToken,
+      fromNumber,
+    };
+  }
+  return null;
+}
+
+async function getReplitCredentials(): Promise<TwilioCredentials> {
   const token = process.env.REPL_IDENTITY
     ? "repl " + process.env.REPL_IDENTITY
     : process.env.WEB_REPL_RENEWAL
@@ -36,6 +65,12 @@ async function getCredentials(): Promise<TwilioCredentials> {
     apiKeySecret: settings.api_key_secret,
     fromNumber: settings.phone_number,
   };
+}
+
+async function getCredentials(): Promise<TwilioCredentials> {
+  const direct = directCredentials();
+  if (direct) return direct;
+  return getReplitCredentials();
 }
 
 export type TwilioSendResult =

@@ -22,6 +22,7 @@ import { DesignScreen } from "@/components/design-screen";
 import { ActionButton, SellerCard } from "@/components/seller-ui";
 import { useSellerListings } from "@/hooks/use-seller-bootstrap";
 import { useIsHerd } from "@/lib/use-herd";
+import { getApiBaseUrl } from "@/lib/api-base-url";
 import { useStorefrontDesignStore } from "@/lib/storefront-design-store";
 import { useSessionStore } from "@/stores/session-store";
 import { sellerFonts, sellerThemeTokens } from "@/theme/tokens";
@@ -146,6 +147,28 @@ export default function ThemeEditorScreen() {
   const draft = useStorefrontDesignStore((state) => state.draft);
   const update = useStorefrontDesignStore((state) => state.update);
   const session = useSessionStore((state) => state.session);
+  const [domainStatus, setDomainStatus] = useState<string | null>(null);
+  useEffect(() => {
+    const pubkey = session?.pubkey;
+    if (!pubkey) return;
+    let cancelled = false;
+    fetch(
+      `${getApiBaseUrl()}/api/storefront/custom-domain?pubkey=${encodeURIComponent(pubkey)}`
+    )
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled || !data) return;
+        setDomainStatus(
+          data.providerStatus ||
+            data.tlsStatus ||
+            (data.verified ? "verified" : "pending")
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.pubkey]);
   const setToken = (k: string, v: unknown) =>
     update((current) => ({
       ...current,
@@ -345,6 +368,7 @@ export default function ThemeEditorScreen() {
         {draft.customDomain ? (
           <Text style={styles.domainNote}>
             Custom domain ({draft.customDomain}) is managed in web settings.
+            {domainStatus ? ` Status: ${domainStatus}.` : ""}
           </Text>
         ) : null}
       </SellerCard>

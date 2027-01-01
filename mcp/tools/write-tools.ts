@@ -8,6 +8,16 @@ import {
 } from "@self-sown/domain";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { getInternalBaseUrl } from "@/utils/deployment-url";
+import {
+  customDomainCnameTarget,
+  vercelCustomDomainsEnabled,
+} from "@/utils/custom-domain-config";
+import {
+  attachDomainOnVercel,
+  checkDomainOnVercel,
+  detachDomainOnVercel,
+} from "@/utils/custom-domain-vercel";
 import {
   McpNostrSigner,
   McpRelayManager,
@@ -1069,7 +1079,7 @@ export const storefrontSectionSchema = z.object({
 });
 
 export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
-  const baseUrl = `http://localhost:${process.env.PORT || 5000}`;
+  const baseUrl = getInternalBaseUrl();
   const context = { apiKeyId: apiKey.id, pubkey: apiKey.pubkey };
   const reg = (
     name: string,
@@ -5143,13 +5153,14 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
     }
   );
 
-  const DOMAIN_CNAME_TARGET = process.env.REPLIT_DEPLOYMENT_HOST || SITE_HOST;
+  const DOMAIN_CNAME_TARGET = customDomainCnameTarget();
   // The pre-rebrand replit.app host stays accepted: existing sellers already
   // CNAME to it and it still resolves to the deployment.
   const VALID_DOMAIN_TARGETS = [
     SITE_HOST,
     DOMAIN_CNAME_TARGET,
     "milk-market.replit.app",
+    "cname.vercel-dns.com",
   ];
 
   registerTool(
@@ -5203,8 +5214,8 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
           }
 
           const result = await dbPool.query(
-            `INSERT INTO custom_domains (pubkey, domain, shop_slug, verified_at)
-             VALUES ($1, $2, $3, NOW())
+            `INSERT INTO custom_domains (pubkey, domain, shop_slug, verified, verified_at)
+             VALUES ($1, $2, $3, false, NOW())
              ON CONFLICT (domain) DO UPDATE
                SET shop_slug = EXCLUDED.shop_slug,
                    verified_at = NOW()
@@ -5219,16 +5230,28 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
             );
           }
 
+          const vercelState = vercelCustomDomainsEnabled()
+            ? await attachDomainOnVercel(pubkey, cleanDomain, true)
+            : null;
+
           return successResponse(
             {
               domain: cleanDomain,
-              verified: false,
-              instructions: {
-                type: "CNAME",
-                host: cleanDomain,
-                value: DOMAIN_CNAME_TARGET,
-                note: `Add a CNAME record pointing your domain to ${DOMAIN_CNAME_TARGET}. Verification may take up to 48 hours after DNS propagation.`,
-              },
+              verified: Boolean(vercelState?.verified),
+              providerStatus: vercelState
+                ? vercelState.verified
+                  ? "verified"
+                  : "pending"
+                : null,
+              instructions: vercelState
+                ? vercelState.records
+                : {
+                    type: "CNAME",
+                    host: cleanDomain,
+                    value: DOMAIN_CNAME_TARGET,
+                    note: `Add a CNAME record pointing your domain to ${DOMAIN_CNAME_TARGET}. Verification may take up to 48 hours after DNS propagation.`,
+                  },
+              providerError: vercelState?.error || null,
             },
             startTime
           );
@@ -5262,6 +5285,23 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
           }
 
           const domain = result.rows[0].domain;
+          if (vercelCustomDomainsEnabled()) {
+            const state = await checkDomainOnVercel(pubkey, domain);
+            return successResponse(
+              {
+                domain,
+                verified: Boolean(state?.verified && !state.misconfigured),
+                providerStatus: state?.verified ? "verified" : "pending",
+                records: state?.records || [],
+                message:
+                  state?.error ||
+                  (state?.verified
+                    ? "Domain verified successfully!"
+                    : "DNS is not verified yet."),
+              },
+              startTime
+            );
+          }
           let verified = false;
 
           try {
@@ -5303,6 +5343,13 @@ export function registerWriteTools(server: McpServer, apiKey: ApiKeyRecord) {
         }
 
         if (params.action === "delete") {
+          const existing = await dbPool.query(
+            "SELECT domain FROM custom_domains WHERE pubkey = $1",
+            [pubkey]
+          );
+          if (existing.rows[0]?.domain) {
+            await detachDomainOnVercel(existing.rows[0].domain);
+          }
           await dbPool.query("DELETE FROM custom_domains WHERE pubkey = $1", [
             pubkey,
           ]);

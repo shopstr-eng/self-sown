@@ -9,6 +9,7 @@ import {
 import { republishBlogPostToAuthorRelays } from "@/utils/nostr/server-nostr-helpers";
 import { runBlogBroadcast } from "@/utils/email/blog-broadcast";
 import { isPubkeyProEntitled } from "@/utils/pro/membership";
+import { authorizeFlowJob, jobRequestAllowedMethod } from "@/utils/cron-auth";
 
 /**
  * Cron: publish due SCHEDULED blog posts and (optionally) email them.
@@ -25,7 +26,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== "POST") {
+  if (!jobRequestAllowedMethod(req)) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
@@ -37,9 +38,7 @@ export default async function handler(
   )
     return;
 
-  const secret = req.headers["x-flow-processor-secret"] || req.body?.secret;
-  const expectedSecret = process.env.FLOW_PROCESSOR_SECRET;
-  if (!expectedSecret || secret !== expectedSecret) {
+  if (!authorizeFlowJob(req)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 

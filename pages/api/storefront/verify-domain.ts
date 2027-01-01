@@ -8,6 +8,8 @@ import {
   type WwwHealth,
 } from "@/utils/custom-domain-www-health";
 import { checkDomainDns } from "@/utils/custom-domain-lifecycle";
+import { vercelCustomDomainsEnabled } from "@/utils/custom-domain-config";
+import { checkDomainOnVercel } from "@/utils/custom-domain-vercel";
 
 const RATE_LIMIT = { limit: 30, windowMs: 60 * 1000 };
 
@@ -33,6 +35,32 @@ export default async function handler(
 
     const domain = row.domain;
     const expectedToken = row.verification_token;
+
+    if (vercelCustomDomainsEnabled()) {
+      const state = await checkDomainOnVercel(pubkey, domain);
+      const verifiedNow = Boolean(state?.verified && !state.misconfigured);
+      return res.status(200).json({
+        domain,
+        verified: verifiedNow,
+        tlsStatus: verifiedNow ? "active" : row.tls_status,
+        providerStatus: verifiedNow
+          ? "verified"
+          : state?.misconfigured
+            ? "misconfigured"
+            : state?.error
+              ? "error"
+              : "pending",
+        providerError: state?.error || null,
+        records: state?.records || [],
+        observed: { cname: null, a: null, txt: null },
+        www: null,
+        expected: { cnameAnyOf: [], txt: null },
+        message: verifiedNow
+          ? "Domain verified. Vercel issues the certificate automatically."
+          : state?.error ||
+            "DNS is not verified yet. Add the records shown in settings, then check again.",
+      });
+    }
 
     // Shared DNS check (also used by the automatic lifecycle advancer) so
     // the verify button and the background transition can never disagree

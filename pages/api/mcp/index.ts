@@ -40,6 +40,8 @@ import { registerX402Tools } from "@/mcp/tools/x402-tools";
 import { registerTool } from "@/mcp/tools/register-tool";
 import { profileFromRequestUrl, type McpProfile } from "@/mcp/openai-profile";
 import { getSiteUrl } from "@/utils/site-url";
+import { getInternalBaseUrl } from "@/utils/deployment-url";
+import { internalHopHeaders } from "@/utils/internal-hop";
 
 // MCP protocol entry — high per-IP cap for legitimate session traffic, with
 // a tighter per-key cap so a single compromised credential cannot exhaust
@@ -146,7 +148,7 @@ export function registerPurchaseTools(
   apiKey: ApiKeyRecord,
   token: string
 ) {
-  const baseUrl = `http://localhost:${process.env.PORT || 5000}`;
+  const baseUrl = getInternalBaseUrl();
   const auditContext = { apiKeyId: apiKey.id, pubkey: apiKey.pubkey };
   function reg<Args extends ZodRawShapeCompat>(
     name: string,
@@ -337,6 +339,7 @@ export function registerPurchaseTools(
           "x-x402-profile": "mcp:1",
           "x-x402-request-hash": requestHash,
           "x-x402-profile-params": JSON.stringify(bindingParams),
+          ...internalHopHeaders(),
         };
         // A client that already holds a paid invoice for a previous challenge
         // settles by re-calling this tool with the x402 payment payload in
@@ -1143,6 +1146,39 @@ export default async function handler(
     // full Streamable-HTTP accept set — spec-compliant clients that send both
     // types pass through unchanged.
     applyMcpAcceptHeader(req);
+
+    // Vercel isolates do not share the in-memory session map. Stateless
+    // Streamable HTTP (no session id) lets any instance handle the next call.
+    if (process.env.VERCEL) {
+      const transport = new StreamableHTTPServerTransport({
+        enableJsonResponse: true,
+        sessionIdGenerator: undefined,
+      });
+      const server = createMcpServer(
+        {
+          ...(apiKey
+            ? {
+                apiKeyId: apiKey.id,
+                pubkey: apiKey.pubkey,
+                audience: apiKey.audience,
+              }
+            : {}),
+          clientIp: getRequestIp(req),
+        },
+        { profile: profileFromRequestUrl(req.url) }
+      );
+      registerCalendar(server, apiKey ?? undefined);
+      if (apiKey && token) {
+        registerPurchaseTools(server, apiKey, token);
+        if (canUseSellerWriteTools(apiKey)) {
+          registerWriteTools(server, apiKey);
+        }
+      }
+      await server.connect(transport);
+      await transport.handleRequest(req as any, res as any, req.body);
+      return;
+    }
+
     const sessionId = req.headers["mcp-session-id"] as string | undefined;
 
     if (sessionId && sessions.has(sessionId)) {

@@ -7,7 +7,7 @@ import { encryptAgreementFile } from "@/utils/encryption/server-file-encryption"
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: "25mb",
+      sizeLimit: process.env.ENCRYPTION_FILE_MAX_SIZE || "25mb",
     },
   },
 };

@@ -4,8 +4,9 @@
 // RevenueCat (react-native-purchases), with the seller's Nostr pubkey as the
 // RevenueCat app user ID. The server never trusts the client or a webhook body
 // for entitlement: every grant comes from reading the customer's purchases
-// straight from RevenueCat's REST API (through the Replit RevenueCat
-// connector) and mapping that onto the shared pro_memberships row.
+// straight from RevenueCat's REST API and mapping that onto the shared
+// pro_memberships row. Direct REVENUECAT_SECRET_KEY is preferred; the Replit
+// connector remains the fallback so current production keeps working.
 //
 // Two callers trigger a sync: the app right after a purchase/restore (signed
 // by the seller) and RevenueCat's webhook (renewals, cancellations, refunds),
@@ -158,6 +159,28 @@ function getConnectors(): ReplitConnectors {
   return connectors;
 }
 
+function revenueCatSecret(): string {
+  return (
+    process.env.REVENUECAT_SECRET_KEY ||
+    process.env.REVENUECAT_API_KEY ||
+    ""
+  ).trim();
+}
+
+async function revenueCatGet(path: string): Promise<Response> {
+  const secret = revenueCatSecret();
+  if (secret) {
+    return fetch(`https://api.revenuecat.com${path}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        Accept: "application/json",
+      },
+    });
+  }
+  return getConnectors().proxy("revenuecat", path, { method: "GET" });
+}
+
 async function listCustomerItems<T>(
   pubkey: string,
   kind: "subscriptions" | "purchases"
@@ -165,9 +188,7 @@ async function listCustomerItems<T>(
   const path =
     `/v2/projects/${REVENUECAT_PROJECT_ID}/customers/` +
     `${encodeURIComponent(pubkey)}/${kind}?limit=100`;
-  const response = await getConnectors().proxy("revenuecat", path, {
-    method: "GET",
-  });
+  const response = await revenueCatGet(path);
   // RevenueCat answers 404 for an app user ID it has never seen: no purchases.
   if (response.status === 404) return [];
   if (!response.ok) {

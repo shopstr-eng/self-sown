@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { applyRateLimit } from "@/utils/rate-limit";
 import { syncSendGridSuppressions } from "@/utils/email/sendgrid-suppressions";
+import { authorizeFlowJob, jobRequestAllowedMethod } from "@/utils/cron-auth";
 
 // Internal cron: pull SendGrid's hard-bounce / spam-report suppression lists
 // and record the addresses as per-seller 'suppressed' unsubscribes so future
@@ -12,7 +13,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== "POST") {
+  if (!jobRequestAllowedMethod(req)) {
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (
@@ -23,9 +24,7 @@ export default async function handler(
   )
     return;
 
-  const secret = req.headers["x-flow-processor-secret"] || req.body?.secret;
-  const expectedSecret = process.env.FLOW_PROCESSOR_SECRET;
-  if (!expectedSecret || secret !== expectedSecret) {
+  if (!authorizeFlowJob(req)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 

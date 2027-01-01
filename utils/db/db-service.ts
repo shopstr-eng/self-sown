@@ -437,6 +437,14 @@ export async function cleanupExpiredRateLimitCounters(
   }
 }
 
+function dbPoolMax(): number {
+  const configured = Number(process.env.PG_POOL_MAX);
+  if (Number.isInteger(configured) && configured > 0) return configured;
+  // Serverless isolates share Neon; a small pool avoids exhausting it.
+  if (process.env.VERCEL) return 2;
+  return 10;
+}
+
 export function getDbPool(): Pool {
   if (!pool) {
     const databaseUrl = process.env.DATABASE_URL;
@@ -460,7 +468,7 @@ export function getDbPool(): Pool {
 
     pool = new Pool({
       connectionString: poolUrl,
-      max: 10, // Increased pool size
+      max: dbPoolMax(),
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 20000, // Increased timeout
       allowExitOnIdle: true,
@@ -514,7 +522,20 @@ async function initializeTables(): Promise<void> {
 
     // Serialize the whole DDL batch against concurrent boot-time DDL from
     // other pooled connections or server processes (see withSchemaDdlLock).
+    const schemaVersion = 20270102;
     await withSchemaDdlLock(client, async (client) => {
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS schema_bootstrap (
+          id INTEGER PRIMARY KEY,
+          version INTEGER NOT NULL,
+          applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      const current = await client.query(
+        `SELECT version FROM schema_bootstrap WHERE id = 1`
+      );
+      if (current.rows[0]?.version === schemaVersion) return;
+
       await client.query(`
       -- Products table (kind 30402 - listings)
       CREATE TABLE IF NOT EXISTS product_events (
@@ -939,7 +960,21 @@ async function initializeTables(): Promise<void> {
       ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS tls_status TEXT DEFAULT 'pending_dns';
       ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS attached_at TIMESTAMP;
       ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS admin_notified_at TIMESTAMP;
+      ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS provider_status TEXT;
+      ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS provider_error TEXT;
+      ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS provider_records JSONB;
+      ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS www_redirect BOOLEAN DEFAULT TRUE;
       CREATE INDEX IF NOT EXISTS idx_custom_domains_tls_status ON custom_domains(tls_status);
+
+      CREATE TABLE IF NOT EXISTS job_leases (
+          name TEXT PRIMARY KEY,
+          locked_until TIMESTAMPTZ NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS vercel_domain_ops (
+          id SERIAL PRIMARY KEY,
+          kind TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
 
       -- Seller-owned authenticated email sending domains (SendGrid Domain
       -- Authentication). Lets Herd sellers send order + flow emails from their
@@ -2595,6 +2630,12 @@ async function initializeTables(): Promise<void> {
       // transaction.
       await ensureRegulationsSchema(client);
       await ensureFarmMapSchema(client);
+      await client.query(
+        `INSERT INTO schema_bootstrap (id, version, applied_at)
+         VALUES (1, $1, NOW())
+         ON CONFLICT (id) DO UPDATE SET version = EXCLUDED.version, applied_at = NOW()`,
+        [schemaVersion]
+      );
     });
 
     // Optional pgvector support runs AFTER the schema transaction commits,

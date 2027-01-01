@@ -8,6 +8,8 @@
 // (partnerships@goshippo.com) with the registered callback path
 // `/shippo-oauth-redirect`.
 
+import { getPublicBaseUrl } from "@/utils/deployment-url";
+
 const SHIPPO_AUTHORIZE_URL = "https://goshippo.com/oauth/authorize";
 const SHIPPO_TOKEN_URL = "https://goshippo.com/oauth/access_token";
 
@@ -21,12 +23,7 @@ export function isShippoOAuthConfigured(): boolean {
 }
 
 function getBaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_BASE_URL ||
-    (process.env.REPLIT_DEV_DOMAIN
-      ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-      : "http://localhost:3000")
-  );
+  return getPublicBaseUrl();
 }
 
 // Must EXACTLY match the redirect URI registered with Shippo for the app.

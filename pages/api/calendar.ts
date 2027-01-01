@@ -11,12 +11,17 @@ import {
   getAgentSigner,
 } from "@/utils/mcp/auth";
 import { getRequestIp } from "@/utils/rate-limit";
+import { authorizeFlowJob } from "@/utils/cron-auth";
 export const config = { api: { bodyParser: { sizeLimit: "512kb" } } };
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
   res.setHeader("Cache-Control", "private, no-store");
+  if (req.method === "GET") {
+    if (!authorizeFlowJob(req)) return res.status(405).end();
+    return res.json(await processReminders());
+  }
   if (req.method !== "POST") return res.status(405).end();
   try {
     if (

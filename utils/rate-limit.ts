@@ -3,6 +3,7 @@ import {
   cleanupExpiredRateLimitCounters,
   incrementRateLimitCounter,
 } from "@/utils/db/db-service";
+import { getClientIp } from "@/utils/client-ip";
 
 export type RateLimitResult = {
   ok: boolean;
@@ -92,62 +93,6 @@ function sweepExpiredBlocked(now: number): void {
     }
     if (bucket.size === 0) blockedUntil.delete(bucketName);
   }
-}
-
-function normalizeIp(ip: string | undefined): string | undefined {
-  const trimmed = ip?.trim();
-  if (!trimmed) return undefined;
-
-  return trimmed.startsWith("::ffff:")
-    ? trimmed.slice("::ffff:".length)
-    : trimmed;
-}
-
-function isTruthyEnv(value: string | undefined): boolean {
-  return ["1", "true", "yes", "on"].includes(value?.toLowerCase() ?? "");
-}
-
-function getTrustedProxyIps(): Set<string> {
-  return new Set(
-    (process.env.TRUSTED_PROXY_IPS ?? "")
-      .split(",")
-      .map((ip) => normalizeIp(ip))
-      .filter((ip): ip is string => !!ip)
-  );
-}
-
-function shouldTrustForwardedFor(remoteAddress: string | undefined): boolean {
-  if (isTruthyEnv(process.env.TRUST_PROXY_HEADERS)) return true;
-
-  const normalizedRemoteAddress = normalizeIp(remoteAddress);
-  if (!normalizedRemoteAddress) return false;
-
-  return getTrustedProxyIps().has(normalizedRemoteAddress);
-}
-
-function getForwardedForIp(
-  forwarded: string | string[] | undefined
-): string | undefined {
-  const forwardedValues = Array.isArray(forwarded)
-    ? forwarded
-    : forwarded
-      ? [forwarded]
-      : [];
-
-  for (let i = forwardedValues.length - 1; i >= 0; i--) {
-    const forwardedValue = forwardedValues[i];
-    if (!forwardedValue) continue;
-
-    const forwardedParts = forwardedValue
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean);
-    const rightmostForwarded = forwardedParts[forwardedParts.length - 1];
-    const normalizedForwarded = normalizeIp(rightmostForwarded);
-    if (normalizedForwarded) return normalizedForwarded;
-  }
-
-  return undefined;
 }
 
 function getBucket(
@@ -283,19 +228,7 @@ async function consumeRateLimitUnit(
 }
 
 export function getRequestIp(req: NextApiRequest): string {
-  const remoteAddress = normalizeIp(req.socket?.remoteAddress);
-
-  if (shouldTrustForwardedFor(remoteAddress)) {
-    const forwardedIp = getForwardedForIp(req.headers["x-forwarded-for"]);
-    if (forwardedIp) return forwardedIp;
-
-    const realIp = req.headers["x-real-ip"];
-    const realIpValue = Array.isArray(realIp) ? realIp[0] : realIp;
-    const normalizedRealIp = normalizeIp(realIpValue);
-    if (normalizedRealIp) return normalizedRealIp;
-  }
-
-  return remoteAddress ?? "unknown";
+  return getClientIp(req);
 }
 
 /**

@@ -7,6 +7,7 @@ import {
 } from "@/utils/pro/membership";
 import { runProLifecycle } from "@/utils/pro/lifecycle";
 import { expirePastDueManualInvoices } from "@/utils/db/pro-membership";
+import { authorizeFlowJob, jobRequestAllowedMethod } from "@/utils/cron-auth";
 
 // Internal cron for the Pro lifecycle. Gated by FLOW_PROCESSOR_SECRET, invoked
 // by the internal scheduler (see utils/email/flow-scheduler.ts). Runs the
@@ -16,7 +17,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== "POST") {
+  if (!jobRequestAllowedMethod(req)) {
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (
@@ -27,9 +28,7 @@ export default async function handler(
   )
     return;
 
-  const secret = req.headers["x-flow-processor-secret"] || req.body?.secret;
-  const expectedSecret = process.env.FLOW_PROCESSOR_SECRET;
-  if (!expectedSecret || secret !== expectedSecret) {
+  if (!authorizeFlowJob(req)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 

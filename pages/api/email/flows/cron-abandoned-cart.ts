@@ -9,12 +9,13 @@ import {
 } from "@/utils/db/db-service";
 import { applyRateLimit } from "@/utils/rate-limit";
 import { resolveSellerStorefrontUrl } from "@/utils/db/custom-domains";
+import { authorizeFlowJob, jobRequestAllowedMethod } from "@/utils/cron-auth";
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== "POST") {
+  if (!jobRequestAllowedMethod(req)) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
@@ -26,10 +27,7 @@ export default async function handler(
   )
     return;
 
-  const secret = req.headers["x-flow-processor-secret"] || req.body?.secret;
-  const expectedSecret = process.env.FLOW_PROCESSOR_SECRET;
-
-  if (!expectedSecret || secret !== expectedSecret) {
+  if (!authorizeFlowJob(req)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 

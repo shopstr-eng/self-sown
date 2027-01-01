@@ -12,6 +12,7 @@ import {
   CreateOrderInput,
 } from "@/mcp/tools/purchase-tools";
 import { applyRateLimit } from "@/utils/rate-limit";
+import { isTrustedInternalRequest } from "@/utils/internal-hop";
 import { issueMacaroon, setL402Challenge, buildL402Body } from "@/utils/l402";
 import {
   X402_HEADERS,
@@ -72,14 +73,12 @@ const X402_INTERNAL_HEADERS = {
   requestHash: "x-x402-request-hash",
   profileParams: "x-x402-profile-params",
 } as const;
-const LOOPBACK_ADDRESSES = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
-
 function resolveX402Context(
   req: NextApiRequest,
   productId: string
 ): X402RequestContext {
   const description = `SelfSown marketplace order for product ${productId}`;
-  const remote = req.socket?.remoteAddress ?? "";
+  const trustedHop = isTrustedInternalRequest(req);
   const profileHeader = req.headers[X402_INTERNAL_HEADERS.profile];
   const hashHeader = req.headers[X402_INTERNAL_HEADERS.requestHash];
   const paramsHeader = req.headers[X402_INTERNAL_HEADERS.profileParams];
@@ -92,7 +91,7 @@ function resolveX402Context(
     : paramsHeader;
 
   if (
-    LOOPBACK_ADDRESSES.has(remote) &&
+    trustedHop &&
     profileValue === X402_PROFILE_MCP &&
     typeof hashValue === "string" &&
     /^[0-9a-f]{64}$/.test(hashValue) &&

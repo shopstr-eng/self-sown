@@ -47,7 +47,9 @@ type StoredDomain = {
   tlsStatus: "pending_dns" | "dns_verified" | "attached" | "active" | "failed";
   attachedAt: string | null;
   createdAt: string;
-  instructions: Instructions | null;
+  instructions: Instructions | { vercel: DnsInstruction[] } | null;
+  providerStatus?: "pending" | "verified" | "misconfigured" | "error" | null;
+  providerError?: string | null;
 };
 
 type VerifyResult = {
@@ -441,6 +443,24 @@ export default function CustomDomainSection() {
 
   const showInstructions = useMemo(() => {
     if (!domain?.instructions) return null;
+    if ("vercel" in domain.instructions) {
+      return (
+        <div className="space-y-4">
+          {domain.providerStatus && (
+            <p className="text-sm text-gray-700">
+              Status: {domain.providerStatus}
+              {domain.providerError ? ` — ${domain.providerError}` : ""}
+            </p>
+          )}
+          {domain.instructions.vercel.map((record) => (
+            <DnsRow
+              key={`${record.type}-${record.host}-${record.value}`}
+              instruction={record}
+            />
+          ))}
+        </div>
+      );
+    }
     const ins = domain.instructions;
     return (
       <div className="space-y-4">

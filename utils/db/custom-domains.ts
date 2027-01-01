@@ -22,6 +22,10 @@ export interface CustomDomainRow {
   tls_status: TlsStatus;
   attached_at: string | null;
   admin_notified_at: string | null;
+  provider_status?: string | null;
+  provider_error?: string | null;
+  provider_records?: unknown;
+  www_redirect?: boolean | null;
   created_at: string;
   updated_at: string;
 }

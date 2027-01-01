@@ -21,6 +21,7 @@ import {
 } from "@/utils/db/affiliates";
 import { applyRateLimit } from "@/utils/rate-limit";
 import { toStripeRedirectUrl } from "@/utils/stripe/app-return-url";
+import { getPublicBaseUrl } from "@/utils/deployment-url";
 
 const RATE_LIMIT = { limit: 12, windowMs: 60 * 1000 };
 
@@ -86,11 +87,7 @@ export default async function handler(
       }
     }
 
-    const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL ||
-      (process.env.REPLIT_DEV_DOMAIN
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-        : "http://localhost:3000");
+    const baseUrl = getPublicBaseUrl();
     const safeReturnUrl =
       typeof rawReturnUrl === "string" &&
       rawReturnUrl &&

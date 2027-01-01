@@ -9,7 +9,12 @@ import {
   type PublicContentEvent,
 } from "@/utils/content-policy";
 
-export const MAX_CONTENT_BYTES = 5 * 1024 * 1024;
+export const MAX_CONTENT_BYTES = (() => {
+  const configured = Number(process.env.CONTENT_UPLOAD_MAX_BYTES);
+  return Number.isFinite(configured) && configured > 0
+    ? configured
+    : 5 * 1024 * 1024;
+})();
 // Images already published on the web (banners, photos) are often larger
 // than our upload cap; they are downscaled before assessment, and the pixel
 // limit below still bounds decoding work.
