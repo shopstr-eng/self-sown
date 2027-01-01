@@ -50,7 +50,7 @@ export default async function handler(
     const leased = await withJobLease("cashu-escrow-process", async () =>
       runEscrowPayoutSweep({ batchSize })
     );
-    if ("skipped" in leased) {
+    if ("reason" in leased && leased.reason === "overlap") {
       return res.status(200).json({ ok: true, skipped: true });
     }
     return res.status(200).json({ ok: true, ...leased });

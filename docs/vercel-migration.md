@@ -100,7 +100,7 @@ Escrow, email flow processing, and mobile push take a Postgres lease so two inst
 Vercel Functions reject request bodies larger than 4.5 MB. These routes currently allow more:
 
 - `/api/content/upload` — 5 MB (`CONTENT_UPLOAD_MAX_BYTES`)
-- `/api/encryption/encrypt-file` and `decrypt-file` — 25 MB (`ENCRYPTION_FILE_MAX_SIZE`)
+- `/api/encryption/encrypt-file` and `decrypt-file` — 25 MB. Next.js requires that Pages Router `config` export to stay a static value, so the limit is not read from the environment.
 - `/api/process-pdf-annotations` — 10 MB (`PDF_ANNOTATIONS_MAX_BYTES`)
 
 Do not raise the Vercel limit from this repo. After cutover, uploads above 4.5 MB need a direct-to-storage path. Until then, keep those flows on Replit or lower the app limits to 4.5 MB.

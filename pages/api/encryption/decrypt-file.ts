@@ -10,7 +10,7 @@ import {
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: process.env.ENCRYPTION_FILE_MAX_SIZE || "25mb",
+      sizeLimit: "25mb",
     },
   },
 };
