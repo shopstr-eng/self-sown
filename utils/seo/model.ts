@@ -88,7 +88,7 @@ export interface CompetitorProfile {
   gaps: string[];
 }
 
-// Prices/features checked October 2026 against each vendor's public pricing
+// Prices/features checked January 1, 2027 against each vendor's public pricing
 // pages. Keep the phrasing hedged ("from", "about") where vendors hide tiers
 // behind sales calls.
 // Exact-key Record (not Record<string, ...>) so indexed access stays
@@ -261,4 +261,4 @@ export const SEO_CTA = {
 
 /** Honest dating note appended to every page (rhinovoice convention). */
 export const PRICING_DISCLAIMER =
-  "Prices can change. Check each provider’s terms before committing. Unless dated separately, prices reflect October 2026. Annual cost examples use regular rates checked December 21, 2026.";
+  "Prices can change. Check each provider’s terms before committing. Unless dated separately, prices reflect January 1, 2027. Annual cost examples use regular rates checked January 1, 2027.";

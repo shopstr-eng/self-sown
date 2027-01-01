@@ -60,7 +60,7 @@ describe("DynamicHead", () => {
     );
     await waitFor(() => {
       expect(document.title).toBe(
-        "Sell Farm & Food Products Online Free | Self-sown"
+        "Free Stall to Sell Milk, Eggs & Farm Food | Self-sown"
       );
     });
     expect(getMetaContent("og:image")).toBe(`${SITE_URL}/og-preview.png`);
@@ -141,7 +141,7 @@ describe("DynamicHead", () => {
       );
       await waitFor(() =>
         expect(document.title).toBe(
-          "Sell Farm & Food Products Online Free | Self-sown"
+          "Free Stall to Sell Milk, Eggs & Farm Food | Self-sown"
         )
       );
       expect(getMetaContent("og:url")).toBe(`${SITE_URL}/marketplace/npub`);

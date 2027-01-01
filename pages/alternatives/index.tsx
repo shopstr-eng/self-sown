@@ -3,7 +3,7 @@ import { ALTERNATIVES_PAGES } from "@/utils/seo/alternatives-pages";
 
 const LINKS: SeoHubLink[] = Object.values(ALTERNATIVES_PAGES).map((p) => ({
   href: p.path,
-  label: p.h1.replace(" (2026)", ""),
+  label: p.h1.replace(" (2027)", ""),
   description: p.metaDescription,
 }));
 

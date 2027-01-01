@@ -650,8 +650,8 @@ export default function StandaloneLanding() {
               <ul className="space-y-3 text-zinc-700">
                 <li className="flex items-start gap-2">
                   <span className="text-red-500">&#10007;</span>
-                  Barn2Door and Shopify charge between $39 to $2,300 a month,
-                  plus a fee on every sale
+                  Shopify plans run from $39 to $2,300 a month, and Barn2Door
+                  runs $99 to $299 a month billed yearly, plus setup
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-red-500">&#10007;</span>
@@ -933,10 +933,11 @@ export default function StandaloneLanding() {
               Selling platform comparison
             </h2>
             <p className="mx-auto max-w-2xl text-zinc-600">
-              Farm and e-commerce platforms charge $39 to $299+ a month, setup
-              fees, or extra transaction fees on top of card processing — and
-              keep control of your store. Self-sown is free to start with no
-              mandatory fees. Here&apos;s how we compare.
+              Shopify plans run from $39 to $2,300 a month. Barn2Door runs $99
+              to $299 a month billed yearly, plus setup. Those stores can also
+              add card processing or keep control of your customer list.
+              Self-sown is free to start with no mandatory fees. Here&apos;s how
+              we compare.
             </p>
           </div>
 

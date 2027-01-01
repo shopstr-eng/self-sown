@@ -65,6 +65,15 @@ function toDate(value: unknown): string | undefined {
   return undefined;
 }
 
+function laterDate(
+  a: string | undefined,
+  b: string | undefined
+): string | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return a >= b ? a : b;
+}
+
 export default async function handler(
   _req: NextApiRequest,
   res: NextApiResponse
@@ -263,10 +272,61 @@ export default async function handler(
     }
     customDomainPubkeys.add(pubkey);
   }
+
+  // Listing pages — the LATEST version per (pubkey, d-tag) is already in
+  // listingRows. The page serves only listings that pass the public content
+  // check, so lastmod uses those same servable events.
+  let servableListingIds = new Set<string>();
+  try {
+    const allowed = await filterAllowedPublicEvents(
+      listingRows.map((row) => ({
+        id: row.id,
+        kind: typeof row.kind === "number" ? row.kind : 30402,
+        tags: Array.isArray(row.tags) ? row.tags : [],
+        content: typeof row.content === "string" ? row.content : "",
+      })),
+      { deadlineMs: MARKETPLACE_LIST_DEADLINE_MS }
+    );
+    servableListingIds = new Set(
+      allowed.map((row) => row.id).filter((id): id is string => !!id)
+    );
+  } catch (err) {
+    console.error("sitemap.xml listing content check failed:", err);
+  }
+
+  const profileDateByPubkey = new Map<string, string>();
+  for (const row of stallRows) {
+    if (!row.pubkey) continue;
+    const date = toDate(row.created_at);
+    if (date)
+      profileDateByPubkey.set(
+        row.pubkey,
+        laterDate(profileDateByPubkey.get(row.pubkey), date) ?? date
+      );
+  }
+  const listingDateByPubkey = new Map<string, string>();
+  for (const row of listingRows) {
+    const pubkey = row.pubkey as string | null | undefined;
+    const id = row.id as string | null | undefined;
+    if (!pubkey || !id || !servableListingIds.has(id)) continue;
+    if (customDomainPubkeys.has(pubkey)) continue;
+    if (isOffTopicListingForSitemap(row.tags)) continue;
+    if (deletedSellerPubkeys.has(pubkey)) continue;
+    const date = toDate(row.created_at);
+    if (!date) continue;
+    listingDateByPubkey.set(
+      pubkey,
+      laterDate(listingDateByPubkey.get(pubkey), date) ?? date
+    );
+  }
+
   for (const row of stallRows) {
     const slug = row.slug as string | null | undefined;
     if (!slug) continue;
-    const lastmod = toDate(row.created_at);
+    const lastmod = laterDate(
+      toDate(row.created_at),
+      row.pubkey ? listingDateByPubkey.get(row.pubkey) : undefined
+    );
     // Live-custom-domain stalls are excluded: /stall/<slug> 308s to their
     // domain (sitemaps list final URLs, and GSC rejects cross-domain
     // entries). Only use the vendor view when the platform stall redirects.
@@ -331,28 +391,11 @@ export default async function handler(
   // The listing page serves only listings that pass the public content
   // check (fetchProductByIdFromDb / fetchProductByListingSlug run
   // assessPublicEvent and 404 otherwise), so advertising a withheld listing
-  // sends crawlers to a 404. Apply the same check here, AFTER the pooled
-  // client is released. Slug winners above still use the unfiltered set,
-  // because the page's slug scan picks its match before the check runs.
+  // sends crawlers to a 404. The check ran above, after the pooled client
+  // was released. Slug winners still use the unfiltered set, because the
+  // page's slug scan picks its match before the check runs.
   // Anything still unassessed at the deadline is left out this hour and
   // picked up once its decision is stored.
-  let servableListingIds = new Set<string>();
-  try {
-    const allowed = await filterAllowedPublicEvents(
-      listingRows.map((row) => ({
-        id: row.id,
-        kind: typeof row.kind === "number" ? row.kind : 30402,
-        tags: Array.isArray(row.tags) ? row.tags : [],
-        content: typeof row.content === "string" ? row.content : "",
-      })),
-      { deadlineMs: MARKETPLACE_LIST_DEADLINE_MS }
-    );
-    servableListingIds = new Set(
-      allowed.map((row) => row.id).filter((id): id is string => !!id)
-    );
-  } catch (err) {
-    console.error("sitemap.xml listing content check failed:", err);
-  }
   for (const row of listingRows) {
     const pubkey = row.pubkey as string | null | undefined;
     const id = row.id as string | null | undefined;
@@ -381,7 +424,10 @@ export default async function handler(
       const winner = findListingBySlug(slug, allListingCandidates);
       if (!winner || winner.id !== id) continue;
     }
-    const lastmod = toDate(row.created_at);
+    const lastmod = laterDate(
+      toDate(row.created_at),
+      profileDateByPubkey.get(pubkey)
+    );
     entries.push(
       urlEntry(
         `${BASE_URL}/listing/${encodeURIComponent(slug)}`,

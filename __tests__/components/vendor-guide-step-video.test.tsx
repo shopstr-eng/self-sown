@@ -6,6 +6,8 @@ import { join } from "path";
 import VendorGuideStepVideo, {
   VENDOR_GUIDE_STEP_VIDEOS,
   vendorGuideVideoAssetPath,
+  vendorGuideVideoObject,
+  vendorGuideVideoObjects,
 } from "@/components/vendor-guide-step-video";
 
 type ObserverCallback = IntersectionObserverCallback;
@@ -177,6 +179,39 @@ describe("VendorGuideStepVideo", () => {
         );
       }
     }
+  });
+});
+
+describe("vendor guide VideoObject JSON-LD", () => {
+  it("builds absolute VideoObject fields from the committed step videos", () => {
+    const videos = vendorGuideVideoObjects("https://self-sown.com");
+    expect(videos).toHaveLength(9);
+    const first = vendorGuideVideoObject(1, "https://self-sown.com");
+    expect(first).toEqual({
+      "@type": "VideoObject",
+      name: "Step 1: Create Your Account walkthrough",
+      description:
+        "Step 1: Create Your Account walkthrough on the Self-sown vendor guide.",
+      thumbnailUrl:
+        "https://self-sown.com/vendor-guide/step-01-create-your-account-desktop.jpg",
+      contentUrl:
+        "https://self-sown.com/vendor-guide/step-01-create-your-account-desktop.mp4",
+      uploadDate: "2026-12-31",
+      duration: "PT47.72S",
+    });
+    for (const video of videos) {
+      expect(video.thumbnailUrl.startsWith("https://self-sown.com/")).toBe(
+        true
+      );
+      expect(video.contentUrl.startsWith("https://self-sown.com/")).toBe(true);
+      expect(video.duration).toMatch(/^PT/);
+    }
+    const guide = readFileSync(
+      join(process.cwd(), "pages/vendor-guide/index.tsx"),
+      "utf8"
+    );
+    expect(guide).toContain("vendorGuideVideoObject(1, SITE_URL)");
+    expect(guide).toContain("vendorGuideVideoObjects(SITE_URL)");
   });
 });
 

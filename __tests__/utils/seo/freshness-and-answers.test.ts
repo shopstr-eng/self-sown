@@ -56,7 +56,9 @@ it("keeps the new answer blocks, sourced figures, and seller FAQ in HTML markdow
     "What is a good Barn2Door alternative for a small farm?"
   );
   expect(seoPageToMarkdown(barnAlt, SITE_URL)).toContain("$1,587");
-  expect(seoPageToMarkdown(barnAlt, SITE_URL)).toContain("December 21, 2026");
+  expect(seoPageToMarkdown(barnAlt, SITE_URL)).toContain("January 1, 2027");
+  expect(barnAlt.h1).toContain("Barn2Door alternatives");
+  expect(barnAlt.metaTitle).toContain("Competitors");
 
   const barnVs = SEO_PAGES["/vs/barn2door"]!;
   expect(barnVs.answerBlock?.heading).toBe("How much does Barn2Door cost?");
@@ -67,10 +69,10 @@ it("keeps the new answer blocks, sourced figures, and seller FAQ in HTML markdow
     const page = SEO_PAGES[path]!;
     const md = seoPageToMarkdown(page, SITE_URL);
     expect(page.answerBlock?.heading).toBe("Local Line pricing");
-    for (const figure of ["$87/month", "$1,044", "$76/month", "$916"])
-      expect(md).toContain(figure);
+    for (const figure of ["$87/month", "$1,044"]) expect(md).toContain(figure);
+    expect(md).not.toContain("$76/month");
     expect(md).toContain("food hub");
-    expect(md).toContain("December 21, 2026");
+    expect(md).toContain("January 1, 2027");
   }
 
   const free = SEO_PAGES["/best/free-farm-ecommerce-platform"]!;

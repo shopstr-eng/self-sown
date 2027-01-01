@@ -70,6 +70,29 @@ export function vendorGuideVideoAssetPath(
   return `/vendor-guide/${slug}-${kind}.${ext}`;
 }
 
+/** Videos were published with the vendor-guide walkthrough on 2026-12-31. */
+export const VENDOR_GUIDE_VIDEO_UPLOAD_DATE = "2026-12-31";
+
+export function vendorGuideVideoObject(step: VendorGuideStep, siteUrl: string) {
+  const video = VENDOR_GUIDE_STEP_VIDEOS[step];
+  const origin = siteUrl.replace(/\/$/, "");
+  return {
+    "@type": "VideoObject" as const,
+    name: video.label,
+    description: `${video.label} on the Self-sown vendor guide.`,
+    thumbnailUrl: `${origin}${vendorGuideVideoAssetPath(video.slug, "desktop", "jpg")}`,
+    contentUrl: `${origin}${vendorGuideVideoAssetPath(video.slug, "desktop", "mp4")}`,
+    uploadDate: VENDOR_GUIDE_VIDEO_UPLOAD_DATE,
+    duration: video.durationIso8601,
+  };
+}
+
+export function vendorGuideVideoObjects(siteUrl: string) {
+  return ([1, 2, 3, 4, 5, 6, 7, 8, 9] as VendorGuideStep[]).map((step) =>
+    vendorGuideVideoObject(step, siteUrl)
+  );
+}
+
 const COMPACT_QUERY = "(max-width: 767px)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 

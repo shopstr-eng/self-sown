@@ -41,7 +41,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   shopify: {
     kind: "vs",
     path: "/vs/shopify",
-    h1: "Self-sown vs Shopify (2026)",
+    h1: "Self-sown vs Shopify (2027)",
     metaTitle:
       "Self-sown vs Shopify: Honest Comparison for Farm & Food Sellers",
     metaDescription:
@@ -118,8 +118,8 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   etsy: {
     kind: "vs",
     path: "/vs/etsy",
-    h1: "Self-sown vs Etsy (2026)",
-    metaTitle: "Self-sown vs Etsy: Fees, Ownership & Honest Verdict (2026)",
+    h1: "Self-sown vs Etsy (2027)",
+    metaTitle: "Self-sown vs Etsy: Fees, Ownership & Honest Verdict (2027)",
     metaDescription:
       "Etsy takes $0.20 + 6.5% + processing on every sale, plus 12-15% on Offsite Ads. Self-sown charges nothing. An honest comparison for makers and food producers.",
     disclosure: DISCLOSURE,
@@ -194,18 +194,18 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   barn2door: {
     kind: "vs",
     path: "/vs/barn2door",
-    h1: "Self-sown vs Barn2Door (2026)",
-    metaTitle: "Self-sown vs Barn2Door: Real Cost & Honest Comparison (2026)",
+    h1: "Self-sown vs Barn2Door (2027)",
+    metaTitle: "Self-sown vs Barn2Door: Real Cost & Honest Comparison (2027)",
     metaDescription:
       "Barn2Door costs $99-299/mo plus a $399-599 setup fee. Self-sown is free with zero platform fees. An honest comparison for farms — including where Barn2Door wins.",
     disclosure: byline,
     intro: [
-      "Choose Self-sown Free for straightforward farm pickup. Choose Barn2Door Business if you need assisted onboarding and routing integration. Entrepreneur starts at $99/month billed yearly plus $399 setup, before service, merchant and card fees.",
+      "Choose Self-sown Free for straightforward farm pickup. Choose Barn2Door Business if you need assisted onboarding and routing integration. Entrepreneur starts at $99/month billed yearly plus $399 setup, before service, merchant and card fees. For Barn2Door alternatives and competitors, see the Barn2Door alternatives page.",
     ],
     answerBlock: {
       heading: "How much does Barn2Door cost?",
       paragraph:
-        "Barn2Door Entrepreneur is $99/month billed annually ($1,188) plus a $399 setup fee — $1,587 for setup and subscription before service, merchant and card fees. Business is $159/month plus $499 setup ($2,407 in year one). Scale is $299/month plus $599 setup ($4,187). Self-sown Free is a $0/month stall in the farm's own style, with no platform fees from Self-sown. Figures checked December 21, 2026.",
+        "Barn2Door Entrepreneur is $99/month billed annually ($1,188) plus a $399 setup fee — $1,587 for setup and subscription before service, merchant and card fees. Business is $159/month plus $499 setup ($2,407 in year one). Scale is $299/month plus $599 setup ($4,187). Self-sown Free is a $0/month stall in the farm's own style, with no platform fees from Self-sown. Figures checked January 1, 2027.",
     },
     bestIf: [
       {
@@ -271,8 +271,8 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   "square-online": {
     kind: "vs",
     path: "/vs/square-online",
-    h1: "Self-sown vs Square Online (2026)",
-    metaTitle: "Self-sown vs Square Online for Farm & Food Sellers (2026)",
+    h1: "Self-sown vs Square Online (2027)",
+    metaTitle: "Self-sown vs Square Online for Farm & Food Sellers (2027)",
     metaDescription:
       "Square Online's free plan takes 3.3% + 30c online; Self-sown is free with zero platform fees and direct payments. Honest comparison, including where Square wins.",
     disclosure: DISCLOSURE,
@@ -350,8 +350,8 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   "local-line": {
     kind: "vs",
     path: "/vs/local-line",
-    h1: "Self-sown vs Local Line (2026)",
-    metaTitle: "Self-sown vs Local Line: Honest Comparison for Farms (2026)",
+    h1: "Self-sown vs Local Line (2027)",
+    metaTitle: "Self-sown vs Local Line: Honest Comparison for Farms (2027)",
     metaDescription:
       "Local Line Core normally starts at $87/mo billed annually plus processing. Self-sown is free with zero platform fees. Honest comparison — including where Local Line wins for food hubs.",
     disclosure: byline,
@@ -361,7 +361,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
     answerBlock: {
       heading: "Local Line pricing",
       paragraph:
-        "Local Line Core is $87/month billed annually ($1,044/year) plus 2.9% + 30¢ card processing, and includes two price lists. A December 1–31, 2026 promotion lists $76/month ($916 for the year); this page uses the regular annual price. Self-sown Free is $0/month with no platform fees from Self-sown. Local Line still wins for wholesale price lists and food hubs. Figures checked December 21, 2026.",
+        "Local Line Core is $87/month billed annually ($1,044/year) plus 2.9% + 30¢ card processing, and includes two price lists. Self-sown Free is $0/month with no platform fees from Self-sown. Local Line still wins for wholesale price lists and food hubs. Figures checked January 1, 2027.",
     },
     bestIf: [
       {
@@ -385,7 +385,7 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
       {
         heading: "Local Line Core price check",
         paragraphs: [
-          "Core is the published entry plan. Higher Local Line tiers sit behind a sales conversation, so they are left out here. The December promotion is listed only so a farm can tell it apart from the regular rate.",
+          "Core is the published entry plan. Premium is $159/month billed annually ($1,920/year) and Ultimate is $319/month billed annually ($3,830/year). Comparisons on this page use the regular Core annual price.",
         ],
         table: {
           columns: ["Plan", "Regular price", "Checked"],
@@ -393,17 +393,12 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
             [
               "Local Line Core",
               "$87/mo billed annually ($1,044/yr) + 2.9% + 30¢ processing; two price lists",
-              "December 21, 2026",
-            ],
-            [
-              "December 1–31, 2026 promotion",
-              "$76/mo ($916 for the year) — not used in the annual examples",
-              "December 21, 2026",
+              "January 1, 2027",
             ],
             [
               "Self-sown Free",
               "$0/mo; no platform fees from Self-sown",
-              "December 21, 2026",
+              "January 1, 2027",
             ],
           ],
         },
@@ -463,13 +458,13 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   grazecart: {
     kind: "vs",
     path: "/vs/grazecart",
-    h1: "Self-sown vs GrazeCart (2026)",
-    metaTitle: "Self-sown vs GrazeCart for Ranches: Honest Comparison (2026)",
+    h1: "Self-sown vs GrazeCart (2027)",
+    metaTitle: "Self-sown vs GrazeCart for Ranches: Honest Comparison (2027)",
     metaDescription:
       "GrazeCart starts at $89/mo for sell-by-weight meat e-commerce. Self-sown is free with zero platform fees. Honest comparison for ranches — including where GrazeCart wins.",
     disclosure: DISCLOSURE,
     intro: [
-      'GrazeCart was built by the Seven Sons ranch team, and it shows: sell-by-weight with catch-weight fulfillment, delivery zones, and pickup management designed by people who have actually packed a box of frozen steaks. Starter is $89/mo — $1,068/yr — and every tier above that hides behind a "talk with an expert" button.',
+      'GrazeCart was built by the Seven Sons ranch team, and it shows: sell-by-weight with catch-weight fulfillment, delivery zones, and pickup management designed by people who have actually packed a box of frozen steaks. Starter is $89/mo — $1,068/yr — and every tier above that hides behind a "talk with an expert" button. For GrazeCart alternatives, see the GrazeCart alternatives page.',
       "Self-sown is free, with zero platform fees and direct payments in Bitcoin, cards, or cash apps. If you sell meat, this is the most honest comparison on this site.",
     ],
     table: vsTable(
@@ -536,8 +531,8 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   "facebook-marketplace": {
     kind: "vs",
     path: "/vs/facebook-marketplace",
-    h1: "Self-sown vs Facebook Marketplace (2026)",
-    metaTitle: "Self-sown vs Facebook Marketplace for Local Food (2026)",
+    h1: "Self-sown vs Facebook Marketplace (2027)",
+    metaTitle: "Self-sown vs Facebook Marketplace for Local Food (2027)",
     metaDescription:
       "Facebook Marketplace is free for local pickup but has no store, no brand, and moderation bots that flag jam. Honest comparison with Self-sown.",
     disclosure: DISCLOSURE,
@@ -615,9 +610,9 @@ export const VS_PAGES: Record<string, SeoPageContent> = {
   beefmaps: {
     kind: "vs",
     path: "/vs/beefmaps",
-    h1: "Self-sown vs BeefMaps (2026)",
+    h1: "Self-sown vs BeefMaps (2027)",
     metaTitle:
-      "Self-sown vs BeefMaps: Directory vs Store for Beef Ranches (2026)",
+      "Self-sown vs BeefMaps: Directory vs Store for Beef Ranches (2027)",
     metaDescription:
       "BeefMaps is a rancher-direct beef discovery directory; Self-sown is the free store where the sale actually happens. Honest comparison — and why you probably want both.",
     disclosure: DISCLOSURE,

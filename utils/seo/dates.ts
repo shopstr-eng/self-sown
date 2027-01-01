@@ -8,13 +8,13 @@ export interface PageDates {
   dateModified: string;
 }
 
-const TODAY = "2026-12-29";
+const TODAY = "2027-01-01";
 
 /** First publication and last intentional content change, keyed by path. */
 export const PAGE_DATES: Record<string, PageDates> = {
   "/": { datePublished: "2023-10-04", dateModified: TODAY },
   "/marketplace": { datePublished: "2023-10-04", dateModified: "2026-12-24" },
-  "/vendor-guide": { datePublished: "2026-10-25", dateModified: "2026-12-28" },
+  "/vendor-guide": { datePublished: "2026-10-25", dateModified: TODAY },
   "/about": { datePublished: "2026-03-19", dateModified: "2026-12-26" },
   "/manifesto": { datePublished: "2026-09-10", dateModified: "2026-12-29" },
   "/contact": { datePublished: "2026-03-19", dateModified: "2026-12-29" },
@@ -23,7 +23,7 @@ export const PAGE_DATES: Record<string, PageDates> = {
   "/developers": { datePublished: "2026-08-23", dateModified: "2026-12-29" },
   "/tools/farm-fee-calculator": {
     datePublished: "2026-12-29",
-    dateModified: "2026-12-29",
+    dateModified: TODAY,
   },
   "/tap-to-pay": { datePublished: "2026-11-02", dateModified: "2026-12-29" },
   "/terms": { datePublished: "2025-04-25", dateModified: "2026-12-29" },
@@ -55,7 +55,7 @@ export const PAGE_DATES: Record<string, PageDates> = {
   "/alternatives/shopify": { datePublished: "2026-10-02", dateModified: TODAY },
   "/alternatives/etsy": {
     datePublished: "2026-10-02",
-    dateModified: "2026-12-26",
+    dateModified: TODAY,
   },
   "/alternatives/barn2door": {
     datePublished: "2026-10-02",
