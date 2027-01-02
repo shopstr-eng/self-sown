@@ -24,9 +24,3 @@ paths-ignore:
   - "jest.setup.*"
   - ".next/**"
   - "coverage/**"
-
-paths:
-  - "components/**"
-  - "pages/**"
-  - "utils/**"
-  - "middleware.ts"

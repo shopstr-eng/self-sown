@@ -168,7 +168,6 @@ jobs:
     if: always() && (needs.test.result == 'success') && (github.event_name == 'push' || needs.version-and-changelog.result == 'success')
     outputs:
       release_version: ${{ steps.release_info.outputs.version }}
-      upload_url: ${{ steps.create_release.outputs.upload_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -216,12 +215,10 @@ jobs:
             changelog="## Changes in ${version}
             
             ${commits}"
-            echo "changelog<<EOF" >> $GITHUB_OUTPUT
-            echo "$changelog" >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
+            printf '%s\n' "$changelog" > release-notes.md
           else
             echo "version=${{ needs.version-and-changelog.outputs.new_version }}" >> $GITHUB_OUTPUT
-            echo "changelog=${{ needs.version-and-changelog.outputs.changelog }}" >> $GITHUB_OUTPUT
+            printf '%s\n' "${{ needs.version-and-changelog.outputs.changelog }}" > release-notes.md
             if [[ "${{ needs.version-and-changelog.outputs.new_version }}" == *"alpha"* ]] || [[ "${{ needs.version-and-changelog.outputs.new_version }}" == *"beta"* ]] || [[ "${{ needs.version-and-changelog.outputs.new_version }}" == *"rc"* ]]; then
               echo "is_prerelease=true" >> $GITHUB_OUTPUT
             else
@@ -230,36 +227,21 @@ jobs:
           fi
 
       - name: Create GitHub Release
-        id: create_release
-        uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ steps.release_info.outputs.version }}
-          release_name: Release ${{ steps.release_info.outputs.version }}
-          body: ${{ steps.release_info.outputs.changelog }}
-          draft: false
-          prerelease: ${{ steps.release_info.outputs.is_prerelease }}
-
-      - name: Upload build artifacts to release
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./self-sown-build.tar.gz
-          asset_name: self-sown-build-${{ steps.release_info.outputs.version }}.tar.gz
-          asset_content_type: application/gzip
-
-      - name: Upload source artifacts to release
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./self-sown-source.tar.gz
-          asset_name: self-sown-source-${{ steps.release_info.outputs.version }}.tar.gz
-          asset_content_type: application/gzip
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.release_info.outputs.version }}
+          IS_PRERELEASE: ${{ steps.release_info.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          build_asset="self-sown-build-${VERSION}.tar.gz"
+          source_asset="self-sown-source-${VERSION}.tar.gz"
+          mv self-sown-build.tar.gz "$build_asset"
+          mv self-sown-source.tar.gz "$source_asset"
+          args=(release create "$VERSION" --title "Release ${VERSION}" --notes-file release-notes.md "$build_asset" "$source_asset")
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          fi
+          gh "${args[@]}"
 
   publish-npm:
     name: Publish to npm

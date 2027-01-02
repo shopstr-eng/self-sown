@@ -1,0 +1,28 @@
+title = "Self-sown"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated paths and reviewed false positives: public client keys, test fixtures, and placeholders"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)coverage/''',
+  '''(^|/)\.agents/skills/''',
+  '''.*\.(test|spec)\.(ts|tsx|js|jsx)$''',
+  '''(^|/)pages/_document\.tsx$''',
+  '''(^|/)pages/api/\.well-known/muse-challenge\.ts$''',
+  '''(^|/)pages/api/auth/oauth-callback\.ts$''',
+  '''(^|/)pages/settings/api-keys\.tsx$''',
+  '''(^|/)utils/auth/recovery\.ts$''',
+  '''(^|/)apps/mobile/eas\.json$''',
+  '''(^|/)apps/mobile/scripts/provision-ios-credentials\.mjs$''',
+  '''(^|/)components/product-form\.tsx$''',
+]
+regexes = [
+  '''sk_live_123abc''',
+  '''ss_your_api_key''',
+  '''temp-secret-for-minting-123456''',
+  '''appl_[A-Za-z0-9]+''',
+]
