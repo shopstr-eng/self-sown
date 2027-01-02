@@ -499,11 +499,10 @@ describe("db-service helpers", () => {
           }),
         ]);
 
-        // Connect breakdown: 1 for the initializeTables DDL batch, 1 for the
-        // post-commit name_slug backfill, then 1 per cacheEventsTransaction
-        // attempt (synthetic deadlock + retry). The mock pool has no `query`,
-        // so ensureRegulationsVectorSupport no-ops without connecting.
-        expect(pool.connect).toHaveBeenCalledTimes(4);
+        // Connect breakdown: 1 for initializeTables (DDL, vector support, and
+        // the post-commit name_slug backfill share that client), then 1 per
+        // cacheEventsTransaction attempt (synthetic deadlock + retry).
+        expect(pool.connect).toHaveBeenCalledTimes(3);
         expect(insertAttempts).toBe(2);
       } finally {
         if (mod) {
