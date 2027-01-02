@@ -21,7 +21,7 @@ const schemaFiles = [
 ];
 
 function extractInitializeTables(source) {
-  const start = source.indexOf("async function initializeTables()");
+  const start = source.indexOf("async function initializeTables(");
   if (start < 0) {
     throw new Error("initializeTables() not found in utils/db/db-service.ts");
   }

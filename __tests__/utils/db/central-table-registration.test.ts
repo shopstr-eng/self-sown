@@ -75,7 +75,7 @@ describe("central table registration", () => {
     expect(centralSource).toContain('from "./farm-map-schema"');
     expect(centralSource).toContain("ensureFarmMapSchema");
     const initialization = centralSource.slice(
-      centralSource.indexOf("async function initializeTables()")
+      centralSource.indexOf("async function initializeTables(")
     );
     expect(
       initialization.indexOf("await ensureMobileNotificationSchema(client)")
