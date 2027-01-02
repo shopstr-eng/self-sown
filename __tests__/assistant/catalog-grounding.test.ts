@@ -5,14 +5,17 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerReadTools } from "@/mcp/tools/read-tools";
 import { McpLoopbackClient } from "@/utils/assistant/mcp-client";
 import { runBuyerAssistant, runSellerAssistant } from "@/utils/assistant/agent";
-import { getAnthropicClient } from "@/utils/assistant/llm";
+import { getLlmClient } from "@/utils/assistant/llm";
 import {
   fetchAllProductsPageFromDb,
   fetchProductsByPubkeyPageFromDb,
   getAuthedSellerPubkeys,
 } from "@/utils/db/db-service";
 
-jest.mock("@/utils/assistant/llm", () => ({ getAnthropicClient: jest.fn() }));
+jest.mock("@/utils/assistant/llm", () => ({
+  getLlmClient: jest.fn(),
+  llmModel: () => "test-model",
+}));
 jest.mock("@/utils/db/db-service", () => ({
   fetchAllProductsPageFromDb: jest.fn(),
   fetchProductsByPubkeyPageFromDb: jest.fn(),
@@ -64,10 +67,12 @@ afterAll(async () => {
   await server.close();
 });
 beforeEach(() => {
-  jest.mocked(getAnthropicClient).mockResolvedValue({ messages: { create } });
-  create
-    .mockReset()
-    .mockResolvedValue({ content: [{ type: "text", text: "ok" }] });
+  jest.mocked(getLlmClient).mockResolvedValue({
+    chat: { completions: { create } },
+  } as never);
+  create.mockReset().mockResolvedValue({
+    choices: [{ message: { content: "ok" }, finish_reason: "stop" }],
+  });
   jest.mocked(getAuthedSellerPubkeys).mockResolvedValue([seller]);
   const hidden = listing("hidden");
   hidden.tags.push(["l", "warning", "content-warning"]);
@@ -99,9 +104,7 @@ const messages = [{ role: "user" as const, content: "What is sold here?" }];
 it("grounds a first answer in grid-visible products even without a model lookup", async () => {
   const mcp = new McpLoopbackClient();
   await runBuyerAssistant({ mcp, messages, stallPubkey: null, shopName: null });
-  const sample = JSON.parse(
-    create.mock.calls[0][0].messages.at(-1).content[0].content
-  );
+  const sample = JSON.parse(create.mock.calls[0][0].messages.at(-1).content);
   expect(sample.products.map((p: { title: string }) => p.title)).toEqual([
     "honey",
   ]);
@@ -123,9 +126,7 @@ it("separates stall categories, seller inventory and explicit marketplace search
   ).toEqual([{ name: "bread", count: 1 }]);
   const mcp = new McpLoopbackClient("fixture", "owner");
   await runSellerAssistant({ mcp, messages, pubkey: other, canWrite: false });
-  const sample = JSON.parse(
-    create.mock.calls[0][0].messages.at(-1).content[0].content
-  );
+  const sample = JSON.parse(create.mock.calls[0][0].messages.at(-1).content);
   expect(sample.products.map((p: { title: string }) => p.title)).toEqual([
     "bread",
   ]);

@@ -12,7 +12,7 @@
 //   3. No credentials / any model error → the same deterministic template.
 // The template is not a degraded mode; it is the guaranteed floor.
 
-import { getAnthropicClient, ASSISTANT_MODEL } from "@/utils/assistant/llm";
+import { completionText, getLlmClient, llmModel } from "@/utils/assistant/llm";
 import { ADVISORY_PHRASING } from "./golden-set";
 import type { CorpusRule, EngineResult } from "./schema";
 import type { RetrievedExcerpt } from "./store";
@@ -204,7 +204,7 @@ export async function explainEngineResult(
   }
 
   const fallback = renderDeterministicExplanation(result);
-  const client = await getAnthropicClient();
+  const client = await getLlmClient();
   if (!client) {
     input.onOutcome?.({ kind: "no_client" });
     return fallback;
@@ -225,28 +225,26 @@ export async function explainEngineResult(
     .join("\n\n");
 
   try {
-    const response = await client.messages.create({
-      model: ASSISTANT_MODEL,
+    const response = await client.chat.completions.create({
+      model: llmModel("regulations"),
       max_tokens: 800,
-      system:
-        "You write the explanatory body for a food-regulation answer whose decision sentence has already been written by a deterministic rule engine from cited statutes. " +
-        "The decision sentence is shown to the user verbatim BEFORE your text — never restate, soften, strengthen, or contradict the decision, and never add requirements. " +
-        "You may only explain what the SOURCES below say, in plain language, phrased as 'the statute says X'. Never say what the user should do. " +
-        "You may cite ONLY the exact citation URLs listed under SOURCES. CONTEXT excerpts are background: never quote their URLs. " +
-        "Keep it under 120 words.",
       messages: [
+        {
+          role: "system",
+          content:
+            "You write the explanatory body for a food-regulation answer whose decision sentence has already been written by a deterministic rule engine from cited statutes. " +
+            "The decision sentence is shown to the user verbatim BEFORE your text — never restate, soften, strengthen, or contradict the decision, and never add requirements. " +
+            "You may only explain what the SOURCES below say, in plain language, phrased as 'the statute says X'. Never say what the user should do. " +
+            "You may cite ONLY the exact citation URLs listed under SOURCES. CONTEXT excerpts are background: never quote their URLs. " +
+            "Keep it under 120 words.",
+        },
         {
           role: "user",
           content: `Question: ${input.question}\n\nDecision sentence already shown (do not repeat or contradict): "${decisionSentence(result)}"\nEngine decision: ${result.decision} (tier: ${result.tier})\n\n${sourceBlock}${retrievedBlock ? `\n\nBackground context (NOT citable):\n${retrievedBlock}` : ""}`,
         },
       ],
     });
-    const text = Array.isArray(response?.content)
-      ? response.content
-          .filter((block: { type?: string }) => block?.type === "text")
-          .map((block: { text?: string }) => block.text ?? "")
-          .join("")
-      : "";
+    const text = completionText(response);
     // The deterministic decision sentence always leads; the model body only
     // supplements it, and only when it passes validation.
     const reasons = validateExplanationBody(text, result);

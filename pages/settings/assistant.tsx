@@ -10,6 +10,7 @@ import { createNip98AuthorizationHeader } from "@/utils/nostr/nip98-auth";
 import { mintScopedSessionToken } from "@/utils/assistant/session-client";
 import { SESSION_SCOPES } from "@/utils/assistant/session-scopes";
 import { PRIMARYBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
+import { AI_FEATURES_DISCLOSURE } from "@self-sown/domain";
 
 const AssistantSettingsPage = () => {
   const { membership, loading } = useProMembership();
@@ -134,8 +135,8 @@ const AssistantSettingsPage = () => {
               orders, listings, stock, discounts, and analytics, and make
               changes for you on the spot: update listings and email flows, send
               one-off broadcast emails, and buy shipping labels for paid orders.
-              It runs on Anthropic, which processes your messages and the
-              account data it reads to generate answers.
+              {AI_FEATURES_DISCLOSURE} Sprout uses those models to read your
+              messages and the account data needed to generate answers.
             </p>
           </div>
 

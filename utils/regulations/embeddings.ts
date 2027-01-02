@@ -1,5 +1,5 @@
-// Embedding seam for semantic (pgvector) retrieval. Anthropic has no
-// embeddings API, so embeddings come from a Voyage-compatible endpoint when
+// Embedding seam for semantic (pgvector) retrieval. Chat models are not used
+// for embeddings, so embeddings come from a Voyage-compatible endpoint when
 // VOYAGE_API_KEY is configured; otherwise this returns null and retrieval
 // falls back to Postgres full-text search (utils/regulations/store.ts).
 // Null is a normal operating mode, not an error — retrieval never decides.

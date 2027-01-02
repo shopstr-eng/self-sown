@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  AI_FEATURES_DISCLOSURE,
   SPROUT_ICON_SVG,
   SPROUT_LOADING_INTERVAL_MS,
   SPROUT_SCREEN_LOADING,
@@ -244,7 +245,7 @@ export default function AssistantScreen() {
             </View>
             <EmptyState
               title="Meet Sprout"
-              description={sproutGreeting("seller", shopProfile?.content.name)}
+              description={`${sproutGreeting("seller", shopProfile?.content.name)} ${AI_FEATURES_DISCLOSURE}`}
             />
           </>
         ) : (

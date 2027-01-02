@@ -13,7 +13,7 @@ export default function Tos() {
     {
       title: "2. Platform Services & Data",
       content:
-        "Alongside the decentralized protocols, we operate a hosted backend that caches public Nostr data for performance and stores account, payment, order, email, storefront, affiliate, and analytics records to power optional features. Card payments are handled by Stripe or Square, transactional and lifecycle emails are delivered through SendGrid, optional AI features (Sprout and website import) are processed by Anthropic, and we collect basic server-side analytics. By using these features you consent to this processing. Our Privacy Policy explains in detail what is stored, what stays end-to-end encrypted, and your choices.",
+        "Alongside the decentralized protocols, we operate a hosted backend that caches public Nostr data for performance and stores account, payment, order, email, storefront, affiliate, and analytics records to power optional features. Card payments are handled by Stripe or Square, transactional and lifecycle emails are delivered through SendGrid, optional AI features (Sprout and website import) are powered by third-party models accessed through OpenRouter, a model routing service; prompts are sent to OpenRouter and the underlying model provider, and we collect basic server-side analytics. By using these features you consent to this processing. Our Privacy Policy explains in detail what is stored, what stays end-to-end encrypted, and your choices.",
     },
     {
       title: "3. Relay Selection",
@@ -114,7 +114,7 @@ These restrictions apply to profiles, storefronts, listings, product catalogs, p
               User agreement and usage guidelines for Self-sown
             </p>
             <p className="mt-2 text-center text-sm text-zinc-500">
-              Last updated: 2026-12-26
+              Last updated: 2027-01-02
             </p>
             <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-zinc-600">
               This draft is for general information and is not legal advice.

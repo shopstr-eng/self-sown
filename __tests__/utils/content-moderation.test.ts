@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import sharp from "sharp";
-import { getAnthropicClient } from "@/utils/assistant/llm";
+import { getLlmClient } from "@/utils/assistant/llm";
 import { safeFetch } from "@/utils/url-safety";
 import {
   assessPublicEvent,
@@ -12,8 +12,15 @@ import {
 } from "@/utils/server/content-moderation";
 
 jest.mock("@/utils/assistant/llm", () => ({
-  getAnthropicClient: jest.fn(),
-  ASSISTANT_MODEL: "test-model",
+  getLlmClient: jest.fn(),
+  llmModel: () => "test-model",
+  isResponseFormatUnsupported: (error: unknown) =>
+    /response_format|json_object/i.test(
+      error instanceof Error ? error.message : String(error)
+    ),
+  completionText: (result: {
+    choices?: Array<{ message?: { content?: string } }>;
+  }) => result.choices?.[0]?.message?.content ?? "",
 }));
 jest.mock("@/utils/url-safety", () => ({ safeFetch: jest.fn() }));
 
@@ -26,13 +33,18 @@ const event = (content: string, kind = 30402, tags: string[][] = []) => ({
   tags: [...tags, ["test", String(++sequence)]],
 });
 const decision = (value: string) => ({
-  stop_reason: "end_turn",
-  content: [{ type: "text", text: JSON.stringify({ decision: value }) }],
+  choices: [
+    {
+      finish_reason: "stop",
+      message: { content: JSON.stringify({ decision: value }) },
+    },
+  ],
 });
+const llmClient = { chat: { completions: { create } } };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (getAnthropicClient as jest.Mock).mockResolvedValue({ messages: { create } });
+  (getLlmClient as jest.Mock).mockResolvedValue(llmClient);
   create.mockResolvedValue(decision("allow"));
 });
 
@@ -53,7 +65,9 @@ test.each([
   "Educational discussion of farm food safety and legal compliance",
 ])("admits assessed ordinary commerce: %s", async (text) => {
   await expect(assessPublicEvent(event(text))).resolves.toBe(true);
-  expect(create.mock.calls[0][0].system).toContain("Do not infer unlawful");
+  expect(create.mock.calls[0][0].messages[0].content).toContain(
+    "Do not infer unlawful"
+  );
 });
 
 test.each([0, 1, 1111, 30019, 30023, 30402, 31555, 34550])(
@@ -99,7 +113,7 @@ test("still withholds non-scalar or non-finite tag values without model work", a
 test("keeps private messages and payment events out of the classifier", async () => {
   const privateEvent = event("encrypted payload", 1059);
   await expect(assessPublicEvent(privateEvent)).resolves.toBe(true);
-  expect(getAnthropicClient).not.toHaveBeenCalled();
+  expect(getLlmClient).not.toHaveBeenCalled();
 });
 
 test.each(["unassessable", "unknown"])(
@@ -111,18 +125,21 @@ test.each(["unassessable", "unknown"])(
 );
 
 test("withholds when the provider is missing, offline, truncated or malformed", async () => {
-  (getAnthropicClient as jest.Mock).mockResolvedValueOnce(null);
+  (getLlmClient as jest.Mock).mockResolvedValueOnce(null);
   await expect(assessPublicEvent(event("missing"))).resolves.toBe(false);
   create.mockRejectedValueOnce(new Error("offline"));
   await expect(assessPublicEvent(event("offline"))).resolves.toBe(false);
   create.mockResolvedValueOnce({
-    ...decision("allow"),
-    stop_reason: "max_tokens",
+    choices: [
+      {
+        finish_reason: "length",
+        message: { content: JSON.stringify({ decision: "allow" }) },
+      },
+    ],
   });
   await expect(assessPublicEvent(event("truncated"))).resolves.toBe(false);
   create.mockResolvedValueOnce({
-    stop_reason: "end_turn",
-    content: [{ type: "text", text: "yes" }],
+    choices: [{ finish_reason: "stop", message: { content: "yes" } }],
   });
   await expect(assessPublicEvent(event("malformed"))).resolves.toBe(false);
 });
@@ -236,7 +253,7 @@ test("social links and platform post embeds do not withhold a storefront", async
   );
   expect(publicMediaUrls(storefront)).toEqual([]);
   await expect(assessPublicEvent(storefront)).resolves.toBe(true);
-  expect(create.mock.calls[0][0].messages[0].content[0].text).toContain(
+  expect(create.mock.calls[0][0].messages[1].content[0].text).toContain(
     "instagram.com/reel/abc"
   );
 });
@@ -305,8 +322,8 @@ test("assesses large published images (over the upload cap) after downscaling", 
       event('{"banner":"https://media.example/banner.png"}', 30019)
     )
   ).resolves.toBe(true);
-  expect(create.mock.calls[0][0].messages[0].content[1].source.media_type).toBe(
-    "image/jpeg"
+  expect(create.mock.calls[0][0].messages[1].content[1].image_url.url).toMatch(
+    /^data:image\/jpeg;base64,/
   );
 });
 
@@ -414,10 +431,12 @@ test.each(["rejected", "inaccessible"])(
     await expect(filterAllowedPublicEvents([listing])).resolves.toEqual([]);
     expect(safeFetch).toHaveBeenCalledWith(url, expect.any(Object));
     if (outcome === "rejected") {
-      expect(create.mock.calls[0][0].messages[0].content[1]).toEqual(
+      expect(create.mock.calls[0][0].messages[1].content[1]).toEqual(
         expect.objectContaining({
-          type: "image",
-          source: expect.objectContaining({ type: "base64" }),
+          type: "image_url",
+          image_url: expect.objectContaining({
+            url: expect.stringMatching(/^data:image\/jpeg;base64,/),
+          }),
         })
       );
     } else {
@@ -437,8 +456,8 @@ test("checks image bytes, not filename or MIME claims, before upload", async () 
     .png()
     .toBuffer();
   await expect(assessPublicUpload(bytes, "image/png")).resolves.toBe(true);
-  expect(create.mock.calls[0][0].messages[0].content[0].source.media_type).toBe(
-    "image/jpeg"
+  expect(create.mock.calls[0][0].messages[1].content[0].image_url.url).toMatch(
+    /^data:image\/jpeg;base64,/
   );
   create.mockResolvedValue(decision("reject"));
   const other = await sharp({
@@ -447,6 +466,49 @@ test("checks image bytes, not filename or MIME claims, before upload", async () 
     .png()
     .toBuffer();
   await expect(assessPublicUpload(other, "image/png")).resolves.toBe(false);
+});
+
+test("assesses PDF uploads from extracted text and withholds empty PDFs", async () => {
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const readable = await PDFDocument.create();
+  const page = readable.addPage();
+  const font = await readable.embedFont(StandardFonts.Helvetica);
+  page.drawText("Pasture eggs from our farm", {
+    x: 50,
+    y: 700,
+    font,
+    size: 12,
+  });
+  const readableBytes = Buffer.from(await readable.save());
+  await expect(
+    assessPublicUpload(readableBytes, "application/pdf")
+  ).resolves.toBe(true);
+  expect(create.mock.calls[0][0].messages[1].content[0].text).toContain(
+    "Pasture eggs from our farm"
+  );
+
+  const empty = await PDFDocument.create();
+  empty.addPage();
+  const emptyBytes = Buffer.from(await empty.save());
+  create.mockClear();
+  await expect(assessPublicUpload(emptyBytes, "application/pdf")).resolves.toBe(
+    false
+  );
+  expect(create).not.toHaveBeenCalled();
+});
+
+test("falls back to plain JSON parsing when response_format is unsupported", async () => {
+  create
+    .mockRejectedValueOnce(new Error("response_format is not supported"))
+    .mockResolvedValueOnce(decision("allow"));
+  await expect(assessPublicEvent(event("farm eggs fallback"))).resolves.toBe(
+    true
+  );
+  expect(create).toHaveBeenCalledTimes(2);
+  expect(create.mock.calls[0][0].response_format).toEqual({
+    type: "json_object",
+  });
+  expect(create.mock.calls[1][0].response_format).toBeUndefined();
 });
 
 test("withholds oversized and unsupported media without model work", async () => {
@@ -575,9 +637,7 @@ describe("durable decisions", () => {
     store.rows.set(key!, { allowed: true, recheckAt: Date.now() - 1 });
     jest.resetModules();
     const llm = await import("@/utils/assistant/llm");
-    (llm.getAnthropicClient as jest.Mock).mockResolvedValue({
-      messages: { create },
-    });
+    (llm.getLlmClient as jest.Mock).mockResolvedValue(llmClient);
     const fresh = await import("@/utils/server/content-moderation");
     fresh.setModerationDecisionStore(store);
     create.mockRejectedValueOnce(new Error("offline"));
@@ -599,9 +659,7 @@ describe("durable decisions", () => {
 
     jest.resetModules();
     const llm = await import("@/utils/assistant/llm");
-    (llm.getAnthropicClient as jest.Mock).mockResolvedValue({
-      messages: { create },
-    });
+    (llm.getLlmClient as jest.Mock).mockResolvedValue(llmClient);
     const fresh = await import("@/utils/server/content-moderation");
     fresh.setModerationDecisionStore(store);
     create.mockResolvedValueOnce(decision("reject"));
@@ -681,9 +739,10 @@ describe("durable decisions", () => {
       ({
         messages,
       }: {
-        messages: Array<{ content: Array<{ text?: string }> }>;
+        messages: Array<{ content: Array<{ text?: string }> | string }>;
       }) => {
-        order.push(JSON.parse(messages[0]!.content[0]!.text!).content);
+        const user = messages[1]!.content as Array<{ text?: string }>;
+        order.push(JSON.parse(user[0]!.text!).content);
         return new Promise((resolve) =>
           gates.push(() => resolve(decision("allow")))
         );

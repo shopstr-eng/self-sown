@@ -48,7 +48,7 @@ Anonymized aggregate benchmarks from real marketplace transactions: what pasture
 
 - A legal reviewer (one food-law attorney or FTCLDF relationship) — the scarce resource.
 - The wedge decision — which 2 states × 3 categories first (seller base data answers this).
-- Budget — LLM calls (Anthropic integration exists), plus ~40–80 hours of legal-adjacent research for the wedge matrices.
+- Budget — LLM calls (OpenAI-compatible integration via OpenRouter exists), plus ~40–80 hours of legal-adjacent research for the wedge matrices.
 - ToS/disclaimer update — small but load-bearing.
 
 ## Explicit non-goals for now

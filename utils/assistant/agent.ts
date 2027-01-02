@@ -1,8 +1,9 @@
-// The seller assistant's agent loop: Anthropic tool-use over a bridge to the
-// platform's MCP server. The loop is budgeted hard (rounds, tool calls, per-
-// call timeouts, result truncation) so one chat message can't spin or hang.
+// The seller assistant's agent loop: OpenAI-compatible tool calling over a
+// bridge to the platform's MCP server. The loop is budgeted hard (rounds,
+// tool calls, result truncation) so one chat message can't spin or hang.
 
-import { getAnthropicClient, ASSISTANT_MODEL } from "./llm";
+import type OpenAI from "openai";
+import { getLlmClient, llmModel } from "./llm";
 import {
   filterAssistantTools,
   filterBuyerAssistantTools,
@@ -114,6 +115,32 @@ const SPROUT_CHARACTER = [
   "- Keep the personality light: at most one garden-flavored touch in a reply, no emoji.",
 ].join("\n");
 
+function objectToolSchema(schema: unknown): Record<string, unknown> {
+  if (
+    schema &&
+    typeof schema === "object" &&
+    !Array.isArray(schema) &&
+    (schema as { type?: unknown }).type === "object"
+  ) {
+    return schema as Record<string, unknown>;
+  }
+  return { type: "object", properties: {} };
+}
+
+function parseToolArguments(raw: string | undefined): Record<string, unknown> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // A malformed argument blob is treated as an empty object; the tool
+    // itself rejects missing required fields.
+  }
+  return {};
+}
+
 // Names are user-authored; keep them to one short line inside the prompt.
 function promptName(name: string | null | undefined): string | null {
   const clean = name?.replace(/\s+/g, " ").trim().slice(0, 60);
@@ -188,32 +215,44 @@ async function runAssistantLoop(
   opts: { messages: AssistantChatMessage[]; mcp: AssistantMcpBridge },
   config: AssistantLoopConfig
 ): Promise<{ reply: string; actions: AssistantAction[] }> {
-  const client = await getAnthropicClient();
-  if (!client) throw new AssistantUnavailableError("AI is not configured");
+  const client = await getLlmClient();
+  if (!client)
+    throw new AssistantUnavailableError(
+      "LLM_API_KEY or OPENROUTER_API_KEY is not set"
+    );
 
   const allTools = await opts.mcp.listTools();
-  const tools = config.filterTools(allTools).map((tool) => ({
-    name: tool.name,
-    description: tool.description || "",
-    input_schema: (tool.inputSchema as object) || {
-      type: "object",
-      properties: {},
-    },
-  }));
+  const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = config
+    .filterTools(allTools)
+    .map((tool) => ({
+      type: "function" as const,
+      function: {
+        name: tool.name,
+        description: tool.description || "",
+        parameters: objectToolSchema(tool.inputSchema),
+      },
+    }));
 
-  const history = opts.messages.slice(-MAX_HISTORY_MESSAGES).map((m) => ({
-    role: m.role,
-    content: m.content.slice(0, MAX_MESSAGE_CHARS),
-  }));
+  const history: OpenAI.Chat.Completions.ChatCompletionMessageParam[] =
+    opts.messages.slice(-MAX_HISTORY_MESSAGES).map((m) => ({
+      role: m.role,
+      content: m.content.slice(0, MAX_MESSAGE_CHARS),
+    }));
 
   const actions: AssistantAction[] = [];
   let toolCalls = 0;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const messages: any[] = [...history];
+  const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+    { role: "system", content: config.systemPrompt },
+    ...history,
+  ];
 
   // A model can answer without calling a tool. Supply fresh evidence even
   // then, keeping untrusted listing text out of the system instructions.
-  if (tools.some((t) => t.name === "search_products")) {
+  if (
+    tools.some(
+      (t) => t.type === "function" && t.function.name === "search_products"
+    )
+  ) {
     const input = { limit: 16 };
     const snapshot = await opts.mcp
       .callTool("search_products", input)
@@ -222,41 +261,37 @@ async function runAssistantLoop(
     messages.push(
       {
         role: "assistant",
-        content: [
+        content: "",
+        tool_calls: [
           {
-            type: "tool_use",
             id: "toolu_catalog",
-            name: "search_products",
-            input,
+            type: "function",
+            function: {
+              name: "search_products",
+              arguments: JSON.stringify(input),
+            },
           },
         ],
       },
       {
-        role: "user",
-        content: [
-          {
-            type: "tool_result",
-            tool_use_id: "toolu_catalog",
-            is_error: !snapshot || snapshot.isError,
-            content:
-              !snapshot || snapshot.isError
-                ? "Catalog unavailable."
-                : snapshot.text.slice(0, MAX_TOOL_RESULT_CHARS),
-          },
-        ],
+        role: "tool",
+        tool_call_id: "toolu_catalog",
+        content:
+          !snapshot || snapshot.isError
+            ? "Catalog unavailable."
+            : snapshot.text.slice(0, MAX_TOOL_RESULT_CHARS),
       }
     );
   }
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let response: any;
+    let response: OpenAI.Chat.Completions.ChatCompletion;
     try {
-      response = await client.messages.create({
-        model: ASSISTANT_MODEL,
+      response = await client.chat.completions.create({
+        model: llmModel("assistant"),
         max_tokens: MAX_TOKENS,
-        system: config.systemPrompt,
         tools,
+        tool_choice: "auto",
         messages,
       });
     } catch (error) {
@@ -272,42 +307,35 @@ async function runAssistantLoop(
       };
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const content: any[] = Array.isArray(response?.content)
-      ? response.content
-      : [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const toolUses = content.filter((block: any) => block?.type === "tool_use");
+    const message = response.choices[0]?.message;
+    const toolUses = message?.tool_calls ?? [];
 
     if (toolUses.length === 0) {
-      const reply = content
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .filter((block: any) => block?.type === "text")
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .map((block: any) => block.text as string)
-        .join("\n")
-        .trim();
+      const reply = (message?.content ?? "").trim();
       return { reply: reply || "Done.", actions };
     }
 
-    messages.push({ role: "assistant", content });
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const toolResults: any[] = [];
+    messages.push({
+      role: "assistant",
+      content: message?.content ?? "",
+      tool_calls: toolUses,
+    });
 
     for (const toolUse of toolUses) {
-      const name = String(toolUse.name);
+      if (toolUse.type !== "function") {
+        messages.push({
+          role: "tool",
+          tool_call_id: toolUse.id,
+          content: "Unsupported tool call type.",
+        });
+        continue;
+      }
+      const name = String(toolUse.function.name);
       if (toolCalls >= MAX_TOOL_CALLS) {
-        toolResults.push({
-          type: "tool_result",
-          tool_use_id: toolUse.id,
-          is_error: true,
-          content: [
-            {
-              type: "text",
-              text: "Tool call budget exceeded for this message.",
-            },
-          ],
+        messages.push({
+          role: "tool",
+          tool_call_id: toolUse.id,
+          content: "Tool call budget exceeded for this message.",
         });
         continue;
       }
@@ -318,11 +346,10 @@ async function runAssistantLoop(
       if (!config.isAllowed(name)) {
         const detail = "Not available to Sprout";
         actions.push({ tool: prettifyToolName(name), ok: false, detail });
-        toolResults.push({
-          type: "tool_result",
-          tool_use_id: toolUse.id,
-          is_error: true,
-          content: [{ type: "text", text: `Tool ${name} is ${detail}.` }],
+        messages.push({
+          role: "tool",
+          tool_call_id: toolUse.id,
+          content: `Tool ${name} is ${detail}.`,
         });
         continue;
       }
@@ -330,7 +357,7 @@ async function runAssistantLoop(
       try {
         const result = await opts.mcp.callTool(
           name,
-          (toolUse.input as Record<string, unknown>) || {}
+          parseToolArguments(toolUse.function.arguments)
         );
         actions.push({
           tool: prettifyToolName(name),
@@ -342,17 +369,10 @@ async function runAssistantLoop(
             ? undefined
             : extractPurchasedLabel(name, result.text),
         });
-        toolResults.push({
-          type: "tool_result",
-          tool_use_id: toolUse.id,
-          is_error: result.isError,
-          content: [
-            {
-              type: "text",
-              text:
-                result.text.slice(0, MAX_TOOL_RESULT_CHARS) || "(no output)",
-            },
-          ],
+        messages.push({
+          role: "tool",
+          tool_call_id: toolUse.id,
+          content: result.text.slice(0, MAX_TOOL_RESULT_CHARS) || "(no output)",
         });
       } catch (error) {
         const detail =
@@ -362,15 +382,13 @@ async function runAssistantLoop(
           ok: false,
           detail: detail.slice(0, MAX_ACTION_DETAIL_CHARS),
         });
-        toolResults.push({
-          type: "tool_result",
-          tool_use_id: toolUse.id,
-          is_error: true,
-          content: [{ type: "text", text: detail }],
+        messages.push({
+          role: "tool",
+          tool_call_id: toolUse.id,
+          content: detail,
         });
       }
     }
-    messages.push({ role: "user", content: toolResults });
   }
 
   return {

@@ -45,7 +45,7 @@ Sellers who connect a Stripe account can also turn on automatic US sales tax (fr
 - Protocol: Nostr for events, Blossom for media, NIP-05 for DNS-based identity verification. Implements 15+ NIPs.
 - Payments: Lightning (incl. seller-owned LNbits nodes), Cashu mints, Stripe Connect, Square, manual fiat.
 - Email: SendGrid — transactional/order email, seller sender-domain authentication, and bounce/engagement webhooks.
-- AI: Anthropic powers Sprout, the built-in AI helper, which drives the same MCP tools.
+- AI: Sprout and the other AI features are powered by third-party models accessed through OpenRouter, a model routing service. Prompts are sent to OpenRouter and the underlying model provider. Sprout drives the same MCP tools.
 - Sign-in: Nostr keys (NIP-07 browser signers, NIP-46 remote signers, direct nsec) plus Apple and Google OAuth.
 - Content: YouTube Data API feeds the landing-page video carousel.
 

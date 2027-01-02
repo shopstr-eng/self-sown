@@ -52,6 +52,11 @@ const customJestConfig = {
     // @testing-library/react-native v14 (backed by the maintained
     // `test-renderer` package, NOT the deprecated react-test-renderer).
     "^react(/.*)?$": "<rootDir>/node_modules/react$1",
+    // Workspace packages are ESM TypeScript. Resolve them to source so Jest
+    // transforms them even when pnpm places the package under node_modules.
+    "^@self-sown/domain$": "<rootDir>/packages/domain/src/index.ts",
+    "^@self-sown/nostr$": "<rootDir>/packages/nostr/src/index.ts",
+    "^@self-sown/api-client$": "<rootDir>/packages/api-client/src/index.ts",
     // Handle module aliases
     "^@/(.*)$": "<rootDir>/$1",
   },
@@ -71,7 +76,7 @@ module.exports = async () => {
   // pnpm store layout and one for the classic/hoisted layout — each asserting the
   // package dir right before its files.
   const esmAllowlist =
-    "dexie|nostr-tools|@noble|@scure|@getalby|@cashu|uuid|query-string|decode-uri-component|filter-obj|split-on-first";
+    "dexie|nostr-tools|@noble|@scure|@getalby|@cashu|uuid|query-string|decode-uri-component|filter-obj|split-on-first|unpdf";
   jestConfig.transformIgnorePatterns = [
     `node_modules/\\.pnpm/[^/]+/node_modules/(?!(${esmAllowlist})/)`,
     `node_modules/(?!\\.pnpm/)(?!(${esmAllowlist})/)`,

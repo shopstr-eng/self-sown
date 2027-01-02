@@ -83,7 +83,7 @@ export default function Faq() {
         {
           title: "What is Sprout?",
           content:
-            "Sprout is Self-sown's AI market helper. Anyone can ask Sprout about food, shops and deals at self-sown.com/sprout. Herd sellers can also have Sprout help run their stall under 'Settings' -> 'Sprout'. There, Sprout works through the same MCP tools external AI agents use: ask it about orders, listings, stock, discounts, and analytics, or tell it to make changes like adding a listing, updating stock, sending a one-off broadcast email, or buying a shipping label for a paid order. It runs on Anthropic, which processes your chat and the account data it reads to generate answers. Moving money, deleting listings or discount codes, and sending direct messages to buyers stay manual by design.",
+            "Sprout is Self-sown's AI market helper. Anyone can ask Sprout about food, shops and deals at self-sown.com/sprout. Herd sellers can also have Sprout help run their stall under 'Settings' -> 'Sprout'. There, Sprout works through the same MCP tools external AI agents use: ask it about orders, listings, stock, discounts, and analytics, or tell it to make changes like adding a listing, updating stock, sending a one-off broadcast email, or buying a shipping label for a paid order. AI features are powered by third-party models accessed through OpenRouter, a model routing service. Prompts are sent to OpenRouter and the underlying model provider, including your chat and the account data Sprout reads to generate answers. Moving money, deleting listings or discount codes, and sending direct messages to buyers stay manual by design.",
         },
         {
           title: "What types of items can I sell?",
