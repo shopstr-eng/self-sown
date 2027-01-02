@@ -12,11 +12,7 @@
 //   3. No credentials / any model error → the same deterministic template.
 // The template is not a degraded mode; it is the guaranteed floor.
 
-import {
-  completionText,
-  getXaiClient,
-  GROK_EXPLAIN_MODEL,
-} from "@/utils/assistant/llm";
+import { completionText, getLlmClient, llmModel } from "@/utils/assistant/llm";
 import { ADVISORY_PHRASING } from "./golden-set";
 import type { CorpusRule, EngineResult } from "./schema";
 import type { RetrievedExcerpt } from "./store";
@@ -208,7 +204,7 @@ export async function explainEngineResult(
   }
 
   const fallback = renderDeterministicExplanation(result);
-  const client = await getXaiClient();
+  const client = await getLlmClient();
   if (!client) {
     input.onOutcome?.({ kind: "no_client" });
     return fallback;
@@ -230,9 +226,8 @@ export async function explainEngineResult(
 
   try {
     const response = await client.chat.completions.create({
-      model: GROK_EXPLAIN_MODEL,
-      max_completion_tokens: 800,
-      reasoning_effort: "medium",
+      model: llmModel("regulations"),
+      max_tokens: 800,
       messages: [
         {
           role: "system",

@@ -4,8 +4,9 @@ import { PDFDocument } from "pdf-lib";
 import { extractImages, extractText } from "unpdf";
 import {
   completionText,
-  getXaiClient,
-  GROK_MODERATION_MODEL,
+  getLlmClient,
+  isResponseFormatUnsupported,
+  llmModel,
 } from "@/utils/assistant/llm";
 import { safeFetch } from "@/utils/url-safety";
 import {
@@ -236,20 +237,31 @@ type ClassifierPart =
   | { type: "image_url"; image_url: { url: string; detail: "high" } };
 
 async function classify(blocks: ClassifierPart[]): Promise<boolean> {
-  const client = await getXaiClient();
+  const client = await getLlmClient();
   // Missing provider is transient (withheld and retried), not a rejection.
-  if (!client) throw new Error("Content classifier unavailable");
-  const result = await client.chat.completions.create({
-    model: GROK_MODERATION_MODEL,
-    max_completion_tokens: 40,
+  if (!client)
+    throw new Error(
+      "Content classifier unavailable: LLM_API_KEY or OPENROUTER_API_KEY is not set"
+    );
+  const request = {
+    model: llmModel("moderation"),
+    max_tokens: 40,
     temperature: 0,
-    reasoning_effort: "low",
-    response_format: { type: "json_object" },
     messages: [
-      { role: "system", content: POLICY },
-      { role: "user", content: blocks },
+      { role: "system" as const, content: POLICY },
+      { role: "user" as const, content: blocks },
     ],
-  });
+  };
+  let result;
+  try {
+    result = await client.chat.completions.create({
+      ...request,
+      response_format: { type: "json_object" },
+    });
+  } catch (error) {
+    if (!isResponseFormatUnsupported(error)) throw error;
+    result = await client.chat.completions.create(request);
+  }
   if (result.choices[0]?.finish_reason !== "stop") return false;
   const parsed = JSON.parse(completionText(result));
   return parsed.decision === "allow" && Object.keys(parsed).length === 1;
@@ -278,7 +290,7 @@ async function jpegPart(bytes: Buffer): Promise<ClassifierPart> {
   const sized = await sharp(data).metadata();
   const width = sized.width ?? 0;
   const height = sized.height ?? 0;
-  // xAI rejects images smaller than 8px on a side or 512 total pixels.
+  // Some vision endpoints reject images smaller than 8px on a side or 512 total pixels.
   if (width < 8 || height < 8 || width * height < 512) {
     data = await sharp(data)
       .resize({ width: 32, height: 32, fit: "fill" })
@@ -300,8 +312,8 @@ async function pdfParts(bytes: Buffer): Promise<ClassifierPart[]> {
   const pageCount = document.getPageCount();
   if (pageCount < 1 || pageCount > 20) throw new Error("PDF page limit");
 
-  // Chat Completions cannot attach PDFs. Extract text and painted images so
-  // the classifier still sees the document; empty extraction withholds.
+  // Assess PDFs from text and painted images extracted on our side, so any
+  // OpenAI-compatible provider can classify them. Empty extraction withholds.
   const extracted = await extractText(new Uint8Array(bytes), {
     mergePages: true,
   });

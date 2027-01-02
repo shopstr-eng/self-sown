@@ -1,11 +1,30 @@
-// Shared Grok model ids. docs.x.ai currently recommends grok-4.7 for chat,
-// code, and agentic tool calling. grok-4.3 is the cheaper structured-output
-// model used only where a JSON draft is gap-fill, not a safety or legal path.
+// Provider-agnostic model selection. The default slug is the current Grok
+// model on OpenRouter that accepts tools and image input, verified against
+// https://openrouter.ai/api/v1/models. Override with LLM_MODEL, or per feature.
 
-export const GROK_AGENT_MODEL = "grok-4.7";
-export const GROK_EXPLAIN_MODEL = "grok-4.7";
-export const GROK_MODERATION_MODEL = "grok-4.7";
-export const GROK_JSON_MODEL = "grok-4.3";
+export const DEFAULT_LLM_MODEL = "x-ai/grok-4.7";
 
-// Kept as the historical name used by the live regulations eval cadence docs.
-export const ASSISTANT_MODEL = GROK_AGENT_MODEL;
+export type LlmFeature =
+  | "assistant"
+  | "regulations"
+  | "moderation"
+  | "storefront"
+  | "geo";
+
+const FEATURE_ENV: Record<LlmFeature, string> = {
+  assistant: "LLM_MODEL_ASSISTANT",
+  regulations: "LLM_MODEL_REGULATIONS",
+  moderation: "LLM_MODEL_MODERATION",
+  storefront: "LLM_MODEL_STOREFRONT",
+  geo: "LLM_MODEL_GEO",
+};
+
+export function llmModel(feature?: LlmFeature): string {
+  const specific = feature ? process.env[FEATURE_ENV[feature]]?.trim() : "";
+  if (specific) return specific;
+  const shared = process.env.LLM_MODEL?.trim();
+  return shared || DEFAULT_LLM_MODEL;
+}
+
+// Historical name used by the live regulations eval cadence docs.
+export const ASSISTANT_MODEL = DEFAULT_LLM_MODEL;

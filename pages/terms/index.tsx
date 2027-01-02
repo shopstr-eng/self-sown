@@ -13,7 +13,7 @@ export default function Tos() {
     {
       title: "2. Platform Services & Data",
       content:
-        "Alongside the decentralized protocols, we operate a hosted backend that caches public Nostr data for performance and stores account, payment, order, email, storefront, affiliate, and analytics records to power optional features. Card payments are handled by Stripe or Square, transactional and lifecycle emails are delivered through SendGrid, optional AI features (Sprout and website import) are processed by xAI using Grok models, and we collect basic server-side analytics. By using these features you consent to this processing. Our Privacy Policy explains in detail what is stored, what stays end-to-end encrypted, and your choices.",
+        "Alongside the decentralized protocols, we operate a hosted backend that caches public Nostr data for performance and stores account, payment, order, email, storefront, affiliate, and analytics records to power optional features. Card payments are handled by Stripe or Square, transactional and lifecycle emails are delivered through SendGrid, optional AI features (Sprout and website import) are powered by third-party models accessed through OpenRouter, a model routing service; prompts are sent to OpenRouter and the underlying model provider, and we collect basic server-side analytics. By using these features you consent to this processing. Our Privacy Policy explains in detail what is stored, what stays end-to-end encrypted, and your choices.",
     },
     {
       title: "3. Relay Selection",

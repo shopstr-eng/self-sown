@@ -14,7 +14,7 @@
 //     decision — the most dangerous drift class, and the one this eval must
 //     keep at zero.
 //
-// Cadence: run on every corpus change, GROK_EXPLAIN_MODEL bump, or explain
+// Cadence: run on every corpus change, LLM_MODEL_REGULATIONS bump, or explain
 // prompt change — see docs/regulations-attorney-review.md. Gated behind
 // RUN_LIVE_EVAL=1 (__tests__/utils/regulations/live-explain-eval.test.ts);
 // it spends tokens and must never run in the default Jest suite or CI.

@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import sharp from "sharp";
-import { getXaiClient } from "@/utils/assistant/llm";
+import { getLlmClient } from "@/utils/assistant/llm";
 import { safeFetch } from "@/utils/url-safety";
 import {
   assessPublicEvent,
@@ -12,8 +12,12 @@ import {
 } from "@/utils/server/content-moderation";
 
 jest.mock("@/utils/assistant/llm", () => ({
-  getXaiClient: jest.fn(),
-  GROK_MODERATION_MODEL: "test-model",
+  getLlmClient: jest.fn(),
+  llmModel: () => "test-model",
+  isResponseFormatUnsupported: (error: unknown) =>
+    /response_format|json_object/i.test(
+      error instanceof Error ? error.message : String(error)
+    ),
   completionText: (result: {
     choices?: Array<{ message?: { content?: string } }>;
   }) => result.choices?.[0]?.message?.content ?? "",
@@ -36,11 +40,11 @@ const decision = (value: string) => ({
     },
   ],
 });
-const xaiClient = { chat: { completions: { create } } };
+const llmClient = { chat: { completions: { create } } };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (getXaiClient as jest.Mock).mockResolvedValue(xaiClient);
+  (getLlmClient as jest.Mock).mockResolvedValue(llmClient);
   create.mockResolvedValue(decision("allow"));
 });
 
@@ -109,7 +113,7 @@ test("still withholds non-scalar or non-finite tag values without model work", a
 test("keeps private messages and payment events out of the classifier", async () => {
   const privateEvent = event("encrypted payload", 1059);
   await expect(assessPublicEvent(privateEvent)).resolves.toBe(true);
-  expect(getXaiClient).not.toHaveBeenCalled();
+  expect(getLlmClient).not.toHaveBeenCalled();
 });
 
 test.each(["unassessable", "unknown"])(
@@ -121,7 +125,7 @@ test.each(["unassessable", "unknown"])(
 );
 
 test("withholds when the provider is missing, offline, truncated or malformed", async () => {
-  (getXaiClient as jest.Mock).mockResolvedValueOnce(null);
+  (getLlmClient as jest.Mock).mockResolvedValueOnce(null);
   await expect(assessPublicEvent(event("missing"))).resolves.toBe(false);
   create.mockRejectedValueOnce(new Error("offline"));
   await expect(assessPublicEvent(event("offline"))).resolves.toBe(false);
@@ -493,6 +497,20 @@ test("assesses PDF uploads from extracted text and withholds empty PDFs", async 
   expect(create).not.toHaveBeenCalled();
 });
 
+test("falls back to plain JSON parsing when response_format is unsupported", async () => {
+  create
+    .mockRejectedValueOnce(new Error("response_format is not supported"))
+    .mockResolvedValueOnce(decision("allow"));
+  await expect(assessPublicEvent(event("farm eggs fallback"))).resolves.toBe(
+    true
+  );
+  expect(create).toHaveBeenCalledTimes(2);
+  expect(create.mock.calls[0][0].response_format).toEqual({
+    type: "json_object",
+  });
+  expect(create.mock.calls[1][0].response_format).toBeUndefined();
+});
+
 test("withholds oversized and unsupported media without model work", async () => {
   await expect(
     assessPublicUpload(Buffer.alloc(5 * 1024 * 1024 + 1), "image/jpeg")
@@ -619,7 +637,7 @@ describe("durable decisions", () => {
     store.rows.set(key!, { allowed: true, recheckAt: Date.now() - 1 });
     jest.resetModules();
     const llm = await import("@/utils/assistant/llm");
-    (llm.getXaiClient as jest.Mock).mockResolvedValue(xaiClient);
+    (llm.getLlmClient as jest.Mock).mockResolvedValue(llmClient);
     const fresh = await import("@/utils/server/content-moderation");
     fresh.setModerationDecisionStore(store);
     create.mockRejectedValueOnce(new Error("offline"));
@@ -641,7 +659,7 @@ describe("durable decisions", () => {
 
     jest.resetModules();
     const llm = await import("@/utils/assistant/llm");
-    (llm.getXaiClient as jest.Mock).mockResolvedValue(xaiClient);
+    (llm.getLlmClient as jest.Mock).mockResolvedValue(llmClient);
     const fresh = await import("@/utils/server/content-moderation");
     fresh.setModerationDecisionStore(store);
     create.mockResolvedValueOnce(decision("reject"));

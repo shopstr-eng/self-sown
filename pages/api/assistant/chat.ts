@@ -103,7 +103,10 @@ async function handleBuyerChat(
   } catch (error) {
     if (error instanceof AssistantUnavailableError) {
       return res.status(503).json({
-        error: "Sprout is resting for a moment. Try again shortly.",
+        error:
+          error.message === "LLM_API_KEY or OPENROUTER_API_KEY is not set"
+            ? "Sprout is not configured. Set LLM_API_KEY or OPENROUTER_API_KEY."
+            : "Sprout is resting for a moment. Try again shortly.",
       });
     }
     console.error("buyer assistant chat failed:", error);
@@ -293,7 +296,10 @@ export default async function handler(
   } catch (error) {
     if (error instanceof AssistantUnavailableError) {
       return res.status(503).json({
-        error: "Sprout is resting for a moment. Try again shortly.",
+        error:
+          error.message === "LLM_API_KEY or OPENROUTER_API_KEY is not set"
+            ? "Sprout is not configured. Set LLM_API_KEY or OPENROUTER_API_KEY."
+            : "Sprout is resting for a moment. Try again shortly.",
       });
     }
     console.error("assistant chat failed:", error);

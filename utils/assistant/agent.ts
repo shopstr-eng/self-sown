@@ -1,9 +1,9 @@
-// The seller assistant's agent loop: Grok tool calling over a bridge to the
-// platform's MCP server. The loop is budgeted hard (rounds, tool calls, per-
-// call timeouts, result truncation) so one chat message can't spin or hang.
+// The seller assistant's agent loop: OpenAI-compatible tool calling over a
+// bridge to the platform's MCP server. The loop is budgeted hard (rounds,
+// tool calls, result truncation) so one chat message can't spin or hang.
 
 import type OpenAI from "openai";
-import { getXaiClient, ASSISTANT_MODEL } from "./llm";
+import { getLlmClient, llmModel } from "./llm";
 import {
   filterAssistantTools,
   filterBuyerAssistantTools,
@@ -215,8 +215,11 @@ async function runAssistantLoop(
   opts: { messages: AssistantChatMessage[]; mcp: AssistantMcpBridge },
   config: AssistantLoopConfig
 ): Promise<{ reply: string; actions: AssistantAction[] }> {
-  const client = await getXaiClient();
-  if (!client) throw new AssistantUnavailableError("AI is not configured");
+  const client = await getLlmClient();
+  if (!client)
+    throw new AssistantUnavailableError(
+      "LLM_API_KEY or OPENROUTER_API_KEY is not set"
+    );
 
   const allTools = await opts.mcp.listTools();
   const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = config
@@ -285,12 +288,10 @@ async function runAssistantLoop(
     let response: OpenAI.Chat.Completions.ChatCompletion;
     try {
       response = await client.chat.completions.create({
-        model: ASSISTANT_MODEL,
-        max_completion_tokens: MAX_TOKENS,
-        // grok-4.7 defaults to high reasoning; low keeps the chat loop
-        // interactive without dropping tool calling.
-        reasoning_effort: "low",
+        model: llmModel("assistant"),
+        max_tokens: MAX_TOKENS,
         tools,
+        tool_choice: "auto",
         messages,
       });
     } catch (error) {

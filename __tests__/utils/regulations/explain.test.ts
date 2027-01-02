@@ -12,8 +12,8 @@ import type { CorpusRule, EngineResult } from "@/utils/regulations/schema";
 const mockCreate = jest.fn();
 const mockGetClient = jest.fn();
 jest.mock("@/utils/assistant/llm", () => ({
-  GROK_EXPLAIN_MODEL: "test-model",
-  getXaiClient: () => mockGetClient(),
+  llmModel: () => "test-model",
+  getLlmClient: () => mockGetClient(),
   completionText: (result: {
     choices?: Array<{ message?: { content?: string } }>;
   }) => result.choices?.[0]?.message?.content ?? "",

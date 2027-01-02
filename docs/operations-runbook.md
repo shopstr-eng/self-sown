@@ -19,7 +19,7 @@ Self-sown (https://self-sown.com) is a marketplace for local food and artisan go
 - **Runtime:** Node 22 (`.nvmrc`), pnpm 10, Turbo monorepo (`turbo.json`, `pnpm-workspace.yaml`).
 - **Packages:** `packages/domain` (shared business rules, web + mobile), `packages/nostr`, `packages/api-client`, `packages/cli`.
 - **Mobile:** Expo / React Native in `apps/mobile`, built and released with EAS (`apps/mobile/eas.json`).
-- **AI:** xAI Grok models via `XAI_API_KEY`. They power the content safety check, the seller assistant and the regulations Q&A.
+- **AI:** third-party models through an OpenAI-compatible endpoint, launched on OpenRouter (`LLM_BASE_URL`, `LLM_API_KEY` or `OPENROUTER_API_KEY`, `LLM_MODEL`). They power the content safety check, the seller assistant and the regulations Q&A.
 
 ## Running it
 
@@ -66,7 +66,7 @@ All secrets live in Replit Secrets; nothing secret is committed. Main groups:
   - Google/Apple sign-in keys, `ADMIN_PUBKEYS`
 - **Mobile and app stores:** `APNS_*`, `FIREBASE_FCM_SERVICE_ACCOUNT_KEY`, `APP_STORE_CONNECT_*`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`, `GOOGLE_SERVICES_JSON`, `EXPO_ACCESS_TOKEN`. RevenueCat is a Replit integration.
 - **Cron and email:** `FLOW_PROCESSOR_SECRET`, `MOBILE_PUSH_PROCESSOR_SECRET`, `AFFILIATE_UNSUBSCRIBE_SECRET`. SendGrid comes through a Replit integration.
-- **AI:** `XAI_API_KEY` for Grok. Voyage embeddings stay on `VOYAGE_API_KEY`.
+- **AI:** `LLM_API_KEY` or `OPENROUTER_API_KEY`, optional `LLM_BASE_URL` and `LLM_MODEL` plus per-feature `LLM_MODEL_*` overrides. Voyage embeddings stay on `VOYAGE_API_KEY`. `/api/health` reports whether the LLM key is configured.
 - **Other:** `WEB_BOT_AUTH_ED25519_PRIVATE_KEY` (signed bot identity), `LISTING_PASSWORD` (anti-bot friction, intentionally not a secret control), `YOUTUBE_*`, `GH_PUSH_TOKEN`, `NPM_TOKEN`.
 
 PEM keys pasted into Secrets can arrive with their newlines collapsed; the code normalizes them.

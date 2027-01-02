@@ -1,15 +1,15 @@
-// Thin seam between the storefront AI composer and the LLM (xAI / Grok).
+// Thin seam between the storefront AI composer and the LLM.
 //
-// This is intentionally the ONLY place that talks to the model, so the rest of
-// the import feature compiles and runs (in deterministic extraction-only mode)
-// when no model access is available. Credentials come from XAI_API_KEY.
-// When it is absent this returns null and callers fall back to the
-// deterministic draft.
+// This is the only storefront path that talks to the model, so the rest of
+// the import feature still runs in deterministic extraction-only mode when
+// no model access is available. Missing credentials return null and callers
+// fall back to the deterministic draft.
 
 import {
-  getXaiClient,
   completionText,
-  GROK_JSON_MODEL,
+  getLlmClient,
+  isResponseFormatUnsupported,
+  llmModel,
 } from "@/utils/assistant/llm";
 
 const MAX_TOKENS = 8192;
@@ -32,6 +32,23 @@ function extractJson(text: string): unknown {
   return null;
 }
 
+async function completeJson(
+  client: NonNullable<Awaited<ReturnType<typeof getLlmClient>>>,
+  system: string,
+  user: string,
+  jsonMode: boolean
+) {
+  return client.chat.completions.create({
+    model: llmModel("storefront"),
+    max_tokens: MAX_TOKENS,
+    ...(jsonMode ? { response_format: { type: "json_object" as const } } : {}),
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+  });
+}
+
 /**
  * Call the model with a system + user prompt and return parsed JSON, or null
  * if the model is unavailable or the response can't be parsed.
@@ -40,19 +57,17 @@ export async function callLLMJson(
   system: string,
   user: string
 ): Promise<unknown> {
-  const client = await getXaiClient();
+  const client = await getLlmClient();
   if (!client) return null;
 
   try {
-    const completion = await client.chat.completions.create({
-      model: GROK_JSON_MODEL,
-      max_completion_tokens: MAX_TOKENS,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    });
+    let completion;
+    try {
+      completion = await completeJson(client, system, user, true);
+    } catch (error) {
+      if (!isResponseFormatUnsupported(error)) throw error;
+      completion = await completeJson(client, system, user, false);
+    }
     const text = completionText(completion);
     if (!text) return null;
     // The system prompt asks for JSON only; extractJson still tolerates any

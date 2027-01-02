@@ -52,7 +52,9 @@ Email, SMS, and AI. Set the direct credentials on Vercel. Replit connector varia
 
 - `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `SENDGRID_EVENT_WEBHOOK_PUBLIC_KEY`
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` or `TWILIO_API_KEY` + `TWILIO_API_KEY_SECRET`, `TWILIO_FROM`, `TWILIO_WEBHOOK_URL`
-- `XAI_API_KEY`
+- `LLM_API_KEY` or `OPENROUTER_API_KEY`
+- `LLM_BASE_URL` (defaults to `https://openrouter.ai/api/v1`)
+- `LLM_MODEL` (defaults to `x-ai/grok-4.7`), plus optional `LLM_MODEL_ASSISTANT`, `LLM_MODEL_REGULATIONS`, `LLM_MODEL_MODERATION`, `LLM_MODEL_STOREFRONT`, `LLM_MODEL_GEO`
 - `REVENUECAT_SECRET_KEY`
 
 Mobile and stores:

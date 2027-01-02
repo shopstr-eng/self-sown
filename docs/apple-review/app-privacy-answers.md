@@ -169,8 +169,8 @@ it to Other User Content, but keeping it declared is the safe direction.)
 
 **Other User Content — collected.** Listings (titles, descriptions, prices,
 quantities), blog posts, storefront content, community posts, and the optional
-AI-assistant conversation (posted to `/api/assistant/chat` and processed by
-xAI). Evidence: `lib/listing-editor-state.ts`, `lib/blog.ts`,
+AI-assistant conversation (posted to `/api/assistant/chat`; prompts are sent
+to OpenRouter and the underlying model provider). Evidence: `lib/listing-editor-state.ts`, `lib/blog.ts`,
 `lib/communities.ts`, `lib/assistant.ts`.
 
 ### Browsing History — not collected. Native app; no cross-site browsing data.

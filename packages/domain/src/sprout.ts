@@ -3,6 +3,11 @@
 
 export const SPROUT_NAME = "Sprout";
 
+// Change these when the routing service changes (OpenRouter now, Routstr later).
+export const AI_ROUTING_PROVIDER = "OpenRouter";
+export const AI_FEATURES_DISCLOSURE =
+  "AI features are powered by third-party models accessed through OpenRouter, a model routing service. Prompts are sent to OpenRouter and the underlying model provider.";
+
 export type SproutAudience = "seller" | "shop" | "marketplace";
 
 export function sproutGreeting(

@@ -5,14 +5,17 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerReadTools } from "@/mcp/tools/read-tools";
 import { McpLoopbackClient } from "@/utils/assistant/mcp-client";
 import { runBuyerAssistant, runSellerAssistant } from "@/utils/assistant/agent";
-import { getXaiClient } from "@/utils/assistant/llm";
+import { getLlmClient } from "@/utils/assistant/llm";
 import {
   fetchAllProductsPageFromDb,
   fetchProductsByPubkeyPageFromDb,
   getAuthedSellerPubkeys,
 } from "@/utils/db/db-service";
 
-jest.mock("@/utils/assistant/llm", () => ({ getXaiClient: jest.fn() }));
+jest.mock("@/utils/assistant/llm", () => ({
+  getLlmClient: jest.fn(),
+  llmModel: () => "test-model",
+}));
 jest.mock("@/utils/db/db-service", () => ({
   fetchAllProductsPageFromDb: jest.fn(),
   fetchProductsByPubkeyPageFromDb: jest.fn(),
@@ -64,7 +67,7 @@ afterAll(async () => {
   await server.close();
 });
 beforeEach(() => {
-  jest.mocked(getXaiClient).mockResolvedValue({
+  jest.mocked(getLlmClient).mockResolvedValue({
     chat: { completions: { create } },
   } as never);
   create.mockReset().mockResolvedValue({

@@ -6,6 +6,7 @@ import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import AssistantChat from "@/components/assistant/assistant-chat";
 import { SignerContext } from "@/components/utility-components/nostr-context-provider";
 import { WHITEBUTTONCLASSNAMES } from "@/utils/STATIC-VARIABLES";
+import { AI_FEATURES_DISCLOSURE } from "@self-sown/domain";
 
 // Public home of Sprout: the marketplace-wide shopping chat, open to everyone.
 export default function SproutPage() {
@@ -31,7 +32,7 @@ export default function SproutPage() {
           buyerMode={{ marketplace: true }}
         />
         <p className="text-sm text-zinc-600">
-          Sprout is an AI and can make mistakes. Chats are processed by xAI.{" "}
+          Sprout is an AI and can make mistakes. {AI_FEATURES_DISCLOSURE}{" "}
           <Link href="/privacy" className="underline">
             Privacy policy
           </Link>
