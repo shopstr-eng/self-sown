@@ -92,7 +92,9 @@ describe("withSchemaDdlLock", () => {
 
     const calls = client.query.mock.calls.map(([q]) => String(q));
     expect(calls[0]).toBe("BEGIN");
-    expect(calls[1]).toContain("pg_advisory_xact_lock");
+    expect(calls.some((sql) => sql.includes("pg_advisory_xact_lock"))).toBe(
+      true
+    );
     expect(calls[calls.length - 1]).toBe("COMMIT");
     expect(ran).toBe(true);
   });
@@ -158,7 +160,7 @@ describe("schema bootstrap single-flight", () => {
         release = resolve;
       });
       mockState.onQuery = (sql) =>
-        sql.includes("pg_advisory_lock")
+        sql.includes("pg_advisory_xact_lock")
           ? gate.then(() => ({ rows: [] }))
           : undefined;
 

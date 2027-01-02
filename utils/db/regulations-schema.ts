@@ -62,10 +62,12 @@ export async function ensureRegulationsSchema(
 // reports success. It runs afterwards on a fresh pooled connection, so a
 // failure poisons nothing; retrieval just stays full-text only (the
 // embedding column never exists and store.ts's vector path requires one).
-export async function ensureRegulationsVectorSupport(): Promise<void> {
+export async function ensureRegulationsVectorSupport(
+  client?: Pick<PoolClient, "query">
+): Promise<void> {
   try {
-    const pool = getDbPool();
-    await pool.query(`
+    const runner = client ?? getDbPool();
+    await runner.query(`
       CREATE EXTENSION IF NOT EXISTS vector;
       ALTER TABLE regulation_corpus_rules ADD COLUMN IF NOT EXISTS embedding vector(1024);
       CREATE INDEX IF NOT EXISTS idx_regulation_corpus_rules_embedding ON regulation_corpus_rules USING hnsw (embedding vector_cosine_ops);

@@ -25,10 +25,11 @@ import { shouldSkipRuntimeSchemaInit } from "./schema-migrate-gate";
 let pool: Pool | null = null;
 let tablesInitialized = false;
 let tablesInitializationPromise: Promise<void> | null = null;
+let schemaMigrateInProgress = false;
 
 // Bump whenever initializeTables() DDL or the mirrored files in db/ change.
 // CI hashes those definitions against db/schema-version.json.
-export const SCHEMA_VERSION = 20270103;
+export const SCHEMA_VERSION = 20270104;
 
 // Queue for serializing cache operations
 let cacheQueue: Promise<void> = Promise.resolve();
@@ -67,6 +68,9 @@ export async function withSchemaDdlLock<T>(
   await client.query("BEGIN");
   ddlLockHeldBy.add(client);
   try {
+    // Bound the wait so a stuck lock fails the caller instead of hanging.
+    await client.query(`SET LOCAL lock_timeout = '30s'`);
+    await client.query(`SET LOCAL statement_timeout = '600s'`);
     await client.query(`SELECT pg_advisory_xact_lock($1)`, [
       SCHEMA_DDL_LOCK_KEY,
     ]);
@@ -495,7 +499,8 @@ export function getDbPool(): Pool {
     if (
       !tablesInitialized &&
       !tablesInitializationPromise &&
-      !skipRuntimeSchemaInit()
+      !skipRuntimeSchemaInit() &&
+      !schemaMigrateInProgress
     ) {
       void startTablesInitialization();
     }
@@ -511,25 +516,31 @@ function skipRuntimeSchemaInit(): boolean {
 }
 
 /**
- * Session advisory lock for deploy-time migrate. Must run on the unpooled
- * URL: a transaction pooler can move consecutive queries to different
- * backends and drop a session lock.
+ * Deploy-time migrate: one client runs timeouts, the single DDL lock,
+ * schema writes, and the version bump. No second pooled connection may
+ * take SCHEMA_DDL_LOCK_KEY while this client holds it.
  */
-export async function withSchemaMigrateLock<T>(
-  fn: () => Promise<T>
-): Promise<T> {
-  const client = await getDbPool().connect();
+export async function runDeploySchemaMigrate(): Promise<void> {
+  process.env.SS_RUNTIME_SCHEMA_INIT = "1";
+  schemaMigrateInProgress = true;
+  let client: PoolClient | undefined;
   try {
-    await client.query(`SELECT pg_advisory_lock($1)`, [SCHEMA_DDL_LOCK_KEY]);
-    try {
-      return await fn();
-    } finally {
-      await client.query(`SELECT pg_advisory_unlock($1)`, [
-        SCHEMA_DDL_LOCK_KEY,
-      ]);
-    }
+    client = await getDbPool().connect();
+    await client.query(`SET lock_timeout = '30s'`);
+    await client.query(`SET statement_timeout = '600s'`);
+    tablesInitialized = false;
+    await initializeTables(client);
   } finally {
-    client.release();
+    if (client) {
+      try {
+        await client.query("RESET lock_timeout");
+        await client.query("RESET statement_timeout");
+      } catch {
+        // Connection may already be dead after a timeout.
+      }
+      client.release();
+    }
+    schemaMigrateInProgress = false;
   }
 }
 
@@ -603,14 +614,15 @@ function logSwallowedDbOutage(context: string, error: unknown) {
   console.error(`DB_LOOKUP_OUTAGE ${context}`, error);
 }
 
-async function initializeTables(): Promise<void> {
+async function initializeTables(existingClient?: PoolClient): Promise<void> {
   if (tablesInitialized) return;
 
   const dbPool = getDbPool();
-  let client;
+  let client: PoolClient | undefined;
+  const ownsClient = !existingClient;
 
   try {
-    client = await dbPool.connect();
+    client = existingClient ?? (await dbPool.connect());
 
     // Serialize the whole DDL batch against concurrent boot-time DDL from
     // other pooled connections or server processes (see withSchemaDdlLock).
@@ -2733,13 +2745,13 @@ async function initializeTables(): Promise<void> {
     // Optional pgvector support runs AFTER the schema transaction commits,
     // on a fresh pooled connection: a missing extension must never abort the
     // DDL batch above (its failure would turn COMMIT into a silent rollback).
-    await ensureRegulationsVectorSupport();
+    await ensureRegulationsVectorSupport(client);
 
     // One-time data migration for rows cached before name_slug existed. Runs
     // after the DDL commit so it never holds the profile_events exclusive
     // lock across a table scan. Slug reads await this whole init, so they can
     // only observe a fully backfilled table.
-    await backfillProfileNameSlugs();
+    await backfillProfileNameSlugs(client);
 
     // Publish the initialized state only after the schema transaction has
     // COMMITTED (withSchemaDdlLock resolves post-commit). Setting it inside
@@ -2747,14 +2759,16 @@ async function initializeTables(): Promise<void> {
     // the schema rolled back, and let concurrent callers observe committed
     // state before it exists.
     tablesInitialized = true;
-    void import("../sms/sms-service")
-      .then((sms) => sms.pruneSmsConsentRecordsThrottled())
-      .catch(() => {});
+    if (!schemaMigrateInProgress) {
+      void import("../sms/sms-service")
+        .then((sms) => sms.pruneSmsConsentRecordsThrottled())
+        .catch(() => {});
+    }
   } catch (error) {
     console.error("Failed to initialize tables:", error);
     throw error;
   } finally {
-    if (client) {
+    if (ownsClient && client) {
       client.release();
     }
   }
@@ -2769,9 +2783,12 @@ async function initializeTables(): Promise<void> {
 const PROFILE_NAME_SLUG_BACKFILL_MARKER = "profile_name_slug_backfill_v1";
 const PROFILE_NAME_SLUG_BACKFILL_BATCH_SIZE = 500;
 
-async function backfillProfileNameSlugs(): Promise<void> {
+async function backfillProfileNameSlugs(
+  existingClient?: PoolClient
+): Promise<void> {
   const dbPool = getDbPool();
-  const client = await dbPool.connect();
+  const client = existingClient ?? (await dbPool.connect());
+  const ownsClient = !existingClient;
   try {
     const marker = await client.query(
       `SELECT value FROM pro_settings WHERE key = $1`,
@@ -2814,7 +2831,7 @@ async function backfillProfileNameSlugs(): Promise<void> {
       [PROFILE_NAME_SLUG_BACKFILL_MARKER, new Date().toISOString()]
     );
   } finally {
-    client.release();
+    if (ownsClient) client.release();
   }
 }
 
@@ -8163,6 +8180,9 @@ export async function closeDbPool(): Promise<void> {
     await pool.end();
     pool = null;
   }
+  tablesInitialized = false;
+  tablesInitializationPromise = null;
+  schemaMigrateInProgress = false;
 }
 
 export function profileNameToSlug(name: string): string {
