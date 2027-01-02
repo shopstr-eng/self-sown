@@ -24,6 +24,7 @@ import { toOptimizedOgImageUrl } from "@/utils/og/optimize-og-image";
 import { SITE_HOST, SITE_URL, originFromHostHeader } from "@/utils/site-url";
 import { buildStallMetaDescription } from "@/utils/storefront/stall-branding";
 import { getRobotsDirective } from "@/utils/seo/robots";
+import { FARM_FEE_CALCULATOR_COPY } from "@/utils/fees/farm-fees";
 
 type MetaTagsType = {
   title: string;
@@ -63,9 +64,8 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
         "Build on Self-sown: MCP server for AI agents, terminal CLI, and UCP REST catalog and checkout, with OpenAPI docs, error model, and rate-limit conventions.",
     },
     "/tools/farm-fee-calculator": {
-      title: "Farm Fee Calculator: Self-sown vs Other Farm Stores",
-      description:
-        "See what a small farm would pay on Self-sown Free, Herd and Wrangler next to Barn2Door, Local Line, GrazeCart, Shopify and other stores with sourced fees.",
+      title: FARM_FEE_CALCULATOR_COPY.title,
+      description: FARM_FEE_CALCULATOR_COPY.description,
     },
     "/faq": {
       title: "Self-sown FAQ: Fees, Payments, Selling & Privacy",

@@ -579,7 +579,7 @@ describe("map and fees", () => {
                 text: JSON.stringify(
                   params.name === "get_pricing"
                     ? {
-                        lastUpdated: "2026-12-21",
+                        lastUpdated: "2027-01-01",
                         calculatorUrl:
                           "https://self-sown.com/tools/farm-fee-calculator",
                         plans: [

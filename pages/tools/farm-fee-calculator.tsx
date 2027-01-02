@@ -15,16 +15,20 @@ import {
   CALCULATOR_FAQ,
   CALCULATOR_PATH,
   COMPETITOR_PLANS,
+  FARM_FEE_CALCULATOR_COPY,
   OMITTED_PLATFORMS,
+  PRICES_CHECKED_LABEL,
+  calculatorHeadline,
   estimateFees,
+  fillCalculatorCopy,
   formatUsd,
+  isCalculatorCompetitorId,
   parseFeeInputs,
   type PlanEstimate,
 } from "@/utils/fees/farm-fees";
+import { formatPageDate } from "@/utils/seo/dates";
 
-const TITLE = "Farm Fee Calculator: Self-sown vs Other Farm Stores";
-const DESCRIPTION =
-  "See what a small farm would pay on Self-sown Free, Herd and Wrangler next to Barn2Door, Local Line, GrazeCart, Shopify and other stores with sourced fees.";
+const COPY = FARM_FEE_CALCULATOR_COPY;
 const CTA_HREF = "/onboarding/new-account?flow=seller&utm_campaign=IDEA-002";
 
 const DEFAULTS = {
@@ -45,6 +49,18 @@ function money(
   return formatUsd(value as number | null, incomplete && value !== null);
 }
 
+function pickerValueFromQuery(platform: string): string {
+  if (
+    platform === "nothing" ||
+    platform === "other" ||
+    platform === "self-sown" ||
+    isCalculatorCompetitorId(platform)
+  ) {
+    return platform;
+  }
+  return "";
+}
+
 export default function FarmFeeCalculatorPage() {
   const router = useRouter();
   const [monthlySales, setMonthlySales] = useState(DEFAULTS.monthlySales);
@@ -55,6 +71,8 @@ export default function FarmFeeCalculatorPage() {
   const [currentPlatform, setCurrentPlatform] = useState(
     DEFAULTS.currentPlatform
   );
+  const [edited, setEdited] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -69,8 +87,14 @@ export default function FarmFeeCalculatorPage() {
     if (sales) setMonthlySales(sales);
     if (orders) setOrderCount(orders);
     if (aov) setAverageOrderValue(aov);
-    if (platform) setCurrentPlatform(platform);
+    if (platform) setCurrentPlatform(pickerValueFromQuery(platform));
+    if (sales || orders || aov || platform) setPrefilled(true);
   }, [router.isReady, router.query]);
+
+  const modeledPlatform =
+    currentPlatform === "self-sown" || isCalculatorCompetitorId(currentPlatform)
+      ? currentPlatform
+      : null;
 
   const parsed = useMemo(() => {
     try {
@@ -82,7 +106,7 @@ export default function FarmFeeCalculatorPage() {
             orderCount,
             averageOrderValue,
           }),
-          currentPlatform: currentPlatform || null,
+          currentPlatform: modeledPlatform,
         }),
       };
     } catch (error) {
@@ -91,7 +115,9 @@ export default function FarmFeeCalculatorPage() {
         message: error instanceof Error ? error.message : "Check the inputs",
       };
     }
-  }, [monthlySales, orderCount, averageOrderValue, currentPlatform]);
+  }, [monthlySales, orderCount, averageOrderValue, modeledPlatform]);
+
+  const showExample = !edited && !prefilled;
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -106,19 +132,19 @@ export default function FarmFeeCalculatorPage() {
   return (
     <>
       <Head>
-        <title>{TITLE}</title>
-        <meta name="description" content={DESCRIPTION} />
+        <title>{COPY.title}</title>
+        <meta name="description" content={COPY.description} />
         <link rel="canonical" href={`${SITE_URL}${CALCULATOR_PATH}`} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLdString(faqJsonLd) }}
         />
       </Head>
-      <div className="min-h-screen bg-white font-sans text-black">
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+      <div className="bg-earth-cream min-h-screen font-sans text-black">
+        <div className="mx-auto max-w-5xl px-4 pt-20 pb-6 sm:px-6 sm:pt-24 sm:pb-10">
           <button
             onClick={() => router.back()}
-            className={`${WHITEBUTTONCLASSNAMES} mb-8 flex items-center gap-2`}
+            className={`${WHITEBUTTONCLASSNAMES} mb-4 flex items-center gap-2 sm:mb-6`}
           >
             <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
             Back
@@ -127,28 +153,48 @@ export default function FarmFeeCalculatorPage() {
           <p className="text-primary-green text-sm font-bold">
             Free stall, no platform fee
           </p>
-          <h1 className="mt-2 text-4xl font-black md:text-5xl">
-            What would this farm pay in store fees?
+          <h1 className="mt-2 text-3xl font-black sm:text-4xl md:text-5xl">
+            {COPY.h1}
           </h1>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-zinc-800">
-            Self-sown Free is a $0 stall with no platform fee. Enter monthly
-            sales, order count and average order value to see that cost next to
-            Barn2Door, Local Line, GrazeCart, Shopify and the other stores whose
-            public prices we have already checked. Card processing is listed
-            apart from platform fees. Prices checked January 1, 2027.
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-zinc-800 sm:mt-4 sm:text-lg">
+            {fillCalculatorCopy(COPY.intro, { date: PRICES_CHECKED_LABEL })}
           </p>
 
           <form
-            className="shadow-neo mt-8 grid gap-4 rounded-lg border-2 border-black bg-white p-6 md:grid-cols-2"
+            className="shadow-neo mt-4 grid gap-3 rounded-lg border-2 border-black bg-white p-4 sm:mt-6 sm:gap-4 sm:p-6 md:grid-cols-2"
             onSubmit={(event) => event.preventDefault()}
           >
+            <label className="block md:col-span-2">
+              <span className="font-bold">{COPY.pickerLabel}</span>
+              <select
+                className="mt-2 w-full rounded-md border-2 border-black bg-white px-3 py-2"
+                value={currentPlatform}
+                onChange={(event) => {
+                  setEdited(true);
+                  setCurrentPlatform(event.target.value);
+                }}
+              >
+                <option value="">{COPY.pickerEmpty}</option>
+                <option value="self-sown">{COPY.pickerSelfSown}</option>
+                {COMPETITOR_PLANS.map((plan) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.name}
+                  </option>
+                ))}
+                <option value="nothing">{COPY.nothingYet}</option>
+                <option value="other">{COPY.other}</option>
+              </select>
+            </label>
             <label className="block">
               <span className="font-bold">Monthly sales ($)</span>
               <input
                 className="mt-2 w-full rounded-md border-2 border-black px-3 py-2"
                 inputMode="decimal"
                 value={monthlySales}
-                onChange={(event) => setMonthlySales(event.target.value)}
+                onChange={(event) => {
+                  setEdited(true);
+                  setMonthlySales(event.target.value);
+                }}
               />
             </label>
             <label className="block">
@@ -157,33 +203,23 @@ export default function FarmFeeCalculatorPage() {
                 className="mt-2 w-full rounded-md border-2 border-black px-3 py-2"
                 inputMode="decimal"
                 value={orderCount}
-                onChange={(event) => setOrderCount(event.target.value)}
+                onChange={(event) => {
+                  setEdited(true);
+                  setOrderCount(event.target.value);
+                }}
               />
             </label>
-            <label className="block">
+            <label className="block md:col-span-2">
               <span className="font-bold">Average order value ($)</span>
               <input
                 className="mt-2 w-full rounded-md border-2 border-black px-3 py-2"
                 inputMode="decimal"
                 value={averageOrderValue}
-                onChange={(event) => setAverageOrderValue(event.target.value)}
+                onChange={(event) => {
+                  setEdited(true);
+                  setAverageOrderValue(event.target.value);
+                }}
               />
-            </label>
-            <label className="block">
-              <span className="font-bold">Platform you use now (optional)</span>
-              <select
-                className="mt-2 w-full rounded-md border-2 border-black bg-white px-3 py-2"
-                value={currentPlatform}
-                onChange={(event) => setCurrentPlatform(event.target.value)}
-              >
-                <option value="">Compare all sourced platforms</option>
-                <option value="self-sown">Self-sown</option>
-                {COMPETITOR_PLANS.map((plan) => (
-                  <option key={plan.id} value={plan.id}>
-                    {plan.name}
-                  </option>
-                ))}
-              </select>
             </label>
           </form>
 
@@ -192,7 +228,11 @@ export default function FarmFeeCalculatorPage() {
               {parsed.message}
             </p>
           ) : (
-            <Results result={parsed.result} currentPlatform={currentPlatform} />
+            <Results
+              result={parsed.result}
+              currentPlatform={currentPlatform}
+              showExample={showExample}
+            />
           )}
 
           <section className="mt-12">
@@ -231,7 +271,7 @@ export default function FarmFeeCalculatorPage() {
                       >
                         {item.label}
                       </a>{" "}
-                      (checked {item.checked})
+                      (checked {formatPageDate(item.checked)})
                     </span>
                   ))}
                 </li>
@@ -245,20 +285,6 @@ export default function FarmFeeCalculatorPage() {
               ))}
             </ul>
           </section>
-
-          <section className="shadow-neo bg-primary-yellow mt-12 rounded-lg border-2 border-black p-8">
-            <h2 className="text-2xl font-black">Open a free stall</h2>
-            <p className="mt-3 max-w-2xl text-lg">
-              List products, take pickup orders and get paid directly. Stay on
-              Free unless a custom domain or email tools earn their keep.
-            </p>
-            <Link
-              href={CTA_HREF}
-              className={`${PRIMARYBUTTONCLASSNAMES} mt-6 inline-block`}
-            >
-              Start selling free
-            </Link>
-          </section>
         </div>
         <InfoPageFooter />
       </div>
@@ -269,39 +295,96 @@ export default function FarmFeeCalculatorPage() {
 function Results({
   result,
   currentPlatform,
+  showExample,
 }: {
   result: ReturnType<typeof estimateFees>;
   currentPlatform: string;
+  showExample: boolean;
 }) {
-  const free = result.selfSown.find((row) => row.id === "free")!;
-  const current = result.currentPlatform;
+  const selected =
+    currentPlatform === "self-sown" || isCalculatorCompetitorId(currentPlatform)
+      ? currentPlatform
+      : null;
+  const copy = calculatorHeadline(result, selected);
+
   return (
-    <div className="mt-8 space-y-8">
-      <section className="shadow-neo rounded-lg border-2 border-black bg-white p-6">
-        <h2 className="text-2xl font-black">The useful answer</h2>
-        <p className="mt-3 text-lg leading-relaxed">
-          At {formatUsd(Math.round(result.inputs.monthlySales * 100))} in
-          monthly sales, Self-sown Free costs{" "}
-          {formatUsd(free.monthly.platformCents)} in platform fees. Estimated
-          card processing is {formatUsd(free.monthly.processorCents)} this
-          month, so the seller total is{" "}
-          {formatUsd(free.monthly.sellerTotalCents)}.
-          {current && currentPlatform && currentPlatform !== "self-sown"
-            ? ` ${current.name} is modeled at ${formatUsd(current.monthly.sellerTotalCents, current.monthly.incomplete)} seller cost this month, with platform and processor fees shown separately below.`
-            : ""}
+    <div className="mt-4 space-y-8 sm:mt-6">
+      <section
+        className="shadow-neo rounded-lg border-2 border-black bg-white p-4 sm:p-6"
+        aria-live="polite"
+      >
+        {showExample ? (
+          <p className="mb-3 text-sm font-bold text-zinc-700">
+            {fillCalculatorCopy(COPY.example, {
+              sales: formatUsd(200000),
+              orders: "40",
+            })}
+          </p>
+        ) : null}
+        <ResultHeadline copy={copy} />
+        <p className="mt-3 text-base leading-relaxed text-zinc-800">
+          {copy.support}
         </p>
+        {copy.extra ? (
+          <p className="mt-2 text-sm leading-relaxed text-zinc-700">
+            {copy.extra}
+          </p>
+        ) : null}
+        <Link
+          href={CTA_HREF}
+          className={`${PRIMARYBUTTONCLASSNAMES} mt-4 inline-block`}
+        >
+          {COPY.cta}
+        </Link>
+        <p className="mt-2 text-sm text-zinc-700">{COPY.helper}</p>
       </section>
 
       <FeeTable
         heading="Self-sown plans"
         rows={result.selfSown}
-        highlightId="free"
+        highlightId={copy.highlightId === "free" ? "free" : undefined}
       />
       <FeeTable
         heading="Other stores with sourced fees"
         rows={result.competitors}
+        highlightId={
+          copy.highlightId && copy.highlightId !== "free"
+            ? copy.highlightId
+            : undefined
+        }
       />
     </div>
+  );
+}
+
+function ResultHeadline({
+  copy,
+}: {
+  copy: ReturnType<typeof calculatorHeadline>;
+}) {
+  if (!copy.amount || !copy.headline.includes(copy.amount)) {
+    return (
+      <div>
+        <h2 className="text-2xl leading-snug font-black sm:text-3xl">
+          {copy.headline}
+        </h2>
+        {copy.amount ? (
+          <p className="text-primary-green mt-2 text-5xl font-black tabular-nums sm:text-6xl">
+            {copy.amount}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+  const [before, after] = copy.headline.split(copy.amount);
+  return (
+    <h2 className="text-xl leading-snug font-black sm:text-2xl">
+      {before}
+      <span className="text-primary-green mt-1 block text-5xl font-black tabular-nums sm:text-6xl">
+        {copy.amount}
+      </span>
+      {after}
+    </h2>
   );
 }
 
@@ -388,9 +471,10 @@ function FeeTable({
         </table>
       </div>
       <p className="mt-3 text-sm text-zinc-600">
-        Checked {rows[0]?.checked}. Processor fees are not platform fees. A plus
-        marks a known subtotal with unverified costs still to add. On a narrow
-        screen, scroll the table sideways to see seller total and first year.
+        Checked {PRICES_CHECKED_LABEL}. Processor fees are not platform fees. A
+        plus marks a known subtotal with unverified costs still to add. On a
+        narrow screen, scroll the table sideways to see seller total and first
+        year.
       </p>
     </section>
   );
