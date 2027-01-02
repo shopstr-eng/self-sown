@@ -1,6 +1,10 @@
 /** @jest-environment node */
 import {
   COMPETITOR_PLANS,
+  FARM_FEE_CALCULATOR_COPY,
+  PRICES_CHECKED,
+  calculatorHeadline,
+  compareStoreToFreeStall,
   estimateFees,
   getPricing,
   parseFeeInputs,
@@ -29,7 +33,8 @@ const farmCostKey = {
 it("reads Self-sown plan prices from the billing constants", () => {
   const pricing = getPricing();
   expect(pricing.platformFee.percent).toBe(0);
-  expect(pricing.lastUpdated).toBe("2026-12-21");
+  expect(pricing.lastUpdated).toBe(PRICES_CHECKED);
+  expect(PRICES_CHECKED).toBe("2027-01-01");
   expect(pricing.plans.find((plan) => plan.id === "free")?.priceCents).toBe(0);
   expect(
     pricing.plans.find((plan) => plan.id === "herd-monthly")?.priceCents
@@ -62,7 +67,7 @@ it("matches the sourced annual $50-basket research totals", () => {
         expected.processing === null || expected.setup === null
       );
       expect(row.sources.length).toBeGreaterThan(0);
-      expect(row.checked).toBe("2026-12-21");
+      expect(row.checked).toBe(PRICES_CHECKED);
     }
   }
 });
@@ -106,4 +111,63 @@ it("rejects inconsistent sales inputs", () => {
       averageOrderValue: 50,
     })
   ).toThrow(/Monthly sales should equal/);
+});
+
+it("compares a store to Self-sown Free from the modeled annual totals", () => {
+  const result = estimateFees({
+    monthlySales: 2000,
+    orderCount: 40,
+    averageOrderValue: 50,
+  });
+  const free = result.selfSown.find((row) => row.id === "free")!;
+  const barn = result.competitors.find((row) => row.id === "barn2door")!;
+  const comparison = compareStoreToFreeStall(result, "barn2door")!;
+  expect(comparison.annualDeltaCents).toBe(
+    barn.annual.sellerTotalCents! - free.annual.sellerTotalCents!
+  );
+  expect(comparison.annualDeltaCents).toBeGreaterThan(0);
+  expect(comparison.incomplete).toBe(false);
+  expect(barn.firstYear.setupCents).toBeGreaterThan(
+    barn.annual.setupCents ?? 0
+  );
+
+  const graze = compareStoreToFreeStall(result, "grazecart")!;
+  expect(graze.incomplete).toBe(true);
+  expect(graze.store.annual.incomplete).toBe(true);
+});
+
+it("builds search headlines from annual totals and incomplete flags", () => {
+  const result = estimateFees({
+    monthlySales: 2000,
+    orderCount: 40,
+    averageOrderValue: 50,
+  });
+  const barn = calculatorHeadline(result, "barn2door");
+  expect(barn.headline).toMatch(
+    /^Barn2Door costs you about \$[\d,]+ more a year than a free Self-sown stall$/
+  );
+  expect(barn.support).toMatch(/first-year setup costs add/);
+
+  const graze = calculatorHeadline(result, "grazecart");
+  expect(graze.headline).toMatch(
+    /^GrazeCart costs you at least \$[\d,]+ more a year than a free Self-sown stall$/
+  );
+  expect(graze.support).toBe(
+    "Some GrazeCart fees are unverified, so its actual cost may be higher."
+  );
+
+  const nearby = calculatorHeadline(result, "locally-grown");
+  expect(nearby.headline).toBe(
+    "We don't have enough data to compare Locally Grown with a free Self-sown stall"
+  );
+
+  const hotplate = calculatorHeadline(result, "hotplate");
+  expect(hotplate.extra).toBe(FARM_FEE_CALCULATOR_COPY.hotplateBuyerFee);
+
+  expect(calculatorHeadline(result, "self-sown").headline).toMatch(
+    /^A free Self-sown stall costs you about \$[\d,]+ a year in card processing$/
+  );
+  expect(FARM_FEE_CALCULATOR_COPY.cta).toBe("Open a free stall");
+  expect(FARM_FEE_CALCULATOR_COPY.title).toHaveLength(55);
+  expect(FARM_FEE_CALCULATOR_COPY.description).toHaveLength(142);
 });

@@ -52,7 +52,7 @@ describe("public pricing MCP tools", () => {
       (pricing.content as Array<{ text: string }>)[0]!.text
     );
     expect(pricingBody.platformFee.percent).toBe(0);
-    expect(pricingBody.lastUpdated).toBe("2026-12-21");
+    expect(pricingBody.lastUpdated).toBe("2027-01-01");
     expect(pricingBody.plans.map((plan: { id: string }) => plan.id)).toEqual([
       "free",
       "herd-monthly",
@@ -78,7 +78,7 @@ describe("public pricing MCP tools", () => {
     expect(body.calculatorUrl).toContain("monthlySales=2000");
     expect(body.calculatorUrl).toContain("currentPlatform=barn2door");
     expect(body.competitors[0].sources[0].href).toMatch(/^https:\/\//);
-    expect(body.competitors[0].checked).toBe("2026-12-21");
+    expect(body.competitors[0].checked).toBe("2027-01-01");
     expect(
       body.competitors.find((row: { id: string }) => row.id === "barn2door")
         .monthlyPlatformRange

@@ -1,7 +1,7 @@
 // Shared, sourced fee figures for the farm fee calculator page and the
 // public MCP tools. Self-sown plan prices come from utils/pro/constants.
-// Competitor figures come from utils/seo/farm-costs.ts (checked 2026-12-21)
-// and the published ranges in utils/seo/model.ts (checked January 1, 2027).
+// Competitor figures come from utils/seo/farm-costs.ts (checked 2027-01-01)
+// and the published ranges in utils/seo/model.ts (checked 2027-01-01).
 // Do not add a platform here without a dated source already in the repo.
 
 import {
@@ -14,6 +14,7 @@ import {
   PRO_MONTHLY_PRICE_CENTS,
   WRANGLER_LIFETIME_PRICE_CENTS,
 } from "@/utils/pro/constants";
+import { formatPageDate } from "@/utils/seo/dates";
 import { getSiteUrl } from "@/utils/site-url";
 
 export const CALCULATOR_PATH = "/tools/farm-fee-calculator";
@@ -42,9 +43,13 @@ export function calculatorUrl(
 ): string {
   return `${getSiteUrl()}${calculatorQuery(inputs)}`;
 }
-export const SELF_SOWN_CHECKED = "2026-12-21";
-export const COMPETITOR_CHECKED = "2026-12-21";
-export const RANGE_CHECKED = "2026-10";
+// Single source of truth for every "prices checked" date on the calculator
+// and in get_pricing / estimate_fees. The 2027 SEO refresh re-verified these
+// figures on January 1, 2027; keep this ISO date in sync with that check.
+export const PRICES_CHECKED = "2027-01-01";
+export const SELF_SOWN_CHECKED = PRICES_CHECKED;
+export const COMPETITOR_CHECKED = PRICES_CHECKED;
+export const RANGE_CHECKED = PRICES_CHECKED;
 export const STRIPE_SOURCE = {
   href: "https://stripe.com/pricing",
   label: "Stripe: US domestic card fees",
@@ -143,7 +148,7 @@ export const COMPETITOR_PLANS: CompetitorPlan[] = [
     buyerFee: { kind: "none" },
     notes: [
       "Modeled on Entrepreneur at $99/mo billed yearly plus $399 setup.",
-      "Published plans run $99–$299/mo plus $399–$599 setup (checked January 1, 2027).",
+      `Published plans run $99–$299/mo plus $399–$599 setup (checked ${formatPageDate(PRICES_CHECKED)}).`,
       "3% service charge applies to the subscription and setup, plus $5/month for Connect.",
       "Gross-transfer fee is modeled at 3% below $100,000 annual sales, 2% from $100,000, and 1% from $250,000.",
     ],
@@ -345,6 +350,10 @@ export const COMPETITOR_IDS = COMPETITOR_PLANS.map((plan) => plan.id) as [
   CompetitorId,
   ...CompetitorId[],
 ];
+
+export function isCalculatorCompetitorId(value: string): value is CompetitorId {
+  return COMPETITOR_IDS.includes(value as CompetitorId);
+}
 
 export const OMITTED_PLATFORMS = [
   {
@@ -770,6 +779,307 @@ export function formatUsd(cents: number | null, incomplete = false): string {
   return incomplete ? `${formatted}+` : formatted;
 }
 
+export type StallComparison = {
+  store: PlanEstimate;
+  free: PlanEstimate;
+  annualDeltaCents: number | null;
+  incomplete: boolean;
+};
+
+function centsDelta(
+  storeCents: number | null,
+  freeCents: number | null
+): number | null {
+  if (storeCents === null || freeCents === null) return null;
+  return storeCents - freeCents;
+}
+
+/** Difference of already-modeled annual totals. Does not recompute fees. */
+export function compareStoreToFreeStall(
+  result: EstimateResult,
+  storeId: string
+): StallComparison | null {
+  const store = result.competitors.find((row) => row.id === storeId);
+  const free = result.selfSown.find((row) => row.id === "free");
+  if (!store || !free) return null;
+  return {
+    store,
+    free,
+    annualDeltaCents: centsDelta(
+      store.annual.sellerTotalCents,
+      free.annual.sellerTotalCents
+    ),
+    incomplete: store.annual.incomplete,
+  };
+}
+
+export function formatWholeUsd(cents: number, roundDown = false): string {
+  const dollars = roundDown ? Math.floor(cents / 100) : Math.round(cents / 100);
+  return dollars.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+}
+
+export const PRICES_CHECKED_LABEL = formatPageDate(PRICES_CHECKED);
+
+// Search copy for the calculator. Keep title, description, H1 and the
+// canonical URL static; result headlines are H2s below the H1.
+export const FARM_FEE_CALCULATOR_COPY = {
+  title: "Farm Fee Calculator: Barn2Door & Local Line | Self-sown",
+  description:
+    "Compare farm ecommerce costs for Barn2Door, Local Line and GrazeCart. Enter your monthly sales and orders to see a year of fees, with sources.",
+  h1: "Farm Fee Calculator: What Do Farm Stores Cost Each Year?",
+  intro:
+    "Enter your monthly sales, number of orders and average order value, then choose the store you use now. The calculator compares a year of store fees with a free Self-sown stall and shows card processing separately. Prices checked {date}.",
+  pickerLabel: "What do you use now? (optional)",
+  pickerEmpty: "Choose a store, or compare all",
+  pickerSelfSown: "Self-sown",
+  nothingYet: "Nothing yet",
+  other: "Other",
+  example: "Example based on {sales} in monthly sales and {orders} orders.",
+  headlineDefault:
+    "See what farm stores cost in a year at {sales} in monthly sales",
+  supportDefault:
+    "A free Self-sown stall has no platform fee. With estimated card processing, it costs about {freeAnnual} a year. Choose your current store to compare.",
+  headlineMore:
+    "{store} costs you about {amount} more a year than a free Self-sown stall",
+  headlineLess:
+    "{store} costs you about {amount} less a year than a free Self-sown stall for these sales.",
+  headlineSame:
+    "{store} and a free Self-sown stall cost about the same for these sales.",
+  headlineAtLeast:
+    "{store} costs you at least {amount} more a year than a free Self-sown stall",
+  headlineIncompleteSameOrMore:
+    "{store} costs you about the same or more than a free Self-sown stall; some {store} fees are unverified.",
+  headlineInsufficient:
+    "We don't have enough data to compare {store} with a free Self-sown stall",
+  headlineSelfSown:
+    "A free Self-sown stall costs you about {freeAnnual} a year in card processing",
+  supportSelected:
+    "{store} {plan}: about {storeAnnual} a year. Self-sown Free: about {freeAnnual} a year. Includes estimated card processing. Prices checked {date}.",
+  supportSetup: "For a new store, {store} first-year setup costs add {setup}.",
+  supportIncompleteHigher:
+    "Some {store} fees are unverified, so its actual cost may be higher.",
+  supportInsufficient:
+    "{store}'s known seller costs are {storeAnnual} a year, plus fees we haven't verified. A free Self-sown stall costs about {freeAnnual} a year with estimated card processing.",
+  hotplateBuyerFee:
+    "Hotplate also charges your customers a fee, which is not included in this seller cost.",
+  cta: "Open a free stall",
+  ctaAlternate: "Create my free farm stall",
+  helper:
+    "$0 a month and no platform fee from Self-sown. Card processing is separate.",
+  pricesChecked: "Prices checked {date}.",
+} as const;
+
+export function fillCalculatorCopy(
+  template: string,
+  values: Record<string, string>
+): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+}
+
+export type CalculatorHeadline = {
+  headline: string;
+  amount: string | null;
+  support: string;
+  extra: string | null;
+  highlightId: string | null;
+};
+
+function selectedSupport(
+  store: PlanEstimate,
+  free: PlanEstimate,
+  incompleteHigher: boolean
+): { support: string; extra: string | null } {
+  if (store.annual.incomplete && !incompleteHigher) {
+    return {
+      support: fillCalculatorCopy(
+        FARM_FEE_CALCULATOR_COPY.supportInsufficient,
+        {
+          store: store.name,
+          storeAnnual: formatUsd(
+            store.annual.sellerTotalCents,
+            store.annual.incomplete
+          ),
+          freeAnnual: formatWholeUsd(free.annual.sellerTotalCents ?? 0),
+        }
+      ),
+      extra: null,
+    };
+  }
+  if (incompleteHigher) {
+    return {
+      support: fillCalculatorCopy(
+        FARM_FEE_CALCULATOR_COPY.supportIncompleteHigher,
+        { store: store.name }
+      ),
+      extra:
+        store.id === "hotplate"
+          ? FARM_FEE_CALCULATOR_COPY.hotplateBuyerFee
+          : null,
+    };
+  }
+  let support = fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.supportSelected, {
+    store: store.name,
+    plan: store.modeledPlan,
+    storeAnnual: formatWholeUsd(store.annual.sellerTotalCents ?? 0),
+    freeAnnual: formatWholeUsd(free.annual.sellerTotalCents ?? 0),
+    date: PRICES_CHECKED_LABEL,
+  });
+  const setup = store.firstYear.setupCents;
+  if (setup !== null && setup > 0) {
+    support = `${support} ${fillCalculatorCopy(
+      FARM_FEE_CALCULATOR_COPY.supportSetup,
+      {
+        store: store.name,
+        setup: formatUsd(setup),
+      }
+    )}`;
+  }
+  return {
+    support,
+    extra:
+      store.id === "hotplate"
+        ? FARM_FEE_CALCULATOR_COPY.hotplateBuyerFee
+        : null,
+  };
+}
+
+export function calculatorHeadline(
+  result: EstimateResult,
+  currentPlatform: string | null
+): CalculatorHeadline {
+  const free = result.selfSown.find((row) => row.id === "free")!;
+  const sales = formatUsd(Math.round(result.inputs.monthlySales * 100));
+  const freeAnnual = formatWholeUsd(free.annual.sellerTotalCents ?? 0);
+
+  if (currentPlatform === "self-sown") {
+    return {
+      headline: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.headlineSelfSown, {
+        freeAnnual,
+      }),
+      amount: freeAnnual,
+      support: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.supportDefault, {
+        freeAnnual,
+      }),
+      extra: null,
+      highlightId: "free",
+    };
+  }
+
+  if (!currentPlatform || !isCalculatorCompetitorId(currentPlatform)) {
+    return {
+      headline: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.headlineDefault, {
+        sales,
+      }),
+      amount: freeAnnual,
+      support: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.supportDefault, {
+        freeAnnual,
+      }),
+      extra: null,
+      highlightId: "free",
+    };
+  }
+
+  const comparison = compareStoreToFreeStall(result, currentPlatform)!;
+  const { store } = comparison;
+  const delta = comparison.annualDeltaCents;
+  const incomplete = comparison.incomplete;
+
+  if (delta === null) {
+    const lines = selectedSupport(store, free, false);
+    return {
+      headline: fillCalculatorCopy(
+        FARM_FEE_CALCULATOR_COPY.headlineInsufficient,
+        {
+          store: store.name,
+        }
+      ),
+      amount: null,
+      ...lines,
+      highlightId: store.id,
+    };
+  }
+
+  if (incomplete) {
+    if (delta <= 0) {
+      const lines = selectedSupport(store, free, false);
+      return {
+        headline: fillCalculatorCopy(
+          FARM_FEE_CALCULATOR_COPY.headlineInsufficient,
+          { store: store.name }
+        ),
+        amount: null,
+        ...lines,
+        highlightId: store.id,
+      };
+    }
+    const floored = Math.floor(delta / 100);
+    if (floored === 0) {
+      const lines = selectedSupport(store, free, true);
+      return {
+        headline: fillCalculatorCopy(
+          FARM_FEE_CALCULATOR_COPY.headlineIncompleteSameOrMore,
+          { store: store.name }
+        ),
+        amount: null,
+        ...lines,
+        highlightId: store.id,
+      };
+    }
+    const amount = formatWholeUsd(delta, true);
+    const lines = selectedSupport(store, free, true);
+    return {
+      headline: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.headlineAtLeast, {
+        store: store.name,
+        amount,
+      }),
+      amount,
+      ...lines,
+      highlightId: store.id,
+    };
+  }
+
+  const rounded = Math.round(delta / 100);
+  if (rounded === 0) {
+    const lines = selectedSupport(store, free, false);
+    return {
+      headline: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.headlineSame, {
+        store: store.name,
+      }),
+      amount: null,
+      ...lines,
+      highlightId: store.id,
+    };
+  }
+  if (rounded < 0) {
+    const amount = formatWholeUsd(Math.abs(delta));
+    const lines = selectedSupport(store, free, false);
+    return {
+      headline: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.headlineLess, {
+        store: store.name,
+        amount,
+      }),
+      amount,
+      ...lines,
+      highlightId: store.id,
+    };
+  }
+  const amount = formatWholeUsd(delta);
+  const lines = selectedSupport(store, free, false);
+  return {
+    headline: fillCalculatorCopy(FARM_FEE_CALCULATOR_COPY.headlineMore, {
+      store: store.name,
+      amount,
+    }),
+    amount,
+    ...lines,
+    highlightId: store.id,
+  };
+}
+
 export const CALCULATOR_FAQ = [
   {
     q: "What does a Self-sown stall cost each month?",
@@ -789,6 +1099,6 @@ export const CALCULATOR_FAQ = [
   },
   {
     q: "When were these prices checked?",
-    a: "Self-sown plan prices and the modeled competitor figures were checked January 1, 2027. Published Barn2Door, Shopify and Homegrown ranges were checked January 1, 2027.",
+    a: `Self-sown plan prices and the modeled competitor figures were checked ${PRICES_CHECKED_LABEL}. Published Barn2Door, Shopify and Homegrown ranges were checked ${formatPageDate(RANGE_CHECKED)}.`,
   },
 ];
