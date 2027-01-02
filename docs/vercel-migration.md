@@ -147,7 +147,7 @@ Until `CUSTOM_DOMAIN_PROVIDER=vercel`, saving a domain still uses the Replit ins
 
 ## Preview deploys
 
-`.github/workflows/vercel-preview.yml` now runs on `pull_request` with a read-only token and skips when `VERCEL_TOKEN`, `VERCEL_ORG_ID`, or `VERCEL_PROJECT_ID` is missing. Creating the Vercel project and adding those GitHub secrets is an owner step.
+`.github/workflows/vercel-preview.yml` runs on `pull_request` with a read-only token and deploys with the official Vercel CLI (`vercel pull`, `vercel build`, `vercel deploy --prebuilt`). It skips when `VERCEL_TOKEN`, `VERCEL_ORG_ID`, or `VERCEL_PROJECT_ID` is missing. Creating the Vercel project and adding those GitHub secrets is an owner step. The Vercel GitHub integration is optional for these preview deploys.
 
 ## Rollback
 

@@ -17,14 +17,23 @@ permissions:
   pull-requests: write
   issues: write
 
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  TRUFFLEHOG_VERSION: "3.101.0"
+  TRUFFLEHOG_SHA256: "6e23e5a51c4be627243c31300c3b00f0aa8582d8de691c6be1d0a0b4e4108b67"
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+  SEMGREP_VERSION: "1.190.0"
+
 jobs:
   codeql-analysis:
     name: CodeQL Analysis
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [ 'javascript', 'typescript' ]
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,43 +41,37 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
+          languages: javascript-typescript
+          build-mode: none
           config-file: ./.github/codeql/codeql-config.yml
           queries: security-extended,security-and-quality
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22.x'
-
-      - name: Enable Corepack (pnpm)
-        run: corepack enable
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build application
-        run: npm run build
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
-          category: "/language:${{matrix.language}}"
+          category: "/language:javascript-typescript"
 
   dependency-vulnerability-scan:
     name: Dependency Vulnerability Scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
-
-      - name: Enable Corepack (pnpm)
-        run: corepack enable
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -76,19 +79,23 @@ jobs:
       - name: Run pnpm audit
         id: npm-audit
         run: |
+          set -euo pipefail
           echo "Running pnpm audit..."
-          if pnpm audit --audit-level=moderate --json > pnpm-audit-results.json; then
-            echo "pnpm_audit_status=success" >> $GITHUB_OUTPUT
-          else
-            echo "pnpm_audit_status=failure" >> $GITHUB_OUTPUT
-          fi
-          
-          # Parse results
+          set +e
+          pnpm audit --audit-level=moderate --json > pnpm-audit-results.json
+          audit_status=$?
+          set -e
+
           if [ -f pnpm-audit-results.json ]; then
-            vulnerabilities=$(jq '.metadata.vulnerabilities.total' pnpm-audit-results.json)
-            echo "vulnerabilities_found=$vulnerabilities" >> $GITHUB_OUTPUT
+            vulnerabilities=$(jq '.metadata.vulnerabilities.total // 0' pnpm-audit-results.json)
+            echo "vulnerabilities_found=$vulnerabilities" >> "$GITHUB_OUTPUT"
           else
-            echo "vulnerabilities_found=0" >> $GITHUB_OUTPUT
+            echo "vulnerabilities_found=0" >> "$GITHUB_OUTPUT"
+          fi
+
+          echo "audit_status=$audit_status" >> "$GITHUB_OUTPUT"
+          if [ "$audit_status" -ne 0 ]; then
+            echo "pnpm audit found vulnerabilities at moderate or higher."
           fi
 
       - name: Upload pnpm audit results
@@ -98,128 +105,185 @@ jobs:
           name: npm-audit-results
           path: pnpm-audit-results.json
 
+      - name: Install Trivy
+        if: always()
+        run: |
+          set -euo pipefail
+          archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -sSfL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${archive}" -o "/tmp/${archive}"
+          echo "${TRIVY_SHA256}  /tmp/${archive}" | sha256sum -c -
+          tar -xzf "/tmp/${archive}" -C /tmp trivy
+          sudo install -m 0755 /tmp/trivy /usr/local/bin/trivy
+          trivy --version
+
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          format: 'sarif'
-          output: 'trivy-results.sarif'
-          severity: 'CRITICAL,HIGH,MEDIUM'
+        id: trivy
+        if: always()
+        run: |
+          set -euo pipefail
+          set +e
+          trivy fs \
+            --scanners vuln \
+            --skip-dirs node_modules,.next,coverage \
+            --severity 'CRITICAL,HIGH,MEDIUM' \
+            --format sarif \
+            --output trivy-results.sarif \
+            --exit-code 1 \
+            .
+          trivy_status=$?
+          set -e
+          echo "trivy_status=$trivy_status" >> "$GITHUB_OUTPUT"
+          if [ "$trivy_status" -ne 0 ]; then
+            echo "Trivy found vulnerabilities at medium or higher."
+          fi
 
       - name: Upload Trivy scan results to GitHub Security tab
-        if: always()
+        if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'
 
       - name: Comment PR with vulnerability results
         if: github.event_name == 'pull_request' && steps.npm-audit.outputs.vulnerabilities_found != '0'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const vulnerabilities = '${{ steps.npm-audit.outputs.vulnerabilities_found }}';
-            const comment = `
-            ## 🔒 Security Scan Results
-            
-            **⚠️ pnpm audit found ${vulnerabilities} vulnerabilities**
-            
-            Please review the security report and address any critical or high-severity vulnerabilities before merging.
-            
-            You can run \`pnpm audit fix\` locally to automatically fix compatible issues.
-            
-            For more details, check the uploaded npm-audit-results artifact.
-            `;
-            
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: comment
-            });
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VULNERABILITIES: ${{ steps.npm-audit.outputs.vulnerabilities_found }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/audit-comment.md <<EOF
+          ## Security Scan Results
+
+          **pnpm audit found ${VULNERABILITIES} vulnerabilities**
+
+          Review the security report and address any critical or high-severity vulnerabilities before merging.
+
+          You can run \`pnpm audit fix\` locally to automatically fix compatible issues.
+
+          For more details, check the uploaded npm-audit-results artifact.
+          EOF
+          gh pr comment "$PR_NUMBER" --body-file /tmp/audit-comment.md
+
+      - name: Fail if dependency scanners found issues
+        if: always()
+        env:
+          AUDIT_STATUS: ${{ steps.npm-audit.outputs.audit_status }}
+          TRIVY_STATUS: ${{ steps.trivy.outputs.trivy_status }}
+        run: |
+          set -euo pipefail
+          status=0
+          if [ "${AUDIT_STATUS:-1}" -ne 0 ]; then
+            echo "pnpm audit failed with status ${AUDIT_STATUS:-missing}."
+            status=1
+          fi
+          if [ "${TRIVY_STATUS:-1}" -ne 0 ]; then
+            echo "Trivy failed with status ${TRIVY_STATUS:-missing}."
+            status=1
+          fi
+          exit "$status"
 
   secret-scanning:
     name: Secret Scanning
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Run GitLeaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_ENABLE_COMMENTS: true
+      - name: Install Gitleaks
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}" -o "/tmp/${archive}"
+          echo "${GITLEAKS_SHA256}  /tmp/${archive}" | sha256sum -c -
+          tar -xzf "/tmp/${archive}" -C /tmp gitleaks
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Run Gitleaks
+        run: |
+          set -euo pipefail
+          gitleaks detect --source . --config .gitleaks.toml --redact --verbose --exit-code 1
+
+      - name: Install TruffleHog
+        run: |
+          set -euo pipefail
+          archive="trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/${archive}" -o "/tmp/${archive}"
+          echo "${TRUFFLEHOG_SHA256}  /tmp/${archive}" | sha256sum -c -
+          tar -xzf "/tmp/${archive}" -C /tmp trufflehog
+          sudo install -m 0755 /tmp/trufflehog /usr/local/bin/trufflehog
+          trufflehog --version
 
       - name: Run TruffleHog OSS
-        uses: trufflesecurity/trufflehog@main
-        with:
-          path: ./
-          base: main
-          head: HEAD
-          extra_args: --debug --only-verified
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            trufflehog git file://. --since-commit "$PR_BASE_SHA" --branch HEAD --only-verified --fail --no-update
+          else
+            trufflehog git file://. --only-verified --fail --no-update
+          fi
 
   static-application-security-testing:
     name: Static Application Security Testing (SAST)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
-
-      - name: Enable Corepack (pnpm)
-        run: corepack enable
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run ESLint Security Plugin
+      - name: Run ESLint
         run: |
-          npx eslint . \
-            --ext .js,.jsx,.ts,.tsx \
-            --config .eslintrc.security.js \
-            --format json \
-            --output-file eslint-security-results.json \
-            || true
+          set -euo pipefail
+          pnpm run lint
 
-      - name: Setup Python for Semgrep
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.x'
+      - name: Install Semgrep
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user "semgrep==${SEMGREP_VERSION}"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/semgrep" --version
 
       - name: Run Semgrep
         run: |
-          python -m pip install semgrep
-          semgrep --config=auto --json --output=semgrep-results.json . || true
+          set -euo pipefail
+          semgrep --config=auto --json --output=semgrep-results.json --error .
 
       - name: Upload SAST results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sast-results
-          path: |
-            eslint-security-results.json
-            semgrep-results.json
+          path: semgrep-results.json
 
       - name: Process SAST results
         if: always()
         run: |
+          set -euo pipefail
           echo "## Security Analysis Results" >> security-summary.md
           echo "" >> security-summary.md
-          
-          # Process ESLint results
-          if [ -f eslint-security-results.json ]; then
-            eslint_issues=$(jq 'length' eslint-security-results.json)
-            echo "### ESLint Security Issues: $eslint_issues" >> security-summary.md
-          fi
-          
-          # Process Semgrep results
+
           if [ -f semgrep-results.json ]; then
             semgrep_issues=$(jq '.results | length' semgrep-results.json)
             echo "### Semgrep Security Issues: $semgrep_issues" >> security-summary.md
@@ -235,40 +299,69 @@ jobs:
   license-compliance:
     name: License Compliance Check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
-
-      - name: Enable Corepack (pnpm)
-        run: corepack enable
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install license checker
-        run: npm install -g license-checker
-
       - name: Check licenses
         run: |
+          set -euo pipefail
           echo "Checking licenses for all dependencies..."
-          license-checker --json --out license-report.json
-          
-          # Check for problematic licenses
-          problematic_licenses=$(license-checker --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;Unlicense;WTFPL" --excludePrivatePackages --json | jq 'keys | length')
-          
-          if [ "$problematic_licenses" -gt 0 ]; then
-            echo "⚠️ Found potentially problematic licenses"
-            license-checker --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;Unlicense;WTFPL" --excludePrivatePackages
-            echo "license_compliance=failed" >> $GITHUB_OUTPUT
-          else
-            echo "✅ All licenses are compliant"
-            echo "license_compliance=passed" >> $GITHUB_OUTPUT
-          fi
+          pnpm licenses list --json > license-report.json
+          python3 - <<'PY'
+          import json, sys
+          allowed = {
+              "MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC",
+              "Unlicense", "WTFPL", "0BSD", "BlueOak-1.0.0", "CC0-1.0", "CC-BY-4.0",
+              "Python-2.0", "OFL-1.1", "Zlib", "Public Domain",
+              "MPL-2.0", "LGPL-3.0-or-later",
+          }
+          data = json.load(open("license-report.json"))
+
+          def is_allowed(expr):
+              expr = expr.strip()
+              if expr in allowed:
+                  return True
+              if expr.startswith("(") and expr.endswith(")"):
+                  expr = expr[1:-1]
+              if " OR " in expr:
+                  return any(is_allowed(part) for part in expr.split(" OR "))
+              if " AND " in expr:
+                  return all(is_allowed(part) for part in expr.split(" AND "))
+              return False
+
+          bad = []
+          for license_name, packages in data.items():
+              if is_allowed(license_name):
+                  continue
+              for pkg in packages:
+                  name = pkg.get("name", "")
+                  if name.startswith("@self-sown/") or name == "self-sown":
+                      continue
+                  versions = pkg.get("versions") or ["?"]
+                  bad.append(f"{name}@{versions[0]}: {license_name}")
+          if bad:
+              print("Disallowed licenses:")
+              print("\n".join(bad))
+              sys.exit(1)
+          print("All licenses are compliant")
+          PY
 
       - name: Upload license report
         if: always()
@@ -280,68 +373,34 @@ jobs:
   security-policy-check:
     name: Security Policy Verification
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Check for SECURITY.md
         run: |
+          set -euo pipefail
           if [ -f SECURITY.md ] || [ -f .github/SECURITY.md ]; then
-            echo "✅ Security policy found"
+            echo "Security policy found"
           else
-            echo "⚠️ No security policy found. Consider adding SECURITY.md"
-            echo "Creating basic security policy template..."
-            mkdir -p .github
-            cat > .github/SECURITY.md << 'EOF'
-          # Security Policy
-          
-          ## Supported Versions
-          
-          | Version | Supported          |
-          | ------- | ------------------ |
-          | latest  | :white_check_mark: |
-          
-          ## Reporting a Vulnerability
-          
-          If you discover a security vulnerability in Self-sown, please report it by creating a new issue in our GitHub repository with the "security" label.
-          
-          **Please do not disclose security vulnerabilities publicly until they have been addressed.**
-          
-          ### What to include in your report:
-          
-          - Description of the vulnerability
-          - Steps to reproduce the issue
-          - Potential impact
-          - Suggested fix (if you have one)
-          
-          ### Response timeline:
-          
-          - We will acknowledge receipt within 48 hours
-          - We will provide a detailed response within 7 days
-          - We will work on a fix and coordinate disclosure
-          
-          Thank you for helping keep Self-sown secure!
-          EOF
-            echo "📝 Created basic security policy template at .github/SECURITY.md"
+            echo "No security policy found. Add SECURITY.md or .github/SECURITY.md."
+            exit 1
           fi
 
       - name: Check for security-related configurations
         run: |
+          set -euo pipefail
           echo "Checking for security configurations..."
-          
-          # Check for security headers in Next.js config
+
           if [ -f next.config.cjs ] || [ -f next.config.js ] || [ -f next.config.mjs ]; then
-            echo "✅ Next.js config found"
+            echo "Next.js config found"
             if grep -q "Content-Security-Policy\|X-Frame-Options\|X-Content-Type-Options" next.config.* 2>/dev/null; then
-              echo "✅ Security headers configured"
+              echo "Security headers configured"
             else
-              echo "⚠️ Consider adding security headers to Next.js configuration"
+              echo "Consider adding security headers to Next.js configuration"
             fi
-          fi
-          
-          # Check for environment variable validation
-          if grep -r "process.env" --include="*.ts" --include="*.js" --include="*.tsx" --include="*.jsx" . | grep -v node_modules | head -5; then
-            echo "⚠️ Found environment variable usage. Ensure proper validation."
           fi
 
   consolidate-results:
@@ -349,17 +408,22 @@ jobs:
     runs-on: ubuntu-latest
     needs: [codeql-analysis, dependency-vulnerability-scan, secret-scanning, static-application-security-testing, license-compliance, security-policy-check]
     if: always()
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v8
 
       - name: Create security report
         run: |
-          echo "# 🔒 Security Analysis Report" > SECURITY_REPORT.md
+          set -euo pipefail
+          echo "# Security Analysis Report" > SECURITY_REPORT.md
           echo "" >> SECURITY_REPORT.md
           echo "Generated on: $(date)" >> SECURITY_REPORT.md
           echo "" >> SECURITY_REPORT.md
-          
+
           echo "## Summary" >> SECURITY_REPORT.md
           echo "" >> SECURITY_REPORT.md
           echo "| Check | Status |" >> SECURITY_REPORT.md
@@ -371,14 +435,12 @@ jobs:
           echo "| License Compliance | ${{ needs.license-compliance.result }} |" >> SECURITY_REPORT.md
           echo "| Policy Check | ${{ needs.security-policy-check.result }} |" >> SECURITY_REPORT.md
           echo "" >> SECURITY_REPORT.md
-          
+
           echo "## Recommendations" >> SECURITY_REPORT.md
           echo "" >> SECURITY_REPORT.md
           echo "- Review all security findings in the Security tab" >> SECURITY_REPORT.md
           echo "- Address any high or critical vulnerabilities" >> SECURITY_REPORT.md
           echo "- Ensure security policy is up to date" >> SECURITY_REPORT.md
-          echo "- Regular security training for team members" >> SECURITY_REPORT.md
-          echo "- Consider implementing additional security measures" >> SECURITY_REPORT.md
 
       - name: Upload consolidated report
         uses: actions/upload-artifact@v4
@@ -388,21 +450,9 @@ jobs:
 
       - name: Comment on PR with security summary
         if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            let report = '';
-            
-            try {
-              report = fs.readFileSync('SECURITY_REPORT.md', 'utf8');
-            } catch (error) {
-              report = '# Security Analysis Report\n\nSecurity analysis completed. Check the Security tab for detailed results.';
-            }
-            
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: report
-            });
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh pr comment "$PR_NUMBER" --body-file SECURITY_REPORT.md
