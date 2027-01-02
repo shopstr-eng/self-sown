@@ -110,6 +110,10 @@ jest.mock("@/utils/db/db-service", () => ({
   getDbPool: jest.fn(),
   fetchAllProductsFromDb: (...args: any[]) =>
     mockFetchAllProductsFromDb(...args),
+  fetchLatestProductByIdFromDb: async (id: string) => {
+    const products = (await mockFetchAllProductsFromDb()) || [];
+    return products.find((p: any) => p.id === id) ?? null;
+  },
   markDiscountCodeUsed: jest.fn(),
 }));
 

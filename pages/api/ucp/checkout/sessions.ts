@@ -5,7 +5,7 @@ import {
   encodePaginationCursor,
 } from "@/utils/api/pagination-cursor";
 import { authenticateRequest, initializeApiKeysTable } from "@/utils/mcp/auth";
-import { fetchAllProductsFromDb } from "@/utils/db/db-service";
+import { fetchLatestProductByIdFromDb } from "@/utils/db/db-service";
 import { parseTags } from "@/utils/parsers/product-parser-functions";
 import { deriveBaseUrl, resolveHostScope } from "@/utils/ucp/seller-host";
 import { isSchemaEmail } from "@/utils/ucp/email-format";
@@ -265,8 +265,7 @@ async function handleCreate(
 
   let sellerPubkey: string;
   try {
-    const allProducts = await fetchAllProductsFromDb();
-    const productEvent = allProducts.find((p) => p.id === productId);
+    const productEvent = await fetchLatestProductByIdFromDb(productId);
     if (!productEvent) {
       return res.status(404).json({ error: "Product not found" });
     }

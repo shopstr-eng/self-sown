@@ -1,9 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerReadTools } from "@/mcp/tools/read-tools";
-import { fetchAllProductsFromDb } from "@/utils/db/db-service";
+import {
+  fetchAllProductsFromDb,
+  fetchLatestProductByIdFromDb,
+} from "@/utils/db/db-service";
 
 jest.mock("@/utils/db/db-service", () => ({
   fetchAllProductsFromDb: jest.fn(),
+  fetchLatestProductByIdFromDb: jest.fn(),
   fetchAllProfilesFromDb: jest.fn(),
   fetchCachedEvents: jest.fn(),
   validateDiscountCode: jest.fn(),
@@ -105,6 +109,11 @@ describe("MCP read-tool safety contracts", () => {
     jest
       .mocked(fetchAllProductsFromDb)
       .mockResolvedValue([product("one", 20), product("two", 10)] as any);
+    jest
+      .mocked(fetchLatestProductByIdFromDb)
+      .mockImplementation(async (id: string) =>
+        id === "one" ? (product("one", 20) as any) : null
+      );
     const registered = tools();
     const search = registered.get("search_products")!;
     const first = payload(await search({ limit: 1 }));

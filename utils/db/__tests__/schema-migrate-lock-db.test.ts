@@ -8,6 +8,7 @@
 
 import { spawn } from "node:child_process";
 import path from "node:path";
+import { SCHEMA_VERSION } from "../db-service";
 
 const maybeDescribe =
   process.env.RUN_TESTCONTAINERS === "1" ? describe : describe.skip;
@@ -60,7 +61,7 @@ maybeDescribe("deploy schema migrate lock", () => {
       const version = await watch.query(
         `SELECT version FROM schema_bootstrap WHERE id = 1`
       );
-      expect(version.rows[0]?.version).toBe(20270104);
+      expect(version.rows[0]?.version).toBe(SCHEMA_VERSION);
 
       const leftover = await watch.query(
         `SELECT COUNT(*)::int AS n

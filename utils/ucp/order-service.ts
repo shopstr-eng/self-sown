@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { Mint as CashuMint, Wallet as CashuWallet } from "@cashu/cashu-ts";
 import { decodeInvoice } from "@getalby/lightning-tools";
 import {
-  fetchAllProductsFromDb,
+  fetchLatestProductByIdFromDb,
   fetchAllProfilesFromDb,
   getStripeConnectAccount,
   validateDiscountCode,
@@ -322,8 +322,7 @@ async function resolveSelection(
   quantity: number
 ): Promise<ProductSelection> {
   const { productId } = input;
-  const allProducts = await fetchAllProductsFromDb();
-  const productEvent = allProducts.find((p) => p.id === productId);
+  const productEvent = await fetchLatestProductByIdFromDb(productId);
   if (!productEvent) {
     throw new OrderServiceError(404, { error: "Product not found" });
   }

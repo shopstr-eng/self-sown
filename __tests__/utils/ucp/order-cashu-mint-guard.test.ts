@@ -15,6 +15,7 @@ import { getEncodedToken, type Proof } from "@cashu/cashu-ts";
 
 jest.mock("@/utils/db/db-service", () => ({
   fetchAllProductsFromDb: jest.fn(async () => [productEvent]),
+  fetchLatestProductByIdFromDb: jest.fn(async () => productEvent),
   fetchAllProfilesFromDb: jest.fn(async () => []),
   getStripeConnectAccount: jest.fn(async () => null),
   validateDiscountCode: jest.fn(async () => ({ valid: false })),

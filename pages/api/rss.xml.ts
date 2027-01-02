@@ -1,4 +1,4 @@
-import { discoveryListingsSql } from "@/utils/server/discovery-listings";
+import { discoveryListingSlugCandidatesSql } from "@/utils/server/discovery-listings";
 import { isValidDomain } from "@/utils/db/custom-domains";
 import { membershipView } from "@/utils/pro/membership-status";
 import type { ProMembershipRow } from "@/utils/pro/constants";
@@ -83,7 +83,7 @@ export default async function handler(
     if (keys.length) {
       try {
         const { rows } = await getDbPool().query<ListingSlugCandidate>(
-          `SELECT id, pubkey, title FROM (${discoveryListingsSql}) catalog ORDER BY created_at DESC, id DESC`
+          `${discoveryListingSlugCandidatesSql}`
         );
         catalog = rows.map(({ id, pubkey, title }) => ({
           id,

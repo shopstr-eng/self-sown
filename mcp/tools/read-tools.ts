@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   fetchAllProductsFromDb,
+  fetchLatestProductByIdFromDb,
   fetchProductsByPubkeyPageFromDb,
   fetchAllProductsPageFromDb,
   getAuthedSellerPubkeys,
@@ -501,21 +502,63 @@ async function catalogEvents(scope: unknown, owner?: string) {
     events.push(...page.events);
     offset = page.nextOffset;
   }
-  return dedupProducts(events).filter((event) => {
-    if (!sellers && event.pubkey !== pubkey) return false;
-    if (scope === "owner") return true;
-    try {
-      const product = parseTags(event);
-      return (
-        product &&
-        (sellers
-          ? isMarketplaceListing(product, sellers)
-          : !product.contentWarning)
-      );
-    } catch {
-      return false; // malformed listing
-    }
-  });
+  return dedupProducts(events).filter((event) =>
+    catalogEventVisible(
+      event,
+      scope,
+      typeof pubkey === "string" ? pubkey : undefined,
+      sellers
+    )
+  );
+}
+
+function catalogEventVisible(
+  event: NostrEvent,
+  scope: unknown,
+  pubkey: string | undefined,
+  sellers: Set<string> | null
+): boolean {
+  if (scope === undefined) return true;
+  if (!sellers && event.pubkey !== pubkey) return false;
+  if (scope === "owner") return true;
+  try {
+    const product = parseTags(event);
+    return !!(
+      product &&
+      (sellers
+        ? isMarketplaceListing(product, sellers)
+        : !product.contentWarning)
+    );
+  } catch {
+    return false; // malformed listing
+  }
+}
+
+async function catalogProductById(
+  productId: string,
+  extra?: { _meta?: Record<string, unknown> },
+  owner?: string
+) {
+  const scope = extra?._meta?.["self-sown.com/catalog"];
+  const event = await fetchLatestProductByIdFromDb(productId);
+  if (!event) return null;
+  if (scope === undefined) return event;
+  const pubkey = scope === "owner" ? owner : scope;
+  if (
+    scope !== "marketplace" &&
+    (typeof pubkey !== "string" || !/^[0-9a-f]{64}$/.test(pubkey))
+  )
+    throw new Error("Invalid catalog scope");
+  const sellers =
+    scope === "marketplace" ? new Set(await getAuthedSellerPubkeys()) : null;
+  return catalogEventVisible(
+    event,
+    scope,
+    typeof pubkey === "string" ? pubkey : undefined,
+    sellers
+  )
+    ? event
+    : null;
 }
 
 export function registerReadTools(server: McpServer, context?: ToolContext) {
@@ -884,12 +927,11 @@ export function registerReadTools(server: McpServer, context?: ToolContext) {
     async ({ productId }, extra) => {
       const startTime = Date.now();
       try {
-        const events = await withTimeout(
-          catalog(extra),
+        const event = await withTimeout(
+          catalogProductById(productId, extra, context?.pubkey),
           DB_TIMEOUT_MS,
-          "fetchAllProductsFromDb"
+          "fetchLatestProductByIdFromDb"
         );
-        const event = events.find((e) => e.id === productId);
 
         if (!event) {
           return {

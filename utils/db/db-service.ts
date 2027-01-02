@@ -18,7 +18,7 @@ import {
 } from "./regulations-schema";
 import { ensureFarmMapSchema } from "./farm-map-schema";
 import { NostrEvent } from "../types/types";
-import { findListingBySlug } from "../url-slugs";
+import { findListingBySlug, getListingSlug } from "../url-slugs";
 import { CHECKOUT_STATUSES } from "../ucp/checkout-status";
 import { shouldSkipRuntimeSchemaInit } from "./schema-migrate-gate";
 
@@ -29,7 +29,7 @@ let schemaMigrateInProgress = false;
 
 // Bump whenever initializeTables() DDL or the mirrored files in db/ change.
 // CI hashes those definitions against db/schema-version.json.
-export const SCHEMA_VERSION = 20270104;
+export const SCHEMA_VERSION = 20270105;
 
 // Queue for serializing cache operations
 let cacheQueue: Promise<void> = Promise.resolve();
@@ -657,6 +657,90 @@ async function initializeTables(existingClient?: PoolClient): Promise<void> {
 
       CREATE INDEX IF NOT EXISTS idx_product_events_pubkey ON product_events(pubkey);
       CREATE INDEX IF NOT EXISTS idx_product_events_created_at ON product_events(created_at DESC);
+
+      -- Title slug + d-tag, maintained by trigger so /listing/<slug> can use
+      -- an index instead of loading every titled product_events row.
+      ALTER TABLE product_events ADD COLUMN IF NOT EXISTS d_tag TEXT;
+      ALTER TABLE product_events ADD COLUMN IF NOT EXISTS title_slug TEXT;
+      CREATE INDEX IF NOT EXISTS idx_product_events_title_slug
+        ON product_events(title_slug) WHERE title_slug IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_product_events_pubkey_title_slug
+        ON product_events(pubkey, title_slug) WHERE title_slug IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_product_events_pubkey_d_tag_created
+        ON product_events(pubkey, d_tag, created_at DESC, id DESC);
+
+      -- NOTE (template-literal escaping): this DDL lives inside a JS template
+      -- literal, so every regex backslash is doubled (\\s -> \s in SQL) and
+      -- the backtick in translate's char list is escaped (\`).
+      CREATE OR REPLACE FUNCTION product_events_d_tag_from_tags(p_tags jsonb, p_id text)
+      RETURNS text
+      LANGUAGE plpgsql
+      AS $dtag$
+      DECLARE
+        v_d text;
+      BEGIN
+        SELECT elem->>1 INTO v_d
+        FROM jsonb_array_elements(p_tags) elem
+        WHERE elem->>0 = 'd'
+        LIMIT 1;
+        RETURN COALESCE(v_d, p_id);
+      EXCEPTION WHEN OTHERS THEN
+        RETURN p_id;
+      END;
+      $dtag$;
+
+      CREATE OR REPLACE FUNCTION product_events_title_slug_from_tags(p_tags jsonb)
+      RETURNS text
+      LANGUAGE plpgsql
+      AS $slug$
+      DECLARE
+        v_title text;
+        v_slug text;
+        -- JS \s equivalent, matching titleToSlug / profile_name_slug_from_content.
+        v_ws text;
+      BEGIN
+        SELECT elem->>1 INTO v_title
+        FROM jsonb_array_elements(p_tags) elem
+        WHERE elem->>0 = 'title'
+        LIMIT 1;
+        IF v_title IS NULL OR v_title = '' THEN
+          RETURN NULL;
+        END IF;
+        v_ws := '[' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13)
+          || chr(32) || chr(160) || chr(5760)
+          || chr(8192) || chr(8193) || chr(8194) || chr(8195) || chr(8196)
+          || chr(8197) || chr(8198) || chr(8199) || chr(8200) || chr(8201)
+          || chr(8202) || chr(8232) || chr(8233) || chr(8239) || chr(8287)
+          || chr(12288) || chr(65279)
+          || ']';
+        v_slug := regexp_replace(v_title, '^' || v_ws || '+|' || v_ws || '+$', '', 'g');
+        v_slug := translate(v_slug, '#?&/\\%=+<>{}|^~[]\`@!$*()"'';:,', '');
+        v_slug := regexp_replace(v_slug, v_ws || '+', '-', 'g');
+        v_slug := regexp_replace(v_slug, '-+', '-', 'g');
+        v_slug := regexp_replace(v_slug, '^-|-$', '', 'g');
+        RETURN NULLIF(v_slug, '');
+      EXCEPTION WHEN OTHERS THEN
+        RETURN NULL;
+      END;
+      $slug$;
+
+      CREATE OR REPLACE FUNCTION product_events_sync_listing_keys()
+      RETURNS trigger
+      LANGUAGE plpgsql
+      AS $sync$
+      BEGIN
+        NEW.d_tag := product_events_d_tag_from_tags(NEW.tags, NEW.id);
+        NEW.title_slug := product_events_title_slug_from_tags(NEW.tags);
+        RETURN NEW;
+      END;
+      $sync$;
+
+      DROP TRIGGER IF EXISTS product_events_sync_listing_keys ON product_events;
+      CREATE TRIGGER product_events_sync_listing_keys
+        BEFORE INSERT OR UPDATE OF tags, id ON product_events
+        FOR EACH ROW EXECUTE FUNCTION product_events_sync_listing_keys();
+
+      -- Pre-existing rows are backfilled AFTER this DDL commits.
 
       -- Long-form / blog posts table (kind 30023 - NIP-23, addressable per d-tag)
       CREATE TABLE IF NOT EXISTS long_form_events (
@@ -2753,6 +2837,7 @@ async function initializeTables(existingClient?: PoolClient): Promise<void> {
     // lock across a table scan. Slug reads await this whole init, so they can
     // only observe a fully backfilled table.
     await backfillProfileNameSlugs(client);
+    await backfillProductListingKeys(client);
 
     // Publish the initialized state only after the schema transaction has
     // COMMITTED (withSchemaDdlLock resolves post-commit). Setting it inside
@@ -2830,6 +2915,59 @@ async function backfillProfileNameSlugs(
        ON CONFLICT (key) DO UPDATE
        SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP`,
       [PROFILE_NAME_SLUG_BACKFILL_MARKER, new Date().toISOString()]
+    );
+  } finally {
+    if (ownsClient) client.release();
+  }
+}
+
+const PRODUCT_LISTING_KEYS_BACKFILL_MARKER = "product_listing_keys_backfill_v1";
+const PRODUCT_LISTING_KEYS_BACKFILL_BATCH_SIZE = 500;
+
+async function backfillProductListingKeys(
+  existingClient?: PoolClient
+): Promise<void> {
+  const dbPool = getDbPool();
+  const client = existingClient ?? (await dbPool.connect());
+  const ownsClient = !existingClient;
+  try {
+    const marker = await client.query(
+      `SELECT value FROM pro_settings WHERE key = $1`,
+      [PRODUCT_LISTING_KEYS_BACKFILL_MARKER]
+    );
+    if (marker.rows.length > 0) {
+      return;
+    }
+
+    let cursor = "";
+    for (;;) {
+      const candidates = await client.query(
+        `SELECT id FROM product_events
+         WHERE d_tag IS NULL AND id > $1
+         ORDER BY id
+         LIMIT $2`,
+        [cursor, PRODUCT_LISTING_KEYS_BACKFILL_BATCH_SIZE]
+      );
+      if (candidates.rows.length === 0) {
+        break;
+      }
+      const ids: string[] = candidates.rows.map((row: any) => row.id);
+      await client.query(
+        `UPDATE product_events
+         SET d_tag = product_events_d_tag_from_tags(tags, id),
+             title_slug = product_events_title_slug_from_tags(tags)
+         WHERE id = ANY($1::text[])`,
+        [ids]
+      );
+      cursor = ids[ids.length - 1]!;
+    }
+
+    await client.query(
+      `INSERT INTO pro_settings (key, value)
+       VALUES ($1, $2)
+       ON CONFLICT (key) DO UPDATE
+       SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP`,
+      [PRODUCT_LISTING_KEYS_BACKFILL_MARKER, new Date().toISOString()]
     );
   } finally {
     if (ownsClient) client.release();
@@ -3723,30 +3861,75 @@ export async function fetchProductByIdFromDb(
   }
 }
 
+function isUndefinedColumnError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "42703"
+  );
+}
+
+const LATEST_PRODUCT_VERSION_SQL = `NOT EXISTS (
+    SELECT 1 FROM product_events newer
+    WHERE newer.pubkey = p.pubkey
+      AND newer.d_tag = p.d_tag
+      AND (
+        newer.created_at > p.created_at
+        OR (newer.created_at = p.created_at AND newer.id > p.id)
+      )
+  )`;
+
 export async function fetchProductByDTagAndPubkey(
   dTag: string,
   pubkey: string
 ): Promise<NostrEvent | null> {
   try {
+    await ensureTablesInitialized();
     const row = await withDbClient(async (client) => {
-      const result = await client.query(
-        `SELECT id, pubkey, created_at, kind, tags, content, sig
-         FROM product_events
-         WHERE pubkey = $1
-           AND EXISTS (
-             SELECT 1 FROM jsonb_array_elements(tags) t
-             WHERE t->>0 = 'd' AND t->>1 = $2
-           )
-         ORDER BY created_at DESC LIMIT 1`,
-        [pubkey, dTag]
-      );
-      return result.rows[0];
+      try {
+        const result = await client.query(
+          `SELECT id, pubkey, created_at, kind, tags, content, sig
+           FROM product_events
+           WHERE pubkey = $1 AND d_tag = $2
+           ORDER BY created_at DESC, id DESC LIMIT 1`,
+          [pubkey, dTag]
+        );
+        return result.rows[0];
+      } catch (error) {
+        if (!isUndefinedColumnError(error)) throw error;
+        const result = await client.query(
+          `SELECT id, pubkey, created_at, kind, tags, content, sig
+           FROM product_events
+           WHERE pubkey = $1
+             AND EXISTS (
+               SELECT 1 FROM jsonb_array_elements(tags) t
+               WHERE t->>0 = 'd' AND t->>1 = $2
+             )
+           ORDER BY created_at DESC LIMIT 1`,
+          [pubkey, dTag]
+        );
+        return result.rows[0];
+      }
     });
     return await moderateRow(row);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch product by d-tag and pubkey:", error);
     return null;
   }
+}
+
+// Resolve a product event id only when that row is still the latest version
+// of its (pubkey, d-tag) address. Catalog scans never return superseded ids.
+export async function fetchLatestProductByIdFromDb(
+  id: string
+): Promise<NostrEvent | null> {
+  const event = await fetchProductByIdFromDb(id);
+  if (!event) return null;
+  const dTag = event.tags?.find((tag) => tag[0] === "d")?.[1] || event.id;
+  const latest = await fetchProductByDTagAndPubkey(dTag, event.pubkey);
+  if (!latest || latest.id !== event.id) return null;
+  return event;
 }
 
 /**
@@ -8197,19 +8380,12 @@ export function profileNameToSlug(name: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export async function fetchProductByListingSlug(
+async function fetchProductByListingSlugLegacy(
   slug: string
 ): Promise<NostrEvent | null> {
-  try {
-    // Scan only the LATEST version per (pubkey, d-tag) — the same dedup the
-    // marketplace (fetchAllProductsFromDb) and the sitemap apply. Without it
-    // a renamed product's stale historical version can still win a slug that
-    // now belongs to another listing, serving the wrong product. Newest-first
-    // order is load-bearing: findListingBySlug's plain-match branch takes the
-    // first row, which must be the newest event carrying the title slug.
-    const rows = await withDbClient(async (client) => {
-      const result = await client.query(
-        `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind, pe.tags, pe.content, pe.sig
+  const rows = await withDbClient(async (client) => {
+    const result = await client.query(
+      `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind, pe.tags, pe.content, pe.sig
        FROM (
          SELECT DISTINCT ON (p.pubkey, d.d_tag)
            p.id, p.pubkey, p.created_at, p.kind, p.tags, p.content, p.sig
@@ -8229,44 +8405,168 @@ export async function fetchProductByListingSlug(
          ORDER BY p.pubkey, d.d_tag, p.created_at DESC, p.id DESC
        ) pe
        ORDER BY pe.created_at DESC, pe.id DESC`
-      );
-      return result.rows;
-    });
-    const matchingRow = findListingBySlug(
-      slug,
-      rows
-        .map((row) => {
-          const tags: string[][] = row.tags;
-          const titleTag = tags.find((t) => t[0] === "title");
-          const title = titleTag?.[1];
-
-          if (!title) {
-            return null;
-          }
-
-          return {
-            row,
-            id: row.id,
-            pubkey: row.pubkey,
-            title,
-          };
-        })
-        .filter(
-          (
-            candidate
-          ): candidate is {
-            row: (typeof rows)[number];
-            id: string;
-            pubkey: string;
-            title: string;
-          } => candidate !== null
-        )
     );
+    return result.rows;
+  });
+  const matchingRow = findListingBySlug(
+    slug,
+    rows
+      .map((row) => {
+        const tags: string[][] = row.tags;
+        const titleTag = tags.find((t) => t[0] === "title");
+        const title = titleTag?.[1];
 
-    if (!matchingRow) return null;
-    return await moderateRow(matchingRow.row);
+        if (!title) {
+          return null;
+        }
+
+        return {
+          row,
+          id: row.id,
+          pubkey: row.pubkey,
+          title,
+        };
+      })
+      .filter(
+        (
+          candidate
+        ): candidate is {
+          row: (typeof rows)[number];
+          id: string;
+          pubkey: string;
+          title: string;
+        } => candidate !== null
+      )
+  );
+
+  if (!matchingRow) return null;
+  return moderateRow(matchingRow.row);
+}
+
+async function queryLatestListingByTitleSlug(
+  titleSlug: string,
+  pubkeyPrefix?: string
+): Promise<Parameters<typeof eventFromRow>[0] | undefined> {
+  return withDbClient(async (client) => {
+    const result = pubkeyPrefix
+      ? await client.query(
+          `SELECT p.id, p.pubkey, p.created_at, p.kind, p.tags, p.content, p.sig
+           FROM product_events p
+           WHERE p.title_slug = $1
+             AND p.pubkey LIKE $2 || '%'
+             AND ${LATEST_PRODUCT_VERSION_SQL}
+           ORDER BY p.created_at DESC, p.id DESC
+           LIMIT 1`,
+          [titleSlug, pubkeyPrefix]
+        )
+      : await client.query(
+          `SELECT p.id, p.pubkey, p.created_at, p.kind, p.tags, p.content, p.sig
+           FROM product_events p
+           WHERE p.title_slug = $1
+             AND ${LATEST_PRODUCT_VERSION_SQL}
+           ORDER BY p.created_at DESC, p.id DESC
+           LIMIT 1`,
+          [titleSlug]
+        );
+    return result.rows[0];
+  });
+}
+
+export async function fetchProductByListingSlug(
+  slug: string
+): Promise<NostrEvent | null> {
+  try {
+    // Indexed path: title_slug is trigger-maintained. Latest-version NOT EXISTS
+    // keeps a renamed listing's stale title from winning a slug that now
+    // belongs to another product. Newest-first LIMIT 1 matches
+    // findListingBySlug's plain-match branch. Preview deploys share production
+    // Neon and skip DDL, so a missing column falls back to the previous scan.
+    await ensureTablesInitialized();
+    try {
+      const pubkeySuffixMatch = slug.match(/^(.+)-([a-f0-9]{8})$/);
+      if (pubkeySuffixMatch) {
+        const suffixRow = await queryLatestListingByTitleSlug(
+          pubkeySuffixMatch[1]!,
+          pubkeySuffixMatch[2]!
+        );
+        if (suffixRow) return await moderateRow(suffixRow);
+      }
+      const row = await queryLatestListingByTitleSlug(slug);
+      return await moderateRow(row);
+    } catch (error) {
+      if (!isUndefinedColumnError(error)) throw error;
+      return await fetchProductByListingSlugLegacy(slug);
+    }
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch product by listing slug:", error);
+    return null;
+  }
+}
+
+// Seller-scoped slug lookup for UCP/CLI catalog lookup. Collision suffixes
+// are computed against that seller's latest listings only, matching
+// getListingSlug on the storefront.
+export async function fetchSellerProductByListingSlug(
+  pubkey: string,
+  slug: string
+): Promise<NostrEvent | null> {
+  try {
+    await ensureTablesInitialized();
+    const suffixMatch = slug.match(/^(.+)-([a-f0-9]{8})$/);
+    const titleSlugs = suffixMatch ? [slug, suffixMatch[1]!] : [slug];
+    const rows = await withDbClient(async (client) => {
+      try {
+        const result = await client.query(
+          `SELECT p.id, p.pubkey, p.created_at, p.kind, p.tags, p.content, p.sig
+           FROM product_events p
+           WHERE p.pubkey = $1
+             AND p.title_slug = ANY($2::text[])
+             AND ${LATEST_PRODUCT_VERSION_SQL}
+           ORDER BY p.created_at DESC, p.id DESC`,
+          [pubkey, titleSlugs]
+        );
+        return result.rows;
+      } catch (error) {
+        if (!isUndefinedColumnError(error)) throw error;
+        return null;
+      }
+    });
+    if (!rows) {
+      const events = await fetchProductsByPubkeyFromDb(pubkey, 1000, 0);
+      const candidates = events.map((ev) => ({
+        id: ev.id,
+        title: ev.tags?.find((t) => t[0] === "title")?.[1] || "",
+        pubkey: ev.pubkey,
+      }));
+      const match = events.find((ev) => {
+        const cand = candidates.find((c) => c.id === ev.id)!;
+        return getListingSlug(cand, candidates) === slug;
+      });
+      if (match) return match;
+      return (
+        events.find(
+          (ev) => (ev.tags?.find((t) => t[0] === "d")?.[1] || "") === slug
+        ) ?? null
+      );
+    }
+
+    const candidates = rows.map((row) => ({
+      row,
+      id: row.id,
+      title: row.tags?.find((t: string[]) => t[0] === "title")?.[1] || "",
+      pubkey: row.pubkey,
+    }));
+    const match = candidates.find(
+      (cand) => getListingSlug(cand, candidates) === slug
+    );
+    if (match) return await moderateRow(match.row);
+    const byDTag = await fetchProductByDTagAndPubkey(slug, pubkey);
+    return byDTag;
+  } catch (error) {
+    logSwallowedDbOutage(
+      "Failed to fetch seller product by listing slug:",
+      error
+    );
     return null;
   }
 }
