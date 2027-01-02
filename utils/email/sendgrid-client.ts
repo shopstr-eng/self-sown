@@ -5,7 +5,18 @@ interface SendGridCredentials {
   email: string;
 }
 
-async function getCredentials(): Promise<SendGridCredentials> {
+function directCredentials(): SendGridCredentials | null {
+  const apiKey = (process.env.SENDGRID_API_KEY || "").trim();
+  const email = (
+    process.env.SENDGRID_FROM_EMAIL ||
+    process.env.SENDGRID_FROM ||
+    ""
+  ).trim();
+  if (!apiKey || !email) return null;
+  return { apiKey, email };
+}
+
+async function getReplitCredentials(): Promise<SendGridCredentials> {
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY
     ? "repl " + process.env.REPL_IDENTITY
@@ -42,6 +53,17 @@ async function getCredentials(): Promise<SendGridCredentials> {
     apiKey: connection.settings.api_key,
     email: connection.settings.from_email,
   };
+}
+
+async function getCredentials(): Promise<SendGridCredentials> {
+  const direct = directCredentials();
+  if (direct) return direct;
+  return getReplitCredentials();
+}
+
+export function sendGridConfigured(): boolean {
+  if (directCredentials()) return true;
+  return Boolean(process.env.REPLIT_CONNECTORS_HOSTNAME);
 }
 
 export async function getUncachableSendGridClient() {

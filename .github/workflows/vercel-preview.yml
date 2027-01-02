@@ -1,38 +1,34 @@
 name: Vercel Preview Deployment
 
+# pull_request (not pull_request_target) so this workflow never checks out
+# untrusted PR code with a write-capable token. The previous
+# pull_request_target workflow ended in startup_failure, which matches a
+# GITHUB_TOKEN permission ceiling on that event.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   deploy-preview:
     name: Deploy Preview to Vercel
     if: ${{ !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
-    
-    # Add manual approval requirement for external PRs
-    environment: 
-      name: preview-deployment
-    
+
     steps:
       - name: Check out code
         uses: actions/checkout@v4
         with:
-          # For pull_request_target, we need to checkout the PR branch
-          ref: ${{ github.event.pull_request.head.sha }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
-          
+          persist-credentials: false
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22.x
-          
+
       - name: Enable Corepack (pnpm)
         run: corepack enable
 
@@ -41,14 +37,18 @@ jobs:
 
       - name: Check required Vercel secrets
         id: vercel_precheck
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          if [ -n "${{ secrets.VERCEL_TOKEN }}" ] && [ -n "${{ secrets.VERCEL_ORG_ID }}" ] && [ -n "${{ secrets.VERCEL_PROJECT_ID }}" ]; then
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
             echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
             echo "Vercel secrets are missing; preview deployment will be skipped." >> "$GITHUB_STEP_SUMMARY"
           fi
-        
+
       - name: Deploy to Vercel
         if: steps.vercel_precheck.outputs.can_deploy == 'true'
         id: vercel_deploy
@@ -58,8 +58,7 @@ jobs:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-comment: true
+          github-comment: false
           alias-domains: |
             self-sown-pr-${{ github.event.number }}.vercel.app
 

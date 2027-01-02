@@ -1,5 +1,7 @@
+import { getInternalBaseUrl } from "@/utils/deployment-url";
+
 // Minimal MCP (streamable HTTP) client that talks to this app's own /api/mcp
-// endpoint over loopback. The seller assistant is intentionally a REAL MCP
+// endpoint. The seller assistant is intentionally a REAL MCP
 // client — same Bearer-key auth, same tools, same audit trail as any external
 // agent — so the assistant can never do anything an external agent couldn't.
 
@@ -30,7 +32,7 @@ const CALL_TIMEOUT_MS = 20_000;
 const CLOSE_TIMEOUT_MS = 5_000;
 
 function baseUrl(): string {
-  return `http://localhost:${process.env.PORT || 5000}`;
+  return getInternalBaseUrl();
 }
 
 async function parseRpcMessage(res: Response): Promise<JsonRpcMessage> {

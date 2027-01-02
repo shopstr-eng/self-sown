@@ -6,6 +6,13 @@ import { applyRateLimit } from "@/utils/rate-limit";
 
 const RATE_LIMIT = { limit: 10, windowMs: 60 * 1000 };
 
+function pdfAnnotationMaxBytes(): number {
+  const configured = Number(process.env.PDF_ANNOTATIONS_MAX_BYTES);
+  return Number.isFinite(configured) && configured > 0
+    ? configured
+    : 10 * 1024 * 1024;
+}
+
 // Disable body parsing for file uploads
 export const config = {
   api: {
@@ -42,7 +49,7 @@ export default async function handler(
     const form = formidable({
       uploadDir: "/tmp",
       keepExtensions: true,
-      maxFileSize: 10 * 1024 * 1024, // 10MB
+      maxFileSize: pdfAnnotationMaxBytes(),
     });
 
     const [fields, files] = await form.parse(req);
@@ -182,7 +189,7 @@ export default async function handler(
       const form = formidable({
         uploadDir: "/tmp",
         keepExtensions: true,
-        maxFileSize: 10 * 1024 * 1024,
+        maxFileSize: pdfAnnotationMaxBytes(),
       });
       const [, files] = await form.parse(req);
       const pdfFile = Array.isArray(files.pdf) ? files.pdf[0] : files.pdf;

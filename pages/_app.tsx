@@ -762,6 +762,7 @@ function SelfSown({ props }: { props: AppProps }) {
         "replit.app",
         "replit.dev",
         "repl.co",
+        "vercel.app",
       ];
       const isPlatform = PLATFORM_SUFFIXES.some(
         (s) => host === s || host.endsWith("." + s)

@@ -7,6 +7,7 @@ import {
 import { canUsePurchaseTools, type ApiKeyRecord } from "@/utils/mcp/auth";
 import type { ToolContext } from "../audit-log";
 import { registerTool } from "./register-tool";
+import { getInternalBaseUrl } from "@/utils/deployment-url";
 
 const field = z.string().trim().min(1).max(256);
 const paging = {
@@ -37,10 +38,7 @@ async function forward(
   token?: string,
   post = false
 ) {
-  const url = new URL(
-    `/api/ucp/${path}`,
-    `http://localhost:${process.env.PORT || 5000}`
-  );
+  const url = new URL(`/api/ucp/${path}`, getInternalBaseUrl());
   if (!post)
     for (const [k, v] of Object.entries(params))
       if (v !== undefined) url.searchParams.set(k, String(v));

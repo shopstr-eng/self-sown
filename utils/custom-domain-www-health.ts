@@ -7,13 +7,16 @@ const resolveCname = promisify(dns.resolveCname);
 const resolve4 = promisify(dns.resolve4);
 
 export const PRIMARY_HOST = (
-  process.env.REPLIT_DEPLOYMENT_HOST || SITE_HOST
+  process.env.CUSTOM_DOMAIN_CNAME_TARGET ||
+  process.env.REPLIT_DEPLOYMENT_HOST ||
+  SITE_HOST
 ).toLowerCase();
 
 export const VALID_CNAME_TARGETS = [
   PRIMARY_HOST,
   SITE_HOST,
   "milk-market.replit.app",
+  "cname.vercel-dns.com",
 ]
   .map((h) => h.toLowerCase().replace(/\.$/, ""))
   .filter((v, i, a) => a.indexOf(v) === i);

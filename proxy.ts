@@ -14,6 +14,8 @@ import {
   unsupportedApiVersionBody,
 } from "@/utils/api/api-version";
 import { SITE_HOST, SITE_URL, LEGACY_SITE_HOST } from "@/utils/site-url";
+import { isPlatformHost } from "@/utils/platform-hosts";
+import { maintenanceBlock } from "@/utils/maintenance";
 
 // Routes that should NOT be rewritten under /stall/<slug>/ on a custom
 // domain — they live at the root of the seller's site (or fall through to
@@ -142,21 +144,6 @@ const CUSTOM_DOMAIN_API_ALLOWLIST = [
 // than substring tests so legitimate seller domains that happen to contain
 // "replit" or "milk.market" as a substring (e.g. `myreplitfarm.com`) are
 // still routed correctly.
-const PLATFORM_HOST_SUFFIXES = [
-  SITE_HOST, // <apex> + *.<apex>
-  // Previous base domain (pre-cutover). Page traffic on it 301s to SITE_HOST
-  // (block below); /api/ + /.well-known/ stay here so they keep being served
-  // as platform traffic — never as a seller custom domain — or webhooks and
-  // old links would break / render the "Domain Not Configured" placeholder.
-  // If the domain is ever dropped, remove this entry AND the redirect block.
-  LEGACY_SITE_HOST,
-  "replit.app", // *.replit.app
-  "replit.dev", // *.replit.dev (preview)
-  "repl.co",
-];
-
-const PLATFORM_HOST_EXACT = new Set(["localhost", "127.0.0.1", "0.0.0.0"]);
-
 // --- Content negotiation for LLMs / AI agents --------------------------------
 // On the main platform host, the content pages below can be served as
 // markdown/JSON/plain-text (via /api/agent-view) when the client asks for a
@@ -317,11 +304,7 @@ function hostStripPort(host: string): string {
 function isCustomDomain(rawHost: string): boolean {
   const host = hostStripPort(rawHost);
   if (!host) return false;
-  if (PLATFORM_HOST_EXACT.has(host)) return false;
-  for (const suffix of PLATFORM_HOST_SUFFIXES) {
-    if (host === suffix || host.endsWith("." + suffix)) return false;
-  }
-  return true;
+  return !isPlatformHost(host);
 }
 
 // Endpoints that set their OWN accurate, per-request RateLimit headers (via
@@ -624,6 +607,20 @@ async function routeRequest(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hostname = (request.headers.get("host") || "").toLowerCase();
 
+  const blocked = maintenanceBlock(request.method, pathname);
+  if (blocked) {
+    const res = new NextResponse(blocked.body, {
+      status: blocked.status,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "retry-after": "120",
+        "cache-control": "no-store",
+      },
+    });
+    res.headers.set(RL_SKIP_HEADER, "1");
+    return res;
+  }
+
   // Version pinning: an API-Version request header naming an unsupported
   // major version fails closed with the shared Error contract instead of
   // silently serving a different shape than the agent asked for.
@@ -704,7 +701,7 @@ async function routeRequest(request: NextRequest) {
   // (Stripe) treat 3xx as delivery failure, and verification/discovery files
   // must stay reachable on the old domain during the transition window; those
   // paths fall through and are served as platform traffic (LEGACY_SITE_HOST
-  // stays in PLATFORM_HOST_SUFFIXES).
+  // stays a platform host via isPlatformHost).
   // hostStripPort: a port-bearing Host header (milk.market:443) must not
   // bypass the redirect.
   const legacyHost = hostStripPort(hostname);

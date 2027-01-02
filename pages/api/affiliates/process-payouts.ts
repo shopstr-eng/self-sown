@@ -21,14 +21,11 @@ import {
   sendAffiliatePausedToSeller,
 } from "@/utils/email/email-service";
 import { buildAffiliateUnsubscribeUrl } from "@/utils/email/unsubscribe-tokens";
+import { getPublicBaseUrl } from "@/utils/deployment-url";
+import { isVercelCronRequest } from "@/utils/cron-auth";
 
 function publicBaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_BASE_URL ||
-    (process.env.REPLIT_DEV_DOMAIN
-      ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-      : "http://localhost:3000")
-  );
+  return getPublicBaseUrl();
 }
 
 function unsubUrlFor(affiliateId: number): string | null {
@@ -117,7 +114,10 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== "POST") {
+  if (
+    req.method !== "POST" &&
+    !(req.method === "GET" && isVercelCronRequest(req))
+  ) {
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (
@@ -126,14 +126,17 @@ export default async function handler(
     return;
 
   const expected = process.env.AFFILIATE_PAYOUT_CRON_SECRET;
-  if (!expected) {
-    return res
-      .status(500)
-      .json({ error: "AFFILIATE_PAYOUT_CRON_SECRET not configured" });
-  }
-  const authHeader = req.headers.authorization || "";
-  if (authHeader !== `Bearer ${expected}`) {
-    return res.status(401).json({ error: "Unauthorized" });
+  const cronOk = req.method === "GET" && isVercelCronRequest(req);
+  if (!cronOk) {
+    if (!expected) {
+      return res
+        .status(500)
+        .json({ error: "AFFILIATE_PAYOUT_CRON_SECRET not configured" });
+    }
+    const authHeader = req.headers.authorization || "";
+    if (authHeader !== `Bearer ${expected}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
   }
 
   let lock: { release: () => Promise<void> } | null = null;

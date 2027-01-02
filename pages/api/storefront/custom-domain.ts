@@ -17,7 +17,17 @@ import { sendCustomDomainAdminNotification } from "@/utils/email/email-service";
 import { advanceCustomDomainStatus } from "@/utils/custom-domain-lifecycle";
 import { requireProEntitlement } from "@/utils/pro/require-pro";
 import { getMembershipView } from "@/utils/pro/membership";
-import { SITE_HOST } from "@/utils/site-url";
+import {
+  customDomainApexIps,
+  customDomainApexResolveHost,
+  customDomainCnameTarget,
+  customDomainVerifyTxt,
+  vercelCustomDomainsEnabled,
+} from "@/utils/custom-domain-config";
+import {
+  attachDomainOnVercel,
+  detachDomainOnVercel,
+} from "@/utils/custom-domain-vercel";
 
 const pool = getDbPool();
 
@@ -27,21 +37,16 @@ const RATE_LIMIT = { limit: 20, windowMs: 60 * 1000 };
 // falls back to SendGrid's verified `from_email` (operator's own mailbox)
 // so notifications are never silently dropped.
 const ADMIN_EMAIL = process.env.DOMAINS_ADMIN_EMAIL || undefined;
-const REPLIT_DEPLOYMENT_HOST =
-  process.env.REPLIT_DEPLOYMENT_HOST || "milk-market.replit.app";
-const APEX_RESOLVE_HOST = (
-  process.env.CUSTOM_DOMAIN_APEX_HOST || SITE_HOST
-).toLowerCase();
+const REPLIT_DEPLOYMENT_HOST = customDomainCnameTarget();
+const APEX_RESOLVE_HOST = customDomainApexResolveHost();
 
 // Static deployment-wide verification record provided by Replit when the
 // deployment is first connected to a custom domain. Same value for every
 // seller domain on this deployment, so we surface it directly instead of
 // asking the admin to enter it per-domain. Configured via env vars so the
 // actual deployment-specific values never live in source control.
-const REPLIT_VERIFY_TXT_VALUE = (
-  process.env.REPLIT_VERIFY_TXT_VALUE || ""
-).trim();
-const REPLIT_DEPLOYMENT_IP = (process.env.REPLIT_DEPLOYMENT_IP || "").trim();
+const REPLIT_VERIFY_TXT_VALUE = customDomainVerifyTxt();
+const REPLIT_DEPLOYMENT_IP = customDomainApexIps()[0] || "";
 
 const resolve4 = promisify(dns.resolve4);
 
@@ -228,28 +233,49 @@ export default async function handler(
         verificationToken,
       });
 
-      // Best-effort admin notification (don't block on email).
-      sendCustomDomainAdminNotification(ADMIN_EMAIL, {
-        domain: cleanDomain,
-        domainType,
-        shopSlug,
-        sellerPubkey: pubkey,
-        verificationToken,
-      })
-        .then((ok) => {
-          if (ok) markAdminNotified(pubkey).catch(() => {});
+      const vercelState = await attachDomainOnVercel(
+        pubkey,
+        cleanDomain,
+        req.body?.wwwRedirect !== false
+      );
+
+      // Replit still needs an admin to attach the domain. Vercel does not.
+      if (!vercelCustomDomainsEnabled()) {
+        sendCustomDomainAdminNotification(ADMIN_EMAIL, {
+          domain: cleanDomain,
+          domainType,
+          shopSlug,
+          sellerPubkey: pubkey,
+          verificationToken,
         })
-        .catch((err) => {
-          console.error("Failed to send admin domain notification:", err);
-        });
+          .then((ok) => {
+            if (ok) markAdminNotified(pubkey).catch(() => {});
+          })
+          .catch((err) => {
+            console.error("Failed to send admin domain notification:", err);
+          });
+      }
 
       return res.status(200).json({
         domain: cleanDomain,
-        verified: false,
+        verified: Boolean(vercelState?.verified),
         domainType,
         verificationToken,
         tlsStatus: row.tls_status,
-        instructions: await buildInstructions(cleanDomain, verificationToken),
+        providerStatus: vercelState
+          ? vercelState.verified
+            ? "verified"
+            : vercelState.error
+              ? "error"
+              : "pending"
+          : null,
+        providerError: vercelState?.error || null,
+        instructions: vercelState
+          ? {
+              vercel: vercelState.records,
+              recommended: domainType === "apex" ? "apex" : "subdomain",
+            }
+          : await buildInstructions(cleanDomain, verificationToken),
       });
     } catch (error: any) {
       if (error?.code === "23505") {
@@ -277,6 +303,8 @@ export default async function handler(
       // once the certificate is live. Forward-only; failures leave the
       // stored status untouched.
       const adv = await advanceCustomDomainStatus(row);
+      const providerRecords = (row as { provider_records?: unknown })
+        .provider_records;
       return res.status(200).json({
         domain: row.domain,
         verified: adv.verified,
@@ -287,9 +315,15 @@ export default async function handler(
         tlsStatus: adv.to,
         attachedAt: row.attached_at,
         createdAt: row.created_at,
-        instructions: row.verification_token
-          ? await buildInstructions(row.domain, row.verification_token)
-          : null,
+        providerStatus:
+          (row as { provider_status?: string }).provider_status || null,
+        providerError:
+          (row as { provider_error?: string }).provider_error || null,
+        instructions: providerRecords
+          ? { vercel: providerRecords }
+          : row.verification_token
+            ? await buildInstructions(row.domain, row.verification_token)
+            : null,
       });
     } catch (error) {
       console.error("Custom domain lookup error:", error);
@@ -319,6 +353,8 @@ export default async function handler(
     }
 
     try {
+      const existing = await getDomainByPubkey(pubkey);
+      if (existing?.domain) await detachDomainOnVercel(existing.domain);
       await deleteDomainByPubkey(pubkey);
       return res.status(200).json({ success: true });
     } catch (error) {

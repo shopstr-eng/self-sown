@@ -10,6 +10,7 @@ import { ensureConnectAccountCapabilities } from "@/utils/stripe/ensure-capabili
 import { toStripeRedirectUrl } from "@/utils/stripe/app-return-url";
 import { verifyNostrAuth } from "@/utils/stripe/verify-nostr-auth";
 import { isAllowedPlatformRedirectUrl } from "@/utils/site-url";
+import { getPublicBaseUrl } from "@/utils/deployment-url";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
   apiVersion: "2025-09-30.clover",
@@ -153,11 +154,7 @@ export default async function handler(
         .json({ error: "Account does not belong to this user" });
     }
 
-    const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL ||
-      (process.env.REPLIT_DEV_DOMAIN
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-        : "http://localhost:3000");
+    const baseUrl = getPublicBaseUrl();
 
     const resolvedReturnUrl = resolveRedirectUrl({
       absoluteUrl: returnUrl,

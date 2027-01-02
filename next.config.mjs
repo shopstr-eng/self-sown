@@ -76,9 +76,10 @@ const nextConfig = {
   // and bundles the workspace packages + their deps into .next/standalone.
   outputFileTracingRoot: path.join(__dirname, "."),
   reactStrictMode: true,
-  allowedDevOrigins: process.env.REPLIT_DEV_DOMAIN
-    ? [process.env.REPLIT_DEV_DOMAIN]
-    : [],
+  allowedDevOrigins: [
+    process.env.REPLIT_DEV_DOMAIN,
+    process.env.VERCEL_URL,
+  ].filter(Boolean),
   poweredByHeader: false,
   typescript: {
     ignoreBuildErrors: true,

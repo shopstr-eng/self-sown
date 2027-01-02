@@ -7,6 +7,8 @@
 // a secret and is safe to send to the browser. The OAuth client secret and the
 // per-seller access/refresh tokens never leave the server.
 
+import { getPublicBaseUrl } from "@/utils/deployment-url";
+
 export type SquareEnvironment = "sandbox" | "production";
 
 export function getSquareEnvironment(): SquareEnvironment {
@@ -56,12 +58,7 @@ export function getSquareApiVersion(): string {
 }
 
 function getBaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_BASE_URL ||
-    (process.env.REPLIT_DEV_DOMAIN
-      ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-      : "http://localhost:3000")
-  );
+  return getPublicBaseUrl();
 }
 
 // Must EXACTLY match the redirect URI registered with the Square application.

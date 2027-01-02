@@ -16,6 +16,8 @@ import {
   ESCROW_PAYOUT_BATCH_SIZE,
   runEscrowPayoutSweep,
 } from "@/utils/cashu/escrow-payout-worker";
+import { authorizeFlowJob, jobRequestAllowedMethod } from "@/utils/cron-auth";
+import { withJobLease } from "@/utils/job-lock";
 
 const MAX_BATCH_SIZE = 100;
 
@@ -23,8 +25,8 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+  if (!jobRequestAllowedMethod(req)) {
+    res.setHeader("Allow", "POST, GET");
     return res.status(405).json({ error: "Method not allowed" });
   }
 
@@ -34,9 +36,7 @@ export default async function handler(
   });
   if (!allowed) return;
 
-  const secret = req.headers["x-flow-processor-secret"] || req.body?.secret;
-  const expectedSecret = process.env.FLOW_PROCESSOR_SECRET;
-  if (!expectedSecret || secret !== expectedSecret) {
+  if (!authorizeFlowJob(req)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
@@ -47,8 +47,13 @@ export default async function handler(
       : ESCROW_PAYOUT_BATCH_SIZE;
 
   try {
-    const summary = await runEscrowPayoutSweep({ batchSize });
-    return res.status(200).json({ ok: true, ...summary });
+    const leased = await withJobLease("cashu-escrow-process", async () =>
+      runEscrowPayoutSweep({ batchSize })
+    );
+    if ("reason" in leased && leased.reason === "overlap") {
+      return res.status(200).json({ ok: true, skipped: true });
+    }
+    return res.status(200).json({ ok: true, ...leased });
   } catch (error) {
     console.error("cashu escrow payout sweep failed:", error);
     return res.status(500).json({

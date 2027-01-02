@@ -1,5 +1,8 @@
 import { randomInt, createHash } from "node:crypto";
-import { getUncachableSendGridClient } from "../email/sendgrid-client";
+import {
+  getUncachableSendGridClient,
+  sendGridConfigured,
+} from "../email/sendgrid-client";
 import { checkRateLimit } from "../rate-limit";
 import { getDbPool } from "../db/db-service";
 import { requireValue, type Booking } from "./model";
@@ -7,7 +10,7 @@ export const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export function channels() {
   return {
-    email: Boolean(process.env.REPLIT_CONNECTORS_HOSTNAME),
+    email: sendGridConfigured(),
     sms: Boolean(
       process.env.TWILIO_ACCOUNT_SID &&
       process.env.TWILIO_AUTH_TOKEN &&
