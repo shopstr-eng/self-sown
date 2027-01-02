@@ -18,6 +18,7 @@ const PRODUCT_CARD = "components/product-invoice-card.tsx";
 const CART_CARD = "components/cart-invoice-card.tsx";
 
 function readSource(file: string): string {
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   return readFileSync(join(process.cwd(), file), "utf8");
 }
 

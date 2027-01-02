@@ -25,9 +25,10 @@ export function calendarClient(
             name === "k"
               ? ["31922", "31923", "31924"].includes(value ?? "")
               : name === "a" &&
-                new RegExp(`^3192[234]:${seller}:(ss-|self-sown$)`).test(
-                  value ?? ""
-                )
+                // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
+                new RegExp(
+                  `^3192[234]:${seller.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:(ss-|self-sown$)`
+                ).test(value ?? "")
           )
         )
           throw Error("Invalid calendar deletion.");

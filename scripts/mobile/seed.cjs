@@ -116,6 +116,7 @@ const wrap = event(
     },
     sellerKey
   );
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local fixture script talks only to the loopback test API.
   const ready = await fetch(route, {
     headers: {
       Authorization:

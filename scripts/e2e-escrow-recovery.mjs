@@ -58,6 +58,7 @@ const stageArg = process.argv[2] ?? "all";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function log(...args) {
+  // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
   console.log(`[e2e ${new Date().toISOString().slice(11, 19)}]`, ...args);
 }
 

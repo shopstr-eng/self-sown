@@ -21,6 +21,7 @@ jobs:
 
     steps:
       - name: Check out code
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -41,12 +42,14 @@ jobs:
 
       - name: Set up pnpm
         if: steps.vercel_precheck.outputs.can_deploy == 'true'
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: pnpm/action-setup@v4
         with:
           version: 10.26.1
 
       - name: Set up Node.js
         if: steps.vercel_precheck.outputs.can_deploy == 'true'
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: 22.x

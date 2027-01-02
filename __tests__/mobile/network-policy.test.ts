@@ -26,6 +26,7 @@ describe("release service URL policy", () => {
     expect(() => assertSecureServiceUrl(url, "http", false)).toThrow();
   });
   it.each([
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
     "ws://relay.example",
     "ws://localhost:8080",
     "https://relay.example",
@@ -161,6 +162,7 @@ describe("installed connection boundaries", () => {
   });
   it("blocks WebSockets before construction while preserving constants and arguments", () => {
     const { target, connect } = transports();
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
     expect(() => new target.WebSocket("ws://relay.example")).toThrow(
       /encrypted/
     );

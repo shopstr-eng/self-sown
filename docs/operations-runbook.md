@@ -64,7 +64,7 @@ All secrets live in Replit Secrets; nothing secret is committed. Main groups:
   - `AUTH_ENCRYPTION_KEY`, `PASSWORD_STORAGE_KEY`, `MOBILE_PUSH_TOKEN_ENCRYPTION_KEY`: losing or rotating these makes stored user credentials and push tokens unreadable.
   - `SESSION_SECRET`, `ENCRYPTION_NSEC`, `SELF_SOWN_NSEC`
   - Google/Apple sign-in keys, `ADMIN_PUBKEYS`
-- **Mobile and app stores:** `APNS_*`, `FIREBASE_FCM_SERVICE_ACCOUNT_KEY`, `APP_STORE_CONNECT_*`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`, `GOOGLE_SERVICES_JSON`, `EXPO_ACCESS_TOKEN`. RevenueCat is a Replit integration.
+- **Mobile and app stores:** `APNS_*`, `FIREBASE_FCM_SERVICE_ACCOUNT_KEY`, `APP_STORE_CONNECT_*`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`, `GOOGLE_SERVICES_JSON`, `EXPO_ACCESS_TOKEN`, `REVENUECAT_SECRET_KEY`.
 - **Cron and email:** `FLOW_PROCESSOR_SECRET`, `MOBILE_PUSH_PROCESSOR_SECRET`, `AFFILIATE_UNSUBSCRIBE_SECRET`. SendGrid comes through a Replit integration.
 - **AI:** `LLM_API_KEY` or `OPENROUTER_API_KEY`, optional `LLM_BASE_URL` and `LLM_MODEL` plus per-feature `LLM_MODEL_*` overrides. Voyage embeddings stay on `VOYAGE_API_KEY`. `/api/health` reports whether the LLM key is configured.
 - **Other:** `WEB_BOT_AUTH_ED25519_PRIVATE_KEY` (signed bot identity), `LISTING_PASSWORD` (anti-bot friction, intentionally not a secret control), `YOUTUBE_*`, `GH_PUSH_TOKEN`, `NPM_TOKEN`.

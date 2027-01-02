@@ -15,6 +15,7 @@ export async function fetchCached(
 ): Promise<{ ok: boolean; status: number; body: string }> {
   await mkdir(CACHE_DIR, { recursive: true });
   const key = Buffer.from(url).toString("hex").slice(0, 80);
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   const file = path.join(CACHE_DIR, key);
   try {
     const cached = await readFile(file, "utf8");

@@ -95,6 +95,7 @@ function findDeadSpecPaths(): string[] {
 
 function routeSourcePath(pathname: string): string | undefined {
   const override = ROUTE_SOURCE_OVERRIDES[pathname];
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   if (override) return join(process.cwd(), override);
   if (!pathname.startsWith("/api/")) return undefined;
 
@@ -106,6 +107,7 @@ function routeSourcePath(pathname: string): string | undefined {
   return [".ts", ".tsx", ".js", ".jsx"]
     .flatMap((extension) => [
       `${base}${extension}`,
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       join(base, `index${extension}`),
     ])
     .find(existsSync);
@@ -113,11 +115,15 @@ function routeSourcePath(pathname: string): string | undefined {
 
 function sourceHandlesMethod(source: string, method: string): boolean {
   const upper = method.toUpperCase();
+  if (!/^[A-Z]+$/.test(upper)) return false;
   return (
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- HTTP method is restricted to A-Z before it is compiled into a regular expression.
     new RegExp(
       String.raw`\b(?:req|request)\.method\s*(?:===|!==)\s*["']${upper}["']`
     ).test(source) ||
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- HTTP method is restricted to A-Z before it is compiled into a regular expression.
     new RegExp(String.raw`\bcase\s+["']${upper}["']\s*:`).test(source) ||
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- HTTP method is restricted to A-Z before it is compiled into a regular expression.
     new RegExp(String.raw`\bexport\s+(?:async\s+)?function\s+${upper}\b`).test(
       source
     )

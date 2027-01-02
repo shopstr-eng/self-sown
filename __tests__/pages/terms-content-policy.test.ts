@@ -2,6 +2,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 const read = (path: string) =>
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   readFileSync(join(process.cwd(), path), "utf8").toLowerCase();
 
 describe("commerce-first Terms content policy", () => {

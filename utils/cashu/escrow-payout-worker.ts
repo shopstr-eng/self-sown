@@ -143,6 +143,7 @@ export async function processEscrowOutboxEntry(
       await notify(registration, claim.action);
     } catch (notifyError) {
       console.error(
+        // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
         `[escrow-worker] payout notification for ${outboxId} failed:`,
         notifyError instanceof Error ? notifyError.message : notifyError
       );
@@ -221,6 +222,7 @@ export async function runEscrowPayoutSweep(options?: {
       // Expected when a release is already pending for this escrow — the
       // one-row outbox state machine guards that race. Log and move on.
       console.error(
+        // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
         `[escrow-worker] could not enqueue refund for expired escrow ${escrowId}:`,
         error instanceof Error ? error.message : error
       );

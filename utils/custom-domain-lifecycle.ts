@@ -210,6 +210,7 @@ export async function advanceCustomDomainStatus(
     // Fail-open: a storage or network hiccup leaves the stored status
     // untouched rather than corrupting it; the next view retries.
     console.error(
+      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
       `[custom-domain-lifecycle] advance failed for ${row.domain}:`,
       err
     );

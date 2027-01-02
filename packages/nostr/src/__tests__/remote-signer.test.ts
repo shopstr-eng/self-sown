@@ -155,6 +155,7 @@ it("does not allow unencrypted remote-signer relays", async () => {
   await expect(
     connectSellerBunker({
       ...session,
+      // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
       bunker: { ...session.bunker!, relays: ["ws://relay.example"] },
     })
   ).rejects.toThrow("Invalid remote signer session");

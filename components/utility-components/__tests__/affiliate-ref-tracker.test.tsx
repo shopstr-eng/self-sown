@@ -18,7 +18,9 @@ function setCookie(name: string, value: unknown) {
 }
 
 function readCookieJson(name: string): Record<string, string> | null {
-  const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic value is escaped before it is compiled into a regular expression.
+  const m = document.cookie.match(new RegExp(`(?:^|; )${escapedName}=([^;]*)`));
   if (!m) return null;
   return JSON.parse(decodeURIComponent(m[1]!));
 }

@@ -361,6 +361,7 @@ const OrdersDashboard = ({
           // Use console.warn (not console.error) so the Next.js dev
           // overlay doesn't treat this benign, already-handled fallback
           // as a Runtime Error popup.
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           console.warn(`Failed to fetch rate for ${currency}:`, err);
           return { currency: currency.toLowerCase(), rate: 0 };
         }
@@ -1826,6 +1827,7 @@ const OrdersDashboard = ({
             }
           }
         } catch (err) {
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           console.error(`Failed to upload to ${server}:`, err);
         }
       }

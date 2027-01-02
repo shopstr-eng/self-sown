@@ -49,6 +49,7 @@ async function request(route, method = "GET", body, byte = 41) {
 }
 (async () => {
   const root = "/api/mobile/notifications";
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local fixture script talks only to the loopback test API.
   assert.equal((await fetch(base + root + "/devices")).status, 401);
   const installationId = randomUUID();
   let response = await request(root + "/challenge", "POST", {
@@ -142,6 +143,7 @@ async function request(route, method = "GET", body, byte = 41) {
       event.sig,
     ]
   );
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local fixture script talks only to the loopback test API.
   response = await fetch(base + root + "/process", {
     method: "POST",
     headers: {

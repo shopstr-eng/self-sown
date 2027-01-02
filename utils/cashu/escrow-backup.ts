@@ -201,6 +201,7 @@ export async function publishEscrowBackup(
       // classify publish_failed so the self-heal keeps trying.
       if (isPermanentEncryptionFailure(err)) {
         console.warn(
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           `[escrow-backup] signer could not encrypt the backup for escrow ` +
             `${record.escrowId} (remote signer without NIP-44?):`,
           err
@@ -208,6 +209,7 @@ export async function publishEscrowBackup(
         return { published: false, failure: "encryption_failed" };
       }
       console.warn(
+        // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
         `[escrow-backup] encrypt attempt for escrow ${record.escrowId} ` +
           "failed transiently; the wallet page will retry:",
         err
@@ -227,6 +229,7 @@ export async function publishEscrowBackup(
     return { published: true };
   } catch (err) {
     console.warn(
+      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
       `[escrow-backup] failed to back up escrow ${record.escrowId}; ` +
         "the wallet page will retry on next visit:",
       err

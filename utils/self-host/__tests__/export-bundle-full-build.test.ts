@@ -58,6 +58,7 @@ function run(
   cwd: string,
   extraEnv: Record<string, string> = {}
 ): void {
+  // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process -- Self-host test harness spawns fixed build commands with an argument array.
   const res = spawnSync(cmd, args, {
     cwd,
     encoding: "utf8",

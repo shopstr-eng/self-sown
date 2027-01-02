@@ -34,7 +34,9 @@ export function createNotificationTokenVault(encodedKey: string) {
         const nonce = Buffer.from(iv, "base64url");
         const authTag = Buffer.from(tag, "base64url");
         if (nonce.length !== 12 || authTag.length !== 16) throw new Error();
-        const decipher = createDecipheriv("aes-256-gcm", key, nonce);
+        const decipher = createDecipheriv("aes-256-gcm", key, nonce, {
+          authTagLength: 16,
+        });
         decipher.setAuthTag(authTag);
         return Buffer.concat([
           decipher.update(Buffer.from(ciphertext, "base64url")),

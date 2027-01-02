@@ -935,6 +935,7 @@ function SelfSown({ props }: { props: AppProps }) {
         try {
           return await task();
         } catch (error) {
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           console.error(`Error ${taskName}:`, error);
           if (isCurrentRun()) {
             onError?.();

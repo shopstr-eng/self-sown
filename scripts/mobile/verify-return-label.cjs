@@ -47,6 +47,7 @@ async function request(input, byte = 41, signedBody = input) {
     },
     new Uint8Array(32).fill(byte)
   );
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local fixture script talks only to the loopback test API.
   const response = await fetch(base + route, {
     method: "POST",
     headers: {

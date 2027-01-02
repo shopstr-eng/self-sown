@@ -161,6 +161,7 @@ describe("storefront section editor field parity", () => {
     // Failure reads: web editor (components/settings/storefront/
     // section-editor.tsx) never references these keys — wire them in.
     const unreferenced = [...ALL_LISTED_KEYS].filter(
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
       (key) => !new RegExp(`\\b${key}\\b`).test(WEB_EDITOR_SOURCE)
     );
     expect(unreferenced).toEqual([]);
@@ -219,6 +220,7 @@ describe("storefront section editor field parity", () => {
       expect(source).not.toBe("");
       const expected = STOREFRONT_SECTION_ITEM_FIELDS[recordsKey] ?? [];
       const missing = expected.filter(
+        // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
         (key) => !new RegExp(`\\b${key}\\b`).test(source)
       );
       expect(missing).toEqual([]);

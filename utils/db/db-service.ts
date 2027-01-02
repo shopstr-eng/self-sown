@@ -611,6 +611,7 @@ async function moderateRow(
 // outage it doesn't, so the marker is what makes the outage visible.
 // Grep: DB_LOOKUP_OUTAGE
 function logSwallowedDbOutage(context: string, error: unknown) {
+  // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
   console.error(`DB_LOOKUP_OUTAGE ${context}`, error);
 }
 
@@ -3386,6 +3387,7 @@ export async function deleteCachedEvent(
     client = await dbPool.connect();
     await client.query(`DELETE FROM ${table} WHERE id = $1`, [eventId]);
   } catch (error) {
+    // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
     console.error(`Failed to delete cached event ${eventId}:`, error);
   } finally {
     if (client) {

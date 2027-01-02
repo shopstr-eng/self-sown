@@ -86,6 +86,7 @@ export function MintRecoveryBoot(): null {
 
         if (result.recovered > 0 || result.abandoned > 0) {
           console.info(
+            // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
             `[mint-recovery] processed ${result.total} pending quote(s):`,
             result
           );

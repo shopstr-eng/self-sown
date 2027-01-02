@@ -40,6 +40,7 @@ const PUBLIC_LOGO_DIR = path.join(WEB_ROOT, "public/tap-to-pay/logo");
 const MARK_SRC = "/tap-to-pay/logo/Apple_Pay_Mark_RGB_041619.svg";
 
 const sourceOf = (rel: string) =>
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   readFileSync(path.join(WEB_ROOT, rel), "utf8");
 
 // Recursively lists shipped UI source files under a directory. pages/api
@@ -48,6 +49,7 @@ const sourceOf = (rel: string) =>
 // directories hold test doubles, not shipped UI.
 const listPageFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((entry) => {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const abs = path.join(dir, entry);
     if (statSync(abs).isDirectory()) {
       return entry === "api" || entry === "__tests__" ? [] : listPageFiles(abs);
@@ -77,7 +79,9 @@ describe("web Apple Pay mark fidelity", () => {
     "Apple_Pay_logo_blk_052819.svg",
     "Apple_Pay_logo_wht_052819.svg",
   ])("serves public/tap-to-pay/logo/%s byte-for-byte unmodified", (name) => {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const webCopy = readFileSync(path.join(PUBLIC_LOGO_DIR, name));
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const toolkitCopy = readFileSync(path.join(TOOLKIT_LOGO_DIR, name));
     expect(webCopy.equals(toolkitCopy)).toBe(true);
   });
@@ -242,6 +246,7 @@ describe("Apple Pay acceptance-copy discovery", () => {
 
   it("fails when visible copy names Apple Pay without a toolkit mark or a reviewed exception", () => {
     const offenders = ["pages", "components"]
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       .flatMap((dir) => listPageFiles(path.join(WEB_ROOT, dir)))
       .map((abs) => path.relative(WEB_ROOT, abs))
       .filter((rel) => {
@@ -407,6 +412,7 @@ describe("Apple Pay service notice", () => {
     // non-marketing exemption — a new acceptance surface can't quietly ship
     // the words or the mark without APPLE_PAY_SERVICE_DISCLAIMER.
     const offenders = ["pages", "components", "utils/messages"]
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       .flatMap((dir) => listPageFiles(path.join(WEB_ROOT, dir)))
       .map((abs) => path.relative(WEB_ROOT, abs))
       .filter((rel) => {
@@ -430,6 +436,7 @@ describe("Apple Pay service notice", () => {
     const literal =
       "Apple Pay is a service provided by Apple Payments Services LLC";
     const offenders = ["pages", "components"]
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       .flatMap((dir) => listPageFiles(path.join(WEB_ROOT, dir)))
       .map((abs) => path.relative(WEB_ROOT, abs))
       .filter((rel) => sourceOf(rel).includes(literal));

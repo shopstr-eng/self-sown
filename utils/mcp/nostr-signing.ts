@@ -67,12 +67,13 @@ export function decryptNsec(encryptedData: string): string {
   if (!ivHex || !authTagHex || !encrypted) {
     throw new Error("Invalid encrypted nsec format");
   }
-  const decipher = createDecipheriv(
-    ALGORITHM,
-    key,
-    Uint8Array.from(Buffer.from(ivHex, "hex"))
-  );
-  decipher.setAuthTag(Uint8Array.from(Buffer.from(authTagHex, "hex")));
+  const iv = Buffer.from(ivHex, "hex");
+  const authTag = Buffer.from(authTagHex, "hex");
+  if (authTag.length !== 16) {
+    throw new Error("Invalid encrypted nsec format");
+  }
+  const decipher = createDecipheriv(ALGORITHM, key, iv, { authTagLength: 16 });
+  decipher.setAuthTag(authTag);
   let decrypted = decipher.update(encrypted, "hex", "utf8");
   decrypted += decipher.final("utf8");
   return decrypted;

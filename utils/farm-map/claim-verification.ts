@@ -39,12 +39,15 @@ export async function websiteHasMetaToken(
   });
   if (!response.ok) return false;
   const html = await response.text();
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
   const pattern = new RegExp(
-    `<meta[^>]+name=["']self-sown-verify["'][^>]+content=["']${token}["']`,
+    `<meta[^>]+name=["']self-sown-verify["'][^>]+content=["']${escaped}["']`,
     "i"
   );
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
   const reverse = new RegExp(
-    `<meta[^>]+content=["']${token}["'][^>]+name=["']self-sown-verify["']`,
+    `<meta[^>]+content=["']${escaped}["'][^>]+name=["']self-sown-verify["']`,
     "i"
   );
   return pattern.test(html) || reverse.test(html);

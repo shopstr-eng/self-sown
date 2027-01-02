@@ -2366,6 +2366,7 @@ export default function CartInvoiceCard({
         return true;
       } catch (error) {
         console.warn(
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           `Attempt ${attempt + 1} failed for message sending:`,
           error
         );

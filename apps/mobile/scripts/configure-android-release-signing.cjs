@@ -72,7 +72,9 @@ function findNamedBlock(
   rangeStart = 0,
   rangeEnd = source.length
 ) {
-  const pattern = new RegExp(`\\b${name}\\s*\\{`, "g");
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic value is escaped before it is compiled into a regular expression.
+  const pattern = new RegExp(`\\b${escapedName}\\s*\\{`, "g");
   pattern.lastIndex = rangeStart;
 
   let match = pattern.exec(source);

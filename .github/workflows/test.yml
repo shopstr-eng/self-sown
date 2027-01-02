@@ -17,14 +17,17 @@ jobs:
 
     steps:
       - name: Check out repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Set up pnpm
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: pnpm/action-setup@v4
         with:
           version: 10.26.1
 
       - name: Set up Node.js
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: "22.x"
@@ -48,14 +51,17 @@ jobs:
 
     steps:
       - name: Check out repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Set up pnpm
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: pnpm/action-setup@v4
         with:
           version: 10.26.1
 
       - name: Set up Node.js
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: "22.x"
@@ -81,9 +87,11 @@ jobs:
 
     steps:
       - name: Check out repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Set up Node.js
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: "22.x"
@@ -128,14 +136,17 @@ jobs:
 
     steps:
       - name: Check out repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Set up pnpm
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: pnpm/action-setup@v4
         with:
           version: 10.26.1
 
       - name: Set up Node.js
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: "22.x"

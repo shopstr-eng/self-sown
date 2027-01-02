@@ -2,6 +2,28 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getUncachableSendGridClient } from "@/utils/email/sendgrid-client";
 import { applyRateLimit } from "@/utils/rate-limit";
 
+function asText(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function isContactEmail(value: string): boolean {
+  if (value.length === 0 || value.length > 254) return false;
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@") || at === value.length - 1) {
+    return false;
+  }
+  const local = value.slice(0, at);
+  const domain = value.slice(at + 1);
+  if (local.length > 64 || domain.startsWith(".") || domain.endsWith(".")) {
+    return false;
+  }
+  if (!domain.includes(".")) return false;
+  for (const char of value) {
+    if (char <= " " || char === "\u007f") return false;
+  }
+  return true;
+}
+
 const RATE_LIMIT = { limit: 5, windowMs: 60 * 1000 };
 
 export default async function handler(
@@ -14,7 +36,10 @@ export default async function handler(
 
   if (!(await applyRateLimit(req, res, "contact", RATE_LIMIT))) return;
 
-  const { name, email, subject, message } = req.body;
+  const name = asText(req.body?.name).trim();
+  const email = asText(req.body?.email).trim();
+  const subject = asText(req.body?.subject).trim();
+  const message = asText(req.body?.message);
 
   if (!name || !email || !message) {
     return res
@@ -22,8 +47,7 @@ export default async function handler(
       .json({ error: "Name, email, and message are required" });
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
+  if (!isContactEmail(email)) {
     return res.status(400).json({ error: "Invalid email address" });
   }
 
@@ -35,17 +59,14 @@ export default async function handler(
       from: fromEmail,
       replyTo: email,
       subject: `[Contact Form] ${subject || "General Inquiry"} - from ${name}`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px;">
-          <h2 style="border-bottom: 2px solid #000; padding-bottom: 8px;">New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-          <p><strong>Subject:</strong> ${subject || "General Inquiry"}</p>
-          <hr style="border: 1px solid #eee;" />
-          <p><strong>Message:</strong></p>
-          <p style="white-space: pre-wrap;">${message}</p>
-        </div>
-      `,
+      text: [
+        "New Contact Form Submission",
+        "Name: " + name,
+        "Email: " + email,
+        "Subject: " + (subject || "General Inquiry"),
+        "",
+        message,
+      ].join("\n"),
     });
 
     return res.status(200).json({ success: true });

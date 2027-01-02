@@ -21,6 +21,7 @@ export const productSatisfiesCategoryFilter = (
 ) => {
   if (selectedCategories.size === 0) return true;
   return Array.from(selectedCategories).some((selectedCategory) => {
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
     const re = new RegExp(escapeRegExp(selectedCategory), "gi");
     return productData?.categories?.some((category) => {
       const match = category.match(re);
@@ -100,6 +101,7 @@ export const productSatisfiesSearchFilter = (
   }
 
   try {
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
     const re = new RegExp(escapeRegExp(normalizedSearch), "i");
 
     // Match in title

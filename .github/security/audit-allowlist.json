@@ -1,0 +1,4 @@
+{
+  "comment": "Accepted pnpm/Trivy advisories. An entry is allowed only when the package cannot be reached at runtime and no patched release exists. This file is read by .github/workflows/security.yml.",
+  "advisories": []
+}

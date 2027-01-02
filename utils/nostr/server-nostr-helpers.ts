@@ -93,6 +93,7 @@ export async function publishToRelays(
   return results.filter(Boolean).length;
 }
 
+// nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
 // NIP-65 relay lists are author-controlled data: a key owner can list ws://
 // loopback/private-network URLs or an unbounded endpoint count, and
 // server-side delivery would then open WebSocket connections to them. Bound

@@ -128,6 +128,7 @@ const NON_DEFAULT_CANDIDATES = [
 const pool = new SimplePool();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const nowSec = () => Math.floor(Date.now() / 1000);
+// nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
 const log = (...a) => console.log(`[${new Date().toISOString()}]`, ...a);
 
 const results = [];

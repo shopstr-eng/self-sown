@@ -76,7 +76,7 @@ module.exports = async () => {
   // pnpm store layout and one for the classic/hoisted layout — each asserting the
   // package dir right before its files.
   const esmAllowlist =
-    "dexie|nostr-tools|@noble|@scure|@getalby|@cashu|uuid|query-string|decode-uri-component|filter-obj|split-on-first|unpdf";
+    "dexie|nostr-tools|@noble|@scure|@getalby|@cashu|uuid|query-string|decode-uri-component|filter-obj|split-on-first|unpdf|parse5|entities";
   jestConfig.transformIgnorePatterns = [
     `node_modules/\\.pnpm/[^/]+/node_modules/(?!(${esmAllowlist})/)`,
     `node_modules/(?!\\.pnpm/)(?!(${esmAllowlist})/)`,

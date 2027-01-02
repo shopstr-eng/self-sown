@@ -34,7 +34,9 @@ const PACKAGE_SRC_DIRS = fs.existsSync(PACKAGES_ROOT)
   ? fs
       .readdirSync(PACKAGES_ROOT, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       .map((entry) => path.join("packages", entry.name, "src"))
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       .filter((rel) => fs.existsSync(path.join(REPO_ROOT, rel)))
   : [];
 const SCAN_DIRS = [
@@ -56,10 +58,12 @@ const ALLOWLIST = new Set([
 const RELAY_URL_RE = /wss:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}/gi;
 
 function collectSourceFiles(dir: string): string[] {
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   const abs = path.join(REPO_ROOT, dir);
   if (!fs.existsSync(abs)) return [];
   const out: string[] = [];
   for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const full = path.join(abs, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === "__tests__" || entry.name === "node_modules") continue;

@@ -60,6 +60,7 @@ async function decryptFileWithSigner(
         );
         decryptedBase64 += decryptedChunk;
       } catch (chunkError) {
+        // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
         console.error(`Failed to decrypt chunk ${i}:`, chunkError);
         throw new Error(`Failed to decrypt chunk ${i}`);
       }

@@ -35,13 +35,16 @@ function extractMeta(
   property: string,
   attr: "property" | "name" = "property"
 ): string | undefined {
+  const escaped = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const patterns = [
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
     new RegExp(
-      `<meta[^>]+${attr}=["']${property}["'][^>]+content=["']([^"']+)["']`,
+      `<meta[^>]+${attr}=["']${escaped}["'][^>]+content=["']([^"']+)["']`,
       "i"
     ),
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
     new RegExp(
-      `<meta[^>]+content=["']([^"']+)["'][^>]+${attr}=["']${property}["']`,
+      `<meta[^>]+content=["']([^"']+)["'][^>]+${attr}=["']${escaped}["']`,
       "i"
     ),
   ];

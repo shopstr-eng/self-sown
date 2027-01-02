@@ -49,7 +49,11 @@ const file = resolve(input);
 const root = dirname(file);
 const html = readFileSync(file, "utf8");
 const meta = (name) =>
-  new RegExp(`<meta\\s+name="${name}"\\s+content="([^"]*)"`, "i").exec(
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic value is escaped before it is compiled into a regular expression.
+  new RegExp(
+    `<meta\\s+name="${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"\\s+content="([^"]*)"`,
+    "i"
+  ).exec(
     html
   )?.[1];
 const steps = (meta("unslop-steps") ?? "")

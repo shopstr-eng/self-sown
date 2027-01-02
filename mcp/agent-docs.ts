@@ -58,9 +58,16 @@ export const AGENT_DOCS: AgentDoc[] = [
   },
 ];
 
+const PUBLIC_DOC_FILES = new Set(AGENT_DOCS.map((doc) => doc.file));
+
 function publicFile(relativePath: string): string {
+  if (!PUBLIC_DOC_FILES.has(relativePath)) {
+    throw new Error(`Agent doc not found: ${relativePath}`);
+  }
   const candidates = [
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     join(process.cwd(), "public", relativePath),
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     join(process.cwd(), ".next", "standalone", "public", relativePath),
   ];
   for (const candidate of candidates) {

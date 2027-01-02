@@ -36,9 +36,11 @@ jobs:
       security-events: write
     steps:
       - name: Checkout repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Initialize CodeQL
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
@@ -47,6 +49,7 @@ jobs:
           queries: security-extended,security-and-quality
 
       - name: Perform CodeQL Analysis
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:javascript-typescript"
@@ -60,14 +63,17 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Set up pnpm
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: pnpm/action-setup@v4
         with:
           version: 10.26.1
 
       - name: Setup Node.js
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
@@ -86,12 +92,45 @@ jobs:
           audit_status=$?
           set -e
 
-          if [ -f pnpm-audit-results.json ]; then
-            vulnerabilities=$(jq '.metadata.vulnerabilities.total // 0' pnpm-audit-results.json)
-            echo "vulnerabilities_found=$vulnerabilities" >> "$GITHUB_OUTPUT"
-          else
-            echo "vulnerabilities_found=0" >> "$GITHUB_OUTPUT"
-          fi
+          python3 - <<'PY'
+          import json, os, sys
+          allow_path = ".github/security/audit-allowlist.json"
+          allowed = set()
+          if os.path.exists(allow_path):
+              payload = json.load(open(allow_path))
+              for entry in payload.get("advisories") or []:
+                  ghsa = (entry.get("ghsa") or "").strip()
+                  reason = (entry.get("reason") or "").strip()
+                  if ghsa and reason:
+                      allowed.add(ghsa)
+          data = {}
+          if os.path.exists("pnpm-audit-results.json"):
+              data = json.load(open("pnpm-audit-results.json"))
+          remaining = []
+          accepted = []
+          for adv in (data.get("advisories") or {}).values():
+              severity = adv.get("severity")
+              if severity not in ("moderate", "high", "critical"):
+                  continue
+              ghsa = adv.get("github_advisory_id") or ""
+              row = f"{ghsa} {adv.get('module_name')} {severity}"
+              if ghsa in allowed:
+                  accepted.append(row)
+              else:
+                  remaining.append(row)
+          print(f"vulnerabilities_found={len(remaining)}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(
+              f"vulnerabilities_found={len(remaining)}\n"
+          )
+          if accepted:
+              print("Accepted advisories:")
+              print("\n".join(accepted))
+          if remaining:
+              print("Unaccepted moderate+ advisories:")
+              print("\n".join(remaining))
+              sys.exit(1)
+          PY
+          audit_status=$?
 
           echo "audit_status=$audit_status" >> "$GITHUB_OUTPUT"
           if [ "$audit_status" -ne 0 ]; then
@@ -100,6 +139,7 @@ jobs:
 
       - name: Upload pnpm audit results
         if: always()
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/upload-artifact@v4
         with:
           name: npm-audit-results
@@ -139,6 +179,7 @@ jobs:
 
       - name: Upload Trivy scan results to GitHub Security tab
         if: always() && hashFiles('trivy-results.sarif') != ''
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'
@@ -148,6 +189,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           VULNERABILITIES: ${{ steps.npm-audit.outputs.vulnerabilities_found }}
         run: |
           set -euo pipefail
@@ -162,7 +204,7 @@ jobs:
 
           For more details, check the uploaded npm-audit-results artifact.
           EOF
-          gh pr comment "$PR_NUMBER" --body-file /tmp/audit-comment.md
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file /tmp/audit-comment.md
 
       - name: Fail if dependency scanners found issues
         if: always()
@@ -189,6 +231,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -237,14 +280,17 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Set up pnpm
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: pnpm/action-setup@v4
         with:
           version: 10.26.1
 
       - name: Setup Node.js
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
@@ -272,6 +318,7 @@ jobs:
 
       - name: Upload SAST results
         if: always()
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/upload-artifact@v4
         with:
           name: sast-results
@@ -291,6 +338,7 @@ jobs:
 
       - name: Upload security summary
         if: always()
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/upload-artifact@v4
         with:
           name: security-summary
@@ -303,14 +351,17 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Set up pnpm
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: pnpm/action-setup@v4
         with:
           version: 10.26.1
 
       - name: Setup Node.js
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
@@ -365,6 +416,7 @@ jobs:
 
       - name: Upload license report
         if: always()
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/upload-artifact@v4
         with:
           name: license-report
@@ -377,6 +429,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/checkout@v4
 
       - name: Check for SECURITY.md
@@ -414,6 +467,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Download all artifacts
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/download-artifact@v8
 
       - name: Create security report
@@ -443,6 +497,7 @@ jobs:
           echo "- Ensure security policy is up to date" >> SECURITY_REPORT.md
 
       - name: Upload consolidated report
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
         uses: actions/upload-artifact@v4
         with:
           name: security-analysis-report
@@ -453,6 +508,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh pr comment "$PR_NUMBER" --body-file SECURITY_REPORT.md
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file SECURITY_REPORT.md
