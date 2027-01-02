@@ -20,18 +20,19 @@ async function main() {
 
   process.env.DATABASE_URL = decision.databaseUrl;
   if (decision.unpooled) {
-    // DDL and session advisory locks are fragile on the Neon pooler.
+    // DDL and advisory locks are fragile on the Neon pooler.
     process.env.SS_DB_DISABLE_POOLER_REWRITE = "1";
   }
   process.env.SS_RUNTIME_SCHEMA_INIT = "1";
 
-  const { ensureTablesInitialized, closeDbPool, withSchemaMigrateLock } =
+  const { runDeploySchemaMigrate, closeDbPool } =
     await import("../utils/db/db-service");
-  await withSchemaMigrateLock(async () => {
-    await ensureTablesInitialized();
-  });
-  await closeDbPool();
-  console.log("Schema migrate complete");
+  try {
+    await runDeploySchemaMigrate();
+    console.log("Schema migrate complete");
+  } finally {
+    await closeDbPool();
+  }
 }
 
 const invokedDirectly = process.argv[1]?.includes("migrate-schema");

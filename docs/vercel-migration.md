@@ -16,7 +16,7 @@ With the current Replit environment, no new variable is required. Direct credent
 - Set `ENABLE_IN_PROCESS_SCHEDULERS=false` on Vercel so isolates do not start timers. Cron calls the job routes with `GET` and `Authorization: Bearer CRON_SECRET`.
 - Set `TRUST_PROXY_HEADERS=true` only if a non-Vercel proxy is in front. On Vercel, client IP comes from `x-vercel-forwarded-for` or `x-real-ip`.
 - Pool size defaults to 2 on Vercel. Override with `PG_POOL_MAX` if needed.
-- Schema setup runs in `pnpm db:migrate` (`initializeTables()`) only when `VERCEL_ENV=production`. Preview and development builds skip DDL because those environments currently share the production Neon database. Cold Vercel isolates, including preview, skip request-path DDL. Override with `SS_RUNTIME_SCHEMA_INIT=1` only for emergency recovery.
+- Schema setup runs in `pnpm db:migrate` (`initializeTables()`) only when `VERCEL_ENV=production`. The migrate process takes the schema advisory lock once, on the same client that runs DDL and writes `schema_bootstrap.version`. Lock waits are bounded (`lock_timeout` 30s, `statement_timeout` 600s). Preview and development builds skip DDL because those environments currently share the production Neon database. Cold Vercel isolates, including preview, skip request-path DDL. Override with `SS_RUNTIME_SCHEMA_INIT=1` only for emergency recovery.
 
 ## Environment variables
 
