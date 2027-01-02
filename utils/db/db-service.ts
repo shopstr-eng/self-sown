@@ -20,6 +20,7 @@ import { ensureFarmMapSchema } from "./farm-map-schema";
 import { NostrEvent } from "../types/types";
 import { findListingBySlug } from "../url-slugs";
 import { CHECKOUT_STATUSES } from "../ucp/checkout-status";
+import { shouldSkipRuntimeSchemaInit } from "./schema-migrate-gate";
 
 let pool: Pool | null = null;
 let tablesInitialized = false;
@@ -48,7 +49,7 @@ let cacheQueue: Promise<void> = Promise.resolve();
 // transaction pins the whole batch to a single backend even through a
 // transaction pooler, and the lock is always released at COMMIT/ROLLBACK
 // (or when the connection dies), so there is no unlock to fail.
-const SCHEMA_DDL_LOCK_KEY = 727423001;
+export const SCHEMA_DDL_LOCK_KEY = 727423001;
 
 // Clients currently inside a withSchemaDdlLock transaction. Nested calls on
 // the same client (the ensure* helpers invoked mid-way through
@@ -464,7 +465,9 @@ export function getDbPool(): Pool {
     // Transform to: ep-lucky-union-aefj3mfs-pooler.us-east-2.aws.neon.tech
     const endpoint = hostname.split(".")[0] ?? "";
     const poolerHostname =
-      hostname.endsWith(".neon.tech") && !endpoint.endsWith("-pooler")
+      process.env.SS_DB_DISABLE_POOLER_REWRITE !== "1" &&
+      hostname.endsWith(".neon.tech") &&
+      !endpoint.endsWith("-pooler")
         ? hostname.replace(/^([^.]+)\./, "$1-pooler.")
         : hostname;
     url.hostname = poolerHostname;
@@ -501,9 +504,33 @@ export function getDbPool(): Pool {
 }
 
 function skipRuntimeSchemaInit(): boolean {
-  return (
-    Boolean(process.env.VERCEL) && process.env.SS_RUNTIME_SCHEMA_INIT !== "1"
-  );
+  // Preview and development Vercel isolates share the production database.
+  // Request-path DDL stays off for every Vercel runtime; production schema
+  // changes run in scripts/migrate-schema.ts during the production build.
+  return shouldSkipRuntimeSchemaInit();
+}
+
+/**
+ * Session advisory lock for deploy-time migrate. Must run on the unpooled
+ * URL: a transaction pooler can move consecutive queries to different
+ * backends and drop a session lock.
+ */
+export async function withSchemaMigrateLock<T>(
+  fn: () => Promise<T>
+): Promise<T> {
+  const client = await getDbPool().connect();
+  try {
+    await client.query(`SELECT pg_advisory_lock($1)`, [SCHEMA_DDL_LOCK_KEY]);
+    try {
+      return await fn();
+    } finally {
+      await client.query(`SELECT pg_advisory_unlock($1)`, [
+        SCHEMA_DDL_LOCK_KEY,
+      ]);
+    }
+  } finally {
+    client.release();
+  }
 }
 
 export async function ensureTablesInitialized(): Promise<void> {
