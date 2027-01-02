@@ -37,10 +37,12 @@ jobs:
         node-version: [22.x]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/checkout@v4
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
 
@@ -74,13 +76,15 @@ jobs:
       changelog: ${{ steps.changelog.outputs.changelog }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/setup-node@v4
         with:
           node-version: '22.x'
 
@@ -173,12 +177,14 @@ jobs:
       release_version: ${{ steps.release_info.outputs.version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/setup-node@v4
         with:
           node-version: '22.x'
 
@@ -255,10 +261,12 @@ jobs:
     if: always() && (needs.test.result == 'success') && (needs.create-release.result == 'success') && !contains(github.ref, 'alpha') && !contains(github.ref, 'beta')
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- The repository Actions allowlist permits only these tagged action refs, so a commit SHA pin cannot start the workflow.
+        uses: actions/setup-node@v4
         with:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'

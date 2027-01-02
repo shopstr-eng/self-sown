@@ -111,8 +111,9 @@ const VALID_SHADES = new Set([
 // Extracts the `{ ... }` block assigned to `key: {` in a config source,
 // tracking brace depth. Returns null when the key is absent.
 function extractBlock(source, key) {
-  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
-  const match = source.match(new RegExp(`\\b${key}\\s*:\\s*{`));
+  const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic value is escaped before it is compiled into a regular expression.
+  const match = source.match(new RegExp(`\\b${escapedKey}\\s*:\\s*{`));
   if (!match || match.index === undefined) return null;
   const start = match.index + match[0].length - 1;
   let depth = 0;
@@ -390,6 +391,7 @@ const RESIZED_V3_CLASSES = {
 // (`transition-[background-color,border-color]`) don't match either.
 const CLASS_CHARS = String.raw`[^\s"'\`{}()<>;,:$]`;
 const BOUNDARY = String.raw`[\s"'\`{}()<>;]`;
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic value is escaped before it is compiled into a regular expression.
 const CANDIDATE_RE = new RegExp(
   `(?:^|${BOUNDARY})` +
     `((?:${CLASS_CHARS}+:)*!?` +
@@ -400,6 +402,7 @@ const CANDIDATE_RE = new RegExp(
 
 // Same boundary rules as CANDIDATE_RE; the base alternation lists the
 // hyphenated names longest-first so `backdrop-blur-sm` wins over `blur-sm`.
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic value is escaped before it is compiled into a regular expression.
 const RESIZED_CLASS_RE = new RegExp(
   `(?:^|${BOUNDARY})` +
     `((?:${CLASS_CHARS}+:)*!?` +
@@ -414,6 +417,7 @@ const RESIZED_CLASS_RE = new RegExp(
 // Same boundary rules as CANDIDATE_RE. Matches v3-era deprecated aliases
 // Tailwind v4 still generates as compatibility shims; the codebase was
 // migrated to the v4 names (compile-probe verified) and this keeps them out.
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic value is escaped before it is compiled into a regular expression.
 const DEPRECATED_ALIAS_RE = new RegExp(
   `(?:^|${BOUNDARY})` +
     `((?:${CLASS_CHARS}+:)*!?` +

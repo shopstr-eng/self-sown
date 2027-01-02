@@ -115,14 +115,15 @@ function routeSourcePath(pathname: string): string | undefined {
 
 function sourceHandlesMethod(source: string, method: string): boolean {
   const upper = method.toUpperCase();
+  if (!/^[A-Z]+$/.test(upper)) return false;
   return (
-    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- HTTP method is restricted to A-Z before it is compiled into a regular expression.
     new RegExp(
       String.raw`\b(?:req|request)\.method\s*(?:===|!==)\s*["']${upper}["']`
     ).test(source) ||
-    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- HTTP method is restricted to A-Z before it is compiled into a regular expression.
     new RegExp(String.raw`\bcase\s+["']${upper}["']\s*:`).test(source) ||
-    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- HTTP method is restricted to A-Z before it is compiled into a regular expression.
     new RegExp(String.raw`\bexport\s+(?:async\s+)?function\s+${upper}\b`).test(
       source
     )

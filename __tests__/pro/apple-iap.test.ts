@@ -170,6 +170,36 @@ describe("syncAppleMembership", () => {
     await expect(syncAppleMembership(PK)).rejects.toThrow(/RevenueCat/);
   });
 
+  it.each([401, 403])(
+    "throws on RevenueCat auth errors so webhooks retry (%s)",
+    async (status) => {
+      mockFetch.mockResolvedValue(json(status, {}));
+      await expect(syncAppleMembership(PK)).rejects.toThrow(
+        "lookup failed (" + status + ")"
+      );
+      expect(db.applyProAppleState).not.toHaveBeenCalled();
+      expect(db.grantLifetimeMembership).not.toHaveBeenCalled();
+    }
+  );
+
+  it("applies a successful RevenueCat subscription response", async () => {
+    const end = Date.now() + 30 * DAY;
+    mockCustomer(
+      [
+        {
+          product_id: REVENUECAT_PRODUCTS.monthly.id,
+          current_period_ends_at: end,
+          gives_access: true,
+          auto_renewal_status: "will_renew",
+        },
+      ],
+      []
+    );
+    await expect(syncAppleMembership(PK)).resolves.toBe("subscription");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(db.applyProAppleState).toHaveBeenCalled();
+  });
+
   it("calls the RevenueCat REST API with the configured secret", async () => {
     mockCustomer([], []);
     await syncAppleMembership(PK);

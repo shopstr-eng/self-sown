@@ -144,7 +144,20 @@ function segmentsResolve(dir: string, segments: string[]): boolean {
 }
 
 /** A pages/ route exists for the path (e.g. "/api/mcp", "/stall/[slug]"). */
+function isSafeRoutePath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/") &&
+    !pathname.includes("\\") &&
+    !pathname.includes("\0") &&
+    pathname
+      .split("/")
+      .filter(Boolean)
+      .every((segment) => segment !== "." && segment !== "..")
+  );
+}
+
 export function pageRouteExists(pathname: string): boolean {
+  if (!isSafeRoutePath(pathname)) return false;
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length === 0) {
     return PAGE_EXTENSIONS.some((ext) =>
@@ -157,6 +170,7 @@ export function pageRouteExists(pathname: string): boolean {
 
 /** A trailing-slash reference is a route PREFIX: its pages/ dir must exist. */
 export function prefixRouteExists(pathname: string): boolean {
+  if (!isSafeRoutePath(pathname)) return false;
   const dir = join(
     ROUTE_RESOLUTION_ROOT,
     "pages",
