@@ -255,6 +255,7 @@ describe("agent-discovery files advertise the configured site domain", () => {
     // updates NEXT_PUBLIC_BASE_URL without updating the files fails here.
     const { host, source } = resolveExpectedHost();
     const problems = DISCOVERY_FILES.flatMap((file) =>
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       checkContent(file, readFileSync(join(process.cwd(), file), "utf8"), host)
     );
     if (problems.length > 0) {
@@ -280,6 +281,7 @@ describe("agent-discovery files advertise the configured site domain", () => {
     expect(source).toContain("cutover.example");
 
     const problems = DISCOVERY_FILES.flatMap((file) =>
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       checkContent(file, readFileSync(join(process.cwd(), file), "utf8"), host)
     );
     // Every discovery file references the production host, so every file must

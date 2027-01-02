@@ -78,6 +78,7 @@ describe("encrypted wallet transport", () => {
     const details = {
       walletPubkey: WALLET_PUBKEY,
       secret: CLIENT_SECRET_HEX,
+      // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
       relays: ["ws://old.example"],
     };
     await expect(fetchNwcWalletSnapshot(details)).rejects.toThrow(/Settings/);

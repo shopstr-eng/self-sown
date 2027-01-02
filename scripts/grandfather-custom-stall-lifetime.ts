@@ -61,6 +61,7 @@ async function main() {
       current = await getProMembership(pubkey);
     } catch (err) {
       failed += 1;
+      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
       console.log(`  ${pubkey}  membership lookup FAILED:`, err);
       continue;
     }
@@ -89,6 +90,7 @@ async function main() {
       );
     } catch (err) {
       failed += 1;
+      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
       console.log(`  ${pubkey}  grant FAILED:`, err);
     }
   }

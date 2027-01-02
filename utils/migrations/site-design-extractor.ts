@@ -45,13 +45,16 @@ function metaContent(
   key: string,
   attr: "property" | "name" = "property"
 ): string | undefined {
+  const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const patterns = [
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
     new RegExp(
-      `<meta[^>]+${attr}=["']${key}["'][^>]+content=["']([^"']+)["']`,
+      `<meta[^>]+${attr}=["']${escapedKey}["'][^>]+content=["']([^"']+)["']`,
       "i"
     ),
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
     new RegExp(
-      `<meta[^>]+content=["']([^"']+)["'][^>]+${attr}=["']${key}["']`,
+      `<meta[^>]+content=["']([^"']+)["'][^>]+${attr}=["']${escapedKey}["']`,
       "i"
     ),
   ];

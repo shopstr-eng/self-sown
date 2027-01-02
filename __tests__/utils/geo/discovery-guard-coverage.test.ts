@@ -59,9 +59,11 @@ const NOT_PURE_DISCOVERY_SURFACES = new Set([
 
 // Recursively enumerate *.ts route files under pages/api (skipping tests).
 function enumerateApiRoutes(dir: string): string[] {
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   const abs = join(process.cwd(), dir);
   return readdirSync(abs).flatMap((name) => {
     const rel = `${dir}/${name}`;
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const stat = statSync(join(abs, name));
     if (stat.isDirectory()) return enumerateApiRoutes(rel);
     if (!name.endsWith(".ts") || name.endsWith(".test.ts")) return [];
@@ -86,6 +88,7 @@ function enumerateCandidates(): string[] {
   const geoModules = readdirSync(join(process.cwd(), "utils/geo"))
     .filter(
       (name) =>
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
         statSync(join(process.cwd(), "utils/geo", name)).isFile() &&
         name.endsWith(".ts") &&
         !name.endsWith(".test.ts")

@@ -240,6 +240,7 @@ describe("pages/api source scan", () => {
   function walk(dir: string): string[] {
     const out: string[] = [];
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) out.push(...walk(full));
       else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full);

@@ -11,6 +11,7 @@ import {
   runGoldenCase,
 } from "@/utils/regulations/golden-answers";
 
+// nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
 describe("not-legal-advice framing on every answer surface", () => {

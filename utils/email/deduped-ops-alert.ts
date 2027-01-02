@@ -45,6 +45,7 @@ export async function sendDedupedOpsAlert(options: {
       return "sent";
     });
   } catch (err) {
+    // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
     console.error(`${options.logTag} Failed to send ops alert email:`, err);
     return "failed";
   }

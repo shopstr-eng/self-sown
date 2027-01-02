@@ -690,8 +690,8 @@ const AccountSettingsPage = () => {
                     message: "This input exceed maxLength of 500.",
                   },
                   validate: (value) =>
-                    /^(wss:\/\/|ws:\/\/)/.test(value) ||
-                    "Invalid relay URL, must start with wss:// or ws://.",
+                    /^wss:\/\//.test(value) ||
+                    "Invalid relay URL, must start with wss://.",
                 }}
                 render={({
                   field: { onChange, onBlur, value },

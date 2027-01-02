@@ -85,6 +85,7 @@ function extractPlistValue(plistXml, key) {
   if (openTag[2]) return `<${tag}/>`;
   if (tag === "dict" || tag === "array") {
     let depth = 0;
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
     const re = new RegExp(`</?${tag}>`, "g");
     let match;
     while ((match = re.exec(rest))) {

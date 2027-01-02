@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     target-branch: "main"
     open-pull-requests-limit: 10
     groups:
@@ -32,6 +34,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     target-branch: "main"
     open-pull-requests-limit: 5
     reviewers:

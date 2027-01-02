@@ -70,6 +70,7 @@ const SCAN_ROOTS = ["components", "pages"];
 function collectSources(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     if (entry === "node_modules" || entry === "__tests__") continue;
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
       collectSources(full, out);
@@ -87,6 +88,7 @@ const toRepoPath = (full: string) => relative(process.cwd(), full);
 describe("JSON-LD emitter allowlist", () => {
   const offenders: string[] = [];
   const scannedFiles = SCAN_ROOTS.flatMap((root) =>
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     collectSources(join(process.cwd(), root))
   );
   for (const file of scannedFiles) {

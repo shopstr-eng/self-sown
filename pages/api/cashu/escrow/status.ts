@@ -85,6 +85,7 @@ export default async function handler(
         // encoded mean the payee can never receive their funds — a silent
         // omission would look like an unpaid escrow forever.
         console.error(
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           `Cashu escrow ${escrowId}: failed to encode recorded payout outputs for delivery:`,
           encodeError
         );

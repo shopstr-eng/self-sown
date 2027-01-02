@@ -37,10 +37,10 @@ jobs:
         node-version: [22.x]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
 
@@ -74,13 +74,13 @@ jobs:
       changelog: ${{ steps.changelog.outputs.changelog }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
         with:
           node-version: '22.x'
 
@@ -101,11 +101,14 @@ jobs:
 
       - name: Bump version
         id: version
+        env:
+          RELEASE_TYPE: ${{ github.event.inputs.release_type }}
+          PRERELEASE_TYPE: ${{ github.event.inputs.prerelease_type }}
         run: |
-          if [ "${{ github.event.inputs.release_type }}" = "prerelease" ]; then
-            new_version=$(npm version prerelease --preid=${{ github.event.inputs.prerelease_type }} --no-git-tag-version)
+          if [ "$RELEASE_TYPE" = "prerelease" ]; then
+            new_version=$(npm version prerelease --preid="$PRERELEASE_TYPE" --no-git-tag-version)
           else
-            new_version=$(npm version ${{ github.event.inputs.release_type }} --no-git-tag-version)
+            new_version=$(npm version "$RELEASE_TYPE" --no-git-tag-version)
           fi
           echo "new_version=${new_version}" >> $GITHUB_OUTPUT
 
@@ -170,12 +173,12 @@ jobs:
       release_version: ${{ steps.release_info.outputs.version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
         with:
           node-version: '22.x'
 
@@ -252,10 +255,10 @@ jobs:
     if: always() && (needs.test.result == 'success') && (needs.create-release.result == 'success') && !contains(github.ref, 'alpha') && !contains(github.ref, 'beta')
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
         with:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
@@ -282,9 +285,12 @@ jobs:
     if: always() && (needs.create-release.result == 'success')
     steps:
       - name: Notify success
+        env:
+          RELEASE_VERSION: ${{ needs.create-release.outputs.release_version || github.ref_name }}
+          PUBLISH_NPM_RESULT: ${{ needs.publish-npm.result }}
         run: |
-          echo "🎉 Release ${{ needs.create-release.outputs.release_version || github.ref_name }} has been created successfully!"
+          echo "🎉 Release ${RELEASE_VERSION} has been created successfully!"
           echo "📦 Build artifacts have been attached to the release"
-          if [ "${{ needs.publish-npm.result }}" = "success" ]; then
+          if [ "$PUBLISH_NPM_RESULT" = "success" ]; then
             echo "📮 Package has been published to npm"
           fi

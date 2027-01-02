@@ -20,6 +20,7 @@ const fixture = JSON.parse(
   const checks = [];
   try {
     for (const event of fixture.events) {
+      // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local fixture script talks only to the loopback test API.
       const response = await fetch("http://127.0.0.1:5000/api/db/cache-event", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -39,6 +40,7 @@ const fixture = JSON.parse(
       });
     }
     const tampered = { ...fixture.events[0], content: "Tampered content" };
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local fixture script talks only to the loopback test API.
     const rejected = await fetch("http://127.0.0.1:5000/api/db/cache-event", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

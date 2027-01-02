@@ -34,7 +34,9 @@ const SCAN_ROOTS = ["public", "public/.well-known"];
 
 function enumerateCandidateFiles(): string[] {
   return SCAN_ROOTS.flatMap((dir) =>
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     readdirSync(join(process.cwd(), dir))
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       .filter((name) => statSync(join(process.cwd(), dir, name)).isFile())
       .filter((name) =>
         DISCOVERY_EXTENSIONS.has(name.slice(name.lastIndexOf(".")))

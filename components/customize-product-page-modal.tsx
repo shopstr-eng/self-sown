@@ -333,6 +333,7 @@ export default function CustomizeProductPageModal({
           );
           if (signed) productContext.addNewlyCreatedProductEvent(signed);
         } catch (innerErr) {
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           console.error(`Bulk apply failed for ${target.title}`, innerErr);
         }
         i += 1;

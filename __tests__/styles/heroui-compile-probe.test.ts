@@ -165,6 +165,7 @@ describe("heroui compile probe", () => {
     ])("defines %s as a real HSL triple", (variable) => {
       // The plugin's addBase must emit the variable definition with an
       // actual color value, not just reference it from utilities.
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
       expect(css).toMatch(new RegExp(`${variable} [\\d.]+ [\\d.]+% [\\d.]+%`));
     });
   });

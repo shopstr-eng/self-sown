@@ -1248,6 +1248,7 @@ const NON_CLASS_JOIN_CONCAT_ALLOWLIST: Array<{
 
 function collectSectionSources(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
       collectSectionSources(full, out);
@@ -1265,6 +1266,7 @@ function collectSectionSources(dir: string, out: string[] = []): string[] {
 // check above (collectSectionSources), never to this walk.
 function collectAllComponentSources(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
       if (entry !== "__tests__") collectAllComponentSources(full, out);
@@ -1285,6 +1287,7 @@ const PAGES_DIR = join(process.cwd(), "pages");
 // same way it does from a reusable component.
 function collectAllPageSources(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
       if (entry !== "__tests__" && entry !== "api")

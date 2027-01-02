@@ -49,6 +49,7 @@ const WRANGLER_LIFETIME = fmtUsd(WRANGLER_LIFETIME_PRICE_CENTS); // "$2,100"
 // number (so an example product price like "$210" or "$8" can't false-positive
 // on the "$21" membership price).
 const priceRegex = (price: string) =>
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
   new RegExp(`${price.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\d.,])`);
 
 interface CanonicalPrice {
@@ -85,6 +86,7 @@ describe("pure-discovery surfaces stay free of membership pricing", () => {
   it.each(cases)(
     "$file does not contain the $price.label",
     ({ file, price }) => {
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       const contents = readFileSync(join(process.cwd(), file), "utf8");
       const match = priceRegex(price.value).exec(contents);
       if (match) {

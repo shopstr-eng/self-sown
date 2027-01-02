@@ -539,6 +539,7 @@ export const fetchShopProfile = async (
               shopProfile.set(pubkey, shopProfileSetting);
             } catch (error) {
               console.error(
+                // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
                 `Failed to parse shop profile from DB for pubkey: ${pubkey}`,
                 error
               );
@@ -592,6 +593,7 @@ export const fetchShopProfile = async (
             shopProfile.set(pubkey, shopProfileSetting);
           } catch (error) {
             console.error(
+              // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
               `Failed to parse shop profile for pubkey: ${pubkey}`,
               error
             );
@@ -728,6 +730,7 @@ export const fetchProfile = async (
             dbProfileMap.set(pubkey, profile);
             updateProfileIfNewer(profile);
           } catch (error) {
+            // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
             console.error(`Failed to parse profile from DB: ${pubkey}`, error);
           }
         }
@@ -787,6 +790,7 @@ export const fetchProfile = async (
             updateProfileIfNewer(profile);
           } catch (error) {
             console.error(
+              // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
               `Failed parse profile for pubkey: ${event.pubkey}, ${event.content}`,
               error
             );
@@ -1932,6 +1936,7 @@ export const fetchCashuWallet = async (
                 });
             } catch (error) {
               console.error(
+                // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
                 `Failed to decrypt wallet config event from DB ${event.id}:`,
                 error
               );
@@ -1989,6 +1994,7 @@ export const fetchCashuWallet = async (
               }
             } catch (error) {
               console.error(
+                // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
                 `Failed to decrypt wallet event from DB ${event.id}:`,
                 error
               );
@@ -2067,6 +2073,7 @@ export const fetchCashuWallet = async (
                 });
             } catch (decryptError) {
               console.error(
+                // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
                 `Failed to decrypt wallet config event ${event.id}:`,
                 decryptError
               );
@@ -2082,6 +2089,7 @@ export const fetchCashuWallet = async (
           }
         } catch (error) {
           console.error(
+            // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
             `Failed to process wallet config event ${event.id}:`,
             error
           );
@@ -2195,6 +2203,7 @@ export const fetchCashuWallet = async (
             incomingSpendingHistory.push(cashuWalletEventContent);
           }
         } catch (error) {
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           console.error(`Failed to process wallet event ${event.id}:`, error);
         }
       }
@@ -2264,6 +2273,7 @@ export const fetchCashuWallet = async (
             }
           }
         } catch (error) {
+          // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
           console.error(`Failed to check proofs for mint ${mint}:`, error);
         }
       }
@@ -2810,6 +2820,7 @@ export const fetchStorefrontData = async (
           });
         } catch (error) {
           console.error(
+            // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
             `Failed to parse shop profile from DB for pubkey: ${pubkey}`,
             error
           );

@@ -63,13 +63,14 @@ import {
 // react-native at module load, which would crash before the mock registers.
 // RNTL v14's render is async.
 import type { ReactElement } from "react";
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+
 const { render } = require("@testing-library/react-native") as {
   render: (ui: ReactElement) => Promise<unknown>;
 };
 
 const toolkitFile = (name: string) =>
   readFileSync(
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     path.join(MOBILE_ROOT, "assets/tap-to-pay/logo", name),
     "utf8"
   ).trim();
@@ -114,6 +115,7 @@ describe("Apple Pay mark fidelity", () => {
 
 describe("Apple Pay mark surface wiring", () => {
   const sourceOf = (rel: string) =>
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
     readFileSync(path.join(MOBILE_ROOT, rel), "utf8");
 
   it.each([
@@ -158,9 +160,11 @@ describe("Apple Pay mark surface wiring", () => {
     "Apple_Pay_logo_wht_052819.svg",
   ])("serves the web copy of %s byte-for-byte unmodified", (name) => {
     const webCopy = readFileSync(
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       path.join(__dirname, "../../public/tap-to-pay/logo", name)
     );
     const toolkitCopy = readFileSync(
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       path.join(MOBILE_ROOT, "assets/tap-to-pay/logo", name)
     );
     expect(webCopy.equals(toolkitCopy)).toBe(true);

@@ -31,6 +31,7 @@ function collectSources(...roots: string[]): string {
   const walk = (p: string) => {
     const st = fs.statSync(p);
     if (st.isDirectory()) {
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       for (const entry of fs.readdirSync(p)) walk(path.join(p, entry));
     } else if (/\.tsx?$/.test(p)) {
       out += fs.readFileSync(p, "utf8") + "\n";
@@ -75,6 +76,7 @@ describe("storefront config design-key parity", () => {
       // Failure reads: no web settings surface references this config key —
       // wire it into shop-profile-form.tsx, product-page-template-form.tsx,
       // or a components/settings/storefront/* editor.
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
       expect(new RegExp(`\\b${key}\\b`).test(WEB_SOURCES)).toBe(true);
     }
   );
@@ -85,6 +87,7 @@ describe("storefront config design-key parity", () => {
       // Failure reads: no mobile design surface references this config key —
       // wire it into the matching screen under
       // apps/mobile/app/(tabs)/storefront/design/.
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
       expect(new RegExp(`\\b${key}\\b`).test(MOBILE_SOURCES)).toBe(true);
     }
   );

@@ -171,6 +171,7 @@ describe("account preferences", () => {
     );
     asyncStorageStore.set(
       `self-sown:account:read-relays:${PUBKEY}`,
+      // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
       JSON.stringify(["ws://old.example"])
     );
     asyncStorageStore.set(
@@ -179,6 +180,7 @@ describe("account preferences", () => {
     );
     const preferences = await loadAccountPreferences(fakeSession(PUBKEY));
     expect(preferences.mints).toEqual(["http://old.example"]);
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
     expect(preferences.readRelays).toEqual(["ws://old.example"]);
     expect(preferences.blossomServers).toEqual(["http://media.example"]);
     expect(validateMintUrl(preferences.mints[0]!)).toMatch(/Settings/);
@@ -206,6 +208,7 @@ describe("account preferences", () => {
       publishRelayLists(session, {
         all: [],
         read: [],
+        // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
         write: ["ws://old.example"],
       })
     ).rejects.toThrow(/encrypted/);
@@ -276,6 +279,7 @@ describe("account settings validators", () => {
     expect(validateRelayUrl("")).toBeTruthy();
     expect(validateRelayUrl("https://relay.example.com")).toBeTruthy();
     expect(validateRelayUrl("wss://relay.example.com")).toBeNull();
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
     expect(validateRelayUrl("ws://relay.example.com")).toBeTruthy();
     expect(validateRelayUrl(`wss://${"a".repeat(600)}`)).toBeTruthy();
   });

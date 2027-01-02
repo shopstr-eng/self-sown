@@ -27,6 +27,7 @@ describe("invoice-card wallet loadMint invariant", () => {
   it.each(INVOICE_CARDS)(
     "%s calls loadMint() before every createMintQuoteBolt11()",
     (relPath) => {
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       const src = readFileSync(join(process.cwd(), relPath), "utf8");
 
       const quoteCalls = [...src.matchAll(/createMintQuoteBolt11\s*\(/g)];

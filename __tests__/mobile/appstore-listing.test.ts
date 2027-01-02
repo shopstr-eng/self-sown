@@ -193,6 +193,7 @@ function startStub() {
         });
 
       if (m === "PATCH" && p === "/v1/appInfoLocalizations/INFO_LOC") {
+        // nosemgrep: javascript.lang.security.insecure-object-assign.insecure-object-assign -- Test double copies fixture attributes into an in-memory App Store mock.
         Object.assign(state.infoLoc!.attributes, parsed.data.attributes);
         return reply(200, { data: state.infoLoc });
       }
@@ -205,6 +206,7 @@ function startStub() {
         return reply(200, { data: { id: "INFO" } });
       }
       if (m === "PATCH" && p === "/v1/ageRatingDeclarations/AGE") {
+        // nosemgrep: javascript.lang.security.insecure-object-assign.insecure-object-assign -- Test double copies fixture attributes into an in-memory App Store mock.
         Object.assign(state.age.attributes, parsed.data.attributes);
         return reply(200, { data: state.age });
       }
@@ -214,6 +216,7 @@ function startStub() {
         return reply(200, { data: { id: "APP", attributes: state.app } });
       }
       if (m === "PATCH" && p === "/v1/appStoreVersionLocalizations/VER_LOC") {
+        // nosemgrep: javascript.lang.security.insecure-object-assign.insecure-object-assign -- Test double copies fixture attributes into an in-memory App Store mock.
         Object.assign(state.versionLoc!.attributes, parsed.data.attributes);
         return reply(200, { data: state.versionLoc });
       }

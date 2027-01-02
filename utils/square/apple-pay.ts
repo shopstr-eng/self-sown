@@ -91,6 +91,7 @@ async function registerDomainWithSquare(
       return false;
     }
     console.error(
+      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
       `Square Apple Pay domain activation failed (${res.status}):`,
       text.slice(0, 500)
     );

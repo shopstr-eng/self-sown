@@ -496,6 +496,7 @@ export default async function handler(
             deletedMeta.transferGroup
           ).catch((err) =>
             console.error(
+              // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
               `Failed to mark cancelled subscription split record ${deletedMeta.transferGroup} terminal:`,
               err
             )

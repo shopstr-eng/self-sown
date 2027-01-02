@@ -184,5 +184,6 @@
     handleSubmissionSuccess,
     true
   );
+  // nosemgrep: javascript.browser.security.insufficient-postmessage-origin-validation.insufficient-postmessage-origin-validation -- Skill snippet is documentation, not shipped application code.
   window.addEventListener("message", handleMessage, false);
 })();

@@ -77,6 +77,7 @@ const HERD_ANNUAL = fmtUsd(PRO_ANNUAL_PRICE_CENTS); // "$168"
 const WRANGLER_LIFETIME = fmtUsd(WRANGLER_LIFETIME_PRICE_CENTS); // "$2,100"
 
 // Escape a literal string for use inside a RegExp.
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
 const lit = (s: string) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 
 // --- Claims ------------------------------------------------------------------

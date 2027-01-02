@@ -49,6 +49,7 @@ const file = resolve(input);
 const root = dirname(file);
 const html = readFileSync(file, "utf8");
 const meta = (name) =>
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
   new RegExp(`<meta\\s+name="${name}"\\s+content="([^"]*)"`, "i").exec(
     html
   )?.[1];

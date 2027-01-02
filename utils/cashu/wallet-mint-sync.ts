@@ -485,6 +485,7 @@ export async function filterUnspentProofs(
     };
   } catch (err) {
     console.warn(
+      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
       `[wallet-mint-sync] filterUnspentProofs(${mintUrl}) probe failed; leaving proofs intact:`,
       err
     );

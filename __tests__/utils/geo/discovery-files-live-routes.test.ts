@@ -180,6 +180,7 @@ describe("agent-discovery files advertise only live routes", () => {
   it("every same-origin path advertised in the real discovery files resolves to a real route", () => {
     const hosts = siteHosts();
     const problems = DISCOVERY_FILES.flatMap((file) =>
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       findDeadPaths(file, readFileSync(join(ROOT, file), "utf8"), hosts)
     );
     if (problems.length > 0) {

@@ -86,12 +86,15 @@ function decryptGcm(key: Buffer, blob: string): string {
     throw new Error("Malformed v2 credential blob");
   }
   const [ivHex, tagHex, ctHex] = parts as [string, string, string];
-  const decipher = createDecipheriv(
-    "aes-256-gcm",
-    key,
-    Buffer.from(ivHex, "hex")
-  );
-  decipher.setAuthTag(Buffer.from(tagHex, "hex"));
+  const iv = Buffer.from(ivHex, "hex");
+  const tag = Buffer.from(tagHex, "hex");
+  if (iv.length !== 12 || tag.length !== 16) {
+    throw new Error("Malformed v2 credential blob");
+  }
+  const decipher = createDecipheriv("aes-256-gcm", key, iv, {
+    authTagLength: 16,
+  });
+  decipher.setAuthTag(tag);
   return Buffer.concat([
     decipher.update(Buffer.from(ctHex, "hex")),
     decipher.final(),

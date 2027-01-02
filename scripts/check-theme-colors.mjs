@@ -111,6 +111,7 @@ const VALID_SHADES = new Set([
 // Extracts the `{ ... }` block assigned to `key: {` in a config source,
 // tracking brace depth. Returns null when the key is absent.
 function extractBlock(source, key) {
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
   const match = source.match(new RegExp(`\\b${key}\\s*:\\s*{`));
   if (!match || match.index === undefined) return null;
   const start = match.index + match[0].length - 1;

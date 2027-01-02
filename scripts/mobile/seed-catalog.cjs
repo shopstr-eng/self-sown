@@ -63,6 +63,7 @@ const products = [
       },
       sellerKey
     );
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local fixture script talks only to the loopback test API.
     const response = await fetch(`${base}/api/db/cache-event`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

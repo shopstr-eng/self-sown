@@ -18,10 +18,12 @@ import googleChallenge from "@/pages/api/.well-known/google-connected-apps";
 import serverCardHandler from "@/pages/api/mcp/server-card";
 
 function read(rel: string) {
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   return readFileSync(join(process.cwd(), rel), "utf8");
 }
 
 function pngSize(rel: string) {
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   const buf = readFileSync(join(process.cwd(), rel));
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }

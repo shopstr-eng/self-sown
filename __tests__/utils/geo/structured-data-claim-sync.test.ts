@@ -32,6 +32,7 @@ import { feeClaim } from "@/utils/geo/fee-claims";
 
 // --- Sources -----------------------------------------------------------------
 
+// nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 
 const STRUCTURED_DATA_FILE = "components/structured-data.tsx";
@@ -201,6 +202,7 @@ const HERD_MONTHLY = fmtUsd(PRO_MONTHLY_PRICE_CENTS); // "$21"
 const HERD_ANNUAL = fmtUsd(PRO_ANNUAL_PRICE_CENTS); // "$168"
 const WRANGLER_LIFETIME = fmtUsd(WRANGLER_LIFETIME_PRICE_CENTS); // "$2,100"
 
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
 const lit = (s: string) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 
 const HOMEPAGE_JSONLD =

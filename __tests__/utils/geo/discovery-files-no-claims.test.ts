@@ -53,6 +53,7 @@ describe("pure-discovery surfaces stay free of fee/marketing claims", () => {
   it.each(cases)(
     "$file does not contain the $claim.label",
     ({ file, claim }) => {
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
       const contents = readFileSync(join(process.cwd(), file), "utf8");
       const match = claim.pattern.exec(contents);
       if (match) {

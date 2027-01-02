@@ -101,6 +101,7 @@ describe("getRecipientReadRelays", () => {
     it("drops non-wss and private-network targets from cached lists", async () => {
       fetchDbMock.mockResolvedValue([
         relayEvent([
+          // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- This occurrence is a test assertion, stored fixture, or comment about rejecting ws://.
           ["r", "ws://nostr.mom"], // insecure scheme
           ["r", "wss://127.0.0.1:7777"],
           ["r", "wss://10.0.0.4"],

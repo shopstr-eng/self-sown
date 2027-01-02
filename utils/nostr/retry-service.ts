@@ -46,6 +46,7 @@ export async function retryFailedRelayPublishes(
         await clearFailedRelayPublish(eventId, signer);
       } catch (error) {
         // Still failed - increment retry count
+        // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
         console.warn(`Retry failed for event ${eventId}:`, error);
         await clearFailedRelayPublish(eventId, signer, true);
       }

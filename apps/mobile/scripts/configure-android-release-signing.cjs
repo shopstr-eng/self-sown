@@ -72,6 +72,7 @@ function findNamedBlock(
   rangeStart = 0,
   rangeEnd = source.length
 ) {
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
   const pattern = new RegExp(`\\b${name}\\s*\\{`, "g");
   pattern.lastIndex = rangeStart;
 

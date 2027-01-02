@@ -19,6 +19,7 @@ import * as path from "path";
 import { PRODUCT_PAGE_CONFIG_FIELDS } from "@self-sown/domain";
 
 const read = (rel: string) =>
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   fs.readFileSync(path.join(__dirname, "../..", rel), "utf8");
 
 const WEB_MODAL = read("components/customize-product-page-modal.tsx");
@@ -33,6 +34,7 @@ describe("product page config editor parity", () => {
   it.each([...PRODUCT_PAGE_CONFIG_FIELDS])(
     "web modal references the %s key",
     (key) => {
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
       expect(WEB_MODAL).toMatch(new RegExp(`\\b${key}\\b`));
     }
   );
@@ -40,6 +42,7 @@ describe("product page config editor parity", () => {
   it.each([...PRODUCT_PAGE_CONFIG_FIELDS])(
     "mobile design editor references the %s key",
     (key) => {
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
       expect(MOBILE_EDITOR).toMatch(new RegExp(`\\b${key}\\b`));
     }
   );

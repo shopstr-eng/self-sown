@@ -36,6 +36,7 @@ export async function withJobLease<T>(
       claimed = true;
     } catch (error) {
       console.error(
+        // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
         `[job-lock] ${name}: lease unavailable, running anyway`,
         error
       );

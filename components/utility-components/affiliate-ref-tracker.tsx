@@ -17,7 +17,10 @@ const LEGACY_SESSION_KEY = "mm_aff_clicks_recorded";
 type RefMap = Record<string, string>;
 
 function readCookieMap(name: string): RefMap | null {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  const match = document.cookie.match(
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- The dynamic pattern is escaped or built from a validated constant.
+    new RegExp(`(?:^|; )${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}=([^;]*)`)
+  );
   if (!match) return null;
   try {
     const parsed = JSON.parse(decodeURIComponent(match[1]!));

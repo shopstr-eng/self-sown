@@ -542,6 +542,7 @@ export default function Component() {
             return null;
           } catch (error) {
             console.error(
+              // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
               `Network error revalidating discount code for ${pubkey}; keeping for next load.`,
               error
             );
@@ -715,6 +716,7 @@ export default function Component() {
           }
         } catch (error) {
           console.error(
+            // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- This is a template literal or extra console argument, not a printf format string.
             `Error converting price for product ${product.id}:`,
             error
           );

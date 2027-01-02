@@ -64,7 +64,7 @@ export async function enrichGetRawMilk(
       path.join(
         process.cwd(),
         "scripts/farm-map/.cache",
-        `getrawmilk-${listing.sourceRecordId}.json`
+        `getrawmilk-${String(listing.sourceRecordId).replace(/[^A-Za-z0-9._-]/g, "_")}.json`
       ),
       JSON.stringify(detail)
     );

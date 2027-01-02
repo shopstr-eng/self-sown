@@ -5,14 +5,11 @@
 // RevenueCat app user ID. The server never trusts the client or a webhook body
 // for entitlement: every grant comes from reading the customer's purchases
 // straight from RevenueCat's REST API and mapping that onto the shared
-// pro_memberships row. Direct REVENUECAT_SECRET_KEY is preferred; the Replit
-// connector remains the fallback so current production keeps working.
+// pro_memberships row. The server reads RevenueCat with REVENUECAT_SECRET_KEY.
 //
 // Two callers trigger a sync: the app right after a purchase/restore (signed
 // by the seller) and RevenueCat's webhook (renewals, cancellations, refunds),
 // which is only a "re-read this customer" nudge.
-
-import { ReplitConnectors } from "@replit/connectors-sdk";
 
 import {
   applyProAppleState,
@@ -28,7 +25,7 @@ import {
 import { cancelExistingProSubscription } from "@/utils/pro/membership";
 
 // RevenueCat project + product ids created for the iOS app. These are
-// identifiers, not credentials (the connector holds the credential).
+// identifiers, not credentials.
 export const REVENUECAT_PROJECT_ID = "projf45ca13f";
 export const REVENUECAT_PRODUCTS = {
   monthly: { id: "prodd9195e0891", storeId: "selfsown_herd_monthly" },
@@ -153,12 +150,6 @@ export function decideAppleMembership(
   return { lifetime, subscription: best };
 }
 
-let connectors: ReplitConnectors | null = null;
-function getConnectors(): ReplitConnectors {
-  if (!connectors) connectors = new ReplitConnectors();
-  return connectors;
-}
-
 function revenueCatSecret(): string {
   return (
     process.env.REVENUECAT_SECRET_KEY ||
@@ -169,16 +160,16 @@ function revenueCatSecret(): string {
 
 async function revenueCatGet(path: string): Promise<Response> {
   const secret = revenueCatSecret();
-  if (secret) {
-    return fetch(`https://api.revenuecat.com${path}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${secret}`,
-        Accept: "application/json",
-      },
-    });
+  if (!secret) {
+    throw new Error("RevenueCat secret is not configured");
   }
-  return getConnectors().proxy("revenuecat", path, { method: "GET" });
+  return fetch(`https://api.revenuecat.com${path}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      Accept: "application/json",
+    },
+  });
 }
 
 async function listCustomerItems<T>(

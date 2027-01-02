@@ -20,6 +20,7 @@ const KEY_DIRECTORY =
   "https://cursorusercontent.com/.well-known/http-message-signatures-directory";
 
 function readPublic(name: string): string {
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- The joined path is built from repository files, test fixtures, or a hex cache key, not request input.
   return readFileSync(join(process.cwd(), "public", name), "utf8");
 }
 

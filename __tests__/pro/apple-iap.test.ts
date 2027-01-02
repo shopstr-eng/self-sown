@@ -1,6 +1,3 @@
-jest.mock("@replit/connectors-sdk", () => ({
-  ReplitConnectors: jest.fn().mockImplementation(() => ({ proxy: mockProxy })),
-}));
 jest.mock("@/utils/db/pro-membership", () => ({
   applyProAppleState: jest.fn(async () => true),
   getProMembership: jest.fn(async () => null),
@@ -11,7 +8,7 @@ jest.mock("@/utils/pro/membership", () => ({
   cancelExistingProSubscription: jest.fn(async () => undefined),
 }));
 
-const mockProxy = jest.fn();
+const mockFetch = jest.fn();
 
 import {
   appleTargetPriceCents,
@@ -25,6 +22,7 @@ import { cancelExistingProSubscription } from "@/utils/pro/membership";
 
 const PK = "b".repeat(64);
 const DAY = 86_400_000;
+const originalFetch = global.fetch;
 
 function json(status: number, body: unknown) {
   return {
@@ -35,14 +33,23 @@ function json(status: number, body: unknown) {
 }
 
 function mockCustomer(subs: unknown[], purchases: unknown[]) {
-  mockProxy.mockImplementation(async (_c: string, path: string) =>
-    path.includes("/subscriptions")
+  mockFetch.mockImplementation(async (url: string) =>
+    String(url).includes("/subscriptions")
       ? json(200, { items: subs })
       : json(200, { items: purchases })
   );
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  process.env.REVENUECAT_SECRET_KEY = "test-revenuecat-secret";
+  global.fetch = mockFetch as unknown as typeof fetch;
+});
+
+afterAll(() => {
+  global.fetch = originalFetch;
+  delete process.env.REVENUECAT_SECRET_KEY;
+});
 
 describe("appleTargetPriceCents", () => {
   it("grosses card prices up so the net after Apple's 30% equals the card price", () => {
@@ -149,18 +156,32 @@ describe("collectWebhookAppUserIds", () => {
 describe("syncAppleMembership", () => {
   it("rejects non-pubkey ids without calling RevenueCat", async () => {
     await expect(syncAppleMembership("$RCAnonymousID:1")).rejects.toThrow();
-    expect(mockProxy).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("treats an unknown RevenueCat customer as no purchases", async () => {
-    mockProxy.mockResolvedValue(json(404, {}));
+    mockFetch.mockResolvedValue(json(404, {}));
     await expect(syncAppleMembership(PK)).resolves.toBe("none");
     expect(db.applyProAppleState).not.toHaveBeenCalled();
   });
 
   it("throws on RevenueCat errors so webhooks retry", async () => {
-    mockProxy.mockResolvedValue(json(500, {}));
+    mockFetch.mockResolvedValue(json(500, {}));
     await expect(syncAppleMembership(PK)).rejects.toThrow(/RevenueCat/);
+  });
+
+  it("calls the RevenueCat REST API with the configured secret", async () => {
+    mockCustomer([], []);
+    await syncAppleMembership(PK);
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining("https://api.revenuecat.com/v2/projects/"),
+      expect.objectContaining({
+        method: "GET",
+        headers: expect.objectContaining({
+          Authorization: "Bearer test-revenuecat-secret",
+        }),
+      })
+    );
   });
 
   it("grants lifetime and cancels any card subscription", async () => {
