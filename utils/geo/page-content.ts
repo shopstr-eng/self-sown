@@ -130,7 +130,7 @@ Sprout is Self-sown's AI market helper. Anyone can chat with Sprout at [${SITE}/
 
 Sprout reads public listings, shops and reviews. It can't see anyone's account or place orders. Herd sellers can also ask Sprout to help run their stall from Settings.
 
-Sprout is an AI and can make mistakes. Chats are processed by Anthropic. Agents that want structured data should use the [MCP server](${SITE}/developers) instead.`,
+Sprout is an AI and can make mistakes. Chats are processed by xAI. Agents that want structured data should use the [MCP server](${SITE}/developers) instead.`,
   },
   "/manifesto": {
     title: "Free Food Manifesto",
@@ -240,7 +240,7 @@ This is a machine-readable summary. The authoritative policy is rendered at [${S
 
 Self-sown is operated by Self-sown LLC, a wholly owned subsidiary of Shopstr Markets Inc.
 
-Orders and direct messages are end-to-end encrypted using Nostr (NIP-17 gift wraps). Public listings and profiles are cached in PostgreSQL for search and server-side rendering. Supported public content, images and PDFs are sent to Anthropic through our AI service for safety assessment, including proposed public uploads that may be rejected. Encrypted messages, private order records and encrypted private attachments are not sent to this classifier. Unassessable public content is withheld. Guest checkout requires only an email for order confirmation.`,
+Orders and direct messages are end-to-end encrypted using Nostr (NIP-17 gift wraps). Public listings and profiles are cached in PostgreSQL for search and server-side rendering. Supported public content, images and PDFs are sent to xAI through our AI service for safety assessment, including proposed public uploads that may be rejected. Encrypted messages, private order records and encrypted private attachments are not sent to this classifier. Unassessable public content is withheld. Guest checkout requires only an email for order confirmation.`,
   },
   "/delete-account": {
     title: "Delete Account or Data | Self-sown",

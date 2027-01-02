@@ -134,8 +134,8 @@ const AssistantSettingsPage = () => {
               orders, listings, stock, discounts, and analytics, and make
               changes for you on the spot: update listings and email flows, send
               one-off broadcast emails, and buy shipping labels for paid orders.
-              It runs on Anthropic, which processes your messages and the
-              account data it reads to generate answers.
+              It runs on xAI's Grok models, which process your messages and the
+              account data Sprout reads to generate answers.
             </p>
           </div>
 

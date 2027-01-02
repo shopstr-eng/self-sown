@@ -1,37 +1,33 @@
-// Guarded Anthropic seam for the seller assistant's agent loop. Mirrors the
-// credential resolution of utils/storefront/llm-json.ts (Replit AI
-// Integrations first, a plain ANTHROPIC_API_KEY second) but exposes raw
-// messages.create so the agent can drive tool use. Returns null when no
-// credentials exist so the route can fail closed with a clean 503.
+// Guarded xAI seam for Sprout, regulations explain, and content moderation.
+// Reads XAI_API_KEY only. Returns null when the key is missing so callers can
+// fail closed (assistant 503, explain template, moderation withhold).
 
-// Balanced Claude model; must stay on the Replit AI Integrations model list
-// (same constraint as utils/storefront/llm-json.ts).
-export const ASSISTANT_MODEL = "claude-sonnet-4-6";
+import type OpenAI from "openai";
+import { ASSISTANT_MODEL } from "./models";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let clientPromise: Promise<any> | null = null;
+export { ASSISTANT_MODEL };
+export {
+  GROK_AGENT_MODEL,
+  GROK_EXPLAIN_MODEL,
+  GROK_JSON_MODEL,
+  GROK_MODERATION_MODEL,
+} from "./models";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function getAnthropicClient(): Promise<any | null> {
-  const aiKey = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
-  const aiBase = process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL;
-  const apiKey = aiKey && aiBase ? aiKey : process.env.ANTHROPIC_API_KEY;
+export const XAI_BASE_URL = "https://api.x.ai/v1";
+
+let clientPromise: Promise<OpenAI | null> | null = null;
+
+export async function getXaiClient(): Promise<OpenAI | null> {
+  const apiKey = process.env.XAI_API_KEY;
   if (!apiKey) return null;
-  const baseURL = aiKey && aiBase ? aiBase : undefined;
 
   if (!clientPromise) {
     clientPromise = (async () => {
       try {
-        // Guarded dynamic import so this module type-checks and bundles even
-        // where the SDK isn't installed.
-
-        // @ts-ignore optional dependency, present after the integration is added
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const mod: any = await import("@anthropic-ai/sdk");
-        const Anthropic = mod.default ?? mod.Anthropic;
-        return new Anthropic({
+        const { default: OpenAIClient } = await import("openai");
+        return new OpenAIClient({
           apiKey,
-          baseURL,
+          baseURL: XAI_BASE_URL,
           // A stalled model call must not pin a request for minutes; the
           // agent loop degrades to a clean error instead.
           timeout: 30_000,
@@ -43,4 +39,24 @@ export async function getAnthropicClient(): Promise<any | null> {
     })();
   }
   return clientPromise;
+}
+
+export function completionText(result: {
+  choices?: Array<{ message?: { content?: unknown } }>;
+}): string {
+  const content = result.choices?.[0]?.message?.content;
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .map((part) =>
+      part &&
+      typeof part === "object" &&
+      "type" in part &&
+      part.type === "text" &&
+      "text" in part &&
+      typeof part.text === "string"
+        ? part.text
+        : ""
+    )
+    .join("");
 }

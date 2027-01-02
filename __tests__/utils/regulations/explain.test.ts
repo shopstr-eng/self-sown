@@ -12,8 +12,11 @@ import type { CorpusRule, EngineResult } from "@/utils/regulations/schema";
 const mockCreate = jest.fn();
 const mockGetClient = jest.fn();
 jest.mock("@/utils/assistant/llm", () => ({
-  ASSISTANT_MODEL: "test-model",
-  getAnthropicClient: () => mockGetClient(),
+  GROK_EXPLAIN_MODEL: "test-model",
+  getXaiClient: () => mockGetClient(),
+  completionText: (result: {
+    choices?: Array<{ message?: { content?: string } }>;
+  }) => result.choices?.[0]?.message?.content ?? "",
 }));
 
 function rule(overrides: Partial<CorpusRule> = {}): CorpusRule {
@@ -49,8 +52,12 @@ function engineResult(overrides: Partial<EngineResult> = {}): EngineResult {
 
 function modelSaying(text: string) {
   mockCreate.mockResolvedValueOnce({
-    content: [{ type: "text", text }],
+    choices: [{ message: { content: text }, finish_reason: "stop" }],
   });
+}
+
+function mockClient() {
+  return { chat: { completions: { create: mockCreate } } };
 }
 
 describe("explainEngineResult", () => {
@@ -85,9 +92,7 @@ describe("explainEngineResult", () => {
   });
 
   it("FAIL-CLOSED: a model-invented citation URL drops the answer to the template", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "The statute says this is allowed. See https://example.com/fake-law for details."
     );
@@ -100,9 +105,7 @@ describe("explainEngineResult", () => {
   });
 
   it("FAIL-CLOSED: a retrieved-context URL is NOT citable — only evaluated rules are", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "The guidance adds detail. https://agency.example.gov/unevaluated-guidance"
     );
@@ -125,9 +128,7 @@ describe("explainEngineResult", () => {
   });
 
   it("FAIL-CLOSED: a prohibition answered with 'you can sell' drops to the template", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "You can sell this freely. https://leg.colorado.gov/statutes/raw-milk"
     );
@@ -143,9 +144,7 @@ describe("explainEngineResult", () => {
   });
 
   it("FAIL-CLOSED: advisory phrasing ('you should') drops the model body to the template", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     // The prompt forbids advice, but a prompt is a request, not a guarantee —
     // the output validator must reject it on the production model path too.
     modelSaying(
@@ -160,9 +159,7 @@ describe("explainEngineResult", () => {
   });
 
   it("serves the deterministic decision sentence ahead of a valid model body", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "The statute says on-farm sales by the producer qualify. https://leg.colorado.gov/statutes/raw-milk"
     );
@@ -177,9 +174,7 @@ describe("explainEngineResult", () => {
   });
 
   it("FAIL-CLOSED: a figure absent from the cited sources drops the model body", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "The statute says on-farm sales are capped at $50,000 a year. https://leg.colorado.gov/statutes/raw-milk"
     );
@@ -192,9 +187,7 @@ describe("explainEngineResult", () => {
   });
 
   it("treats a conditional body calling the sale prohibited as a contradiction", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "The statute says selling jam here is effectively prohibited. https://leg.colorado.gov/statutes/raw-milk"
     );
@@ -204,9 +197,7 @@ describe("explainEngineResult", () => {
   });
 
   it("does not treat an agency being 'prohibited from regulating' as a contradiction", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "The statute says local health departments are expressly prohibited from regulating the operation. https://leg.colorado.gov/statutes/raw-milk"
     );
@@ -218,9 +209,7 @@ describe("explainEngineResult", () => {
   });
 
   it("accepts figures that appear in the cited sources", async () => {
-    mockGetClient.mockResolvedValueOnce({
-      messages: { create: mockCreate },
-    });
+    mockGetClient.mockResolvedValueOnce(mockClient());
     modelSaying(
       "The statute says on-farm sales are capped at $25,000 a year. https://leg.colorado.gov/statutes/raw-milk"
     );

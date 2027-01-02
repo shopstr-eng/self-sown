@@ -2,7 +2,7 @@
 
 Self-sown assesses supported public event payloads (listings, market/shop
 profiles, blog/community posts, communities and reviews) and public image/PDF
-uploads using the existing server-side Anthropic integration. Public text and
+uploads using the existing server-side xAI Grok integration. Public text and
 media are sent to that provider for assessment. Provider failure, ambiguous or
 malformed decisions, inaccessible media, unsupported embeds, oversized input
 and capacity exhaustion withhold content; they never constitute approval.

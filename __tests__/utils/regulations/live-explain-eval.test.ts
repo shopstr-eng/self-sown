@@ -2,7 +2,7 @@
 
 /**
  * LIVE explanation-drift eval: runs every answered golden regulation case
- * through explainEngineResult against the REAL configured Anthropic model and
+ * through explainEngineResult against the REAL configured Grok model and
  * reports template-fallback rate, validation-failure reasons, and
  * decision-contradiction count (utils/regulations/live-explain-eval.ts).
  *
@@ -48,7 +48,7 @@ describeLive("golden cases against the real model (LIVE eval)", () => {
 
     // no_client means the credentials weren't visible to the test process —
     // that's a broken eval run, not a passing one. Needs
-    // AI_INTEGRATIONS_ANTHROPIC_API_KEY/BASE_URL or ANTHROPIC_API_KEY.
+    // XAI_API_KEY.
     const noClient = report.cases.filter((c) => c.outcome === "no_client");
     expect(noClient.map((c) => c.id)).toEqual([]);
 

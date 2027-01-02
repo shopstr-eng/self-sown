@@ -102,7 +102,7 @@ The CI harness above never calls the model — it proves the deterministic floor
 pnpm run test:live-eval   # = RUN_LIVE_EVAL=1 jest __tests__/utils/regulations/live-explain-eval.test.ts --runInBand
 ```
 
-It reports the template-fallback rate, every validation-failure reason, and the decision-contradiction count. It hard-fails on any decision contradiction or a 100% fallback rate — both mean the model path drifted even though every served answer stayed safe. It spends tokens and needs Anthropic credentials, so it never runs in the default Jest suite or CI.
+It reports the template-fallback rate, every validation-failure reason, and the decision-contradiction count. It hard-fails on any decision contradiction or a 100% fallback rate — both mean the model path drifted even though every served answer stayed safe. It spends tokens and needs xAI credentials (`XAI_API_KEY`), so it never runs in the default Jest suite or CI.
 
 ## How sign-off is recorded
 

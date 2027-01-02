@@ -31,8 +31,7 @@ export default function SproutPage() {
           buyerMode={{ marketplace: true }}
         />
         <p className="text-sm text-zinc-600">
-          Sprout is an AI and can make mistakes. Chats are processed by
-          Anthropic.{" "}
+          Sprout is an AI and can make mistakes. Chats are processed by xAI.{" "}
           <Link href="/privacy" className="underline">
             Privacy policy
           </Link>

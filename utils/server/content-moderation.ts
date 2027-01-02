@@ -1,7 +1,12 @@
 import { createHash } from "crypto";
 import sharp from "sharp";
 import { PDFDocument } from "pdf-lib";
-import { getAnthropicClient, ASSISTANT_MODEL } from "@/utils/assistant/llm";
+import { extractImages, extractText } from "unpdf";
+import {
+  completionText,
+  getXaiClient,
+  GROK_MODERATION_MODEL,
+} from "@/utils/assistant/llm";
 import { safeFetch } from "@/utils/url-safety";
 import {
   CONTENT_POLICY_MESSAGE,
@@ -83,7 +88,7 @@ Return ONLY exact JSON: {"decision":"allow"}, {"decision":"reject"}, or {"decisi
 // Changing the policy text invalidates every stored approval.
 // The suffix versions the stored-decision format/rules: bump it when the
 // media extraction rules change so stale stored answers are re-assessed.
-const POLICY_VERSION = `${digest(POLICY).slice(0, 16)}:2`;
+const POLICY_VERSION = `${digest(POLICY).slice(0, 16)}:3`;
 
 function digest(value: string | Buffer): string {
   return createHash("sha256").update(value).digest("hex");
@@ -226,24 +231,27 @@ async function cached(
   return runAssessment(key, assess, { urgent: true });
 }
 
-async function classify(blocks: unknown[]): Promise<boolean> {
-  const client = await getAnthropicClient();
+type ClassifierPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string; detail: "high" } };
+
+async function classify(blocks: ClassifierPart[]): Promise<boolean> {
+  const client = await getXaiClient();
   // Missing provider is transient (withheld and retried), not a rejection.
   if (!client) throw new Error("Content classifier unavailable");
-  const result = await client.messages.create({
-    model: ASSISTANT_MODEL,
-    max_tokens: 40,
+  const result = await client.chat.completions.create({
+    model: GROK_MODERATION_MODEL,
+    max_completion_tokens: 40,
     temperature: 0,
-    system: POLICY,
-    messages: [{ role: "user", content: blocks }],
+    reasoning_effort: "low",
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: POLICY },
+      { role: "user", content: blocks },
+    ],
   });
-  if (result.stop_reason !== "end_turn") return false;
-  const text = result.content
-    ?.map((b: { type: string; text?: string }) =>
-      b.type === "text" ? b.text : ""
-    )
-    .join("");
-  const parsed = JSON.parse(text);
+  if (result.choices[0]?.finish_reason !== "stop") return false;
+  const parsed = JSON.parse(completionText(result));
   return parsed.decision === "allow" && Object.keys(parsed).length === 1;
 }
 
@@ -252,34 +260,12 @@ const UPLOAD_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 // decode and downscale the same way (animated ones are still withheld).
 const REMOTE_IMAGE_TYPES = [...UPLOAD_IMAGE_TYPES, "image/gif", "image/avif"];
 
-async function mediaBlock(
-  bytes: Buffer,
-  mime: string,
-  { maxBytes = MAX_CONTENT_BYTES, imageTypes = UPLOAD_IMAGE_TYPES } = {}
-): Promise<unknown> {
-  if (!bytes.length || bytes.length > maxBytes) throw new Error("Media size");
-  if (mime === "application/pdf") {
-    if (bytes.length > MAX_CONTENT_BYTES) throw new Error("Media size");
-    const document = await PDFDocument.load(bytes);
-    if (document.getPageCount() < 1 || document.getPageCount() > 20)
-      throw new Error("PDF page limit");
-    return {
-      type: "document",
-      source: {
-        type: "base64",
-        media_type: mime,
-        data: bytes.toString("base64"),
-      },
-    };
-  }
-  if (!imageTypes.includes(mime)) {
-    throw new Error("Unsupported public media");
-  }
+async function jpegPart(bytes: Buffer): Promise<ClassifierPart> {
   const image = sharp(bytes, { limitInputPixels: 20_000_000, animated: true });
   const metadata = await image.metadata();
   if ((metadata.pages ?? 1) !== 1)
     throw new Error("Animated media is not supported");
-  const data = await image
+  let data = await image
     .rotate()
     .resize({
       width: 1568,
@@ -289,14 +275,63 @@ async function mediaBlock(
     })
     .jpeg({ quality: 90 })
     .toBuffer();
+  const sized = await sharp(data).metadata();
+  const width = sized.width ?? 0;
+  const height = sized.height ?? 0;
+  // xAI rejects images smaller than 8px on a side or 512 total pixels.
+  if (width < 8 || height < 8 || width * height < 512) {
+    data = await sharp(data)
+      .resize({ width: 32, height: 32, fit: "fill" })
+      .jpeg({ quality: 90 })
+      .toBuffer();
+  }
   return {
-    type: "image",
-    source: {
-      type: "base64",
-      media_type: "image/jpeg",
-      data: data.toString("base64"),
+    type: "image_url",
+    image_url: {
+      url: `data:image/jpeg;base64,${data.toString("base64")}`,
+      detail: "high",
     },
   };
+}
+
+async function pdfParts(bytes: Buffer): Promise<ClassifierPart[]> {
+  if (bytes.length > MAX_CONTENT_BYTES) throw new Error("Media size");
+  const document = await PDFDocument.load(bytes);
+  const pageCount = document.getPageCount();
+  if (pageCount < 1 || pageCount > 20) throw new Error("PDF page limit");
+
+  // Chat Completions cannot attach PDFs. Extract text and painted images so
+  // the classifier still sees the document; empty extraction withholds.
+  const extracted = await extractText(new Uint8Array(bytes), {
+    mergePages: true,
+  });
+  const text = extracted.text.trim();
+  const parts: ClassifierPart[] = [];
+  if (text) parts.push({ type: "text", text: `PDF text:\n${text}` });
+
+  for (let page = 1; page <= pageCount; page++) {
+    const images = await extractImages(new Uint8Array(bytes), page, {
+      format: "png",
+    });
+    for (const image of images) {
+      parts.push(await jpegPart(Buffer.from(image.data)));
+    }
+  }
+  if (!parts.length) throw new Error("Unassessable PDF");
+  return parts;
+}
+
+async function mediaBlock(
+  bytes: Buffer,
+  mime: string,
+  { maxBytes = MAX_CONTENT_BYTES, imageTypes = UPLOAD_IMAGE_TYPES } = {}
+): Promise<ClassifierPart[]> {
+  if (!bytes.length || bytes.length > maxBytes) throw new Error("Media size");
+  if (mime === "application/pdf") return pdfParts(bytes);
+  if (!imageTypes.includes(mime)) {
+    throw new Error("Unsupported public media");
+  }
+  return [await jpegPart(bytes)];
 }
 
 export async function assessPublicUpload(
@@ -305,12 +340,12 @@ export async function assessPublicUpload(
 ): Promise<boolean> {
   return cached(
     `upload:${mime}:${digest(bytes)}`,
-    async () => classify([await mediaBlock(bytes, mime)]),
+    async () => classify(await mediaBlock(bytes, mime)),
     { retryWithheld: true }
   );
 }
 
-async function remoteMedia(url: string): Promise<unknown> {
+async function remoteMedia(url: string): Promise<ClassifierPart[]> {
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -478,8 +513,8 @@ function preparePublicEvent(event: PublicContentEvent): PreparedEvent {
     key: `event:${digest(serialized)}`,
     assess: async () => {
       const urls = publicMediaUrls(event);
-      const media = [];
-      for (const url of urls) media.push(await remoteMedia(url));
+      const media: ClassifierPart[] = [];
+      for (const url of urls) media.push(...(await remoteMedia(url)));
       return classify([{ type: "text", text: serialized }, ...media]);
     },
   };
