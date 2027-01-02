@@ -19,6 +19,7 @@ import { getMembershipView } from "@/utils/pro/membership";
 import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-domain-redirect";
 import { customDomainHostFromHeader } from "@/utils/site-url";
 import { isThinSellerMarketplaceSlug } from "@/utils/seo/thin-seller-pages";
+import { markStorefrontUnavailable } from "@/utils/storefront/unavailable";
 
 type SsrProduct = { id: string; title: string };
 
@@ -116,9 +117,29 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       // The registered shop slug is what the sitemap and stall links emit, so
       // resolve it first; the profile-name slug is a legacy fallback. A seller
       // whose display name differs from their shop slug would otherwise 404.
-      pubkey =
-        (await fetchShopPubkeyBySlug(identifier)) ??
-        (await fetchProfilePubkeyByNameSlug(identifier));
+      try {
+        pubkey =
+          (await fetchShopPubkeyBySlug(identifier)) ??
+          (await fetchProfilePubkeyByNameSlug(identifier));
+      } catch (error) {
+        console.error("SSR marketplace slug lookup failed:", error);
+        markStorefrontUnavailable(context.res);
+        return {
+          props: {
+            ogMeta: {
+              ...DEFAULT_OG,
+              title: "Self-sown Stall",
+              description: buildStallMetaDescription({}),
+              url: urlPath,
+            },
+            initialFocusedPubkey: "",
+            ssrSellerName: "",
+            ssrSellerAbout: "",
+            ssrProducts: [],
+            noindex: false,
+          },
+        };
+      }
     }
 
     if (!pubkey) {

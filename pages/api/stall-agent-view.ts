@@ -137,7 +137,20 @@ export default async function handler(
   }
 
   try {
-    const pubkey = await fetchShopPubkeyBySlug(slug);
+    let pubkey: string | null;
+    try {
+      pubkey = await fetchShopPubkeyBySlug(slug);
+    } catch (error) {
+      console.error("stall-agent-view slug lookup failed:", error);
+      res.setHeader("Cache-Control", "no-store, max-age=0");
+      return sendAgentError(res, {
+        status: 503,
+        error: "Stall lookup unavailable",
+        code: "lookup_unavailable",
+        message: "The stall lookup is temporarily unavailable.",
+        slug,
+      });
+    }
     if (!pubkey) {
       // Content-negotiated 404: markdown for agents that ask for it (parity
       // with the site-wide catch-all), structured JSON otherwise.

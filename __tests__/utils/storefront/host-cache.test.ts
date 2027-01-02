@@ -55,8 +55,8 @@ describe("lookupByHost negative caching", () => {
     const a = await lookupByHost("", "blip500.example");
     const b = await lookupByHost("", "blip500.example");
 
-    expect(a).toEqual({ slug: null, pubkey: null });
-    expect(b).toEqual({ slug: null, pubkey: null });
+    expect(a).toEqual({ slug: null, pubkey: null, unavailable: true });
+    expect(b).toEqual({ slug: null, pubkey: null, unavailable: true });
     // Not cached, so both requests hit the network.
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -68,8 +68,8 @@ describe("lookupByHost negative caching", () => {
     const a = await lookupByHost("", "neterr.example");
     const b = await lookupByHost("", "neterr.example");
 
-    expect(a).toEqual({ slug: null, pubkey: null });
-    expect(b).toEqual({ slug: null, pubkey: null });
+    expect(a).toEqual({ slug: null, pubkey: null, unavailable: true });
+    expect(b).toEqual({ slug: null, pubkey: null, unavailable: true });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

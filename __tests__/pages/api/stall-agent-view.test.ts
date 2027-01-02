@@ -173,4 +173,15 @@ describe("/api/stall-agent-view — free for every seller", () => {
     const res = await run({ slug: "nope", format: "md" });
     expect(res.statusCode).toBe(404);
   });
+
+  it("503s when the stall slug lookup hits a DB error", async () => {
+    mockFetchShopPubkeyBySlug.mockRejectedValueOnce(
+      new Error("connection timeout")
+    );
+    const errSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const res = await run({ slug: "farm", format: "llms" });
+    errSpy.mockRestore();
+    expect(res.statusCode).toBe(503);
+    expect(res.headers["Cache-Control"]).toBe("no-store, max-age=0");
+  });
 });

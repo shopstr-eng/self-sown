@@ -639,9 +639,18 @@ CREATE TABLE IF NOT EXISTS custom_domains (
     tls_status TEXT DEFAULT 'pending_dns',
     attached_at TIMESTAMP,
     admin_notified_at TIMESTAMP,
+    provider_status TEXT,
+    provider_error TEXT,
+    provider_records JSONB,
+    www_redirect BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS provider_status TEXT;
+ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS provider_error TEXT;
+ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS provider_records JSONB;
+ALTER TABLE custom_domains ADD COLUMN IF NOT EXISTS www_redirect BOOLEAN DEFAULT TRUE;
 
 CREATE INDEX IF NOT EXISTS idx_custom_domains_domain ON custom_domains(domain);
 CREATE INDEX IF NOT EXISTS idx_custom_domains_pubkey ON custom_domains(pubkey);

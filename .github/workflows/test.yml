@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check schema version bump
+        run: pnpm run db:check-schema-version
+
       - name: Run Jest with coverage thresholds
         run: pnpm run test:coverage
 

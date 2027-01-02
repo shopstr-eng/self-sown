@@ -301,6 +301,20 @@ function hostStripPort(host: string): string {
   return host.split(":")[0]?.toLowerCase() ?? "";
 }
 
+function customDomainLookupUnavailable(): NextResponse {
+  const res = new NextResponse("Storefront temporarily unavailable", {
+    status: 503,
+    headers: {
+      "Cache-Control": "no-store, max-age=0",
+      "Content-Type": "text/plain; charset=utf-8",
+    },
+  });
+  // Proxy-generated outage response — no limiter ran, so it must not inherit
+  // the advisory budget stamp.
+  res.headers.set(RL_SKIP_HEADER, "1");
+  return res;
+}
+
 function isCustomDomain(rawHost: string): boolean {
   const host = hostStripPort(rawHost);
   if (!host) return false;
@@ -763,6 +777,9 @@ async function routeRequest(request: NextRequest) {
         // redirected. (The lookup caches per host, so the fall-through
         // branch's lookup of the same www host is a cache hit.)
         const wwwSelf = await lookupByHost(request.nextUrl.origin, bareWww);
+        if (wwwSelf.unavailable) {
+          return customDomainLookupUnavailable();
+        }
         if (wwwSelf.slug) {
           // Registered www host — fall through to the normal custom-domain
           // branch, which serves THIS host's storefront.
@@ -771,6 +788,9 @@ async function routeRequest(request: NextRequest) {
             request.nextUrl.origin,
             bareHost
           );
+          if (wwwResolution.unavailable) {
+            return customDomainLookupUnavailable();
+          }
           if (wwwResolution.slug && wwwResolution.tlsActive) {
             // Build the destination from a FIXED origin, then assign the path
             // and query: `new URL(pathname + search, base)` would treat a path
@@ -1077,6 +1097,9 @@ async function routeRequest(request: NextRequest) {
         : await lookupByHost(origin, hostname);
     const slug = resolution.slug;
     const pubkey = resolution.pubkey;
+    if (resolution.unavailable) {
+      return customDomainLookupUnavailable();
+    }
 
     // No paid plan: the stall lives at /stall/<slug> on the platform. 307 so
     // the domain comes back as soon as the seller subscribes again. The

@@ -11,12 +11,12 @@ With the current Replit environment, no new variable is required. Direct credent
 - Plan: Pro, Fluid compute.
 - Node.js: 22.x, at least 22.22.0 (`package.json` `engines` and `.nvmrc`).
 - Install: `pnpm install`.
-- Build: `next build`. Do not use `scripts/deploy-build.sh` or `scripts/start-deploy.sh` on Vercel.
+- Build: `pnpm db:migrate && next build`. Do not use `scripts/deploy-build.sh` or `scripts/start-deploy.sh` on Vercel.
 - `vercel.json` sets cron paths, Fluid compute, and function `maxDuration`.
 - Set `ENABLE_IN_PROCESS_SCHEDULERS=false` on Vercel so isolates do not start timers. Cron calls the job routes with `GET` and `Authorization: Bearer CRON_SECRET`.
 - Set `TRUST_PROXY_HEADERS=true` only if a non-Vercel proxy is in front. On Vercel, client IP comes from `x-vercel-forwarded-for` or `x-real-ip`.
 - Pool size defaults to 2 on Vercel. Override with `PG_POOL_MAX` if needed.
-- Schema setup still runs from `initializeTables()`, and skips the DDL batch when `schema_bootstrap.version` already matches.
+- Schema setup runs in `pnpm db:migrate` (`initializeTables()`) only when `VERCEL_ENV=production`. Preview and development builds skip DDL because those environments currently share the production Neon database. Cold Vercel isolates, including preview, skip request-path DDL. Override with `SS_RUNTIME_SCHEMA_INIT=1` only for emergency recovery.
 
 ## Environment variables
 

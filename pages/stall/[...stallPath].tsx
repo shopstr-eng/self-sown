@@ -44,6 +44,7 @@ import {
   customDomainHostFromHeader,
 } from "@/utils/site-url";
 import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-domain-redirect";
+import { markStorefrontUnavailable } from "@/utils/storefront/unavailable";
 import {
   POLICY_SLUGS,
   resolveStorefrontPolicy,
@@ -65,6 +66,7 @@ type ShopSubPageProps = {
   // (same as the stall homepage). Unset on blog (own SSR content) and orders
   // (separate component that never renders StorefrontLayout).
   ssrProducts?: SsrProductSummary[];
+  unavailable?: boolean;
 };
 
 export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
@@ -126,7 +128,30 @@ export const getServerSideProps: GetServerSideProps<ShopSubPageProps> = async (
   const subPage = pathParts[1] || "";
 
   try {
-    const pubkey = await fetchShopPubkeyBySlug(slug);
+    let pubkey: string | null;
+    try {
+      pubkey = await fetchShopPubkeyBySlug(slug);
+    } catch (error) {
+      console.error("SSR stall slug lookup failed:", error);
+      markStorefrontUnavailable(context.res);
+      return {
+        props: {
+          ogMeta: {
+            ...DEFAULT_OG,
+            title: "Self-sown Stall",
+            description: buildStallMetaDescription({ shopName: slug, subPage }),
+            url: `/stall/${pathParts.join("/")}`,
+          },
+          shopPubkey: "",
+          ssrShopName: "",
+          ssrShopAbout: "",
+          ssrStoreUrl: "",
+          ssrBlogPosts: null,
+          ssrProducts: [],
+          unavailable: true,
+        },
+      };
+    }
     if (pubkey) {
       // Stall branding is free; membership only affects the paid switches and
       // the custom-domain redirect.
@@ -522,6 +547,7 @@ export default function ShopSubPage({
   ssrStoreUrl,
   ssrBlogPosts,
   ssrProducts,
+  unavailable,
 }: ShopSubPageProps) {
   const router = useRouter();
   const { stallPath } = router.query;
@@ -553,8 +579,13 @@ export default function ShopSubPage({
     );
   }
 
-  if (state.phase === "error") {
-    return <StorefrontLoadError onRetry={retry} label="page" />;
+  if (unavailable || state.phase === "error") {
+    return (
+      <StorefrontLoadError
+        onRetry={unavailable ? () => router.reload() : retry}
+        label="page"
+      />
+    );
   }
 
   if (state.phase === "not_found") {

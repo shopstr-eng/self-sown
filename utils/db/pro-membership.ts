@@ -3,6 +3,8 @@
 // `initializeTables()` migration in `utils/db/db-service.ts`; this module only
 // holds query helpers and imports the shared pool.
 
+import { AsyncLocalStorage } from "async_hooks";
+import type { PoolClient } from "pg";
 import { getDbPool } from "@/utils/db/db-service";
 import {
   PRO_MANUAL_GRACE_DAYS,
@@ -12,6 +14,8 @@ import {
   type ProMembershipRow,
   type ProTerm,
 } from "@/utils/pro/constants";
+
+const proSettingsLockClient = new AsyncLocalStorage<PoolClient>();
 
 // ---------------------------------------------------------------------------
 // Memberships
@@ -880,6 +884,14 @@ export async function setProManualInvoiceCoverage(
 }
 
 export async function getProSetting(key: string): Promise<string | null> {
+  const locked = proSettingsLockClient.getStore();
+  if (locked) {
+    const result = await locked.query(
+      `SELECT value FROM pro_settings WHERE key = $1`,
+      [key]
+    );
+    return result.rows[0]?.value ?? null;
+  }
   let client;
   try {
     client = await getDbPool().connect();
@@ -914,7 +926,7 @@ export async function withProSettingsLock<T>(
         "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
         [`pro_settings_dedup:${key}`]
       );
-      const result = await fn();
+      const result = await proSettingsLockClient.run(client, fn);
       await client.query("COMMIT");
       return result;
     } catch (err) {
@@ -927,15 +939,18 @@ export async function withProSettingsLock<T>(
 }
 
 export async function setProSetting(key: string, value: string): Promise<void> {
+  const sql = `INSERT INTO pro_settings (key, value, updated_at)
+       VALUES ($1, $2, now())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
+  const locked = proSettingsLockClient.getStore();
+  if (locked) {
+    await locked.query(sql, [key, value]);
+    return;
+  }
   let client;
   try {
     client = await getDbPool().connect();
-    await client.query(
-      `INSERT INTO pro_settings (key, value, updated_at)
-       VALUES ($1, $2, now())
-       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
-      [key, value]
-    );
+    await client.query(sql, [key, value]);
   } finally {
     if (client) client.release();
   }
