@@ -16,6 +16,82 @@ CREATE TABLE IF NOT EXISTS product_events (
 CREATE INDEX IF NOT EXISTS idx_product_events_pubkey ON product_events(pubkey);
 CREATE INDEX IF NOT EXISTS idx_product_events_created_at ON product_events(created_at DESC);
 
+ALTER TABLE product_events ADD COLUMN IF NOT EXISTS d_tag TEXT;
+ALTER TABLE product_events ADD COLUMN IF NOT EXISTS title_slug TEXT;
+CREATE INDEX IF NOT EXISTS idx_product_events_title_slug
+  ON product_events(title_slug) WHERE title_slug IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_product_events_pubkey_title_slug
+  ON product_events(pubkey, title_slug) WHERE title_slug IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_product_events_pubkey_d_tag_created
+  ON product_events(pubkey, d_tag, created_at DESC, id DESC);
+
+CREATE OR REPLACE FUNCTION product_events_d_tag_from_tags(p_tags jsonb, p_id text)
+RETURNS text
+LANGUAGE plpgsql
+AS $dtag$
+DECLARE
+  v_d text;
+BEGIN
+  SELECT elem->>1 INTO v_d
+  FROM jsonb_array_elements(p_tags) elem
+  WHERE elem->>0 = 'd'
+  LIMIT 1;
+  RETURN COALESCE(v_d, p_id);
+EXCEPTION WHEN OTHERS THEN
+  RETURN p_id;
+END;
+$dtag$;
+
+CREATE OR REPLACE FUNCTION product_events_title_slug_from_tags(p_tags jsonb)
+RETURNS text
+LANGUAGE plpgsql
+AS $slug$
+DECLARE
+  v_title text;
+  v_slug text;
+  v_ws text;
+BEGIN
+  SELECT elem->>1 INTO v_title
+  FROM jsonb_array_elements(p_tags) elem
+  WHERE elem->>0 = 'title'
+  LIMIT 1;
+  IF v_title IS NULL OR v_title = '' THEN
+    RETURN NULL;
+  END IF;
+  v_ws := '[' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13)
+    || chr(32) || chr(160) || chr(5760)
+    || chr(8192) || chr(8193) || chr(8194) || chr(8195) || chr(8196)
+    || chr(8197) || chr(8198) || chr(8199) || chr(8200) || chr(8201)
+    || chr(8202) || chr(8232) || chr(8233) || chr(8239) || chr(8287)
+    || chr(12288) || chr(65279)
+    || ']';
+  v_slug := regexp_replace(v_title, '^' || v_ws || '+|' || v_ws || '+$', '', 'g');
+  v_slug := translate(v_slug, '#?&/\%=+<>{}|^~[]`@!$*()"'';:,', '');
+  v_slug := regexp_replace(v_slug, v_ws || '+', '-', 'g');
+  v_slug := regexp_replace(v_slug, '-+', '-', 'g');
+  v_slug := regexp_replace(v_slug, '^-|-$', '', 'g');
+  RETURN NULLIF(v_slug, '');
+EXCEPTION WHEN OTHERS THEN
+  RETURN NULL;
+END;
+$slug$;
+
+CREATE OR REPLACE FUNCTION product_events_sync_listing_keys()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $sync$
+BEGIN
+  NEW.d_tag := product_events_d_tag_from_tags(NEW.tags, NEW.id);
+  NEW.title_slug := product_events_title_slug_from_tags(NEW.tags);
+  RETURN NEW;
+END;
+$sync$;
+
+DROP TRIGGER IF EXISTS product_events_sync_listing_keys ON product_events;
+CREATE TRIGGER product_events_sync_listing_keys
+  BEFORE INSERT OR UPDATE OF tags, id ON product_events
+  FOR EACH ROW EXECUTE FUNCTION product_events_sync_listing_keys();
+
 -- Long-form / blog posts table (kind 30023 - NIP-23, addressable per d-tag)
 CREATE TABLE IF NOT EXISTS long_form_events (
     id TEXT PRIMARY KEY,

@@ -8,6 +8,7 @@ import { runBuyerAssistant, runSellerAssistant } from "@/utils/assistant/agent";
 import { getLlmClient } from "@/utils/assistant/llm";
 import {
   fetchAllProductsPageFromDb,
+  fetchLatestProductByIdFromDb,
   fetchProductsByPubkeyPageFromDb,
   getAuthedSellerPubkeys,
 } from "@/utils/db/db-service";
@@ -18,6 +19,7 @@ jest.mock("@/utils/assistant/llm", () => ({
 }));
 jest.mock("@/utils/db/db-service", () => ({
   fetchAllProductsPageFromDb: jest.fn(),
+  fetchLatestProductByIdFromDb: jest.fn(),
   fetchProductsByPubkeyPageFromDb: jest.fn(),
   getAuthedSellerPubkeys: jest.fn(),
 }));
@@ -99,6 +101,13 @@ beforeEach(() => {
     events: [listing("bread", other), listing("honey")],
     nextOffset: null,
   });
+  jest
+    .mocked(fetchLatestProductByIdFromDb)
+    .mockImplementation(async (id: string) => {
+      if (id === "bread") return listing("bread", other) as never;
+      if (id === "honey") return listing("honey") as never;
+      return null;
+    });
 });
 const messages = [{ role: "user" as const, content: "What is sold here?" }];
 it("grounds a first answer in grid-visible products even without a model lookup", async () => {

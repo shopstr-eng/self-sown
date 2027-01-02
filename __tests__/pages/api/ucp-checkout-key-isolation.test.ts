@@ -56,6 +56,7 @@ jest.mock("@/mcp/tools/purchase-tools", () => ({
 jest.mock("@/utils/db/db-service", () => ({
   getDbPool: jest.fn(),
   fetchAllProductsFromDb: jest.fn(async () => []),
+  fetchLatestProductByIdFromDb: jest.fn(async () => null),
 }));
 
 jest.mock("@/utils/parsers/product-parser-functions", () => ({

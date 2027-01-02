@@ -13,6 +13,7 @@
 
 jest.mock("@/utils/db/db-service", () => ({
   fetchAllProductsFromDb: jest.fn(async () => []),
+  fetchLatestProductByIdFromDb: jest.fn(async () => null),
   fetchAllProfilesFromDb: jest.fn(async () => []),
   getStripeConnectAccount: jest.fn(async () => null),
   validateDiscountCode: jest.fn(async () => ({ valid: false })),

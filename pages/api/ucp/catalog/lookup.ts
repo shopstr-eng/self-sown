@@ -1,8 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { nip19 } from "nostr-tools";
 import {
+  fetchProductByDTagAndPubkey,
   fetchProductByIdFromDb,
   fetchProductsByPubkeyFromDb,
+  fetchSellerProductByListingSlug,
 } from "@/utils/db/db-service";
 import { getAllStock } from "@/utils/db/inventory-service";
 import { applyRateLimit } from "@/utils/rate-limit";
@@ -147,28 +149,13 @@ async function resolveEvent(args: {
   if (!pubkey) return null;
   if (!dTag && !slug) return null;
 
-  const sellerEvents = await fetchProductsByPubkeyFromDb(pubkey, 1000, 0);
-  if (sellerEvents.length === 0) return null;
-
   if (dTag) {
-    const byDTag = sellerEvents.find((ev) => tagValue(ev, "d") === dTag);
+    const byDTag = await fetchProductByDTagAndPubkey(dTag, pubkey);
     if (byDTag) return byDTag;
   }
 
   if (slug) {
-    const candidates: ListingSlugCandidate[] = sellerEvents.map((ev) => ({
-      id: ev.id,
-      title: tagValue(ev, "title"),
-      pubkey: ev.pubkey,
-    }));
-    const match = sellerEvents.find((ev) => {
-      const cand = candidates.find((c) => c.id === ev.id)!;
-      return getListingSlug(cand, candidates) === slug;
-    });
-    if (match) return match;
-    // Fall back to a bare d-tag match against the slug.
-    const byDTag = sellerEvents.find((ev) => tagValue(ev, "d") === slug);
-    if (byDTag) return byDTag;
+    return fetchSellerProductByListingSlug(pubkey, slug);
   }
 
   return null;
