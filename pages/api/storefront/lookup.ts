@@ -100,6 +100,7 @@ export default async function handler(
     return res.status(400).json({ error: "slug or domain parameter required" });
   } catch (error) {
     console.error("Storefront lookup error:", error);
-    return res.status(500).json({ error: "Internal server error" });
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+    return res.status(503).json({ error: "Lookup unavailable" });
   }
 }

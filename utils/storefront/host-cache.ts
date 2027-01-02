@@ -12,6 +12,12 @@ export type HostResolution = {
   tlsActive?: boolean;
   /** The seller has no paid plan: serve their stall on the platform instead. */
   paused?: boolean;
+  /**
+   * True when the lookup API or the network failed. Distinct from a real
+   * miss (`slug: null` without this flag). Callers must 503, never show
+   * "Domain Not Configured".
+   */
+  unavailable?: boolean;
 };
 
 type CacheEntry = {
@@ -97,6 +103,11 @@ export async function lookupByHost(
   const cached = getCached(host);
   if (cached !== undefined) return cached;
   const empty: HostResolution = { slug: null, pubkey: null };
+  const unavailable: HostResolution = {
+    slug: null,
+    pubkey: null,
+    unavailable: true,
+  };
   try {
     const r = await fetch(
       `${PLATFORM_LOOKUP_ORIGIN}/api/storefront/lookup?domain=${encodeURIComponent(host)}`,
@@ -110,8 +121,11 @@ export async function lookupByHost(
       // TRANSIENT and must NOT be cached — otherwise a single blip pins every
       // visitor to the "_custom-domain" placeholder for the whole negative-TTL
       // window even though the stall is perfectly fine.
-      if (r.status === 404) setCached(host, empty);
-      return empty;
+      if (r.status === 404) {
+        setCached(host, empty);
+        return empty;
+      }
+      return unavailable;
     }
     // The lookup API has shipped two response shapes across branches:
     // `{ shopSlug, pubkey }` and `{ slug, pubkey }`. Accept either so this
@@ -134,9 +148,8 @@ export async function lookupByHost(
     setCached(host, resolution);
     return resolution;
   } catch {
-    // Network/TLS error reaching the lookup API — transient. Return empty for
-    // THIS request (proxy falls back to the client-side placeholder, which now
-    // retries) but do not cache it, so the very next request tries again.
-    return empty;
+    // Network/TLS error reaching the lookup API — transient. Do not cache,
+    // and tell the proxy this is an outage rather than an unconfigured domain.
+    return unavailable;
   }
 }

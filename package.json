@@ -15,6 +15,8 @@
     "dev:mobile": "pnpm --filter @self-sown/mobile dev",
     "build": "next build",
     "build:web": "next build",
+    "db:migrate": "tsx scripts/migrate-schema.ts",
+    "db:check-schema-version": "node scripts/check-schema-version.mjs",
     "build:deploy": "bash scripts/deploy-build.sh",
     "start:deploy": "node .next/standalone/server.js",
     "build:all": "turbo run build --filter=@self-sown/mobile --filter=@self-sown/domain --filter=@self-sown/nostr --filter=@self-sown/api-client --filter=@self-sown/cli",

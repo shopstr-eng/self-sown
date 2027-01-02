@@ -44,6 +44,7 @@ import {
   customDomainHostFromHeader,
 } from "@/utils/site-url";
 import { resolvePlatformStallRedirect } from "@/utils/storefront/stall-custom-domain-redirect";
+import { markStorefrontUnavailable } from "@/utils/storefront/unavailable";
 
 type ShopPageProps = {
   ogMeta: OgMetaProps;
@@ -53,6 +54,7 @@ type ShopPageProps = {
   ssrStoreUrl: string;
   calendar?: Awaited<ReturnType<typeof publicView>>;
   ssrProducts: SsrProductSummary[];
+  unavailable?: boolean;
 };
 
 export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
@@ -112,7 +114,29 @@ export const getServerSideProps: GetServerSideProps<ShopPageProps> = async (
   }
 
   try {
-    const pubkey = await fetchShopPubkeyBySlug(shopSlug);
+    let pubkey: string | null;
+    try {
+      pubkey = await fetchShopPubkeyBySlug(shopSlug);
+    } catch (error) {
+      console.error("SSR stall slug lookup failed:", error);
+      markStorefrontUnavailable(context.res);
+      return {
+        props: {
+          ogMeta: {
+            ...DEFAULT_OG,
+            title: "Self-sown Stall",
+            description: buildStallMetaDescription({ shopName: shopSlug }),
+            url: `/stall/${shopSlug}`,
+          },
+          shopPubkey: "",
+          ssrShopName: "",
+          ssrShopAbout: "",
+          ssrStoreUrl: "",
+          ssrProducts: [],
+          unavailable: true,
+        },
+      };
+    }
     if (pubkey) {
       // Stall branding is free; membership only affects the paid switches and
       // the custom-domain redirect.
@@ -386,6 +410,7 @@ export default function ShopPage({
   ssrStoreUrl,
   ssrProducts,
   calendar,
+  unavailable,
 }: ShopPageProps) {
   const router = useRouter();
   const { slug } = router.query;
@@ -414,8 +439,13 @@ export default function ShopPage({
     );
   }
 
-  if (state.phase === "error") {
-    return <StorefrontLoadError onRetry={retry} label="stall" />;
+  if (unavailable || state.phase === "error") {
+    return (
+      <StorefrontLoadError
+        onRetry={unavailable ? () => router.reload() : retry}
+        label="stall"
+      />
+    );
   }
 
   if (state.phase === "not_found") {

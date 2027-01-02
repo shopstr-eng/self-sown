@@ -18,11 +18,14 @@
 // stubbed and proxy re-required inside jest.isolateModules.
 
 import { NextRequest } from "next/server";
+import type { HostResolution } from "@/utils/storefront/host-cache";
 
-const lookupByHost = jest.fn(async () => ({
-  slug: null as string | null,
-  pubkey: null as string | null,
-}));
+const lookupByHost = jest.fn(
+  async (): Promise<HostResolution> => ({
+    slug: null,
+    pubkey: null,
+  })
+);
 
 jest.mock("@/utils/storefront/host-cache", () => ({
   lookupByHost: () => lookupByHost(),
@@ -32,7 +35,6 @@ function loadProxy(siteUrl: string): typeof import("@/proxy").proxy {
   process.env.NEXT_PUBLIC_BASE_URL = siteUrl;
   let proxyFn: typeof import("@/proxy").proxy | undefined;
   jest.isolateModules(() => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     proxyFn = require("@/proxy").proxy;
   });
   return proxyFn!;
@@ -181,6 +183,19 @@ describe("custom-domain rewrites stamp x-ss-original-path", () => {
     const proxy = loadProxy("https://self-sown.com");
     const res = await proxy(buildRequest(HOST, "/api/mcp"));
     expect(res.status).toBe(403);
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+  });
+
+  it("returns an uncached 503 when the custom-host lookup is unavailable", async () => {
+    lookupByHost.mockResolvedValue({
+      slug: null,
+      pubkey: null,
+      unavailable: true,
+    });
+    const proxy = loadProxy("https://self-sown.com");
+    const res = await proxy(buildRequest(HOST, "/"));
+    expect(res.status).toBe(503);
+    expect(res.headers.get("cache-control")).toBe("no-store, max-age=0");
     expect(res.headers.get("x-middleware-rewrite")).toBeNull();
   });
 });

@@ -155,7 +155,7 @@ export default function ThemeEditorScreen() {
     fetch(
       `${getApiBaseUrl()}/api/storefront/custom-domain?pubkey=${encodeURIComponent(pubkey)}`
     )
-      .then((response) => response.json())
+      .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
         setDomainStatus(

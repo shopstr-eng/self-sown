@@ -64,6 +64,7 @@ jest.mock("@/utils/db/db-service", () => ({
 }));
 
 import { getServerSideProps } from "@/pages/stall/[...stallPath]";
+import { fetchShopPubkeyBySlug } from "@/utils/db/db-service";
 import { SITE_URL } from "@/utils/site-url";
 
 function shopEvent(storefront?: Record<string, unknown>) {
@@ -89,7 +90,7 @@ function ctx(
   return {
     query: { stallPath: path },
     req: { headers },
-    res: { setHeader: jest.fn(), getHeader: jest.fn() },
+    res: { statusCode: 200, setHeader: jest.fn(), getHeader: jest.fn() },
   } as unknown as GetServerSidePropsContext;
 }
 
@@ -494,5 +495,27 @@ describe("stall subpage SSR product text", () => {
     await getServerSideProps(ctx(["naughtygoatco", "blog"]));
     await getServerSideProps(ctx(["naughtygoatco", "orders"]));
     expect(fetchProductsByPubkeyFromDb).not.toHaveBeenCalled();
+  });
+
+  it("returns an uncached 503 when the stall slug lookup hits a DB error", async () => {
+    prime();
+    (fetchShopPubkeyBySlug as jest.Mock).mockRejectedValueOnce(
+      new Error("connection timeout")
+    );
+    const context = ctx(["naughtygoatco", "shop"]);
+    const errSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const res = await getServerSideProps(context);
+    errSpy.mockRestore();
+    expect(context.res.statusCode).toBe(503);
+    expect(context.res.setHeader).toHaveBeenCalledWith(
+      "Cache-Control",
+      "no-store, max-age=0"
+    );
+    expect(res).toEqual(
+      expect.objectContaining({
+        props: expect.objectContaining({ unavailable: true }),
+      })
+    );
+    (fetchShopPubkeyBySlug as jest.Mock).mockResolvedValue(PUBKEY);
   });
 });

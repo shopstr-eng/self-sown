@@ -25,6 +25,10 @@ let pool: Pool | null = null;
 let tablesInitialized = false;
 let tablesInitializationPromise: Promise<void> | null = null;
 
+// Bump whenever initializeTables() DDL or the mirrored files in db/ change.
+// CI hashes those definitions against db/schema-version.json.
+export const SCHEMA_VERSION = 20270103;
+
 // Queue for serializing cache operations
 let cacheQueue: Promise<void> = Promise.resolve();
 
@@ -483,11 +487,23 @@ export function getDbPool(): Pool {
     // fire-and-forget: getDbPool() callers only want the pool; the single-
     // flight promise attaches its own rejection handlers, and callers that
     // need the schema ready await it via ensureTablesInitialized().
-    if (!tablesInitialized && !tablesInitializationPromise) {
+    // Vercel applies schema once per deploy in the build step, so a cold
+    // isolate must not run DDL on its first request.
+    if (
+      !tablesInitialized &&
+      !tablesInitializationPromise &&
+      !skipRuntimeSchemaInit()
+    ) {
       void startTablesInitialization();
     }
   }
   return pool;
+}
+
+function skipRuntimeSchemaInit(): boolean {
+  return (
+    Boolean(process.env.VERCEL) && process.env.SS_RUNTIME_SCHEMA_INIT !== "1"
+  );
 }
 
 export async function ensureTablesInitialized(): Promise<void> {
@@ -495,9 +511,58 @@ export async function ensureTablesInitialized(): Promise<void> {
     return;
   }
 
+  if (skipRuntimeSchemaInit()) {
+    tablesInitialized = true;
+    return;
+  }
+
   getDbPool();
 
   await startTablesInitialization();
+}
+
+/**
+ * Check out a pooled client, run `fn`, and release before returning.
+ * Callers that moderate, call LLMs, or nest further DB work must use this
+ * so the connection is free before that second checkout.
+ */
+export async function withDbClient<T>(
+  fn: (client: PoolClient) => Promise<T>
+): Promise<T> {
+  const client = await getDbPool().connect();
+  try {
+    return await fn(client);
+  } finally {
+    client.release();
+  }
+}
+
+function eventFromRow(row: {
+  id: string;
+  pubkey: string;
+  created_at: number;
+  kind: number;
+  tags: NostrEvent["tags"];
+  content: string;
+  sig: string;
+}): NostrEvent {
+  return {
+    id: row.id,
+    pubkey: row.pubkey,
+    created_at: row.created_at,
+    kind: row.kind,
+    tags: row.tags,
+    content: row.content,
+    sig: row.sig,
+  };
+}
+
+async function moderateRow(
+  row: Parameters<typeof eventFromRow>[0] | undefined
+): Promise<NostrEvent | null> {
+  if (!row) return null;
+  if (!(await assessPublicEvent(row))) return null;
+  return eventFromRow(row);
 }
 
 // Auto-create all tables if they don't exist
@@ -522,7 +587,7 @@ async function initializeTables(): Promise<void> {
 
     // Serialize the whole DDL batch against concurrent boot-time DDL from
     // other pooled connections or server processes (see withSchemaDdlLock).
-    const schemaVersion = 20270102;
+    const schemaVersion = SCHEMA_VERSION;
     await withSchemaDdlLock(client, async (client) => {
       await client.query(`
         CREATE TABLE IF NOT EXISTS schema_bootstrap (
@@ -3212,11 +3277,7 @@ export async function fetchCachedEvents(
   const table = getTableForKind(kind);
   if (!table) return [];
 
-  const dbPool = getDbPool();
-  let client;
-
   try {
-    client = await dbPool.connect();
     let query = `SELECT id, pubkey, created_at, kind, tags, content, sig FROM ${table} WHERE kind = $1`;
     const params: any[] = [kind];
     let paramIndex = 2;
@@ -3248,33 +3309,21 @@ export async function fetchCachedEvents(
       params.push(filters.offset);
     }
 
-    const result = await client.query(query, params);
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(query, params);
+      return result.rows;
+    });
 
     // Whole-kind lists (all communities, all reviews) use the list deadline;
     // a single author's events wait for the answer.
     return (
-      await filterAllowedPublicEvents(result.rows, {
+      await filterAllowedPublicEvents(rows, {
         deadlineMs: filters?.pubkey ? undefined : MARKETPLACE_LIST_DEADLINE_MS,
       })
-    ).map((row) => ({
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    }));
+    ).map((row) => eventFromRow(row));
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch cached events:", error);
     return [];
-  } finally {
-    if (client) {
-      client.release();
-    }
   }
 }
 
@@ -3497,18 +3546,14 @@ export async function fetchAllProductsPageFromDb(
   limit = 500,
   offset = 0
 ): Promise<ProductEventPage> {
-  const dbPool = getDbPool();
-  let client;
-
   try {
-    client = await dbPool.connect();
-
     // Inner query: DISTINCT ON (pubkey, d_tag) with ORDER BY created_at DESC
     // selects the single newest event per listing address.
     // Outer query re-sorts by created_at DESC so callers get recent products
     // first, then applies LIMIT/OFFSET for batched pagination.
-    const result = await client.query(
-      `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind,
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind,
               pe.tags, pe.content, pe.sig
        FROM (
          SELECT DISTINCT ON (p.pubkey, d.d_tag)
@@ -3528,36 +3573,23 @@ export async function fetchAllProductsPageFromDb(
        ) pe
        ORDER BY pe.created_at DESC
        LIMIT $1 OFFSET $2`,
-      [limit, offset]
-    );
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
+        [limit, offset]
+      );
+      return result.rows;
+    });
 
     const events = (
-      await filterAllowedPublicEvents(result.rows, {
+      await filterAllowedPublicEvents(rows, {
         deadlineMs: MARKETPLACE_LIST_DEADLINE_MS,
       })
-    ).map((row) => ({
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    }));
+    ).map((row) => eventFromRow(row));
     return {
       events,
-      nextOffset: result.rows.length === limit ? offset + limit : null,
+      nextOffset: rows.length === limit ? offset + limit : null,
     };
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch products from database:", error);
     return { events: [], nextOffset: null };
-  } finally {
-    if (client) {
-      client.release();
-    }
   }
 }
 
@@ -3580,13 +3612,11 @@ export async function fetchProductsByPubkeyPageFromDb(
   offset = 0
 ): Promise<ProductEventPage> {
   await ensureTablesInitialized();
-  const dbPool = getDbPool();
-  let client;
 
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind,
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind,
               pe.tags, pe.content, pe.sig
        FROM (
          SELECT DISTINCT ON (p.pubkey, d.d_tag)
@@ -3606,26 +3636,17 @@ export async function fetchProductsByPubkeyPageFromDb(
        ) pe
        ORDER BY pe.created_at DESC, pe.id DESC
        LIMIT $2 OFFSET $3`,
-      [pubkey, limit, offset]
-    );
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
+        [pubkey, limit, offset]
+      );
+      return result.rows;
+    });
 
-    const events = (await filterAllowedPublicEvents(result.rows)).map(
-      (row) => ({
-        id: row.id,
-        pubkey: row.pubkey,
-        created_at: row.created_at,
-        kind: row.kind,
-        tags: row.tags,
-        content: row.content,
-        sig: row.sig,
-      })
+    const events = (await filterAllowedPublicEvents(rows)).map((row) =>
+      eventFromRow(row)
     );
     return {
       events,
-      nextOffset: result.rows.length === limit ? offset + limit : null,
+      nextOffset: rows.length === limit ? offset + limit : null,
     };
   } catch (error) {
     logSwallowedDbOutage(
@@ -3633,10 +3654,6 @@ export async function fetchProductsByPubkeyPageFromDb(
       error
     );
     return { events: [], nextOffset: null };
-  } finally {
-    if (client) {
-      client.release();
-    }
   }
 }
 
@@ -3644,32 +3661,19 @@ export async function fetchProductByIdFromDb(
   id: string
 ): Promise<NostrEvent | null> {
   await ensureTablesInitialized();
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT id, pubkey, created_at, kind, tags, content, sig
-       FROM product_events WHERE id = $1 LIMIT 1`,
-      [id]
-    );
-    if (result.rows.length === 0) return null;
-    const row = result.rows[0];
-    if (!(await assessPublicEvent(row))) return null;
-    return {
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    };
+    const row = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT id, pubkey, created_at, kind, tags, content, sig
+         FROM product_events WHERE id = $1 LIMIT 1`,
+        [id]
+      );
+      return result.rows[0];
+    });
+    return await moderateRow(row);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch product by id:", error);
     return null;
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -3677,38 +3681,25 @@ export async function fetchProductByDTagAndPubkey(
   dTag: string,
   pubkey: string
 ): Promise<NostrEvent | null> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT id, pubkey, created_at, kind, tags, content, sig
-       FROM product_events
-       WHERE pubkey = $1
-         AND EXISTS (
-           SELECT 1 FROM jsonb_array_elements(tags) t
-           WHERE t->>0 = 'd' AND t->>1 = $2
-         )
-       ORDER BY created_at DESC LIMIT 1`,
-      [pubkey, dTag]
-    );
-    if (result.rows.length === 0) return null;
-    const row = result.rows[0];
-    if (!(await assessPublicEvent(row))) return null;
-    return {
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    };
+    const row = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT id, pubkey, created_at, kind, tags, content, sig
+         FROM product_events
+         WHERE pubkey = $1
+           AND EXISTS (
+             SELECT 1 FROM jsonb_array_elements(tags) t
+             WHERE t->>0 = 'd' AND t->>1 = $2
+           )
+         ORDER BY created_at DESC LIMIT 1`,
+        [pubkey, dTag]
+      );
+      return result.rows[0];
+    });
+    return await moderateRow(row);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch product by d-tag and pubkey:", error);
     return null;
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -3720,12 +3711,10 @@ export async function fetchProductByDTagAndPubkey(
 export async function fetchBlogPostsByPubkeyFromDb(
   pubkey: string
 ): Promise<NostrEvent[]> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT DISTINCT ON (d_tag) id, pubkey, created_at, kind, tags, content, sig
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT DISTINCT ON (d_tag) id, pubkey, created_at, kind, tags, content, sig
        FROM (
          SELECT id, pubkey, created_at, kind, tags, content, sig,
            (SELECT elem->>1 FROM jsonb_array_elements(tags) elem
@@ -3735,27 +3724,16 @@ export async function fetchBlogPostsByPubkeyFromDb(
        ) sub
        WHERE d_tag IS NOT NULL
        ORDER BY d_tag, created_at DESC`,
-      [pubkey]
-    );
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
-    return (await filterAllowedPublicEvents(result.rows))
-      .map((row) => ({
-        id: row.id,
-        pubkey: row.pubkey,
-        created_at: row.created_at,
-        kind: row.kind,
-        tags: row.tags,
-        content: row.content,
-        sig: row.sig,
-      }))
+        [pubkey]
+      );
+      return result.rows;
+    });
+    return (await filterAllowedPublicEvents(rows))
+      .map((row) => eventFromRow(row))
       .sort((a, b) => b.created_at - a.created_at);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch blog posts by pubkey:", error);
     return [];
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -3769,12 +3747,10 @@ export async function fetchBlogPostsByPubkeyFromDb(
 export async function fetchStorefrontBlogPostEventsForSitemap(
   limit = 2000
 ): Promise<Array<{ slug: string; event: NostrEvent }>> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT DISTINCT ON (s.pubkey, d_tag)
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT DISTINCT ON (s.pubkey, d_tag)
          s.slug AS slug, sub.id, sub.pubkey, sub.created_at, sub.kind,
          sub.tags, sub.content, sub.sig
        FROM shop_slugs s
@@ -3788,22 +3764,13 @@ export async function fetchStorefrontBlogPostEventsForSitemap(
        WHERE sub.d_tag IS NOT NULL
        ORDER BY s.pubkey, d_tag, sub.created_at DESC
        LIMIT $1`,
-      [limit]
-    );
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
-    return (await filterAllowedPublicEvents(result.rows)).map((row) => ({
+        [limit]
+      );
+      return result.rows;
+    });
+    return (await filterAllowedPublicEvents(rows)).map((row) => ({
       slug: row.slug as string,
-      event: {
-        id: row.id,
-        pubkey: row.pubkey,
-        created_at: row.created_at,
-        kind: row.kind,
-        tags: row.tags,
-        content: row.content,
-        sig: row.sig,
-      },
+      event: eventFromRow(row),
     }));
   } catch (error) {
     logSwallowedDbOutage(
@@ -3811,8 +3778,6 @@ export async function fetchStorefrontBlogPostEventsForSitemap(
       error
     );
     return [];
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -3824,41 +3789,28 @@ export async function fetchBlogPostByDTagAndPubkey(
   dTag: string,
   pubkey: string
 ): Promise<NostrEvent | null> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT id, pubkey, created_at, kind, tags, content, sig
-       FROM long_form_events
-       WHERE pubkey = $1
-         AND EXISTS (
-           SELECT 1 FROM jsonb_array_elements(tags) t
-           WHERE t->>0 = 'd' AND t->>1 = $2
-         )
-       ORDER BY created_at DESC LIMIT 1`,
-      [pubkey, dTag]
-    );
-    if (result.rows.length === 0) return null;
-    const row = result.rows[0];
-    if (!(await assessPublicEvent(row))) return null;
-    return {
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    };
+    const row = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT id, pubkey, created_at, kind, tags, content, sig
+         FROM long_form_events
+         WHERE pubkey = $1
+           AND EXISTS (
+             SELECT 1 FROM jsonb_array_elements(tags) t
+             WHERE t->>0 = 'd' AND t->>1 = $2
+           )
+         ORDER BY created_at DESC LIMIT 1`,
+        [pubkey, dTag]
+      );
+      return result.rows[0];
+    });
+    return await moderateRow(row);
   } catch (error) {
     logSwallowedDbOutage(
       "Failed to fetch blog post by d-tag and pubkey:",
       error
     );
     return null;
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -3918,61 +3870,42 @@ export async function fetchProfilePubkeyByNameSlug(
 export async function fetchShopProfileByPubkeyFromDb(
   pubkey: string
 ): Promise<NostrEvent | null> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT id, pubkey, created_at, kind, tags, content, sig
-       FROM profile_events
-       WHERE pubkey = $1 AND kind = 30019
-       ORDER BY created_at DESC LIMIT 1`,
-      [pubkey]
-    );
-    if (result.rows.length === 0) return null;
-    const row = result.rows[0];
-    if (!(await assessPublicEvent(row))) return null;
-    return {
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    };
+    const row = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT id, pubkey, created_at, kind, tags, content, sig
+         FROM profile_events
+         WHERE pubkey = $1 AND kind = 30019
+         ORDER BY created_at DESC LIMIT 1`,
+        [pubkey]
+      );
+      return result.rows[0];
+    });
+    return await moderateRow(row);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch shop profile by pubkey:", error);
     return null;
-  } finally {
-    if (client) client.release();
   }
 }
 
 export async function fetchShopPubkeyBySlug(
   slug: string
 ): Promise<string | null> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT pubkey FROM shop_slugs WHERE slug = $1 LIMIT 1`,
-      [slug.toLowerCase().trim()]
-    );
-    if (result.rows.length === 0) return selfHostTenantSlugFallback(slug);
-    return result.rows[0].pubkey;
+    const pubkey = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT pubkey FROM shop_slugs WHERE slug = $1 LIMIT 1`,
+        [slug.toLowerCase().trim()]
+      );
+      return (result.rows[0]?.pubkey as string | undefined) ?? null;
+    });
+    if (pubkey) return pubkey;
+    return selfHostTenantSlugFallback(slug);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch shop pubkey by slug:", error);
-    // On self-host the tenant slug's owner is known from config regardless of
-    // DB state, so fall back on error too: a brand-new install's first
-    // requests can arrive while initializeTables() is still creating the
-    // schema asynchronously at boot, and that race must not 404 the
-    // storefront. Platform behavior is unchanged (fallback returns null when
-    // self-host is off).
-    return selfHostTenantSlugFallback(slug);
-  } finally {
-    if (client) client.release();
+    // A DB error is not a miss: callers must 503, never 404. Self-host
+    // fallback stays miss-only so an outage cannot look like an unknown stall.
+    throw error;
   }
 }
 
@@ -4017,76 +3950,48 @@ export async function fetchCommunityByPubkeyAndIdentifier(
   pubkey: string,
   identifier: string
 ): Promise<NostrEvent | null> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT id, pubkey, created_at, kind, tags, content, sig
-       FROM community_events
-       WHERE pubkey = $1 AND kind = 34550
-         AND EXISTS (
-           SELECT 1 FROM jsonb_array_elements(tags) t
-           WHERE t->>0 = 'd' AND t->>1 = $2
-         )
-       ORDER BY created_at DESC LIMIT 1`,
-      [pubkey, identifier]
-    );
-    if (result.rows.length === 0) return null;
-    const row = result.rows[0];
-    if (!(await assessPublicEvent(row))) return null;
-    return {
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    };
+    const row = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT id, pubkey, created_at, kind, tags, content, sig
+         FROM community_events
+         WHERE pubkey = $1 AND kind = 34550
+           AND EXISTS (
+             SELECT 1 FROM jsonb_array_elements(tags) t
+             WHERE t->>0 = 'd' AND t->>1 = $2
+           )
+         ORDER BY created_at DESC LIMIT 1`,
+        [pubkey, identifier]
+      );
+      return result.rows[0];
+    });
+    return await moderateRow(row);
   } catch (error) {
     logSwallowedDbOutage(
       "Failed to fetch community by pubkey and identifier:",
       error
     );
     return null;
-  } finally {
-    if (client) client.release();
   }
 }
 
 export async function fetchProfileByPubkeyFromDb(
   pubkey: string
 ): Promise<NostrEvent | null> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
-    const result = await client.query(
-      `SELECT id, pubkey, created_at, kind, tags, content, sig FROM profile_events
-       WHERE pubkey = $1 AND kind = 0
-       ORDER BY created_at DESC LIMIT 1`,
-      [pubkey]
-    );
-    if (result.rows.length > 0) {
-      const row = result.rows[0];
-      if (!(await assessPublicEvent(row))) return null;
-      return {
-        id: row.id,
-        pubkey: row.pubkey,
-        created_at: row.created_at,
-        kind: row.kind,
-        tags: row.tags,
-        content: row.content,
-        sig: row.sig,
-      };
-    }
-    return null;
+    const row = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT id, pubkey, created_at, kind, tags, content, sig FROM profile_events
+         WHERE pubkey = $1 AND kind = 0
+         ORDER BY created_at DESC LIMIT 1`,
+        [pubkey]
+      );
+      return result.rows[0];
+    });
+    return await moderateRow(row);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch profile from database:", error);
     return null;
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -4095,10 +4000,7 @@ export async function fetchCommentsByReviewIds(
 ): Promise<NostrEvent[]> {
   if (!reviewEventIds.length) return [];
 
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
     const placeholders = reviewEventIds.map((_, i) => `$${i + 1}`).join(", ");
     const query = `
       SELECT id, pubkey, created_at, kind, tags, content, sig
@@ -4109,24 +4011,16 @@ export async function fetchCommentsByReviewIds(
         AND tag->>1 IN (${placeholders})
       )
     `;
-    const result = await client.query(query, reviewEventIds);
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
-    return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    }));
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(query, reviewEventIds);
+      return result.rows;
+    });
+    return (await filterAllowedPublicEvents(rows)).map((row) =>
+      eventFromRow(row)
+    );
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch comments by review IDs:", error);
     return [];
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -4146,35 +4040,20 @@ export async function fetchReviewsByAddressesFromDb(
 ): Promise<NostrEvent[]> {
   if (!addresses.length) return [];
 
-  const dbPool = getDbPool();
-  let client;
-  try {
-    client = await dbPool.connect();
-    const patterns = addresses.map((address) =>
-      JSON.stringify([["d", address]])
-    );
-    const query = `
+  const patterns = addresses.map((address) => JSON.stringify([["d", address]]));
+  const query = `
       SELECT id, pubkey, created_at, kind, tags, content, sig
       FROM review_events
       WHERE tags @> ANY($1::jsonb[])
       ORDER BY created_at DESC
     `;
+  const rows = await withDbClient(async (client) => {
     const result = await client.query(query, [patterns]);
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
-    return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    }));
-  } finally {
-    if (client) client.release();
-  }
+    return result.rows;
+  });
+  return (await filterAllowedPublicEvents(rows)).map((row) =>
+    eventFromRow(row)
+  );
 }
 
 // Fetch NIP-56 report events (kind 1984) that reference any of the given
@@ -4757,49 +4636,33 @@ export async function fetchAllProfilesFromDb(filter?: {
   pubkeys?: string[];
   kinds?: number[];
 }): Promise<NostrEvent[]> {
-  const dbPool = getDbPool();
-  let client;
-
   try {
-    client = await dbPool.connect();
     const query = `SELECT id, pubkey, created_at, kind, tags, content, sig
                    FROM profile_events
                    WHERE ($1::text[] IS NULL OR pubkey = ANY($1))
                      AND ($2::integer[] IS NULL OR kind = ANY($2))
                    ORDER BY created_at DESC`;
 
-    const result = await client.query(query, [
-      filter?.pubkeys?.length ? filter.pubkeys : null,
-      filter?.kinds?.length ? filter.kinds : null,
-    ]);
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(query, [
+        filter?.pubkeys?.length ? filter.pubkeys : null,
+        filter?.kinds?.length ? filter.kinds : null,
+      ]);
+      return result.rows;
+    });
 
     // Bulk profile lists (marketplace, all sellers) must not wait for every
     // never-checked profile; a lookup of a few specific sellers (a storefront,
     // a checkout) waits for the answer so that page is never missing its owner.
     const targeted = !!filter?.pubkeys?.length && filter.pubkeys.length <= 10;
     return (
-      await filterAllowedPublicEvents(result.rows, {
+      await filterAllowedPublicEvents(rows, {
         deadlineMs: targeted ? undefined : MARKETPLACE_LIST_DEADLINE_MS,
       })
-    ).map((row) => ({
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    }));
+    ).map((row) => eventFromRow(row));
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch profiles from database:", error);
     return [];
-  } finally {
-    if (client) {
-      client.release();
-    }
   }
 }
 
@@ -4846,10 +4709,7 @@ export async function fetchAllCommunitiesFromDb(): Promise<NostrEvent[]> {
 export async function fetchCommunityPostsFromDb(
   communityAddress: string
 ): Promise<NostrEvent[]> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
     const query = `
       SELECT id, pubkey, created_at, kind, tags, content, sig
       FROM community_events
@@ -4860,27 +4720,19 @@ export async function fetchCommunityPostsFromDb(
       )
       ORDER BY created_at DESC
     `;
-    const result = await client.query(query, [communityAddress]);
-    // Free the connection before the (possibly slow) safety check.
-    client.release();
-    client = undefined;
-    return (await filterAllowedPublicEvents(result.rows)).map((row: any) => ({
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    }));
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(query, [communityAddress]);
+      return result.rows;
+    });
+    return (await filterAllowedPublicEvents(rows)).map((row) =>
+      eventFromRow(row)
+    );
   } catch (error) {
     logSwallowedDbOutage(
       "Failed to fetch community posts from database:",
       error
     );
     return [];
-  } finally {
-    if (client) client.release();
   }
 }
 
@@ -7277,7 +7129,13 @@ export async function updateEmailFlow(
       values.push(data.reply_to || null);
     }
 
-    if (setClauses.length === 0) return await getEmailFlow(id);
+    if (setClauses.length === 0) {
+      const existing = await client.query(
+        `SELECT * FROM email_flows WHERE id = $1`,
+        [id]
+      );
+      return existing.rows[0] ?? null;
+    }
 
     setClauses.push(`updated_at = CURRENT_TIMESTAMP`);
     values.push(id);
@@ -8293,18 +8151,16 @@ export function profileNameToSlug(name: string): string {
 export async function fetchProductByListingSlug(
   slug: string
 ): Promise<NostrEvent | null> {
-  const dbPool = getDbPool();
-  let client;
   try {
-    client = await dbPool.connect();
     // Scan only the LATEST version per (pubkey, d-tag) — the same dedup the
     // marketplace (fetchAllProductsFromDb) and the sitemap apply. Without it
     // a renamed product's stale historical version can still win a slug that
     // now belongs to another listing, serving the wrong product. Newest-first
     // order is load-bearing: findListingBySlug's plain-match branch takes the
     // first row, which must be the newest event carrying the title slug.
-    const result = await client.query(
-      `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind, pe.tags, pe.content, pe.sig
+    const rows = await withDbClient(async (client) => {
+      const result = await client.query(
+        `SELECT pe.id, pe.pubkey, pe.created_at, pe.kind, pe.tags, pe.content, pe.sig
        FROM (
          SELECT DISTINCT ON (p.pubkey, d.d_tag)
            p.id, p.pubkey, p.created_at, p.kind, p.tags, p.content, p.sig
@@ -8324,10 +8180,12 @@ export async function fetchProductByListingSlug(
          ORDER BY p.pubkey, d.d_tag, p.created_at DESC, p.id DESC
        ) pe
        ORDER BY pe.created_at DESC, pe.id DESC`
-    );
+      );
+      return result.rows;
+    });
     const matchingRow = findListingBySlug(
       slug,
-      result.rows
+      rows
         .map((row) => {
           const tags: string[][] = row.tags;
           const titleTag = tags.find((t) => t[0] === "title");
@@ -8348,7 +8206,7 @@ export async function fetchProductByListingSlug(
           (
             candidate
           ): candidate is {
-            row: (typeof result.rows)[number];
+            row: (typeof rows)[number];
             id: string;
             pubkey: string;
             title: string;
@@ -8357,23 +8215,10 @@ export async function fetchProductByListingSlug(
     );
 
     if (!matchingRow) return null;
-
-    const row = matchingRow.row;
-    if (!(await assessPublicEvent(row))) return null;
-    return {
-      id: row.id,
-      pubkey: row.pubkey,
-      created_at: row.created_at,
-      kind: row.kind,
-      tags: row.tags,
-      content: row.content,
-      sig: row.sig,
-    };
+    return await moderateRow(matchingRow.row);
   } catch (error) {
     logSwallowedDbOutage("Failed to fetch product by listing slug:", error);
     return null;
-  } finally {
-    if (client) client.release();
   }
 }
 
