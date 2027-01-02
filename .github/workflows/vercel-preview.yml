@@ -14,7 +14,9 @@ permissions:
 jobs:
   deploy-preview:
     name: Deploy Preview to Vercel
-    if: ${{ !github.event.pull_request.head.repo.fork }}
+    # shopstr-eng/self-sown is itself a fork, so head.repo.fork is true even
+    # for same-repo PRs. Skip only pull requests opened from another repository.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
 
     steps:

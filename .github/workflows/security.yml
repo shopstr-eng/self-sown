@@ -93,9 +93,9 @@ jobs:
             echo "vulnerabilities_found=0" >> "$GITHUB_OUTPUT"
           fi
 
+          echo "audit_status=$audit_status" >> "$GITHUB_OUTPUT"
           if [ "$audit_status" -ne 0 ]; then
             echo "pnpm audit found vulnerabilities at moderate or higher."
-            exit "$audit_status"
           fi
 
       - name: Upload pnpm audit results
@@ -106,6 +106,7 @@ jobs:
           path: pnpm-audit-results.json
 
       - name: Install Trivy
+        if: always()
         run: |
           set -euo pipefail
           archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
@@ -116,8 +117,11 @@ jobs:
           trivy --version
 
       - name: Run Trivy vulnerability scanner
+        id: trivy
+        if: always()
         run: |
           set -euo pipefail
+          set +e
           trivy fs \
             --scanners vuln \
             --skip-dirs node_modules,.next,coverage \
@@ -126,9 +130,15 @@ jobs:
             --output trivy-results.sarif \
             --exit-code 1 \
             .
+          trivy_status=$?
+          set -e
+          echo "trivy_status=$trivy_status" >> "$GITHUB_OUTPUT"
+          if [ "$trivy_status" -ne 0 ]; then
+            echo "Trivy found vulnerabilities at medium or higher."
+          fi
 
       - name: Upload Trivy scan results to GitHub Security tab
-        if: always()
+        if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'
@@ -153,6 +163,24 @@ jobs:
           For more details, check the uploaded npm-audit-results artifact.
           EOF
           gh pr comment "$PR_NUMBER" --body-file /tmp/audit-comment.md
+
+      - name: Fail if dependency scanners found issues
+        if: always()
+        env:
+          AUDIT_STATUS: ${{ steps.npm-audit.outputs.audit_status }}
+          TRIVY_STATUS: ${{ steps.trivy.outputs.trivy_status }}
+        run: |
+          set -euo pipefail
+          status=0
+          if [ "${AUDIT_STATUS:-1}" -ne 0 ]; then
+            echo "pnpm audit failed with status ${AUDIT_STATUS:-missing}."
+            status=1
+          fi
+          if [ "${TRIVY_STATUS:-1}" -ne 0 ]; then
+            echo "Trivy failed with status ${TRIVY_STATUS:-missing}."
+            status=1
+          fi
+          exit "$status"
 
   secret-scanning:
     name: Secret Scanning
@@ -197,9 +225,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            trufflehog git file://. --since-commit "$PR_BASE_SHA" --branch HEAD --only-verified --fail
+            trufflehog git file://. --since-commit "$PR_BASE_SHA" --branch HEAD --only-verified --fail --no-update
           else
-            trufflehog git file://. --only-verified --fail
+            trufflehog git file://. --only-verified --fail --no-update
           fi
 
   static-application-security-testing:
