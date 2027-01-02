@@ -3,6 +3,8 @@ export type SchemaMigrateEnv = {
   VERCEL_ENV?: string;
   DATABASE_URL?: string;
   DATABASE_URL_UNPOOLED?: string;
+  SS_RUNTIME_SCHEMA_INIT?: string;
+  [key: string]: string | undefined;
 };
 
 export type SchemaMigrateDecision =
@@ -46,7 +48,7 @@ export function decideSchemaMigrate(
 
 /** Cold Vercel isolates, including preview, must not run request-path DDL. */
 export function shouldSkipRuntimeSchemaInit(
-  env: SchemaMigrateEnv & { SS_RUNTIME_SCHEMA_INIT?: string } = process.env
+  env: SchemaMigrateEnv = process.env
 ): boolean {
   return Boolean(env.VERCEL) && env.SS_RUNTIME_SCHEMA_INIT !== "1";
 }
